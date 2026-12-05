@@ -341,7 +341,7 @@ const CHARS = [
       dmg: 200, speed: 700, range: 580, r: 10, count: 3, spread: 0.16, ammo: 3, reload: 1.3, cd: 0.3, kind: 'flame' },
     super: { name: 'Flammenkreis', text: 'Erzeugt einen riesigen Kreis aus Flammen, der Gegner 15 Sekunden lang einsperrt. Alle 3 Sekunden gibt es 400 Schaden.',
       kind: 'firering', range: 520, radius: 190, dur: 15, dmg: 400, every: 3, charge: 2200 } },
-  { id: 'mystery', name: 'Mystery-Muffin', rarity: 'mystery', speed: 250,
+  { id: 'mystery', euro: '20,00', name: 'Mystery-Muffin', rarity: 'mystery', speed: 250,
     desc: 'Niemand weiß, woher der Mystery-Muffin kommt. Nicht mal Paolini kennt sein Rezept.',
     attack: { name: 'Rätsel-Krümel', text: 'Wirft 2 geheimnisvolle Krümel.',
       dmg: 420, speed: 820, range: 640, r: 10, count: 2, spread: 0.12, ammo: 3, reload: 1.4, cd: 0.3, kind: 'mystery' },
@@ -1606,6 +1606,7 @@ function renderShop() {
     Save.save(); renderShop();
   });
   const act = $('actBtn');
+  if (!own && c.euro) { $('detail').insertAdjacentHTML('beforeend', `<button class="btn euroBtn" id="euroBtn">💶 Oder für ${c.euro} €</button><p id="euroNote" style="display:none;margin:0;color:#ffd75a;font-weight:800">Kaufen mit Euro kommt bald!</p>`); $('euroBtn').onclick = () => { const n = $('euroNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; }; }
   if (act) act.onclick = own ? () => { D.selected = c.id; Save.save(); renderShop(); } : confirmBuy(c.price, () => { D.owned.push(c.id); D.selected = c.id; });
 }
 function skinPicker(c) {
