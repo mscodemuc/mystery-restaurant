@@ -81,11 +81,11 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 @media (prefers-reduced-motion:reduce){.dealBtn{animation:none}}
 #deals{padding:0}#deals.on{display:block}
 #dealsCv{position:absolute;inset:0;width:100%;height:100%}
-.dealRow{position:absolute;left:58%;top:57%;transform:translate(-50%,-50%);display:flex;gap:22px;align-items:stretch}
-.dealCard{position:relative;width:min(30vw,240px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 18px 14px;border-radius:22px;background:#fff7ec;border:4px solid #ffc83a;box-shadow:0 10px 0 #a86f00,0 18px 30px rgba(0,0,0,.45);color:#2a1a12;text-align:center}
+.dealRow{position:absolute;left:60%;top:57%;transform:translate(-50%,-50%);display:flex;gap:14px;align-items:stretch}
+.dealCard{position:relative;width:min(23vw,210px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 18px 14px;border-radius:22px;background:#fff7ec;border:4px solid #ffc83a;box-shadow:0 10px 0 #a86f00,0 18px 30px rgba(0,0,0,.45);color:#2a1a12;text-align:center}
 .dealTag{position:absolute;top:-14px;right:-12px;background:#e0251a;color:#fff;font:900 14px Nunito,sans-serif;padding:4px 10px;border-radius:10px;transform:rotate(8deg);box-shadow:0 3px 0 #8a1008}
 .dealCard canvas{width:120px;height:96px}
-.dealName{font:400 26px "Luckiest Guy",Nunito,sans-serif;color:#5a2aa8}.dealRar{font-weight:800;font-size:13px;color:#8a6acc}
+.dealName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#5a2aa8}.dealRar{font-weight:800;font-size:13px;color:#8a6acc}
 .dealPrice{font:900 28px Nunito,sans-serif;color:#e0251a}
 .dealCard .btn{min-height:40px;padding:6px 18px}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
@@ -1498,7 +1498,7 @@ function drawPassRoom(cvs, t) {
   c.globalAlpha = 0.18; for (let i = 0; i < 4; i++) { const y = h * (0.55 + i * 0.12), off = (t * (8 + i * 4)) % 200; for (let x = -200 + off; x < w + 200; x += 200) ell(c, x, y, 140, 26, '#8a6acc'); } c.globalAlpha = 1;
 }
 // Günstige Angebote (Michi): Euro-Preise, Kaufen ist noch nicht möglich
-const DEALS = [{ char: 'mystery', price: '20,00' }, { char: 'terrine', price: '17,00' }];
+const DEALS = [{ char: 'mystery', price: '20,00' }, { char: 'terrine', price: '17,00' }, { char: 'powi', price: '15,00' }];
 function renderDeals() {
   $('dealRow').innerHTML = DEALS.map((d, i) => { const ch = CHAR[d.char], r = RARITIES[ch.rarity];
     return `<div class="dealCard"><span class="dealTag">ANGEBOT</span><canvas data-c="${d.char}"></canvas><b class="dealName">${ch.name}</b><span class="dealRar" style="background:${r.color};color:#fff;border-radius:8px;padding:1px 8px;text-shadow:0 1px 2px rgba(0,0,0,.5)">${r.name}</span><span class="dealPrice">${d.price} €</span><button class="btn" data-i="${i}">Kaufen</button><p class="dealNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p></div>`; }).join('');
@@ -1517,8 +1517,8 @@ function drawDealsRoom(cvs, t) {
   for (let i = 0; i < 10; i++) { const x = ((i * 0.107 + 0.04) % 1) * w, y = h * 0.2 + ((i * 53) % (h * 0.45)) + Math.sin(t * 2 + i) * 8; if (Math.abs(x - w / 2) < w * 0.2) continue; c.save(); c.translate(x, y); c.rotate(Math.sin(t + i) * 0.25);
     if (i % 3) { c.fillStyle = i % 2 ? '#e0251a' : '#fff'; c.fillText('%', 0, 12); } else { rr(c, -22, -12, 44, 24, 5, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = '900 14px Nunito,sans-serif'; c.fillText('SALE', 0, 5); c.font = '900 34px Nunito,sans-serif'; } c.restore(); }
   // Paolini als Verkäufer
-  const px = w * 0.13, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: Save.skinOf('paolini') });
-  rr(c, px + pr * 0.6, fy - pr * 2.6, pr * 2.4, pr * 0.9, 10, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = `900 ${Math.max(12, pr * 0.32)}px Nunito,sans-serif`; c.fillText('Super Preise!', px + pr * 1.8, fy - pr * 2.05);
+  const px = w * 0.11, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: Save.skinOf('paolini') });
+  rr(c, px - pr * 1.2, fy - pr * 3.5, pr * 2.4, pr * 0.9, 10, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = `900 ${Math.max(12, pr * 0.32)}px Nunito,sans-serif`; c.fillText('Super Preise!', px, fy - pr * 2.95);
 }
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
