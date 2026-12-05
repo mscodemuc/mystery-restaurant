@@ -203,6 +203,7 @@ const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
   { id: 'kaesepizza', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
+  { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'oni', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
@@ -317,20 +318,30 @@ const Art = {
     ell(c, -16, 15, 3.5, 2, 'rgba(255,110,150,.55)'); ell(c, 16, 15, 3.5, 2, 'rgba(255,110,150,.55)');
   },
   powi(c, t) {
-    legs(c, t, '#4b5a2a', '#1e1e18');
+    const ag = t.skin === 'agent';
+    legs(c, t, ag ? '#1b1b1f' : '#4b5a2a', '#0e0e10');
     const s = Math.cos(t.walk) * 5;
     rr(c, -13, -30, 26, 52, 8, '#ffd24a', '#c8901c', 2);
     c.strokeStyle = 'rgba(200,140,30,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-6, -24); c.lineTo(-6, -14); c.moveTo(6, -26); c.lineTo(6, -18); c.stroke();
-    rr(c, -16, 2, 32, 22, 6, '#5d6b33', '#33401a', 2);
-    for (const [x, y, r] of [[-9, 8, 4], [6, 6, 3.5], [-2, 17, 4], [10, 17, 3]]) ell(c, x, y, r, r * .7, '#3f4a22');
-    c.fillStyle = '#2b2b20'; c.fillRect(-16, 18, 32, 4); rr(c, -3, 17, 6, 6, 1, '#c9a23a');
-    circ(c, -8, 10, 1.6, '#c9a23a'); circ(c, 8, 10, 1.6, '#c9a23a');
-    c.strokeStyle = '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, 6); c.lineTo(-26, 15 + s); c.moveTo(15, 6); c.lineTo(26, 15 - s); c.stroke();
+    if (ag) {
+      rr(c, -16, 2, 32, 22, 6, '#1b1b1f', '#000', 2);
+      c.beginPath(); c.moveTo(-6, 2); c.lineTo(6, 2); c.lineTo(0, 13); c.closePath(); c.fillStyle = '#fff'; c.fill();
+      c.beginPath(); c.moveTo(-1.6, 3); c.lineTo(1.6, 3); c.lineTo(2.4, 11); c.lineTo(0, 14); c.lineTo(-2.4, 11); c.closePath(); c.fillStyle = '#0e0e10'; c.fill();
+      c.strokeStyle = '#3a3a42'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-6, 2); c.lineTo(-2, 20); c.moveTo(6, 2); c.lineTo(2, 20); c.stroke();
+      circ(c, 0, 17, 1.4, '#3a3a42'); circ(c, 0, 21, 1.4, '#3a3a42');
+    } else {
+      rr(c, -16, 2, 32, 22, 6, '#5d6b33', '#33401a', 2);
+      for (const [x, y, r] of [[-9, 8, 4], [6, 6, 3.5], [-2, 17, 4], [10, 17, 3]]) ell(c, x, y, r, r * .7, '#3f4a22');
+      c.fillStyle = '#2b2b20'; c.fillRect(-16, 18, 32, 4); rr(c, -3, 17, 6, 6, 1, '#c9a23a');
+      circ(c, -8, 10, 1.6, '#c9a23a'); circ(c, 8, 10, 1.6, '#c9a23a');
+    }
+    c.strokeStyle = ag ? '#1b1b1f' : '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, 6); c.lineTo(-26, 15 + s); c.moveTo(15, 6); c.lineTo(26, 15 - s); c.stroke();
     // Ketchup rechts (vom Betrachter links), Mayo links
     rr(c, -33, 4 + s, 12, 22, 4, '#d8261c', '#8a1410', 1.5); rr(c, -30, -2 + s, 6, 7, 2, '#fff'); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('K', -27, 19 + s);
     rr(c, 21, 4 - s, 12, 22, 4, '#fff6d8', '#b9a76a', 1.5); rr(c, 24, -2 - s, 6, 7, 2, '#3f6fb5'); c.fillStyle = '#b9a76a'; c.fillText('M', 27, 19 - s);
     circ(c, -26, 15 + s, 4.5, '#ffd24a', '#c8901c', 1.5); circ(c, 26, 15 - s, 4.5, '#ffd24a', '#c8901c', 1.5);
-    eyes(c, t, 6, -12, 4.2);
+    if (ag) { rr(c, -12, -16, 10, 7, 2.5, '#0e0e10'); rr(c, 2, -16, 10, 7, 2.5, '#0e0e10'); c.strokeStyle = '#0e0e10'; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, -13); c.lineTo(2, -13); c.moveTo(-12, -14); c.lineTo(-14, -15); c.moveTo(12, -14); c.lineTo(14, -15); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-10, -15, 3, 1.5); c.fillRect(4, -15, 3, 1.5); }
+    else eyes(c, t, 6, -12, 4.2);
     mouth(c, 0, -5, 3.5);
     c.beginPath(); c.moveTo(-15, -26); c.quadraticCurveTo(0, -44, 15, -26); c.closePath(); c.fillStyle = '#4b5a2a'; c.fill(); c.strokeStyle = '#2c3616'; c.lineWidth = 2; c.stroke();
     rr(c, -16, -28, 32, 6, 2, '#3f4a22'); ell(c, 8, -24, 14, 4, '#33401a', 0.12);
