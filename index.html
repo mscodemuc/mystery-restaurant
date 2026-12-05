@@ -78,14 +78,10 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .roadBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #24104f}
 .roadBtn .rt{font-size:22px}.roadBtn small{font-size:11px;opacity:.85;margin-top:2px}
 .roadBtn .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.roadBtn .dot.on{display:block}
-#road{flex-direction:column;gap:10px;background:linear-gradient(180deg,transparent 0 68%,#c8301e 68% 69.5%,#fff 69.5% 71%,#c8301e 71% 72.5%,transparent 72.5%),
-  repeating-conic-gradient(#2b2b2b 0 25%,#f3eee4 0 50%) 0 100%/60px 60px,
-  linear-gradient(#e9e1d2,#e9e1d2);
-  background-size:100% 100%,60px 60px,100% 100%}
-#road::before{content:"";position:absolute;inset:0 0 32% 0;background:
-  repeating-linear-gradient(0deg,rgba(150,130,110,.35) 0 2px,transparent 2px 34px),
-  repeating-linear-gradient(90deg,rgba(150,130,110,.35) 0 2px,transparent 2px 68px),#f6f1e7;pointer-events:none}
-#road>*{position:relative}
+#road{flex-direction:column;gap:10px;background:#f6f1e7}
+#roadCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#road>*:not(canvas){position:relative}
+.roadTrack{margin:0 max(64px,10vw)}
 #road h2{color:#c8301e!important;text-shadow:0 3px 0 #fff,0 5px 10px rgba(0,0,0,.25)}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
@@ -219,6 +215,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 </div>
 
 <div id="road" class="screen">
+  <canvas id="roadCv"></canvas>
   <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
   <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen. Hol dir die Belohnungen ab!</p>
   <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
@@ -1356,6 +1353,43 @@ function drawRankRoom(cvs, t) {
   const px = X(n), pr = Math.min(h * 0.075, 34);
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
+function drawRoadRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
+  // Kachelwand mit bunten Akzent-Kacheln
+  c.fillStyle = '#f6f1e7'; c.fillRect(0, 0, w, fy);
+  const tw = 46, th = 26, acc = ['#ffd36b', '#8fd3ff', '#ff9ec4', '#9be38a'];
+  for (let y = 0, r = 0; y < fy; y += th, r++) for (let x = (r % 2) * -tw / 2, k = 0; x < w; x += tw, k++) {
+    const a = (r * 7 + k * 13) % 11 === 0; c.fillStyle = a ? acc[(r + k) % 4] : '#fbf8f1'; c.fillRect(x + 1, y + 1, tw - 2, th - 2); }
+  c.fillStyle = '#c8301e'; c.fillRect(0, fy - 12, w, 6); c.fillStyle = '#fff'; c.fillRect(0, fy - 6, w, 3); c.fillStyle = '#c8301e'; c.fillRect(0, fy - 3, w, 3);
+  // Karoboden
+  const ts = 30; for (let y = fy, r = 0; y < h; y += ts, r++) for (let x = 0, k = 0; x < w; x += ts, k++) { c.fillStyle = (r + k) % 2 ? '#2b2b2b' : '#f3eee4'; c.fillRect(x, y, ts, ts); }
+  // bunte Wimpelkette oben
+  const gy = h * 0.2, cols = ['#ff4b3e', '#ffc83a', '#3fbf4f', '#3fa7ff', '#b06bff', '#ff8ac4'];
+  c.strokeStyle = '#7a4a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy - 14); c.quadraticCurveTo(w / 2, gy + 14, w, gy - 14); c.stroke();
+  for (let i = 0, n = Math.ceil(w / 34); i < n; i++) { const x = i * 34 + 17, k = x / w, y = (1 - k) * (1 - k) * (gy - 14) + 2 * (1 - k) * k * (gy + 14) + k * k * (gy - 14), sway = Math.sin(t * 2 + i) * 2;
+    c.beginPath(); c.moveTo(x - 11, y); c.lineTo(x + 11, y); c.lineTo(x + sway, y + 22); c.closePath(); c.fillStyle = cols[i % cols.length]; c.fill(); }
+  // linke Seite: Regal mit Gläsern, Kräutertopf
+  const lx = sw / 2;
+  for (const [sy, items] of [[h * 0.36, ['#ff4b3e', '#ffc83a', '#3fbf4f']], [h * 0.52, ['#3fa7ff', '#ff8ac4']]]) {
+    rr(c, 4, sy, sw - 8, 7, 3, '#8a5a2e', '#5a3a1e', 1.5);
+    items.forEach((col, i) => { const n = items.length, x = 8 + (sw - 16) * (i + 0.5) / n, jw = Math.min(16, (sw - 16) / n - 4); rr(c, x - jw / 2, sy - 24, jw, 24, 4, col, 'rgba(0,0,0,.3)', 1.5); rr(c, x - jw / 2 - 1, sy - 28, jw + 2, 6, 2, '#fff', '#999', 1); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x - jw / 2 + 3, sy - 20, 3, 14); });
+  }
+  { const px = lx, py = fy - 6; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.35 + Math.sin(t * 1.5 + i) * 0.05; c.strokeStyle = '#3f8a2f'; c.lineWidth = 3; c.beginPath(); c.moveTo(px, py - 18); c.lineTo(px + Math.cos(a) * 26, py - 18 + Math.sin(a) * 26); c.stroke(); ell(c, px + Math.cos(a) * 26, py - 18 + Math.sin(a) * 26, 6, 3.5, '#5cc24a', a); }
+    c.beginPath(); c.moveTo(px - 16, py - 20); c.lineTo(px + 16, py - 20); c.lineTo(px + 11, py); c.lineTo(px - 11, py); c.closePath(); c.fillStyle = '#d0703a'; c.fill(); c.strokeStyle = '#8a3f1a'; c.lineWidth = 2; c.stroke(); }
+  // rechte Seite: Pfannen an der Stange, Uhr, dampfender Topf
+  const rx = w - sw / 2;
+  c.strokeStyle = '#777'; c.lineWidth = 4; c.beginPath(); c.moveTo(w - sw + 4, h * 0.3); c.lineTo(w - 4, h * 0.3); c.stroke();
+  for (const [dx, r, col] of [[-sw * 0.22, 11, '#2b2b2b'], [sw * 0.2, 9, '#c8701e']]) { const x = rx + dx, sway = Math.sin(t * 1.3 + dx) * 0.08;
+    c.save(); c.translate(x, h * 0.3); c.rotate(sway); c.strokeStyle = '#555'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 16); c.stroke(); circ(c, 0, 16 + r, r, col, '#111', 2); c.restore(); }
+  { const cy = h * 0.47, cr = Math.min(18, sw * 0.26); circ(c, rx, cy, cr, '#fff', '#c8301e', 3); c.strokeStyle = '#2b2b2b'; c.lineWidth = 2; c.lineCap = 'round'; const a1 = t * 0.5, a2 = t * 6;
+    c.beginPath(); c.moveTo(rx, cy); c.lineTo(rx + Math.cos(a1) * cr * 0.5, cy + Math.sin(a1) * cr * 0.5); c.moveTo(rx, cy); c.lineTo(rx + Math.cos(a2) * cr * 0.8, cy + Math.sin(a2) * cr * 0.8); c.stroke(); }
+  { const py = fy - 4; rr(c, rx - 20, py - 26, 40, 26, 6, '#c8301e', '#7a120a', 2); rr(c, rx - 23, py - 30, 46, 6, 3, '#e04a3a', '#7a120a', 1.5); c.fillStyle = '#555'; c.fillRect(rx - 28, py - 22, 6, 4); c.fillRect(rx + 22, py - 22, 6, 4);
+    for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; c.globalAlpha = 0.6 * (1 - ph); circ(c, rx + Math.sin(ph * 6 + i) * 6 + (i - 1) * 8, py - 34 - ph * 40, 5 + ph * 7, '#fff'); } c.globalAlpha = 1; }
+  // Gäste laufen unten durch die Küche
+  const kinds = ['paolini', 'defti', 'rey', 'powi', 'terrine', 'mystery'].filter(id => CHAR[id]);
+  kinds.forEach((id, i) => { const sp = 40 + i * 9, dir = i % 2 ? -1 : 1, span = w + 120, x = ((t * sp + i * 260) % span) - 60, px = dir > 0 ? x : w - x;
+    Art.draw(c, id, px, h - 26 + Math.sin(t * 8 + i) * 1.2, 14, { walk: t * 8 + i, fx: dir * 0.8, fy: 0.2 }); });
+}
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
   $('roadTotal').textContent = n; $('coinVal4').textContent = D.coins; $('spiceVal4').textContent = D.spices;
@@ -1525,6 +1559,7 @@ function frame(now) {
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
+  if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
