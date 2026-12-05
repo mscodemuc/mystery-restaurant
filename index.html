@@ -55,6 +55,10 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .tabs{display:flex;background:rgba(0,0,0,.45);border-radius:14px;padding:4px;gap:4px}
 .tab{font:900 15px Nunito,sans-serif;border:0;border-radius:10px;padding:8px 14px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
 .tab.on{background:var(--gold);color:#3a1504}
+.topR{display:flex;gap:10px;align-items:center;pointer-events:auto}
+.musicBtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,200,58,.6);background:rgba(0,0,0,.45);color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer;position:relative}
+.musicBtn.off{color:rgba(255,255,255,.45)}.musicBtn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#ff4b3e;transform:rotate(-45deg);border-radius:2px}
+.musicBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .shopSide{position:absolute;right:max(18px,env(safe-area-inset-right));top:50%;transform:translateY(-62%);width:92px;height:104px;border:3px solid #7a1a12;border-radius:14px;cursor:pointer;padding:30px 0 0;background:repeating-linear-gradient(90deg,#d8352a 0 15px,#fff7ec 15px 30px) top/100% 30px no-repeat,#fff7ec;box-shadow:0 5px 0 #7a1a12,0 8px 16px rgba(0,0,0,.35);font:400 24px "Luckiest Guy",Nunito,sans-serif;color:#c92c22}
 .shopSide:active{transform:translateY(calc(-62% + 3px));box-shadow:0 2px 0 #7a1a12}
 .shopSide:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -102,7 +106,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
   <canvas id="lobbyCv"></canvas>
   <div class="lobTop">
     <h1 class="logo">Mystery<br>Restaurant</h1>
-    <div class="coins"><i class="coin"></i><b id="coinVal">0</b></div>
+    <div class="topR"><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
   <div class="lobBL"><button class="btn sec" id="shopBtn">Charaktere</button><p class="stats" id="stats"></p></div>
@@ -205,7 +209,7 @@ const ZONE = { start: 20, end: 110, minR: 260, dps: 300 };
    ===================================================================== */
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {} },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -213,7 +217,7 @@ const Save = {
         if (Number.isFinite(d.coins)) this.data.coins = Math.max(0, Math.floor(d.coins));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
-        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0;
+        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
       }
@@ -611,6 +615,7 @@ const UI = {
   get shoot() { return { x: W - 100, y: H - 95, r: Math.min(60, H * 0.13) }; },
   get sup() { const s = this.shoot; return { x: s.x - s.r - 70, y: H - 60, r: Math.min(42, H * 0.095) }; },
   get pause() { return { x: 34, y: 34, r: 22 }; },
+  get mute() { return { x: 86, y: 34, r: 22 }; },
   joyHome() { return { x: 120, y: H - 115 }; }
 };
 const Input = {
@@ -635,7 +640,8 @@ cv.addEventListener('pointerdown', e => {
   if (!G || G.paused || !G.player.alive) return;
   const x = e.clientX, y = e.clientY;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  if (near(x, y, UI.pause, 1.4)) { pauseGame(true); return; }
+  if (near(x, y, UI.pause, 1.2)) { pauseGame(true); return; }
+  if (near(x, y, UI.mute, 1.2)) { Music.toggle(); return; }
   if (e.pointerType === 'mouse') {
     Input.mouse.x = x; Input.mouse.y = y;
     if (near(x, y, UI.sup, 1.1)) Input.autoSuper();
@@ -674,6 +680,7 @@ cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', e
 addEventListener('keydown', e => {
   if (!G) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { pauseGame(!G.paused); return; }
+  if (e.code === 'KeyM') { Music.toggle(); return; }
   if (G.paused || !G.player.alive) return;
   if (Input.KEYS[e.code]) { e.preventDefault(); if (!Input.keys.includes(e.code)) Input.keys.push(e.code); }
   else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) Input.autoShoot(); }
@@ -773,7 +780,9 @@ function drawHUD() {
   const p = G.player, pb = UI.pause;
   circ(ctx, pb.x, pb.y, pb.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = '#fff'; ctx.fillRect(pb.x - 7, pb.y - 8, 5, 16); ctx.fillRect(pb.x + 2, pb.y - 8, 5, 16);
   ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  const txt = `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 66, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 66, 40);
+  const txt = `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
+  { const m = UI.mute, on = Save.data.music; circ(ctx, m.x, m.y, m.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.45)'; ctx.font = '900 20px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', m.x, m.y + 7);
+    if (!on) { ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m.x - 12, m.y + 12); ctx.lineTo(m.x + 12, m.y - 12); ctx.stroke(); } ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4; }
   // Minikarte
   const ms = Math.min(120, H * 0.26), mx = W - ms - 14, my = 14, k = ms / MAP_SIZE;
   rr(ctx, mx - 3, my - 3, ms + 6, ms + 6, 8, 'rgba(0,0,0,.55)'); ctx.fillStyle = 'rgba(214,60,20,.45)'; ctx.fillRect(mx, my, ms, ms);
@@ -808,7 +817,7 @@ function drawHUD() {
     const z = zoom(), sx = W / 2 + (p.x - G.cam.x) * z, sy = H / 2 + (p.y - G.cam.y) * z, a = Math.atan2(dy, dx), L = (pt.role === 'super' ? superRange(p) : p.ch.attack.range) * z;
     ctx.strokeStyle = pt.role === 'super' ? 'rgba(255,200,58,.8)' : 'rgba(255,255,255,.7)'; ctx.lineWidth = 6; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); ctx.stroke(); ctx.setLineDash([]);
   }
-  if (!Input.touch && G.time < 8) { ctx.globalAlpha = Math.min(1, 8 - G.time); ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.textAlign = 'center'; const h = 'WASD/Pfeile: laufen · Klick/Leertaste: angreifen · Rechtsklick/E: Superkraft · P: Pause'; ctx.strokeText(h, W / 2, H - 20); ctx.fillStyle = '#fff'; ctx.fillText(h, W / 2, H - 20); ctx.globalAlpha = 1; }
+  if (!Input.touch && G.time < 8) { ctx.globalAlpha = Math.min(1, 8 - G.time); ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.textAlign = 'center'; const h = 'WASD/Pfeile: laufen · Klick/Leertaste: angreifen · Rechtsklick/E: Superkraft · P: Pause · M: Musik'; ctx.strokeText(h, W / 2, H - 20); ctx.fillStyle = '#fff'; ctx.fillText(h, W / 2, H - 20); ctx.globalAlpha = 1; }
 }
 
 /* =====================================================================
@@ -958,7 +967,58 @@ function frame(now) {
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
-Save.load(); show('menu');
+/* =====================================================================
+   9) MUSIK – chillige Lo-Fi-Musik, live mit Web Audio erzeugt (keine Dateien)
+   ===================================================================== */
+const Music = {
+  ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
+  BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
+  hz: m => 440 * 2 ** ((m - 69) / 12),
+  init() {
+    if (this.ac) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { this.ac = new AC(); } catch (e) { return false; }
+    const a = this.ac, lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    this.out = a.createGain(); this.out.gain.value = 0; this.out.connect(lp); lp.connect(a.destination);
+    this.echo = a.createDelay(1); this.echo.delayTime.value = 60 / this.BPM * 0.75; const fb = a.createGain(); fb.gain.value = 0.32; this.echo.connect(fb); fb.connect(this.echo); this.echo.connect(this.out);
+    const buf = a.createBuffer(1, a.sampleRate, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = buf;
+    return true;
+  },
+  env(g, t, peak, att, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec); },
+  tone(type, f, t, peak, att, dec, toEcho) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; this.env(g, t, peak, att, dec); o.connect(g); g.connect(this.out); if (toEcho) g.connect(this.echo); o.start(t); o.stop(t + att + dec + 0.05); },
+  hit(t, freq, type, peak, dec) { const a = this.ac, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.noise; f.type = type; f.frequency.value = freq; this.env(g, t, peak, 0.003, dec); s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.05); },
+  kick(t) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); this.env(g, t, 0.45, 0.004, 0.28); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.35); },
+  play(s, t) {
+    const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
+    if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
+    if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
+    if (b === 0) this.tone('sine', this.hz(this.BASS[bar]), t, 0.2, 0.02, e8 * 3.5);
+    if (b === 5) this.tone('sine', this.hz(this.BASS[bar] + 7), t, 0.14, 0.02, e8 * 1.8);
+    if (b === 0 || b === 5) this.kick(t);
+    if (b === 2 || b === 6) this.hit(t, 1700, 'bandpass', 0.09, 0.16);
+    this.hit(t, 7000, 'highpass', b % 2 ? 0.018 : 0.03, 0.05);
+    if (b % 2 === 1 && Math.random() < 0.35) this.tone('sine', this.hz(this.MELODY[Math.floor(Math.random() * this.MELODY.length)]), t, 0.045, 0.01, e8 * 2.5, true);
+  },
+  tick() { if (!this.playing) return; const e8 = 30 / this.BPM; while (this.nextT < this.ac.currentTime + 0.25) { this.play(this.step, this.nextT + (this.step % 2 ? e8 * 0.16 : 0)); this.nextT += e8; this.step++; } },
+  start() {
+    if (!Save.data.music || !this.init()) return;
+    const a = this.ac; if (a.state === 'suspended') a.resume().catch(() => {});
+    if (this.playing) return;
+    this.playing = true; this.step = 0; this.nextT = a.currentTime + 0.15;
+    this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime, 0.6);
+    this.timer = setInterval(() => this.tick(), 60);
+  },
+  stop() { if (!this.playing) return; this.playing = false; clearInterval(this.timer); const a = this.ac; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setTargetAtTime(0, a.currentTime, 0.15); },
+  toggle() { if (Save.data.music && !this.playing) { this.start(); return; } Save.data.music = !Save.data.music; Save.save(); if (Save.data.music) this.start(); else this.stop(); syncMusicBtn(); }
+};
+function syncMusicBtn() { const b = $('musicBtn'); b.classList.toggle('off', !Save.data.music); b.title = Save.data.music ? 'Musik aus' : 'Musik an'; }
+$('musicBtn').onclick = e => { e.stopPropagation(); Music.toggle(); };
+// Browser erlauben Ton erst nach der ersten Berührung oder Taste
+addEventListener('pointerdown', e => { if (e.target.id === 'musicBtn' || (G && near(e.clientX, e.clientY, UI.mute, 1.2))) return; Music.start(); }, { capture: true });
+addEventListener('keydown', e => { if (e.code !== 'KeyM') Music.start(); }, { capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Music.stop(); });
+
+Save.load(); syncMusicBtn(); show('menu');
 if (document.fonts) document.fonts.ready.then(() => { if (screenOn === 'menu') renderMenu(); });
 requestAnimationFrame(frame);
 }
