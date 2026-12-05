@@ -88,6 +88,9 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .dealName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#5a2aa8}.dealRar{font-weight:800;font-size:13px;color:#8a6acc}
 .dealPrice{font:900 28px Nunito,sans-serif;color:#e0251a}
 .limitedNote{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 54px);right:max(18px,env(safe-area-inset-right));margin:0;background:#fff;color:#e0251a;font-weight:900;border:3px solid #e0251a;border-radius:12px;padding:6px 12px;z-index:2;max-width:300px}
+#limited{padding:0}#limited.on{display:block}
+#limitedCv{position:absolute;inset:0;width:100%;height:100%}
+.limCard{position:absolute;left:58%;top:57%;transform:translate(-50%,-50%);width:min(36vw,260px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
 .dealCard .btn{min-height:40px;padding:6px 18px}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
@@ -269,8 +272,21 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 <div id="deals" class="screen">
   <canvas id="dealsCv"></canvas>
   <div class="misTop"><button class="btn sec" id="dealsBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #a8180c,0 6px 12px rgba(0,0,0,.4)">Günstige Angebote</h2><button class="dealBtn" id="limitedBtn" style="margin-left:auto">⏰ Nur für kurze Zeit!</button></div>
-  <p id="limitedNote" class="limitedNote" style="display:none">Diese Angebote gibt es nur für kurze Zeit. Schnell sein lohnt sich!</p>
   <div class="dealRow" id="dealRow"></div>
+</div>
+
+<div id="limited" class="screen">
+  <canvas id="limitedCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="limitedBack">‹ Zurück</button><h2 style="color:#ffd75a;text-shadow:0 3px 0 #6a0a0a,0 0 14px rgba(255,80,60,.6)">⏰ Nur für kurze Zeit</h2></div>
+  <div class="dealCard limCard">
+    <span class="dealTag">NUR KURZ!</span>
+    <canvas id="limCv"></canvas>
+    <b class="dealName" style="color:#1a2350">Oni Sushi</b>
+    <span class="dealRar" style="background:#3a4aa8;color:#fff;border-radius:8px;padding:1px 8px">Skin für Master Rey</span>
+    <span><s style="color:#888;font-weight:800">9,99 €</s> <span class="dealPrice">5,99 €</span></span>
+    <button class="btn" id="limBuy">Kaufen</button>
+    <p id="limNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+  </div>
 </div>
 
 <div id="pass" class="screen">
@@ -1346,7 +1362,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1505,6 +1521,27 @@ function renderDeals() {
   $('dealRow').innerHTML = DEALS.map((d, i) => { const ch = CHAR[d.char], r = RARITIES[ch.rarity];
     return `<div class="dealCard"><span class="dealTag">ANGEBOT</span><canvas data-c="${d.char}"></canvas><b class="dealName">${ch.name}</b><span class="dealRar" style="background:${r.color};color:#fff;border-radius:8px;padding:1px 8px;text-shadow:0 1px 2px rgba(0,0,0,.5)">${r.name}</span><span class="dealPrice">${d.price} €</span><button class="btn" data-i="${i}">Kaufen</button><p class="dealNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p></div>`; }).join('');
   $('dealRow').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const n = b.nextElementSibling; n.style.display = n.style.display === 'none' ? '' : 'none'; });
+}
+function drawLimitedRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.74;
+  const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#120a2a'); g.addColorStop(1, '#3a0f2a'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
+  // Mond und Sterne
+  circ(c, w * 0.86, h * 0.26, Math.min(h * 0.09, 40), '#fff3c0'); circ(c, w * 0.86 + 12, h * 0.26 - 6, Math.min(h * 0.08, 36), '#1a0d2e');
+  for (let i = 0; i < 30; i++) { c.globalAlpha = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + i)); circ(c, (i * 97.1) % w, (i * 37.3) % (fy * 0.6), 1.3, '#fff'); } c.globalAlpha = 1;
+  // Holztheke
+  c.fillStyle = '#5a2a14'; c.fillRect(0, fy, w, h - fy); c.fillStyle = '#8a4a24'; c.fillRect(0, fy, w, 9);
+  // schaukelnde rote Laternen an einer Schnur
+  c.strokeStyle = '#2a1408'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, h * 0.16); c.quadraticCurveTo(w / 2, h * 0.26, w, h * 0.16); c.stroke();
+  for (let i = 0; i < 7; i++) { const k = (i + 0.5) / 7, x = k * w, y = (1 - k) * (1 - k) * h * 0.16 + 2 * (1 - k) * k * h * 0.26 + k * k * h * 0.16, sw = Math.sin(t * 1.5 + i) * 0.12, lr = Math.min(h * 0.045, 18);
+    c.save(); c.translate(x, y); c.rotate(sw); c.globalAlpha = 0.3; circ(c, 0, lr * 1.6, lr * 2.2, '#ff6a3a'); c.globalAlpha = 1;
+    c.fillStyle = '#2a1408'; c.fillRect(-lr * 0.5, lr * 0.2, lr, lr * 0.3); ell(c, 0, lr * 1.6, lr, lr * 1.25, '#e0251a'); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1.5; for (const dx of [-0.5, 0, 0.5]) { c.beginPath(); c.ellipse(0, lr * 1.6, lr * Math.abs(dx) + 0.1, lr * 1.25, 0, 0, TAU); c.stroke(); }
+    c.fillStyle = '#2a1408'; c.fillRect(-lr * 0.5, lr * 2.75, lr, lr * 0.3); c.restore(); }
+  // Sanduhr, die rieselt
+  { const x = w * 0.14, y = fy - 40, s = Math.min(h * 0.1, 40), k = (t * 0.15) % 1;
+    c.fillStyle = '#8a4a24'; c.fillRect(x - s * 0.6, y - s * 1.1, s * 1.2, 6); c.fillRect(x - s * 0.6, y + s * 1.1 - 6, s * 1.2, 6);
+    c.beginPath(); c.moveTo(x - s * 0.5, y - s * 1.04); c.lineTo(x + s * 0.5, y - s * 1.04); c.lineTo(x + 3, y); c.lineTo(x + s * 0.5, y + s * 1.04); c.lineTo(x - s * 0.5, y + s * 1.04); c.lineTo(x - 3, y); c.closePath(); c.fillStyle = 'rgba(200,230,255,.25)'; c.fill(); c.strokeStyle = '#cfe8ff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#ffd75a'; const top = (1 - k) * s * 0.9; c.beginPath(); c.moveTo(x - top * 0.5, y - top); c.lineTo(x + top * 0.5, y - top); c.lineTo(x, y); c.closePath(); c.fill();
+    const bot = k * s * 0.9; c.beginPath(); c.moveTo(x - bot * 0.55, y + s * 1.0); c.lineTo(x + bot * 0.55, y + s * 1.0); c.lineTo(x, y + s * 1.0 - bot * 0.8); c.closePath(); c.fill(); c.fillRect(x - 1, y, 2, s); }
 }
 function drawDealsRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
@@ -1685,7 +1722,9 @@ $('roadBack').onclick = () => show('menu');
 $('passBtn').onclick = () => show('pass');
 $('dealBtn').onclick = () => { renderDeals(); show('deals'); };
 $('dealsBack').onclick = () => show('shop');
-$('limitedBtn').onclick = () => { const n = $('limitedNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
+$('limitedBtn').onclick = () => show('limited');
+$('limitedBack').onclick = () => show('deals');
+$('limBuy').onclick = () => { const n = $('limNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 
 $('passBack').onclick = () => show('menu');
 { let shown = '';
@@ -1712,6 +1751,7 @@ function frame(now) {
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
+  if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); preview($('limCv'), 'rey', t, 'oni'); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
