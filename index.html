@@ -61,9 +61,17 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .shopSide span{display:block;text-shadow:0 2px 0 #ffc83a}
 .shopBody{display:flex;gap:14px;flex:1;min-height:0}
 #detail{width:min(40%,380px);flex:none;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#detail canvas{width:100%;height:150px;flex:none}
+#detCv{width:100%;height:150px;flex:none}
 #detail h3{margin:0;font:400 28px "Luckiest Guy",Nunito,sans-serif}
 #detail p{margin:0;font-size:14px}
+.skinBtn{align-self:flex-start;min-height:44px;padding:8px 18px;font-size:16px}
+.skinList{display:flex;flex-direction:column;gap:6px}
+.skinOpt{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;background:rgba(255,255,255,.07);color:var(--ink);font:800 14px Nunito,sans-serif;padding:4px 10px 4px 4px;cursor:pointer;text-align:left;min-height:48px}
+.skinOpt.on{border-color:var(--gold);background:rgba(255,200,58,.15)}
+.skinOpt.locked canvas{filter:brightness(.55) saturate(.6)}
+.skinOpt canvas{width:52px;height:52px;flex:none}
+.skinOpt span{display:flex;flex-direction:column}.skinOpt small{display:flex;align-items:center;gap:4px;font-size:12px;opacity:.85}.skinOpt .coin{width:14px;height:14px}
+.skinNote{opacity:.75}
 #detail .atk{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;font-size:14px}
 #detail .atk b{color:var(--gold)}
 .grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;overflow-y:auto;align-content:start;padding:4px 4px 12px;touch-action:pan-y}
@@ -82,7 +90,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .big-coins{font-size:26px}
 #rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:var(--bg);font-weight:900;font-size:22px;z-index:9}
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:flex}}
-@media (max-height:430px){.logo{font-size:34px}.stats{display:none}#detail canvas{height:110px}.card canvas{height:80px}}
+@media (max-height:430px){.logo{font-size:34px}.stats{display:none}#detCv{height:110px}.card canvas{height:80px}}
 @media (max-width:600px) and (orientation:portrait){.board{width:auto;right:18px;top:120px;max-height:30vh}.shopBody{flex-direction:column}#detail{width:100%;max-height:45%}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
@@ -807,7 +815,7 @@ function drawHUD() {
    7) MENÜ UND SHOP
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
-let screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
+let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
 function show(id) { for (const s of ['menu', 'shop', 'result', 'pause']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -902,14 +910,32 @@ function renderShop() {
   else if (D.coins < c.price) btn = `<button class="btn" disabled>Dir fehlen ${c.price - D.coins} Münzen</button>`;
   else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + c.price + ' Münzen'}</button>`;
   $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span><h3>${c.name}</h3><p>${c.desc}</p>
+    <button class="btn sec skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button>${skinPick ? skinPicker(c) : ''}
     <div class="atk"><b>Hauptattacke: ${a.name}</b><br>${a.text}<br>Schaden: ${a.dmg}${a.count > 1 ? ' × ' + a.count : ''} · Munition: ${a.ammo}</div>
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div><p style="opacity:.7">Leben: ${MAX_HP}</p>${btn}`;
+  $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
+    const sid = b.dataset.skin;
+    if (sid && !D.ownedSkins.includes(sid)) { skinSel = sid; shopTab = 'skins'; skinPick = false; buyConfirm = false; renderShop(); return; }
+    if (!own) return;
+    if (sid) D.skins[c.id] = sid; else delete D.skins[c.id];
+    Save.save(); renderShop();
+  });
   const act = $('actBtn');
   if (act) act.onclick = own ? () => { D.selected = c.id; Save.save(); renderShop(); } : confirmBuy(c.price, () => { D.owned.push(c.id); D.selected = c.id; });
 }
-function openShop(tab, title) { shopTab = tab; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected) || SKINS[0]).id; buyConfirm = false; $('shopTitle').textContent = title; show('shop'); }
-$('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; renderShop(); });
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; renderShop(); });
+function skinPicker(c) {
+  const D = Save.data, own = D.owned.includes(c.id), list = [{ id: '', name: 'Standard' }].concat(SKINS.filter(k => k.char === c.id)), cur = D.skins[c.id] || '';
+  if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
+  return `<div class="skinList">${list.map(k => {
+    const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
+    const st = !has ? `<i class="coin"></i>${k.price} · im Shop` : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
+  }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
+}
+function openShop(tab, title) { shopTab = tab; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected) || SKINS[0]).id; buyConfirm = false; $('shopTitle').textContent = title; show('shop'); }
+$('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
 $('playBtn').onclick = startMatch;
 $('shopBtn').onclick = () => openShop('chars', 'Charaktere');
@@ -929,7 +955,7 @@ function frame(now) {
   if (G) { if (!G.paused) update(dt); if (G) render(); }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
-  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
+  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
 Save.load(); show('menu');
