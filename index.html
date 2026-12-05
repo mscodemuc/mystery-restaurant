@@ -90,7 +90,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .limitedNote{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 54px);right:max(18px,env(safe-area-inset-right));margin:0;background:#fff;color:#e0251a;font-weight:900;border:3px solid #e0251a;border-radius:12px;padding:6px 12px;z-index:2;max-width:300px}
 #limited{padding:0}#limited.on{display:block}
 #limitedCv{position:absolute;inset:0;width:100%;height:100%}
-.limCard{position:absolute;left:58%;top:57%;transform:translate(-50%,-50%);width:min(36vw,260px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
+.limRow{left:58%}
+.limCard{width:min(30vw,240px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
 .dealCard .btn{min-height:40px;padding:6px 18px}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
@@ -278,14 +279,25 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 <div id="limited" class="screen">
   <canvas id="limitedCv"></canvas>
   <div class="misTop"><button class="btn sec" id="limitedBack">‹ Zurück</button><h2 style="color:#ffd75a;text-shadow:0 3px 0 #6a0a0a,0 0 14px rgba(255,80,60,.6)">⏰ Nur für kurze Zeit</h2></div>
-  <div class="dealCard limCard">
-    <span class="dealTag">NUR KURZ!</span>
-    <canvas id="limCv"></canvas>
-    <b class="dealName" style="color:#1a2350">Oni Sushi</b>
-    <span class="dealRar" style="background:#3a4aa8;color:#fff;border-radius:8px;padding:1px 8px">Skin für Master Rey</span>
-    <span><s style="color:#888;font-weight:800">9,99 €</s> <span class="dealPrice">5,99 €</span></span>
-    <button class="btn" id="limBuy">Kaufen</button>
-    <p id="limNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+  <div class="dealRow limRow">
+    <div class="dealCard limCard">
+      <span class="dealTag">NUR KURZ!</span>
+      <canvas data-c="rey" data-s="oni"></canvas>
+      <b class="dealName" style="color:#1a2350">Oni Sushi</b>
+      <span class="dealRar" style="background:#3a4aa8;color:#fff;border-radius:8px;padding:1px 8px">Skin für Master Rey</span>
+      <span><s style="color:#888;font-weight:800">9,99 €</s> <span class="dealPrice">5,99 €</span></span>
+      <button class="btn limBuy">Kaufen</button>
+      <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+    </div>
+    <div class="dealCard limCard">
+      <span class="dealTag">NEU!</span>
+      <canvas data-c="paolini" data-s="onipaolini"></canvas>
+      <b class="dealName" style="color:#1a2350">Oni Paolini</b>
+      <span class="dealRar" style="background:#3a4aa8;color:#fff;border-radius:8px;padding:1px 8px">Skin für Paolini</span>
+      <span class="dealPrice">4,99 €</span>
+      <button class="btn limBuy">Kaufen</button>
+      <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+    </div>
   </div>
 </div>
 
@@ -399,6 +411,7 @@ const SKINS = [
   { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 10, currency: 'spice', pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen und Dampf unter dem Hut. Nur in der Speisekammer.' },
   { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
+  { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
   { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
@@ -530,10 +543,10 @@ const Art = {
     c.restore();
   },
   paolini(c, t) {
-    const angry = t.skin === 'angry' || t.skin === 'wuetend';
-    legs(c, t, angry ? '#5a1008' : '#7a3b16', '#3a1d0c'); arms(c, t, angry ? '#c8301e' : '#e0a63a', 18, -4);
+    const angry = t.skin === 'angry' || t.skin === 'wuetend', oni = t.skin === 'onipaolini';
+    legs(c, t, oni ? '#1a2350' : angry ? '#5a1008' : '#7a3b16', '#3a1d0c'); arms(c, t, oni ? '#24306e' : angry ? '#c8301e' : '#e0a63a', 18, -4);
     c.beginPath(); c.moveTo(-27, -14); c.lineTo(27, -14); c.lineTo(0, 30); c.closePath();
-    c.fillStyle = angry ? '#ff4a32' : '#ffcf4a'; c.fill(); c.lineJoin = 'round'; c.lineWidth = 2.5; c.strokeStyle = angry ? '#7a120a' : '#b8741f'; c.stroke();
+    c.fillStyle = oni ? '#2a3680' : angry ? '#ff4a32' : '#ffcf4a'; c.fill(); c.lineJoin = 'round'; c.lineWidth = 2.5; c.strokeStyle = oni ? '#0c1230' : angry ? '#7a120a' : '#b8741f'; c.stroke();
     if (t.skin === 'pizzabrot') {
       rr(c, -29, -24, 58, 54, 15, '#e0a24e', '#9a5a1e', 2.5);
       rr(c, -23, -18, 46, 42, 11, '#f0c77a');
@@ -548,12 +561,12 @@ const Art = {
       rr(c, -30, -22, 60, 11, 6, '#d98a35', '#9c5a1c', 2);
       c.fillStyle = '#ffd84f'; c.beginPath(); c.moveTo(-28, -13); for (let x = -28; x <= 28; x += 7) c.quadraticCurveTo(x + 3.5, -8 + (x % 2 ? 4 : 2), x + 7, -13); c.lineTo(28, -15); c.lineTo(-28, -15); c.closePath(); c.fill();
     } else {
-      const pep = angry ? '#7a0c06' : '#c8322a'; circ(c, -16, -8, 4.5, pep); circ(c, 16, -8, 4.5, pep); circ(c, 0, 18, 4, pep);
-      rr(c, -30, -22, 60, 11, 6, angry ? '#a8281a' : '#d98a35', angry ? '#5a1008' : '#9c5a1c', 2);
+      const pep = oni ? '#0c1230' : angry ? '#7a0c06' : '#c8322a'; circ(c, -16, -8, 4.5, pep); circ(c, 16, -8, 4.5, pep); circ(c, 0, 18, 4, pep);
+      if (oni) for (const [x, y] of [[-16, -8], [16, -8], [0, 18]]) circ(c, x, y, 1.6, '#ff2a2a');
+      rr(c, -30, -22, 60, 11, 6, oni ? '#1a2350' : angry ? '#a8281a' : '#d98a35', oni ? '#0c1230' : angry ? '#5a1008' : '#9c5a1c', 2);
     }
-    circ(c, -9, -37, 8, '#fff', '#c9ced6', 1.5); circ(c, 9, -37, 8, '#fff', '#c9ced6', 1.5); circ(c, 0, -41, 9.5, '#fff', '#c9ced6', 1.5);
-    rr(c, -13, -34, 26, 12, 2, '#fff', '#c9ced6', 1.5);
-    eyes(c, t, 7, -6, 5);
+    { const hf = oni ? '#1b1b20' : '#fff', hs = oni ? '#000' : '#c9ced6'; circ(c, -9, -37, 8, hf, hs, 1.5); circ(c, 9, -37, 8, hf, hs, 1.5); circ(c, 0, -41, 9.5, hf, hs, 1.5); rr(c, -13, -34, 26, 12, 2, hf, hs, 1.5); }
+    if (oni) { c.globalAlpha = 0.35; circ(c, -7, -6, 8, '#ff2020'); circ(c, 7, -6, 8, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 7, -6, 5, '#ff2a2a'); } else eyes(c, t, 7, -6, 5);
     if (angry) { c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -14); c.lineTo(-3, -10); c.moveTo(13, -14); c.lineTo(3, -10); c.stroke(); }
     ell(c, -5.5, 1.5, 6, 2.6, '#4a2511', 0.25); ell(c, 5.5, 1.5, 6, 2.6, '#4a2511', -0.25);
     circ(c, -11, -0.5, 2, '#4a2511'); circ(c, 11, -0.5, 2, '#4a2511');
@@ -741,7 +754,7 @@ function startMatch(opts) {
     obs = makeObstacles(); const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
     fighters = [makeFighter(Save.data.selected, 'Du', true, pts[0], Save.skinOf(Save.data.selected))];
-    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
+    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
   }
   G = { mode: opts.mode, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null };
@@ -1643,7 +1656,7 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !!k.pantry === (shopTab === 'pantry'));
+    const list = SKINS.filter(k => !k.pass && !k.limited && !!k.pantry === (shopTab === 'pantry'));
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
@@ -1684,6 +1697,7 @@ function renderShop() {
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].pass) { show('pass'); return; }
+    if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].limited) { show('limited'); return; }
     if (sid && !D.ownedSkins.includes(sid)) { skinSel = sid; shopTab = SKIN[sid].pantry ? 'pantry' : 'skins'; skinPick = false; buyConfirm = false; renderShop(); return; }
     if (!own) return;
     if (sid) D.skins[c.id] = sid; else delete D.skins[c.id];
@@ -1698,12 +1712,12 @@ function skinPicker(c) {
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
-    const st = !has ? (k.pass ? 'Mystery Pass Stufe 60' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    const st = !has ? (k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
     return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
   }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
 }
 let shopTitle = 'Shop';
-function openShop(tab, title) { shopTab = tab; shopTitle = title; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass) || SKINS.find(k => !k.pantry && !k.pass)).id; buyConfirm = false; show('shop'); }
+function openShop(tab, title) { shopTab = tab; shopTitle = title; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass && !k.limited) || SKINS.find(k => !k.pantry && !k.pass && !k.limited)).id; buyConfirm = false; show('shop'); }
 $('grid').addEventListener('click', e => { if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
@@ -1724,7 +1738,7 @@ $('dealBtn').onclick = () => { renderDeals(); show('deals'); };
 $('dealsBack').onclick = () => show('shop');
 $('limitedBtn').onclick = () => show('limited');
 $('limitedBack').onclick = () => show('deals');
-$('limBuy').onclick = () => { const n = $('limNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
+document.querySelectorAll('.limBuy').forEach(b => b.onclick = () => { const n = b.nextElementSibling; n.style.display = n.style.display === 'none' ? '' : 'none'; });
 
 $('passBack').onclick = () => show('menu');
 { let shown = '';
@@ -1751,7 +1765,7 @@ function frame(now) {
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
-  if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); preview($('limCv'), 'rey', t, 'oni'); }
+  if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
