@@ -73,6 +73,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .seasonTag{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.04em;color:#2a1060;background:linear-gradient(#fff3b0,#ffc83a);border:3px solid #fff;border-radius:12px;padding:4px 12px 1px;box-shadow:0 4px 0 #a86f00,0 0 14px rgba(255,215,90,.6);transform:rotate(-3deg);white-space:nowrap}
 .passBuy{min-height:38px;padding:5px 10px;font-size:14px;background:linear-gradient(#ff7ad9,#b06bff);color:#fff;box-shadow:0 5px 0 #5a2aa8,0 0 14px rgba(255,122,217,.6)}
 .passBuy.plus{background:linear-gradient(#5ad7ff,#3a5aff);box-shadow:0 5px 0 #1a2a8a,0 0 14px rgba(90,215,255,.6)}
+.euroBtn{background:linear-gradient(#7ee08a,#2e9a48);color:#fff;box-shadow:0 5px 0 #1a5a2a,0 8px 16px rgba(0,0,0,.35)}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
 .passSide .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.passSide .dot.on{display:block}
 #pass{flex-direction:column;gap:8px;background:#120a26}
@@ -359,8 +360,8 @@ const SKINS = [
   { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
-  { id: 'pizzabrot', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
-  { id: 'kaesepizza', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
+  { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
+  { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'oni', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
@@ -1572,6 +1573,7 @@ function renderShop() {
     else if (D[curOf(k).key] < k.price) btn = `<button class="btn" disabled>Dir fehlen ${k.price - D[curOf(k).key]} ${curOf(k).name}</button>`;
     else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + k.price + ' ' + curOf(k).name}</button>`;
     $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[ch.rarity].color}">Skin für ${ch.name}</span><h3>${k.name.includes(ch.name) ? k.name : ch.name + ' ' + k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
+    if (!own && k.euro) { $('detail').insertAdjacentHTML('beforeend', `<button class="btn euroBtn" id="euroBtn">💶 Oder für ${k.euro} €</button><p id="euroNote" style="display:none;margin:0;color:#ffd75a;font-weight:800">Kaufen mit Euro kommt bald!</p>`); $('euroBtn').onclick = () => { const n = $('euroNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; }; }
     const act = $('actBtn');
     if (act) act.onclick = own ? () => { if (on) delete D.skins[k.char]; else { D.skins[k.char] = k.id; D.selected = k.char; } Save.save(); renderShop(); }
       : confirmBuy(k.price, () => { D.ownedSkins.push(k.id); D.skins[k.char] = k.id; D.selected = k.char; }, curOf(k).key);
