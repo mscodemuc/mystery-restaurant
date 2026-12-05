@@ -79,6 +79,11 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .missionBtn .dot.on{display:block}
 #mission{padding:0}#mission.on{display:block}
 #missionCv{position:absolute;inset:0;width:100%;height:100%}
+#rankCv{position:absolute;inset:0;width:100%;height:100%}
+.rankBox{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,12,40,.82);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:8px 18px;text-align:center;font-weight:800;max-width:min(92vw,560px)}
+.rankBox p{margin:2px 0}
+.rankBtn{min-height:44px;padding:8px 16px;font-size:16px;background:#ffc83a;box-shadow:0 5px 0 #b8861a,0 8px 16px rgba(0,0,0,.35);color:#3a2504}
+.rankBtn:active{box-shadow:0 2px 0 #b8861a}
 .misTop{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;align-items:center;gap:14px}
 .misTop h2{flex:1;font-size:30px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
 .misBox{position:absolute;right:max(18px,env(safe-area-inset-right));top:52%;transform:translateY(-50%);width:min(44vw,380px);background:#fff7ec;color:#2a1a12;border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
@@ -172,6 +177,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <h2 id="resTitle">Platz 1</h2>
     <p id="resText" style="margin:0"></p>
     <p id="resMission" style="margin:0;color:#7dff8a;font-weight:900"></p>
+    <p id="resTrophy" style="margin:0;color:#ffd75a;font-weight:900"></p>
     <div class="row"><div class="coins big-coins"><i class="coin"></i><b id="resCoins">+0</b></div><div class="coins big-coins" id="resSpiceBox"><i class="spice"></i><b id="resSpices">+0</b></div></div>
     <div class="row"><button class="btn" id="againBtn">Nochmal</button><button class="btn sec" id="menuBtn">Menü</button></div>
   </div>
@@ -188,6 +194,12 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <button class="btn" id="misClaim">Belohnung abholen</button>
     <p class="misNote" id="misNote"></p>
   </div>
+</div>
+
+<div id="rank" class="screen">
+  <canvas id="rankCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="rankBack">‹ Zurück</button><h2 id="rankTitle">Rang</h2><div class="coins" title="Trophäen">🏆 <b id="rankVal">0</b></div></div>
+  <div class="rankBox"><p id="rankText"></p><p id="rankNote" style="font-weight:700;opacity:.8;font-size:14px"></p></div>
 </div>
 
 <div id="modes" class="screen overlay">
@@ -331,9 +343,19 @@ const ZONE = { start: 20, end: 110, minR: 260, dps: 300 };
 /* =====================================================================
    2) SPEICHERSTAND (localStorage)
    ===================================================================== */
+// Rang: Trophäen pro Charakter (Michi): Sieg 10, Letzter 0, dazwischen 5. Training gibt keine.
+const BADGES = [
+  { at: 25, id: 'bronze', name: 'Bronze', col: '#d08a4a', dark: '#7a4a1e' },
+  { at: 50, id: 'silver', name: 'Silber', col: '#d6dde5', dark: '#7d8792' },
+  { at: 75, id: 'gold', name: 'Gold', col: '#ffcf3a', dark: '#a8780e' },
+  { at: 100, id: 'master', name: 'Meisterkoch', col: '#b06bff', dark: '#4e1f8f' }
+];
+const RANK_MAX = 120;
+function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout') return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
+function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0 },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {} },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -341,6 +363,7 @@ const Save = {
         if (Number.isFinite(d.coins)) this.data.coins = Math.max(0, Math.floor(d.coins));
         if (Number.isFinite(d.spices)) this.data.spices = Math.max(0, Math.floor(d.spices));
         if (d.daily && typeof d.daily === 'object' && typeof d.daily.date === 'string') this.data.daily = { date: d.daily.date, id: String(d.daily.id), progress: Math.max(0, d.daily.progress | 0), claimed: !!d.daily.claimed };
+        if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.max(0, Math.floor(n));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout') this.data.mode = 'knockout';
@@ -872,6 +895,10 @@ function finishMatch() {
   const o = G.over;
   const misDone = Mission.track({ mode: G.mode, kills: o.kills || 0, win: !!o.win, place: o.place, supers: G.player.supers || 0 });
   $('resMission').textContent = misDone ? 'Tagesmission erfüllt! Hol dir deine 10 Gewürze bei Powi ab.' : '';
+  { const cid = G.player.ch.id, tr = trophiesFor(G.mode, o), T = Save.data.trophies, before = T[cid] || 0;
+    if (G.mode !== 'training') { T[cid] = before + tr; Save.save(); }
+    const nb = badgeOf(T[cid] || 0), ob = badgeOf(before);
+    $('resTrophy').textContent = G.mode === 'training' ? '' : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]})` + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
   if (G.mode === 'training') {
     $('resTitle').textContent = o.win ? 'Geschafft!' : 'Verloren!';
     $('resText').textContent = o.win ? 'Du hast den wütenden Paolini besiegt!' : 'Der wütende Paolini war zu stark. Versuch es nochmal!';
@@ -1204,7 +1231,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1257,6 +1284,41 @@ function drawLobby(cvs, id, t) {
   const r = Math.min(h * 0.16, w * 0.12), feet = fy + (h - fy) * 0.45, cy = feet - 34 * r / R;
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
   Art.draw(c, id, w / 2, cy + Math.sin(t * 3) * 2, r, { skin: Save.skinOf(id), walk: t * 2.5, fx: Math.sin(t * 0.7) * .6, fy: .3 });
+}
+let rankChar = 'paolini';
+function renderRank() {
+  const ch = CHAR[rankChar], n = Save.data.trophies[rankChar] || 0, b = badgeOf(n), next = BADGES.find(x => n < x.at);
+  $('rankTitle').textContent = 'Rang · ' + ch.name; $('rankVal').textContent = n;
+  $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ' · Du bist Meisterkoch!');
+  $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Knockout: Sieg +10, Niederlage 0';
+}
+function drawBadge(c, x, y, r, b, got, t) {
+  c.save(); c.translate(x, y);
+  if (got) { c.globalAlpha = 0.25 + 0.1 * Math.sin(t * 3); circ(c, 0, 0, r * 1.5, b.col); c.globalAlpha = 1; }
+  for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * r * 0.2, r * 0.5); c.lineTo(sx * r * 0.75, r * 1.55); c.lineTo(sx * r * 0.45, r * 1.35); c.lineTo(sx * r * 0.2, r * 1.6); c.closePath(); c.fillStyle = got ? (sx < 0 ? '#e0453a' : '#3f8ae0') : '#555'; c.fill(); }
+  circ(c, 0, 0, r, got ? b.col : '#6a6a72', got ? b.dark : '#3a3a40', 4); circ(c, 0, 0, r * 0.72, null, got ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.15)', 2);
+  c.fillStyle = got ? b.dark : '#3a3a40';
+  if (b.id === 'master') { ell(c, 0, -r * 0.12, r * 0.42, r * 0.3, got ? '#fff' : '#8a8a92'); circ(c, -r * 0.28, -r * 0.2, r * 0.22, got ? '#fff' : '#8a8a92'); circ(c, r * 0.28, -r * 0.2, r * 0.22, got ? '#fff' : '#8a8a92'); rr(c, -r * 0.3, -r * 0.05, r * 0.6, r * 0.38, 3, got ? '#fff' : '#8a8a92', got ? b.dark : '#3a3a40', 1.5); }
+  else { c.font = `900 ${r * 0.9}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', 0, r * 0.04); }
+  if (!got) { rr(c, -r * 0.28, r * 0.1, r * 0.56, r * 0.42, 3, '#2a2a30'); c.beginPath(); c.arc(0, r * 0.1, r * 0.18, Math.PI, TAU); c.strokeStyle = '#2a2a30'; c.lineWidth = 3; c.stroke(); }
+  c.restore();
+}
+function drawRankRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), n = Save.data.trophies[rankChar] || 0;
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24154a'); g.addColorStop(1, '#0f0a22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.5), tw = 0.5 + 0.5 * Math.sin(t * 2 + i); c.globalAlpha = 0.2 + 0.5 * tw; c.fillRect(x, y, 2, 2); } c.globalAlpha = 1;
+  // langer Streifen
+  const x0 = Math.max(40, w * 0.06), x1 = w - x0, sy = h * 0.56, sh = Math.max(22, h * 0.07), X = v => x0 + (x1 - x0) * Math.min(v, RANK_MAX) / RANK_MAX;
+  rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, '#3a2a6a', '#120a2a', 3);
+  rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, '#1a1238');
+  if (n > 0) { const fg = c.createLinearGradient(x0, 0, X(n), 0); fg.addColorStop(0, '#ffb02e'); fg.addColorStop(1, '#ffe27a'); rr(c, x0, sy - sh / 2, Math.max(sh, X(n) - x0), sh, sh / 2, fg); }
+  c.font = `800 ${Math.max(11, h * 0.03)}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (let v = 0; v <= RANK_MAX; v += 5) { const x = X(v), big = v % 25 === 0; c.fillStyle = v <= n ? 'rgba(120,60,0,.55)' : 'rgba(255,255,255,.25)'; c.fillRect(x - 1, sy - sh / 2 + (big ? 2 : sh * 0.3), 2, big ? sh - 4 : sh * 0.4); if (big) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(v, x, sy + sh / 2 + 22); } }
+  const br = Math.min(h * 0.085, (x1 - x0) / 16);
+  for (const b of BADGES) { const x = X(b.at), got = n >= b.at; drawBadge(c, x, sy - sh / 2 - br * 2.2, br, b, got, t); c.fillStyle = got ? b.col : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText(b.name, x, sy - sh / 2 - br * 3.45); }
+  // Charakter auf dem Streifen
+  const px = X(n), pr = Math.min(h * 0.075, 34);
+  Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
 function renderMission() {
   const { m, def, done } = Mission.state();
@@ -1348,10 +1410,11 @@ function renderShop() {
   else if (D.coins < c.price) btn = `<button class="btn" disabled>Dir fehlen ${c.price - D.coins} Münzen</button>`;
   else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + c.price + ' Münzen'}</button>`;
   $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span><h3>${c.name}</h3><p>${c.desc}</p>
-    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button></div>${skinPick ? skinPicker(c) : ''}
+    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}</button></div>${skinPick ? skinPicker(c) : ''}
     <div class="atk"><b>Hauptattacke: ${a.name}</b><br>${a.text}<br>Schaden: ${a.dmg}${a.count > 1 ? ' × ' + a.count : ''} · Munition: ${a.ammo}</div>
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div><p style="opacity:.7">Leben: ${MAX_HP}${own ? '' : ' · Im Trainingsplatz kannst du ' + c.name + ' schon ausprobieren.'}</p>${btn}`;
   $('trainBtn').onclick = () => startMatch({ mode: 'training', char: c.id });
+  $('rankBtn').onclick = () => { rankChar = c.id; show('rank'); };
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
@@ -1386,6 +1449,7 @@ $('shopBtn').onclick = () => openShop('chars', 'Charaktere');
 $('shopBack').onclick = () => show('menu');
 $('missionBtn').onclick = () => show('mission');
 $('missionBack').onclick = () => show('menu');
+$('rankBack').onclick = () => show('shop');
 $('misClaim').onclick = () => { if (Mission.claim()) { renderMission(); $('misNote').textContent = '+10 Gewürze! Gut gemacht, Agent. Morgen wartet eine neue Mission.'; } };
 $('againBtn').onclick = () => startMatch(lastOpts);
 $('menuBtn').onclick = () => show('menu');
@@ -1403,6 +1467,7 @@ function frame(now) {
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
+  if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
