@@ -72,6 +72,26 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .modeSide{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(50% + 34px);width:92px;height:52px;border:3px solid #4e2d18;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#c48a52,#8a5a3a);box-shadow:0 5px 0 #4e2d18,0 8px 16px rgba(0,0,0,.35);font:400 20px "Luckiest Guy",Nunito,sans-serif;color:#fff7ec;text-shadow:0 2px 0 #4e2d18}
 .modeSide:active{transform:translateY(3px);box-shadow:0 2px 0 #4e2d18}
 .modeSide:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lobRow{display:flex;gap:10px;flex-wrap:wrap}
+.missionBtn{background:#2b2f3a;color:#8dffb8;box-shadow:0 5px 0 #11141a,0 8px 16px rgba(0,0,0,.35);position:relative}
+.missionBtn:active{box-shadow:0 2px 0 #11141a}
+.missionBtn .dot{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
+.missionBtn .dot.on{display:block}
+#mission{padding:0}#mission.on{display:block}
+#missionCv{position:absolute;inset:0;width:100%;height:100%}
+.misTop{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;align-items:center;gap:14px}
+.misTop h2{flex:1;font-size:30px;color:#8dffb8;text-shadow:0 0 12px rgba(80,255,160,.5)}
+.misBox{position:absolute;right:max(18px,env(safe-area-inset-right));top:52%;transform:translateY(-50%);width:min(44vw,380px);background:#fff7ec;color:#2a1a12;border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.misBox::before{content:"";position:absolute;left:-18px;top:46%;border:12px solid transparent;border-right:18px solid #fff7ec;border-left:0}
+.misBox p{margin:0}
+.misHi{font-size:14px;opacity:.75;font-weight:800}
+.misText{font-size:20px;font-weight:900;line-height:1.2}
+.misBar{position:relative;height:22px;border-radius:11px;background:#e5d9c8;overflow:hidden}
+.misBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3fbf4f,#8dffb8);border-radius:11px}
+.misBar span{position:relative;display:block;text-align:center;font-weight:900;font-size:13px;line-height:22px}
+.misReward{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
+.misNote{font-size:13px;opacity:.75}
+@media (max-height:430px){.misText{font-size:17px}.misBox{gap:5px;padding:10px 14px}.misTop h2{font-size:24px}}
 .modeList{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:640px}
 .modeOpt{flex:1 1 240px;text-align:left;border:3px solid var(--line);border-radius:16px;background:rgba(255,255,255,.07);color:var(--ink);font:700 14px Nunito,sans-serif;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .modeOpt b{font:400 24px "Luckiest Guy",Nunito,sans-serif;color:var(--gold)}
@@ -127,7 +147,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <div class="topR"><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
-  <div class="lobBL"><button class="btn sec" id="shopBtn">Charaktere</button><p class="stats" id="stats"></p></div>
+  <div class="lobBL"><div class="lobRow"><button class="btn sec" id="shopBtn">Charaktere</button><button class="btn missionBtn" id="missionBtn">Tagesmission<i class="dot" id="missionDot"></i></button></div><p class="stats" id="stats"></p></div>
   <button class="shopSide" id="shopSide" aria-label="Shop öffnen"><span>Shop</span></button>
   <button class="modeSide" id="modeSide" aria-label="Spielmodus wählen">Modus</button>
   <button class="btn big" id="playBtn">Spielen<small id="playSub">Showdown · 10 Spieler</small></button>
@@ -151,8 +171,22 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
   <div class="box">
     <h2 id="resTitle">Platz 1</h2>
     <p id="resText" style="margin:0"></p>
+    <p id="resMission" style="margin:0;color:#7dff8a;font-weight:900"></p>
     <div class="row"><div class="coins big-coins"><i class="coin"></i><b id="resCoins">+0</b></div><div class="coins big-coins" id="resSpiceBox"><i class="spice"></i><b id="resSpices">+0</b></div></div>
     <div class="row"><button class="btn" id="againBtn">Nochmal</button><button class="btn sec" id="menuBtn">Menü</button></div>
+  </div>
+</div>
+
+<div id="mission" class="screen">
+  <canvas id="missionCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="missionBack">‹ Zurück</button><h2>Tagesmission</h2><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal3">0</b></div></div>
+  <div class="misBox">
+    <p class="misHi">Agent, hier ist deine geheime Mission für heute:</p>
+    <p class="misText" id="misText"></p>
+    <div class="misBar"><i id="misFill"></i><span id="misProg"></span></div>
+    <p class="misReward">Belohnung: <i class="spice"></i> 10 Gewürze</p>
+    <button class="btn" id="misClaim">Belohnung abholen</button>
+    <p class="misNote" id="misNote"></p>
   </div>
 </div>
 
@@ -259,6 +293,30 @@ const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
 const SPICE = { showdown: [5, 3, 2, 1, 1], koWin: 3, koLoss: 1 };
 const CUR = { coin: { icon: 'coin', name: 'Münzen', key: 'coins' }, spice: { icon: 'spice', name: 'Gewürze', key: 'spices' } };
 const curOf = k => CUR[k.currency || 'coin'];
+// Tagesmissionen: jeden Tag eine andere, Belohnung 10 Gewürze
+const MISSIONS = [
+  { id: 'kills', text: 'Schalte 5 Gegner aus.', target: 5, from: r => r.kills },
+  { id: 'matches', text: 'Spiele 3 Matches im Showdown oder Knockout.', target: 3, from: r => r.mode !== 'training' ? 1 : 0 },
+  { id: 'top3', text: 'Komm im Showdown unter die ersten 3.', target: 1, from: r => r.mode === 'showdown' && r.place <= 3 ? 1 : 0 },
+  { id: 'kowin', text: 'Gewinne ein Knockout-Match.', target: 1, from: r => r.mode === 'knockout' && r.win ? 1 : 0 },
+  { id: 'supers', text: 'Setze 4-mal eine Superkraft ein.', target: 4, from: r => r.supers },
+  { id: 'boss', text: 'Besiege den wütenden Paolini auf dem Trainingsplatz.', target: 1, from: r => r.mode === 'training' && r.win ? 1 : 0 }
+];
+const MISSION_REWARD = 10;
+function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const Mission = {
+  state() {
+    const day = todayKey(); let m = Save.data.daily;
+    if (!m || m.date !== day || !MISSIONS.some(x => x.id === m.id)) {
+      let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      m = Save.data.daily = { date: day, id: MISSIONS[h % MISSIONS.length].id, progress: 0, claimed: false }; Save.save();
+    }
+    const def = MISSIONS.find(x => x.id === m.id);
+    return { m, def, done: m.progress >= def.target };
+  },
+  track(r) { const { m, def, done } = this.state(); if (done || m.claimed) return false; m.progress = Math.min(def.target, m.progress + (def.from(r) || 0)); Save.save(); return m.progress >= def.target; },
+  claim() { const { m, done } = this.state(); if (!done || m.claimed) return false; m.claimed = true; Save.data.spices += MISSION_REWARD; Save.save(); return true; }
+};
 const foe = (a, b) => a !== b && !(a && b && a.team && a.team === b.team);
 
 const BOT_NAMES = ['Brezel-Bob','Käse-Karla','Nudel-Nino','Gurken-Gabi','Waffel-Willi','Kroketten-Kim','Senf-Sepp','Pudding-Paula','Lauch-Lutz','Rosinen-Resi','Strudel-Stan','Muffin-Mia','Knödel-Kurt','Bohnen-Bea'];
@@ -279,6 +337,7 @@ const Save = {
       if (d && typeof d === 'object') {
         if (Number.isFinite(d.coins)) this.data.coins = Math.max(0, Math.floor(d.coins));
         if (Number.isFinite(d.spices)) this.data.spices = Math.max(0, Math.floor(d.spices));
+        if (d.daily && typeof d.daily === 'object' && typeof d.daily.date === 'string') this.data.daily = { date: d.daily.date, id: String(d.daily.id), progress: Math.max(0, d.daily.progress | 0), claimed: !!d.daily.claimed };
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout') this.data.mode = 'knockout';
@@ -588,7 +647,7 @@ function shoot(e, ang) {
 function useSuper(e, ang, d, def) {
   def = def || e.ch.super;
   if (!e.alive) return false;
-  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; }
+  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
     case 'puddle': {
@@ -797,6 +856,8 @@ function update(dt) {
 function showSpices(n) { $('resSpiceBox').style.display = n ? '' : 'none'; $('resSpices').textContent = '+' + n; }
 function finishMatch() {
   const o = G.over;
+  const misDone = Mission.track({ mode: G.mode, kills: o.kills || 0, win: !!o.win, place: o.place, supers: G.player.supers || 0 });
+  $('resMission').textContent = misDone ? 'Tagesmission erfüllt! Hol dir deine 10 Gewürze bei Powi ab.' : '';
   if (G.mode === 'training') {
     $('resTitle').textContent = o.win ? 'Geschafft!' : 'Verloren!';
     $('resText').textContent = o.win ? 'Du hast den wütenden Paolini besiegt!' : 'Der wütende Paolini war zu stark. Versuch es nochmal!';
@@ -1103,7 +1164,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { for (const s of ['menu', 'shop', 'result', 'pause', 'modes']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'shop') renderShop(); }
+function show(id) { for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1157,9 +1218,53 @@ function drawLobby(cvs, id, t) {
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
   Art.draw(c, id, w / 2, cy + Math.sin(t * 3) * 2, r, { skin: Save.skinOf(id), walk: t * 2.5, fx: Math.sin(t * 0.7) * .6, fy: .3 });
 }
+function renderMission() {
+  const { m, def, done } = Mission.state();
+  $('spiceVal3').textContent = Save.data.spices;
+  $('misText').textContent = def.text;
+  $('misFill').style.width = (m.progress / def.target * 100) + '%';
+  $('misProg').textContent = `${m.progress} / ${def.target}`;
+  const b = $('misClaim'); b.disabled = !done || m.claimed;
+  b.textContent = m.claimed ? 'Abgeholt' : 'Belohnung abholen';
+  $('misNote').textContent = m.claimed ? 'Mission erledigt. Morgen gibt es eine neue.' : done ? 'Mission erfüllt! Hol dir deine Belohnung.' : 'Jeden Tag gibt es eine neue Mission.';
+}
+function drawMissionRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.6;
+  const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#120c09'); g.addColorStop(1, '#24170f'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x < w; x += 70) { c.moveTo(x, 0); c.lineTo(x, fy); } c.stroke();
+  const fg = c.createLinearGradient(0, fy, 0, h); fg.addColorStop(0, '#2e1e13'); fg.addColorStop(1, '#140d08'); c.fillStyle = fg; c.fillRect(0, fy, w, h - fy);
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.beginPath(); for (let i = 1; i < 6; i++) { const y = fy + (h - fy) * (i / 6) ** 1.4; c.moveTo(0, y); c.lineTo(w, y); } c.stroke();
+  c.fillStyle = '#3a2414'; c.fillRect(0, fy - 6, w, 8);
+  const mon = (x, y, mw, mh, kind, i) => {
+    rr(c, x - 6, y - 6, mw + 12, mh + 12, 6, '#0b0b0e', '#3a3a44', 2);
+    const sg = c.createLinearGradient(0, y, 0, y + mh); sg.addColorStop(0, '#0f3a2a'); sg.addColorStop(1, '#06241a'); rr(c, x, y, mw, mh, 4, sg);
+    c.save(); c.beginPath(); c.rect(x, y, mw, mh); c.clip(); c.strokeStyle = 'rgba(80,255,160,.8)'; c.fillStyle = 'rgba(80,255,160,.85)'; c.lineWidth = 1.5;
+    if (kind === 0) { const cx = x + mw / 2, cy = y + mh / 2, r = Math.min(mw, mh) * 0.42; for (const k of [1, .66, .33]) { c.beginPath(); c.arc(cx, cy, r * k, 0, TAU); c.stroke(); } const a = t * 2 + i; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke(); for (let j = 0; j < 4; j++) { const b = j * 1.9 + i, rd = r * (0.3 + (j % 3) * 0.25); if (Math.sin(t * 3 + j) > 0) circ(c, cx + Math.cos(b) * rd, cy + Math.sin(b) * rd, 2.5, 'rgba(255,90,90,.9)'); } }
+    else if (kind === 1) { for (let j = 0; j < 6; j++) { const ww = mw * (0.3 + ((j * 37 + i * 11) % 50) / 100); c.fillRect(x + 8, y + 8 + j * (mh - 16) / 6, ww, 3); } if (Math.sin(t * 4) > 0) c.fillRect(x + 8, y + mh - 12, 8, 4); }
+    else { c.beginPath(); for (let k = 0; k <= mw; k += 4) { const yy = y + mh / 2 + Math.sin(k / 9 + t * 4 + i) * mh * 0.25 * Math.sin(k / 40 + t); k ? c.lineTo(x + k, yy) : c.moveTo(x + k, yy); } c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.04)'; for (let k = y; k < y + mh; k += 4) c.fillRect(x, k, mw, 1); c.restore();
+    c.globalAlpha = 0.18; circ(c, x + mw / 2, y + mh / 2, Math.max(mw, mh) * 0.7, '#3dffa0'); c.globalAlpha = 1;
+  };
+  const mw = Math.min(w * 0.14, 150), mh = mw * 0.62;
+  [[w * 0.05, h * 0.17, 0], [w * 0.22, h * 0.13, 1], [w * 0.62, h * 0.13, 2], [w * 0.80, h * 0.17, 0], [w * 0.12, h * 0.36, 2], [w * 0.86, h * 0.38, 1]].forEach(([x, y, k], i) => mon(x, y, mw, mh, k, i));
+  // Stuhl hinter dem Tisch, Tisch, Computer
+  const tx = w * 0.3, tw = w * 0.24, ty = fy - h * 0.02;
+  rr(c, tx + tw * 0.38, ty - h * 0.2, tw * 0.24, h * 0.2, 10, '#1b1d22', '#000', 2); rr(c, tx + tw * 0.42, ty - h * 0.18, tw * 0.16, h * 0.15, 8, '#2a2d35');
+  rr(c, tx, ty, tw, h * 0.04, 4, '#5a3a22', '#2a170c', 2); c.fillStyle = '#3a2414'; c.fillRect(tx + 10, ty + h * 0.04, 10, h * 0.14); c.fillRect(tx + tw - 20, ty + h * 0.04, 10, h * 0.14);
+  const cw = tw * 0.36, ch = cw * 0.62, cx = tx + tw * 0.5 - cw / 2, cy = ty - ch - h * 0.03;
+  c.fillStyle = '#1b1d22'; c.fillRect(tx + tw * 0.5 - 6, ty - h * 0.03, 12, h * 0.03); rr(c, cx - 5, cy - 5, cw + 10, ch + 10, 5, '#0b0b0e', '#3a3a44', 2);
+  rr(c, cx, cy, cw, ch, 3, '#0a2a5a'); c.fillStyle = '#7ad0ff'; c.font = `900 ${Math.max(9, ch * 0.16)}px Nunito,sans-serif`; c.textAlign = 'center'; c.fillText('TOP SECRET', cx + cw / 2, cy + ch * 0.45); if (Math.sin(t * 3) > 0) c.fillRect(cx + cw * 0.3, cy + ch * 0.62, cw * 0.4, 3);
+  rr(c, tx + tw * 0.3, ty - 6, tw * 0.4, 7, 2, '#2a2d35');
+  // Lampenkegel und Powi vorne
+  const pr = Math.min(h * 0.2, w * 0.13), px = w * 0.17, feet = h * 0.93;
+  const lg = c.createRadialGradient(px, feet, 4, px, feet, pr * 2.6); lg.addColorStop(0, 'rgba(120,255,180,.35)'); lg.addColorStop(1, 'rgba(120,255,180,0)'); c.fillStyle = lg; c.beginPath(); c.ellipse(px, feet, pr * 2.6, pr * 0.7, 0, 0, TAU); c.fill();
+  Art.draw(c, 'powi', px, feet - 34 * pr / R + Math.sin(t * 2.5) * 2, pr, { skin: Save.skinOf('powi'), walk: t * 1.5, fx: 0.4, fy: 0.2 });
+  const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
+}
 function renderMenu() {
   const ch = CHAR[Save.data.selected];
-  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
+  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices;
+  { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
   $('playSub').textContent = Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
@@ -1238,6 +1343,9 @@ $('modeClose').onclick = () => $('modes').classList.remove('on');
 document.querySelectorAll('.modeOpt').forEach(b => b.onclick = () => { Save.data.mode = b.dataset.mode; Save.save(); $('modes').classList.remove('on'); renderMenu(); });
 $('shopBtn').onclick = () => openShop('chars', 'Charaktere');
 $('shopBack').onclick = () => show('menu');
+$('missionBtn').onclick = () => show('mission');
+$('missionBack').onclick = () => show('menu');
+$('misClaim').onclick = () => { if (Mission.claim()) { renderMission(); $('misNote').textContent = '+10 Gewürze! Gut gemacht, Agent. Morgen wartet eine neue Mission.'; } };
 $('againBtn').onclick = () => startMatch(lastOpts);
 $('menuBtn').onclick = () => show('menu');
 $('resumeBtn').onclick = () => pauseGame(false);
@@ -1253,6 +1361,7 @@ function frame(now) {
   if (G) { if (!G.paused) update(dt); if (G) render(); }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
+  if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
