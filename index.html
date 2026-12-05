@@ -83,6 +83,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #road>*:not(canvas){position:relative}
 .roadTrack{margin:0 max(64px,10vw)}
 #road h2{color:#c8301e!important;text-shadow:0 3px 0 #fff,0 5px 10px rgba(0,0,0,.25)}
+.roadSec{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(#ff6a3a,#c8301e);border:3px solid #ffd75a;border-radius:12px;padding:4px 12px 2px;box-shadow:0 4px 0 #7a120a;transform:rotate(-2deg);align-self:center;font-size:22px;margin-top:-4px}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
@@ -217,7 +218,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 <div id="road" class="screen">
   <canvas id="roadCv"></canvas>
   <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
-  <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen. Hol dir die Belohnungen ab!</p>
+  <div class="roadSec">Abschnitt 1 · Große Halle</div>
+  <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen.</p>
   <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
 </div>
 
