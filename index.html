@@ -156,6 +156,14 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .pantryNote{grid-column:1/-1;margin:0;background:rgba(0,0,0,.45);border-radius:12px;padding:8px 12px;font-size:14px}
 #detail .atk{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;font-size:14px}
 #detail .atk b{color:var(--gold)}
+.promo{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:6px 14px;border:3px solid #ffd75a;border-radius:18px;cursor:pointer;text-align:left;color:#fff;font:700 13px Nunito,sans-serif;background:radial-gradient(circle at 12% 50%,rgba(255,215,90,.35),transparent 30%),linear-gradient(110deg,#2a1060,#5a2aa8 55%,#a03cc8);box-shadow:0 0 18px rgba(176,107,255,.55);animation:promoGlow 2.4s ease-in-out infinite}
+.promo canvas{width:76px;height:68px;flex:none}.promo .pTxt{flex:1;display:flex;flex-direction:column;gap:2px}
+.promo .pNew{align-self:flex-start;background:#ff3b3b;color:#fff;border-radius:8px;padding:1px 8px;font:900 13px Nunito,sans-serif;transform:rotate(-4deg)}
+.promo .pName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;text-shadow:0 2px 0 #2a1060}
+.promo .pGo{flex:none;background:#ffd75a;color:#3a1504;border-radius:12px;padding:8px 12px;font-weight:900;box-shadow:0 4px 0 #a86f00}
+@keyframes promoGlow{50%{box-shadow:0 0 30px rgba(255,215,90,.7)}}
+@media (prefers-reduced-motion:reduce){.promo{animation:none}}
+@media (max-width:700px){.promo .pGo{display:none}}
 .grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;overflow-y:auto;align-content:start;padding:4px 4px 12px;touch-action:pan-y}
 .card{position:relative;border:3px solid var(--rc);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.35));color:var(--ink);font:800 15px Nunito,sans-serif;padding:6px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card.sel{box-shadow:0 0 0 3px #fff,0 0 18px var(--rc)}
@@ -1528,6 +1536,10 @@ function renderMenu() {
   $('playSub').textContent = Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
+function promoHtml() {
+  const has = Save.data.ownedSkins.includes('sternen');
+  return `<button class="promo"><canvas></canvas><span class="pTxt"><b class="pNew">${has ? 'Dein' : 'NEU!'}</b><b class="pName">Sternen-Muffin</b><span>${has ? 'Du hast ihn schon! Schau im Mystery Pass vorbei.' : 'Der funkelnde Nacht-Muffin. Nur im Mystery Pass, Stufe 60!'}</span></span><span class="pGo">Zum Mystery Pass ›</span></button>`;
+}
 function renderShop() {
   if (screenOn === 'shop') Music.setStyle(shopTab === 'pantry' ? 'rage' : 'chill');
   $('coinVal2').textContent = Save.data.coins; $('spiceVal2').textContent = Save.data.spices;
@@ -1539,7 +1551,7 @@ function renderShop() {
   if (shopTab === 'skins' || shopTab === 'pantry') {
     const list = SKINS.filter(k => !k.pass && !!k.pantry === (shopTab === 'pantry'));
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
-    $('grid').innerHTML = (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
+    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${RARITIES[ch.rarity].color}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
@@ -1556,7 +1568,7 @@ function renderShop() {
       : confirmBuy(k.price, () => { D.ownedSkins.push(k.id); D.skins[k.char] = k.id; D.selected = k.char; }, curOf(k).key);
     return;
   }
-  $('grid').innerHTML = CHARS.map(c => {
+  $('grid').innerHTML = promoHtml() + CHARS.map(c => {
     const own = D.owned.includes(c.id), sel = D.selected === c.id;
     const st = sel ? 'Ausgewählt' : own ? 'Freigeschaltet' : `<i class="coin"></i>${c.price}`;
     return `<button class="card${own ? '' : ' locked'}${shopSel === c.id ? ' sel' : ''}" data-id="${c.id}" style="--rc:${RARITIES[c.rarity].color}"><canvas></canvas><span class="nm">${c.name}</span><span class="rr">${RARITIES[c.rarity].name}</span><span class="st">${st}</span></button>`;
@@ -1596,7 +1608,7 @@ function skinPicker(c) {
 }
 let shopTitle = 'Shop';
 function openShop(tab, title) { shopTab = tab; shopTitle = title; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass) || SKINS.find(k => !k.pantry && !k.pass)).id; buyConfirm = false; show('shop'); }
-$('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
+$('grid').addEventListener('click', e => { if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
 $('playBtn').onclick = () => startMatch({ mode: Save.data.mode });
@@ -1634,7 +1646,7 @@ function frame(now) {
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
-  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
+  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
 /* =====================================================================
