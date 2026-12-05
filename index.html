@@ -73,6 +73,19 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .modeSide:active{transform:translateY(3px);box-shadow:0 2px 0 #4e2d18}
 .modeSide:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lobRow{display:flex;gap:10px;flex-wrap:wrap}
+.lobTL{display:flex;align-items:flex-start;gap:14px}
+.roadBtn{pointer-events:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:64px;padding:6px 8px;border:3px solid #ffe08a;border-radius:18px;background:linear-gradient(#7a3cff,#3d1a8f);color:#fff;font:900 16px Nunito,sans-serif;box-shadow:0 5px 0 #24104f,0 8px 16px rgba(0,0,0,.4);cursor:pointer;line-height:1}
+.roadBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #24104f}
+.roadBtn .rt{font-size:22px}.roadBtn small{font-size:11px;opacity:.85;margin-top:2px}
+.roadBtn .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.roadBtn .dot.on{display:block}
+#road{flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#4a2a9a,#1a0f3a 70%)}
+.roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.roadRow{display:flex;align-items:center;position:relative}
+.rSeg{width:46px;height:12px;background:#2a1a5a;border-radius:6px;overflow:hidden;flex:none}.rSeg i{display:block;height:100%;background:linear-gradient(90deg,#ffb02e,#ffe27a)}
+.rNode{flex:none;width:132px;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 8px;color:#fff;text-align:center}
+.rNode.got{border-color:#ffd75a;background:rgba(255,215,90,.14)}.rNode.done{opacity:.6}
+.rNode .th{font:900 18px Nunito,sans-serif;color:#ffd75a}.rNode .rw{font:900 22px Nunito,sans-serif;display:flex;align-items:center;gap:6px}
+.rNode .btn{min-height:38px;padding:6px 12px;font-size:15px}.rNode .st{font-weight:800;font-size:14px;opacity:.85;min-height:38px;display:flex;align-items:center}
 .missionBtn{background:#2b2f3a;color:#8dffb8;box-shadow:0 5px 0 #11141a,0 8px 16px rgba(0,0,0,.35);position:relative}
 .missionBtn:active{box-shadow:0 2px 0 #11141a}
 .missionBtn .dot{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
@@ -148,7 +161,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 <div id="menu" class="screen on">
   <canvas id="lobbyCv"></canvas>
   <div class="lobTop">
-    <h1 class="logo">Mystery<br>Restaurant</h1>
+    <div class="lobTL"><button class="roadBtn" id="roadBtn" aria-label="Trophäenpfad öffnen"><span class="rt">🏆</span><b id="roadVal">0</b><small>Pfad</small><i class="dot" id="roadDot"></i></button><h1 class="logo">Mystery<br>Restaurant</h1></div>
     <div class="topR"><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
@@ -194,6 +207,12 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <button class="btn" id="misClaim">Belohnung abholen</button>
     <p class="misNote" id="misNote"></p>
   </div>
+</div>
+
+<div id="road" class="screen">
+  <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
+  <p style="margin:0;color:#e8dcff;font-weight:700;text-align:center">Alle Trophäen deiner Charaktere zählen zusammen. Erreiche die Stufen und hol dir die Belohnungen ab!</p>
+  <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
 </div>
 
 <div id="rank" class="screen">
@@ -351,11 +370,18 @@ const BADGES = [
   { at: 100, id: 'master', name: 'Meisterkoch', col: '#b06bff', dark: '#4e1f8f' }
 ];
 const RANK_MAX = 120;
+// Trophäenpfad (Belohnungen von Claude gewählt): Gesamt-Trophäen aller Charaktere
+const ROAD = [
+  { at: 10, coins: 50 }, { at: 25, spices: 5 }, { at: 50, coins: 100 }, { at: 75, spices: 10 }, { at: 100, coins: 150 }, { at: 150, spices: 15 },
+  { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000 }
+];
+function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0); }
+function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !Save.data.road.includes(r.at)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout') return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
 function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {} },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, road: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -364,6 +390,7 @@ const Save = {
         if (Number.isFinite(d.spices)) this.data.spices = Math.max(0, Math.floor(d.spices));
         if (d.daily && typeof d.daily === 'object' && typeof d.daily.date === 'string') this.data.daily = { date: d.daily.date, id: String(d.daily.id), progress: Math.max(0, d.daily.progress | 0), claimed: !!d.daily.claimed };
         if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.max(0, Math.floor(n));
+        if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout') this.data.mode = 'knockout';
@@ -1231,7 +1258,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1320,6 +1347,24 @@ function drawRankRoom(cvs, t) {
   const px = X(n), pr = Math.min(h * 0.075, 34);
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
+function renderRoad(scroll) {
+  const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
+  $('roadTotal').textContent = n; $('coinVal4').textContent = D.coins; $('spiceVal4').textContent = D.spices;
+  ROAD.forEach((r, i) => {
+    const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = D.road.includes(r.at);
+    if (focus < 0 && (!got || !done)) focus = i;
+    const rw = r.coins ? `<i class="coin"></i>${r.coins}` : `<i class="spice"></i>${r.spices}`;
+    const act = done ? '<span class="st">✓ Abgeholt</span>' : got ? `<button class="btn" data-at="${r.at}">Abholen</button>` : `<span class="st">🔒 noch ${r.at - n}</span>`;
+    html += `<div class="rSeg"><i style="width:${fill * 100}%"></i></div><div class="rNode${got ? ' got' : ''}${done ? ' done' : ''}"><span class="th">🏆 ${r.at}</span><span class="rw">${rw}</span>${act}</div>`;
+    prev = r.at;
+  });
+  $('roadRow').innerHTML = html;
+  $('roadRow').querySelectorAll('button[data-at]').forEach(b => b.onclick = () => {
+    const r = ROAD.find(x => x.at === +b.dataset.at); if (!r || D.road.includes(r.at) || totalTrophies() < r.at) return;
+    D.road.push(r.at); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; Save.save(); renderRoad(false);
+  });
+  if (scroll && focus >= 0) { const el = $('roadRow').querySelectorAll('.rNode')[focus], tr = $('roadTrack'); requestAnimationFrame(() => { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = Math.max(0, el.offsetLeft - tr.clientWidth / 2 + el.offsetWidth / 2); tr.style.scrollBehavior = ''; }); }
+}
 function renderMission() {
   const { m, def, done } = Mission.state();
   $('spiceVal3').textContent = Save.data.spices;
@@ -1366,6 +1411,7 @@ function drawMissionRoom(cvs, t) {
 function renderMenu() {
   const ch = CHAR[Save.data.selected];
   $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices;
+  $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
   $('playSub').textContent = Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
@@ -1450,6 +1496,8 @@ $('shopBack').onclick = () => show('menu');
 $('missionBtn').onclick = () => show('mission');
 $('missionBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
+$('roadBtn').onclick = () => show('road');
+$('roadBack').onclick = () => show('menu');
 $('misClaim').onclick = () => { if (Mission.claim()) { renderMission(); $('misNote').textContent = '+10 Gewürze! Gut gemacht, Agent. Morgen wartet eine neue Mission.'; } };
 $('againBtn').onclick = () => startMatch(lastOpts);
 $('menuBtn').onclick = () => show('menu');
