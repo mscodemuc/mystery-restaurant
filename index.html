@@ -74,6 +74,19 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .passBuy{min-height:38px;padding:5px 10px;font-size:14px;background:linear-gradient(#ff7ad9,#b06bff);color:#fff;box-shadow:0 5px 0 #5a2aa8,0 0 14px rgba(255,122,217,.6)}
 .passBuy.plus{background:linear-gradient(#5ad7ff,#3a5aff);box-shadow:0 5px 0 #1a2a8a,0 0 14px rgba(90,215,255,.6)}
 .euroBtn{background:linear-gradient(#7ee08a,#2e9a48);color:#fff;box-shadow:0 5px 0 #1a5a2a,0 8px 16px rgba(0,0,0,.35)}
+.dealBtn{min-height:44px;padding:6px 12px;border:2px solid #fff;border-radius:12px;cursor:pointer;font:900 15px Nunito,sans-serif;color:#fff;background:linear-gradient(#ff5a3a,#d8251a);box-shadow:0 4px 0 #8a1008;white-space:nowrap;animation:dealPulse 1.6s ease-in-out infinite}
+@media (max-width:940px){#shopTitle{display:none}}
+.shopTop .btn{white-space:nowrap}
+@keyframes dealPulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.dealBtn{animation:none}}
+#deals{padding:0}#deals.on{display:block}
+#dealsCv{position:absolute;inset:0;width:100%;height:100%}
+.dealCard{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:min(64vw,300px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 18px 14px;border-radius:22px;background:#fff7ec;border:4px solid #ffc83a;box-shadow:0 10px 0 #a86f00,0 18px 30px rgba(0,0,0,.45);color:#2a1a12;text-align:center}
+.dealTag{position:absolute;top:-14px;right:-12px;background:#e0251a;color:#fff;font:900 14px Nunito,sans-serif;padding:4px 10px;border-radius:10px;transform:rotate(8deg);box-shadow:0 3px 0 #8a1008}
+#dealCv{width:120px;height:96px}
+.dealName{font:400 26px "Luckiest Guy",Nunito,sans-serif;color:#5a2aa8}.dealRar{font-weight:800;font-size:13px;color:#8a6acc}
+.dealPrice{font:900 28px Nunito,sans-serif;color:#e0251a}
+@media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}#dealCv{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
 .passSide .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.passSide .dot.on{display:block}
 #pass{flex-direction:column;gap:8px;background:#120a26}
@@ -216,6 +229,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <h2 id="shopTitle">Shop</h2>
     <div class="tabs"><button class="tab" data-tab="chars">Charaktere</button><button class="tab" data-tab="skins">Skins</button></div>
     <button class="pantryBtn tab" data-tab="pantry" id="pantryBtn">Speisekammer</button>
+    <button class="dealBtn" id="dealBtn">% Günstige Angebote</button>
     <div class="coins"><i class="coin"></i><b id="coinVal2">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal2">0</b></div>
   </div>
   <div class="shopBody">
@@ -246,6 +260,20 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <p class="misReward">Belohnung: <i class="spice"></i> 10 Gewürze</p>
     <button class="btn" id="misClaim">Belohnung abholen</button>
     <p class="misNote" id="misNote"></p>
+  </div>
+</div>
+
+<div id="deals" class="screen">
+  <canvas id="dealsCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="dealsBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #a8180c,0 6px 12px rgba(0,0,0,.4)">Günstige Angebote</h2></div>
+  <div class="dealCard">
+    <span class="dealTag">ANGEBOT</span>
+    <canvas id="dealCv"></canvas>
+    <b class="dealName">Mystery-Muffin</b>
+    <span class="dealRar">Mystery-Charakter</span>
+    <span class="dealPrice">20,00 €</span>
+    <button class="btn" id="dealBuy">Kaufen</button>
+    <p id="dealNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
   </div>
 </div>
 
@@ -1322,7 +1350,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1474,6 +1502,22 @@ function drawPassRoom(cvs, t) {
   c.font = '900 30px Nunito,sans-serif'; c.textAlign = 'center';
   for (let i = 0; i < 9; i++) { const x = ((i * 0.13 + 0.05) % 1) * w, y = h - ((t * (12 + i * 3) + i * 90) % (h + 60)) + 30; c.globalAlpha = 0.12 + 0.08 * Math.sin(t + i); c.fillStyle = i % 2 ? '#b06bff' : '#ff7ad9'; c.fillText('?', x + Math.sin(t + i) * 12, y); }
   c.globalAlpha = 0.18; for (let i = 0; i < 4; i++) { const y = h * (0.55 + i * 0.12), off = (t * (8 + i * 4)) % 200; for (let x = -200 + off; x < w + 200; x += 200) ell(c, x, y, 140, 26, '#8a6acc'); } c.globalAlpha = 1;
+}
+function drawDealsRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
+  const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#ffd75a'); g.addColorStop(1, '#ffb02e'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
+  c.globalAlpha = 0.25; c.fillStyle = '#fff'; for (let i = -2; i < w / 60 + 2; i++) { const x = i * 60 + (t * 12) % 60; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 30, 0); c.lineTo(x + 30 - fy * 0.3, fy); c.lineTo(x - fy * 0.3, fy); c.closePath(); c.fill(); } c.globalAlpha = 1;
+  // Markisen-Dach
+  const aw = 46; for (let x = 0, i = 0; x < w; x += aw, i++) { c.fillStyle = i % 2 ? '#fff7ec' : '#e0251a'; c.fillRect(x, 0, aw, h * 0.1); c.beginPath(); c.arc(x + aw / 2, h * 0.1, aw / 2, 0, Math.PI); c.fill(); }
+  // Ladentheke
+  c.fillStyle = '#8a5a2e'; c.fillRect(0, fy, w, h - fy); c.fillStyle = '#b07a48'; c.fillRect(0, fy, w, 10); c.fillStyle = 'rgba(0,0,0,.15)'; for (let x = 0; x < w; x += 80) c.fillRect(x, fy + 10, 3, h - fy);
+  // fliegende Prozentzeichen und Preisschilder
+  c.font = '900 34px Nunito,sans-serif'; c.textAlign = 'center';
+  for (let i = 0; i < 10; i++) { const x = ((i * 0.107 + 0.04) % 1) * w, y = h * 0.2 + ((i * 53) % (h * 0.45)) + Math.sin(t * 2 + i) * 8; if (Math.abs(x - w / 2) < w * 0.2) continue; c.save(); c.translate(x, y); c.rotate(Math.sin(t + i) * 0.25);
+    if (i % 3) { c.fillStyle = i % 2 ? '#e0251a' : '#fff'; c.fillText('%', 0, 12); } else { rr(c, -22, -12, 44, 24, 5, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = '900 14px Nunito,sans-serif'; c.fillText('SALE', 0, 5); c.font = '900 34px Nunito,sans-serif'; } c.restore(); }
+  // Paolini als Verkäufer
+  const px = w * 0.13, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: Save.skinOf('paolini') });
+  rr(c, px + pr * 0.6, fy - pr * 2.6, pr * 2.4, pr * 0.9, 10, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = `900 ${Math.max(12, pr * 0.32)}px Nunito,sans-serif`; c.fillText('Super Preise!', px + pr * 1.8, fy - pr * 2.05);
 }
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
@@ -1636,6 +1680,9 @@ $('rankBack').onclick = () => show('shop');
 $('roadBtn').onclick = () => show('road');
 $('roadBack').onclick = () => show('menu');
 $('passBtn').onclick = () => show('pass');
+$('dealBtn').onclick = () => show('deals');
+$('dealsBack').onclick = () => show('shop');
+$('dealBuy').onclick = () => { const n = $('dealNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 $('passBack').onclick = () => show('menu');
 { let shown = '';
   const buyInfo = which => { const n = $('passBuyNote'); if (shown === which) { n.style.display = 'none'; shown = ''; return; } shown = which; n.style.display = '';
@@ -1661,6 +1708,7 @@ function frame(now) {
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
+  if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); preview($('dealCv'), 'mystery', t, null); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
