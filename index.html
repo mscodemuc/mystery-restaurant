@@ -233,6 +233,9 @@ const CHARS = [
       kind: 'chaos', range: 450, charge: 2000 } }
 ];
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
+// Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
+const RAR_ORDER = Object.keys(RARITIES);
+CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
@@ -242,6 +245,7 @@ const SKINS = [
   { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'oni', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
+SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
 // Trainingsplatz: riesiger wütender roter Paolini in einem heißen Kochtopf
 const BOSS = { id: 'paolini', name: 'Wütender Paolini', rarity: 'selten', speed: 190, hp: 7000,
