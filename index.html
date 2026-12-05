@@ -31,6 +31,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05;letter-spacing:.02em}
 .logo{font-size:clamp(34px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #6b1a0e,0 8px 18px rgba(0,0,0,.5);transform:rotate(-3deg);transform-origin:left}
 .coins{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.45);border:2px solid rgba(255,200,58,.5);border-radius:999px;padding:5px 14px 5px 6px;font-weight:900;font-size:19px}
+.spice{display:inline-block;width:20px;height:24px;border-radius:5px 5px 7px 7px;background:linear-gradient(180deg,#5a3a22 0 28%,#fff7ec 28% 34%,#e0562a 34%);box-shadow:inset 0 0 0 2px #7a2a10;flex:none;position:relative}
+.spice::after{content:"";position:absolute;left:5px;top:11px;width:4px;height:8px;border-radius:2px;background:rgba(255,255,255,.45)}
+.card .st .spice,.skinOpt .spice{width:13px;height:16px}
+.pantryBtn.tab{background:linear-gradient(180deg,#8a5a3a,#5a3a22);color:#fff7ec;border:2px solid #3a2414;min-height:44px}
+.pantryBtn.tab.on{background:linear-gradient(180deg,#e0562a,#a8321a);color:#fff}
+#shop.pantry{background:linear-gradient(rgba(30,14,6,.55),rgba(30,14,6,.8)),repeating-linear-gradient(180deg,#6b4428 0 22px,#4e2d18 22px 26px,#7a5030 26px 120px)}
 .coin{display:inline-block;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#ffc83a 45%,#c98a00);box-shadow:inset 0 0 0 2px #a86f00;flex:none}
 .btn{font:900 18px Nunito,sans-serif;border:0;border-radius:16px;padding:12px 22px;min-height:48px;cursor:pointer;color:#3a1504;background:var(--gold);box-shadow:0 5px 0 #a86f00,0 8px 16px rgba(0,0,0,.35);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a86f00}
@@ -87,6 +93,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .skinOpt canvas{width:52px;height:52px;flex:none}
 .skinOpt span{display:flex;flex-direction:column}.skinOpt small{display:flex;align-items:center;gap:4px;font-size:12px;opacity:.85}.skinOpt .coin{width:14px;height:14px}
 .skinNote{opacity:.75}
+.pantryNote{grid-column:1/-1;margin:0;background:rgba(0,0,0,.45);border-radius:12px;padding:8px 12px;font-size:14px}
 #detail .atk{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;font-size:14px}
 #detail .atk b{color:var(--gold)}
 .grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;overflow-y:auto;align-content:start;padding:4px 4px 12px;touch-action:pan-y}
@@ -117,7 +124,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
   <canvas id="lobbyCv"></canvas>
   <div class="lobTop">
     <h1 class="logo">Mystery<br>Restaurant</h1>
-    <div class="topR"><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div></div>
+    <div class="topR"><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
   <div class="lobBL"><button class="btn sec" id="shopBtn">Charaktere</button><p class="stats" id="stats"></p></div>
@@ -131,7 +138,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
     <button class="btn sec" id="shopBack">‹ Zurück</button>
     <h2 id="shopTitle">Shop</h2>
     <div class="tabs"><button class="tab" data-tab="chars">Charaktere</button><button class="tab" data-tab="skins">Skins</button></div>
-    <div class="coins"><i class="coin"></i><b id="coinVal2">0</b></div>
+    <button class="pantryBtn tab" data-tab="pantry" id="pantryBtn">Speisekammer</button>
+    <div class="coins"><i class="coin"></i><b id="coinVal2">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal2">0</b></div>
   </div>
   <div class="shopBody">
     <aside id="detail"></aside>
@@ -143,7 +151,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
   <div class="box">
     <h2 id="resTitle">Platz 1</h2>
     <p id="resText" style="margin:0"></p>
-    <div class="coins big-coins"><i class="coin"></i><b id="resCoins">+0</b></div>
+    <div class="row"><div class="coins big-coins"><i class="coin"></i><b id="resCoins">+0</b></div><div class="coins big-coins" id="resSpiceBox"><i class="spice"></i><b id="resSpices">+0</b></div></div>
     <div class="row"><button class="btn" id="againBtn">Nochmal</button><button class="btn sec" id="menuBtn">Menü</button></div>
   </div>
 </div>
@@ -228,6 +236,7 @@ CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
+  { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, currency: 'spice', pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
   { id: 'pizzabrot', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
@@ -242,6 +251,10 @@ const POT = { cx: 1500, cy: 1500, r: 950 };
 // Knockout: 3 gegen 3 in einer Küchenschublade
 const DRAWER = { x: 550, y: 900, w: 1900, h: 1200 };
 const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
+// Gewürze (zweite Währung für die Speisekammer)
+const SPICE = { showdown: [5, 3, 2, 1, 1], koWin: 3, koLoss: 1 };
+const CUR = { coin: { icon: 'coin', name: 'Münzen', key: 'coins' }, spice: { icon: 'spice', name: 'Gewürze', key: 'spices' } };
+const curOf = k => CUR[k.currency || 'coin'];
 const foe = (a, b) => a !== b && !(a && b && a.team && a.team === b.team);
 
 const BOT_NAMES = ['Brezel-Bob','Käse-Karla','Nudel-Nino','Gurken-Gabi','Waffel-Willi','Kroketten-Kim','Senf-Sepp','Pudding-Paula','Lauch-Lutz','Rosinen-Resi','Strudel-Stan','Muffin-Mia','Knödel-Kurt','Bohnen-Bea'];
@@ -255,12 +268,13 @@ const ZONE = { start: 20, end: 110, minR: 260, dps: 300 };
    ===================================================================== */
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown' },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0 },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
       if (d && typeof d === 'object') {
         if (Number.isFinite(d.coins)) this.data.coins = Math.max(0, Math.floor(d.coins));
+        if (Number.isFinite(d.spices)) this.data.spices = Math.max(0, Math.floor(d.spices));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout') this.data.mode = 'knockout';
@@ -296,7 +310,7 @@ const Art = {
     c.restore();
   },
   paolini(c, t) {
-    const angry = t.skin === 'angry';
+    const angry = t.skin === 'angry' || t.skin === 'wuetend';
     legs(c, t, angry ? '#5a1008' : '#7a3b16', '#3a1d0c'); arms(c, t, angry ? '#c8301e' : '#e0a63a', 18, -4);
     c.beginPath(); c.moveTo(-27, -14); c.lineTo(27, -14); c.lineTo(0, 30); c.closePath();
     c.fillStyle = angry ? '#ff4a32' : '#ffcf4a'; c.fill(); c.lineJoin = 'round'; c.lineWidth = 2.5; c.strokeStyle = angry ? '#7a120a' : '#b8741f'; c.stroke();
@@ -498,7 +512,7 @@ function startMatch(opts) {
     obs = makeObstacles(); const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
     fighters = [makeFighter(Save.data.selected, 'Du', true, pts[0], Save.skinOf(Save.data.selected))];
-    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
+    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
   }
   G = { mode: opts.mode, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null };
@@ -776,24 +790,25 @@ function update(dt) {
   if (G.over) { G.overT += dt; if (G.overT > 1.6) finishMatch(); }
 }
 
+function showSpices(n) { $('resSpiceBox').style.display = n ? '' : 'none'; $('resSpices').textContent = '+' + n; }
 function finishMatch() {
   const o = G.over;
   if (G.mode === 'training') {
     $('resTitle').textContent = o.win ? 'Geschafft!' : 'Verloren!';
     $('resText').textContent = o.win ? 'Du hast den wütenden Paolini besiegt!' : 'Der wütende Paolini war zu stark. Versuch es nochmal!';
-    $('resCoins').textContent = 'Training: keine Münzen';
+    $('resCoins').textContent = 'Training: keine Münzen'; $('resSpiceBox').style.display = 'none';
     G = null; show('result'); return;
   }
   if (G.mode === 'knockout') {
-    const sc = G.ko.score, coins = (o.win ? KO.winCoins : KO.loseCoins) + o.kills * KILL_BONUS;
-    Save.data.coins += coins; Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
+    const sc = G.ko.score, coins = (o.win ? KO.winCoins : KO.loseCoins) + o.kills * KILL_BONUS, sp = o.win ? SPICE.koWin : SPICE.koLoss;
+    Save.data.coins += coins; Save.data.spices += sp; showSpices(sp); Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
     $('resTitle').textContent = o.win ? 'Sieg!' : 'Niederlage';
     $('resText').textContent = `Knockout ${sc.blue} : ${sc.red} · Ausgeschaltet: ${o.kills}`;
     $('resCoins').textContent = '+' + coins;
     G = null; show('result'); return;
   }
-  const coins = REWARD[o.place - 1] + o.kills * KILL_BONUS;
-  Save.data.coins += coins; Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
+  const coins = REWARD[o.place - 1] + o.kills * KILL_BONUS, sp = SPICE.showdown[o.place - 1] || 0;
+  Save.data.coins += coins; Save.data.spices += sp; showSpices(sp); Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
   $('resTitle').textContent = o.win ? 'Sieg! Platz 1' : `Platz ${o.place} von ${PLAYERS}`;
   $('resText').textContent = (o.win ? 'Du hast alle anderen Gerichte ausgeschaltet! ' : '') + `Ausgeschaltet: ${o.kills}`;
   $('resCoins').textContent = '+' + coins;
@@ -1140,31 +1155,35 @@ function drawLobby(cvs, id, t) {
 }
 function renderMenu() {
   const ch = CHAR[Save.data.selected];
-  $('coinVal').textContent = Save.data.coins; rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? `${ch.name} ${SKIN[sk].name}` : ch.name; $('heroDesc').textContent = ch.desc;
+  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
   $('playSub').textContent = Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function renderShop() {
-  $('coinVal2').textContent = Save.data.coins;
+  $('coinVal2').textContent = Save.data.coins; $('spiceVal2').textContent = Save.data.spices;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === shopTab));
+  $('shop').classList.toggle('pantry', shopTab === 'pantry');
+  $('shopTitle').textContent = shopTab === 'pantry' ? 'Speisekammer' : shopTitle;
   const D = Save.data;
-  const confirmBuy = (price, done) => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D.coins -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
-  if (shopTab === 'skins') {
-    $('grid').innerHTML = SKINS.map(k => {
+  const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
+  if (shopTab === 'skins' || shopTab === 'pantry') {
+    const list = SKINS.filter(k => !!k.pantry === (shopTab === 'pantry'));
+    if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
+    $('grid').innerHTML = (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown und für Knockout-Matches.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
-      const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="coin"></i>${k.price}`;
+      const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${RARITIES[ch.rarity].color}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
     }).join('');
     const k = SKIN[skinSel], ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id, hasChar = D.owned.includes(k.char);
     let btn;
     if (own) btn = `<button class="btn" id="actBtn">${on ? 'Skin ablegen' : 'Skin anlegen'}</button>`;
     else if (!hasChar) btn = `<button class="btn" disabled>Zuerst ${ch.name} freischalten</button>`;
-    else if (D.coins < k.price) btn = `<button class="btn" disabled>Dir fehlen ${k.price - D.coins} Münzen</button>`;
-    else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + k.price + ' Münzen'}</button>`;
-    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[ch.rarity].color}">Skin für ${ch.name}</span><h3>${ch.name} ${k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
+    else if (D[curOf(k).key] < k.price) btn = `<button class="btn" disabled>Dir fehlen ${k.price - D[curOf(k).key]} ${curOf(k).name}</button>`;
+    else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + k.price + ' ' + curOf(k).name}</button>`;
+    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[ch.rarity].color}">Skin für ${ch.name}</span><h3>${k.name.includes(ch.name) ? k.name : ch.name + ' ' + k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
     const act = $('actBtn');
     if (act) act.onclick = own ? () => { if (on) delete D.skins[k.char]; else { D.skins[k.char] = k.id; D.selected = k.char; } Save.save(); renderShop(); }
-      : confirmBuy(k.price, () => { D.ownedSkins.push(k.id); D.skins[k.char] = k.id; D.selected = k.char; });
+      : confirmBuy(k.price, () => { D.ownedSkins.push(k.id); D.skins[k.char] = k.id; D.selected = k.char; }, curOf(k).key);
     return;
   }
   $('grid').innerHTML = CHARS.map(c => {
@@ -1186,7 +1205,7 @@ function renderShop() {
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
-    if (sid && !D.ownedSkins.includes(sid)) { skinSel = sid; shopTab = 'skins'; skinPick = false; buyConfirm = false; renderShop(); return; }
+    if (sid && !D.ownedSkins.includes(sid)) { skinSel = sid; shopTab = SKIN[sid].pantry ? 'pantry' : 'skins'; skinPick = false; buyConfirm = false; renderShop(); return; }
     if (!own) return;
     if (sid) D.skins[c.id] = sid; else delete D.skins[c.id];
     Save.save(); renderShop();
@@ -1199,11 +1218,12 @@ function skinPicker(c) {
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
-    const st = !has ? `<i class="coin"></i>${k.price} · im Shop` : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    const st = !has ? `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}` : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
     return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
   }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
 }
-function openShop(tab, title) { shopTab = tab; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected) || SKINS[0]).id; buyConfirm = false; $('shopTitle').textContent = title; show('shop'); }
+let shopTitle = 'Shop';
+function openShop(tab, title) { shopTab = tab; shopTitle = title; skinPick = false; shopSel = Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry) || SKINS.find(k => !k.pantry)).id; buyConfirm = false; show('shop'); }
 $('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
@@ -1229,7 +1249,7 @@ function frame(now) {
   if (G) { if (!G.paused) update(dt); if (G) render(); }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
-  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
+  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
   requestAnimationFrame(frame);
 }
 /* =====================================================================
