@@ -202,6 +202,7 @@ CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
+  { id: 'pizzabrot', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'oni', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
@@ -269,7 +270,14 @@ const Art = {
     legs(c, t, angry ? '#5a1008' : '#7a3b16', '#3a1d0c'); arms(c, t, angry ? '#c8301e' : '#e0a63a', 18, -4);
     c.beginPath(); c.moveTo(-27, -14); c.lineTo(27, -14); c.lineTo(0, 30); c.closePath();
     c.fillStyle = angry ? '#ff4a32' : '#ffcf4a'; c.fill(); c.lineJoin = 'round'; c.lineWidth = 2.5; c.strokeStyle = angry ? '#7a120a' : '#b8741f'; c.stroke();
-    if (t.skin === 'kaesepizza') {
+    if (t.skin === 'pizzabrot') {
+      rr(c, -29, -24, 58, 54, 15, '#e0a24e', '#9a5a1e', 2.5);
+      rr(c, -23, -18, 46, 42, 11, '#f0c77a');
+      c.strokeStyle = 'rgba(160,90,30,.55)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath();
+      for (const [x, y] of [[-18, -14], [12, -15], [-20, 16], [16, 18]]) { c.moveTo(x, y); c.lineTo(x + 6, y + 3); } c.stroke();
+      for (const [x, y] of [[-15, -10], [17, -9], [-19, 8], [19, 10], [-8, 20], [9, 21], [0, -15]]) ell(c, x, y, 1.8, 1, '#3f8a2f', x * 0.1);
+      for (const [x, y] of [[-12, 13], [13, 14], [-17, -2]]) circ(c, x, y, 1.6, '#fff4d0');
+    } else if (t.skin === 'kaesepizza') {
       for (const [x, y, r] of [[-17, -9, 5], [15, -7, 6], [-6, 12, 4], [6, 19, 3.5], [-12, 2, 3], [13, 6, 3.5]]) { circ(c, x, y, r, '#ffe27a'); circ(c, x - r * .3, y - r * .3, r * .35, '#fff4c0'); }
       c.fillStyle = '#ffd84f'; c.strokeStyle = '#d9a52a'; c.lineWidth = 1.5;
       for (const [x, y, l] of [[-24, -12, 10], [21, -12, 14], [-13, 8, 9], [10, 13, 11]]) { c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 3, y); c.lineTo(x + 2.5, y + l); c.arc(x, y + l, 2.5, 0, Math.PI); c.closePath(); c.fill(); c.stroke(); }
