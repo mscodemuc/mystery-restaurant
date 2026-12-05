@@ -368,8 +368,9 @@ const Art = {
   draw(c, id, x, y, r, o = {}) {
     c.save(); c.translate(x, y); const s = r / R; c.scale(s, s);
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
-    if (o.flash) c.filter = 'brightness(2.2)';
-    (this[id] || this.paolini)(c, { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null });
+    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null }, fn = this[id] || this.paolini;
+    fn.call(this, c, tt);
+    if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
     c.restore();
   },
   paolini(c, t) {
@@ -412,7 +413,7 @@ const Art = {
     c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = oni ? '#1b1b20' : '#e2c27a'; c.fill(); c.strokeStyle = oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
     c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
     c.strokeStyle = '#9a9aa3'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, 0); c.lineTo(-4, 1); c.moveTo(12, 0); c.lineTo(4, 1); c.stroke();
-    if (oni) { c.save(); c.shadowColor = '#ff2020'; c.shadowBlur = 8; eyes(c, t, 8, 5, 3.8, '#ff2a2a'); c.restore(); } else eyes(c, t, 8, 5, 3.8);
+    if (oni) { c.globalAlpha = 0.35; circ(c, -8, 5, 7, '#ff2020'); circ(c, 8, 5, 7, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 8, 5, 3.8, '#ff2a2a'); } else eyes(c, t, 8, 5, 3.8);
     c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = '#c9c9cf'; c.fill(); c.strokeStyle = '#8d8d96'; c.lineWidth = 1.5; c.stroke();
     ell(c, -5, 12, 6, 2.4, '#b4b4bc', 0.2); ell(c, 5, 12, 6, 2.4, '#b4b4bc', -0.2);
     c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill();
@@ -885,7 +886,14 @@ function finishMatch() {
    ===================================================================== */
 const cv = $('game'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+// Schärfe: höchstens 2-fach; wenn das Handy ins Stocken kommt, wird sie automatisch etwas gesenkt (Perf.check)
+let dprCap = 2;
+function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+const Perf = { slow: 0, check(ms, dt) {
+  if (!G || G.paused || G.over) { this.slow = 0; return; }
+  this.slow = ms > 21 ? this.slow + dt : Math.max(0, this.slow - dt * 0.5);
+  if (this.slow > 1.5 && DPR > 1) { dprCap = Math.max(1, DPR - 0.25); resize(); this.slow = 0; }
+} };
 addEventListener('resize', resize); resize();
 
 const UI = {
@@ -969,7 +977,7 @@ addEventListener('blur', () => { Input.reset(); if (G && !G.over) pauseGame(true
 /* =====================================================================
    6) ZEICHNEN – Spielwelt und HUD
    ===================================================================== */
-function drawDrawer() {
+function paintDrawer(ctx) {
   const D = DRAWER, wall = 70;
   ctx.fillStyle = '#2a170c'; ctx.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
   rr(ctx, D.x - wall, D.y - wall, D.w + wall * 2, D.h + wall * 2, 18, '#9a6538', '#4e2d18', 6);
@@ -984,16 +992,31 @@ function drawDrawer() {
   ctx.globalAlpha = .12; ctx.fillStyle = '#3fa7ff'; ctx.fillRect(D.x, D.y, 420, D.h); ctx.fillStyle = '#ff4b3e'; ctx.fillRect(D.x + D.w - 420, D.y, 420, D.h); ctx.globalAlpha = 1;
   for (const [x, y, c] of [[D.x + 180, D.y + 160, '#ff6b8a'], [D.x + D.w - 260, D.y + D.h - 200, '#ffd23a'], [D.x + D.w / 2 - 300, D.y + D.h - 140, '#7ad0ff']]) { ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y, 46, 30, 0.4, 0, TAU); ctx.stroke(); }
 }
+const BG = {};
+function bgScale() { return Math.max(0.5, Math.min(1.5, Math.ceil(zoom() * DPR * 4) / 4)); }
+function drawDrawer() {
+  const D = DRAWER, pad = 90, s = bgScale();
+  if (!BG.drawer || BG.drawer.s !== s) {
+    const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((D.w + pad * 2) * s); cv2.height = Math.ceil((D.h + pad * 2) * s);
+    const c2 = cv2.getContext('2d'); c2.setTransform(s, 0, 0, s, -(D.x - pad) * s, -(D.y - pad) * s); paintDrawer(c2); BG.drawer = { cv: cv2, s };
+  }
+  ctx.fillStyle = '#2a170c'; ctx.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
+  ctx.drawImage(BG.drawer.cv, D.x - pad, D.y - pad, D.w + pad * 2, D.h + pad * 2);
+}
 function drawPot() {
   const { cx, cy, r } = POT, t = G.time;
   ctx.fillStyle = '#1d1a19'; ctx.fillRect(cx - r - 900, cy - r - 900, 2 * r + 1800, 2 * r + 1800);
   for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, x = cx + Math.cos(a) * (r + 200), y = cy + Math.sin(a) * (r + 200), h = 46 + Math.sin(t * 9 + i * 1.7) * 10;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ell(ctx, 0, 0, 14, h * 0.5, '#2f6bff'); ell(ctx, 0, 4, 7, h * 0.3, '#9fd0ff'); ctx.restore(); }
-  const g = ctx.createRadialGradient(cx, cy, r, cx, cy, r + 140); g.addColorStop(0, '#4d535b'); g.addColorStop(0.45, '#d5dae0'); g.addColorStop(1, '#6b7178');
-  circ(ctx, cx, cy, r + 140, g);
-  for (const sx of [-1, 1]) rr(ctx, cx + sx * (r + 120) - (sx < 0 ? 140 : 0), cy - 50, 140, 100, 40, '#3b3f46', '#1b1d21', 6);
-  const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); sg.addColorStop(0, '#ff8a3a'); sg.addColorStop(0.7, '#d9451c'); sg.addColorStop(1, '#9e2a10');
-  circ(ctx, cx, cy, r, sg);
+  { const s = Math.min(0.75, bgScale()), ex = r + 270, ey = r + 150;
+    if (!BG.pot || BG.pot.s !== s) {
+      const pc = document.createElement('canvas'); pc.width = Math.ceil(ex * 2 * s); pc.height = Math.ceil(ey * 2 * s); const c = pc.getContext('2d'); c.setTransform(s, 0, 0, s, (ex - cx) * s, (ey - cy) * s);
+      const g = c.createRadialGradient(cx, cy, r, cx, cy, r + 140); g.addColorStop(0, '#4d535b'); g.addColorStop(0.45, '#d5dae0'); g.addColorStop(1, '#6b7178'); circ(c, cx, cy, r + 140, g);
+      for (const sx of [-1, 1]) rr(c, cx + sx * (r + 120) - (sx < 0 ? 140 : 0), cy - 50, 140, 100, 40, '#3b3f46', '#1b1d21', 6);
+      const sg = c.createRadialGradient(cx, cy, 0, cx, cy, r); sg.addColorStop(0, '#ff8a3a'); sg.addColorStop(0.7, '#d9451c'); sg.addColorStop(1, '#9e2a10'); circ(c, cx, cy, r, sg);
+      BG.pot = { cv: pc, s };
+    }
+    ctx.drawImage(BG.pot.cv, cx - ex, cy - ey, ex * 2, ey * 2); }
   for (let i = 0; i < 14; i++) { const a = i * 1.7 + t * 0.05, rd = r * (0.15 + (i % 5) * 0.16), x = cx + Math.cos(a) * rd, y = cy + Math.sin(a) * rd;
     if (i % 3) { circ(ctx, x, y, 18, '#ff9a2e', '#c8661a', 3); circ(ctx, x, y, 7, '#ffc26a'); } else ell(ctx, x, y, 14, 6, '#4f9a3a', a); }
   for (let i = 0; i < 40; i++) { const a = i * 2.39996, rd = r * Math.sqrt((i + 0.5) / 40) * 0.95, ph = (t * 0.6 + i * 0.37) % 1;
@@ -1104,7 +1127,11 @@ function render() {
     ctx.globalAlpha = 1;
   }
   // Ofenhitze-Zone
-  if (G.mode !== 'training') {
+  // Zone nur zeichnen, wenn ihr Rand wirklich im Bild ist (ein riesiger, gestrichelter Kreis kostet sonst sehr viel Zeit)
+  const zc = MAP_SIZE / 2, zFar = Math.hypot(Math.max(Math.abs(vx0 - zc), Math.abs(vx1 - zc)), Math.max(Math.abs(vy0 - zc), Math.abs(vy1 - zc)));
+  const zNear = Math.hypot(Math.max(0, vx0 - zc, zc - vx1), Math.max(0, vy0 - zc, zc - vy1));
+  if (G.mode !== 'training' && zFar > G.zoneR && zNear > G.zoneR) { ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fillRect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); }
+  else if (G.mode !== 'training' && zFar > G.zoneR) {
   ctx.beginPath(); ctx.rect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU, true);
   ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fill();
   ctx.beginPath(); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU); ctx.strokeStyle = 'rgba(255,120,40,.85)'; ctx.lineWidth = 8; ctx.setLineDash([30, 20]); ctx.stroke(); ctx.setLineDash([]); }
@@ -1356,7 +1383,7 @@ $('quitBtn').onclick = () => { G = null; show('menu'); };
    ===================================================================== */
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; Perf.check(raw, dt);
   const t = now / 1000;
   if (G) { if (!G.paused) update(dt); if (G) render(); }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
