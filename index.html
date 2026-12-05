@@ -199,6 +199,12 @@ const CHARS = [
       dmg: 700, speed: 0, range: 160, arc: 1.1, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.3, cd: 0.35, kind: 'staff', melee: true },
     super: { name: 'Riesen-Tornado', text: 'Erzeugt einen riesigen Tornado, der 10 Sekunden lang übers Feld weht und Gegner mitreißt. 300 Schaden pro Sekunde.',
       kind: 'tornado', range: 500, radius: 115, dur: 10, dps: 300, speed: 260, charge: 2000 } },
+  { id: 'defti', name: 'Defti', rarity: 'superselten', speed: 240,
+    desc: 'Defti ist das Muskelpaket der Küche und trägt schweres Essen in den Ofen. Defti gibt vor allem mit seinen Muskeln an, was Powi gar nicht gefällt. Deswegen sind die zwei auch nicht die dicksten Freunde.',
+    attack: { name: 'Boxschlag', text: 'Boxt Gegner in seiner Nähe mit seinen Boxhandschuhen. 3 Schläge, dann muss er nachladen.',
+      dmg: 750, speed: 0, range: 130, arc: 0.9, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.2, cd: 0.3, kind: 'glove', melee: true },
+    super: { name: 'Bodenbeben', text: 'Springt hoch in die Luft und landet mit voller Wucht. Der Boden bebt: Gegner in der Nähe bekommen 1200 Schaden und wackeln 1 Sekunde lang, ohne laufen zu können.',
+      kind: 'slam', range: 450, radius: 260, dmg: 1200, stun: 1, charge: 2000 } },
   { id: 'powi', name: 'Powi', rarity: 'mythisch', speed: 250,
     desc: 'Powi ist der Anführer einer geheimen Spezialeinheit. Er und seine Truppe werden oft zum Spionieren anderer Restaurants beauftragt.',
     attack: { name: 'Pinker Brei', text: 'Schießt einen pinken Brei aus Mayo und Ketchup. 3 Schüsse, dann muss er nachladen.',
@@ -349,6 +355,23 @@ const Art = {
     eyes(c, t, 8, 10, 4.5); mouth(c, 0, 16, 4);
     ell(c, -16, 15, 3.5, 2, 'rgba(255,110,150,.55)'); ell(c, 16, 15, 3.5, 2, 'rgba(255,110,150,.55)');
   },
+  defti(c, t) {
+    legs(c, t, '#5a3a22', '#2b1a0e');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#e9b25e'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 4); c.lineTo(-32, 10 + s); c.moveTo(22, 4); c.lineTo(32, 10 - s); c.stroke();
+    rr(c, -25, 16, 50, 12, 6, '#e0a04e', '#9a6224', 2);
+    rr(c, -24, -1, 48, 19, 6, '#7a4423', '#3d1f0e', 2);
+    for (let i = 0; i < 3; i++) for (const x of [-9, 1]) rr(c, x, 1 + i * 5.5, 8, 4.2, 2, '#95582f');
+    c.strokeStyle = '#3d1f0e'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 1); c.lineTo(0, 17); c.stroke();
+    for (let x = -24; x <= 24; x += 8) circ(c, x, -2, 4.5, '#5cc24a');
+    c.beginPath(); c.moveTo(-28, -1); c.quadraticCurveTo(-28, -33, 0, -33); c.quadraticCurveTo(28, -33, 28, -1); c.closePath();
+    c.fillStyle = '#f0b25a'; c.fill(); c.strokeStyle = '#9a6224'; c.lineWidth = 2; c.stroke();
+    for (const [x, y, a] of [[-16, -24, .4], [16, -24, -.4], [-3, -29, .1], [6, -28, -.2], [-22, -12, .8], [22, -12, -.8]]) ell(c, x, y, 2.6, 1.4, '#fff8e1', a);
+    eyes(c, t, 8, -16, 5);
+    c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
+    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke();
+    for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
+  },
   powi(c, t) {
     const ag = t.skin === 'agent';
     legs(c, t, ag ? '#1b1b1f' : '#4b5a2a', '#0e0e10');
@@ -399,6 +422,7 @@ function drawProjectile(c, p) {
     case 'jalapeno': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.5, p.r * .7, '#3f9b2f'); circ(c, p.r, 0, 2, '#bff0a0'); break;
     case 'sprinkle': c.rotate(Math.atan2(p.vy, p.vx)); c.fillStyle = p.color; c.fillRect(-7, -2.5, 14, 5); break;
     case 'staff': c.rotate(-0.8); c.strokeStyle = '#8a5a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.stroke(); break;
+    case 'glove': c.rotate(-0.5); rr(c, -26, -9, 14, 18, 4, '#fff'); circ(c, 0, 0, 22, '#d8261c', '#7a0c06', 4); circ(c, -7, -7, 7, 'rgba(255,255,255,.5)'); break;
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
     case 'goo': circ(c, 0, 0, p.r, '#ff8fb8', '#d9578a', 2); circ(c, -p.r * .3, -p.r * .3, p.r * .3, '#ffd0e2'); circ(c, p.r * .35, p.r * .2, p.r * .22, '#e85c94'); break;
     case 'goobig': circ(c, 0, 0, p.r, '#ff7fae', '#c2447a', 3); circ(c, -p.r * .3, -p.r * .35, p.r * .3, '#ffd0e2'); for (let i = 0; i < 5; i++) { const a = i * 1.26 + p.age * 4; circ(c, Math.cos(a) * p.r * .9, Math.sin(a) * p.r * .9, p.r * .25, '#ff9fc4'); } break;
@@ -489,7 +513,7 @@ const alive = () => G.fighters.filter(f => f.alive);
 function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
 
 function damage(t, amount, src, label) {
-  if (!t.alive || amount <= 0) return;
+  if (!t.alive || amount <= 0 || t.jump) return;
   amount = Math.min(amount, t.hp);
   t.hp -= amount; t.lastHit = G.time; t.flashT = 0.1;
   if (src && src !== t) src.superCh = Math.min(src.ch.super.charge, src.superCh + amount);
@@ -515,7 +539,7 @@ function roundOver(w) {
 }
 function nextRound() {
   const ko = G.ko; ko.round++; ko.msg = '';
-  for (const f of G.fighters) Object.assign(f, { x: f.spawn.x, y: f.spawn.y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, wrapT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0 });
+  for (const f of G.fighters) Object.assign(f, { x: f.spawn.x, y: f.spawn.y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0 });
   G.proj = []; G.puddles = []; G.tornados = []; G.rings = []; G.lobs = [];
   G.cam.x = G.player.x; G.cam.y = G.player.y; Input.reset();
   G.feed.push({ text: `Runde ${ko.round}!`, t: 3, hot: true });
@@ -528,7 +552,7 @@ function makeDrawerObstacles() {
 }
 function shoot(e, ang) {
   const a = e.ch.attack;
-  if (!e.alive || e.ammo < 1 || e.cdT > 0 || e.dash) return false;
+  if (!e.alive || e.ammo < 1 || e.cdT > 0 || e.dash || e.jump) return false;
   e.ammo -= 1; e.cdT = a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
   if (a.melee) {
     G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22 });
@@ -567,6 +591,10 @@ function useSuper(e, ang, d, def) {
       e.hp = Math.min(e.maxHp, e.hp + def.amount); e.boostT = def.dur; e.boostF = def.boost;
       G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 120, t: 0.6, T: 0.6, col: '#ff7eb6' });
       G.floats.push({ x: e.x, y: e.y - 60, text: '+' + def.amount, t: 1, col: '#7dff8a' }); break;
+    case 'slam': {
+      const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, e.rad, MAP_SIZE - e.rad), ty = clamp(e.y + sa * r, e.rad, MAP_SIZE - e.rad);
+      e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: 0.6, def }; e.dash = null; break;
+    }
     case 'firering': {
       const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, 0, MAP_SIZE), ty = clamp(e.y + sa * r, 0, MAP_SIZE);
       const inside = new Set(G.fighters.filter(o => foe(e, o) && o.alive && Math.hypot(o.x - tx, o.y - ty) < def.radius));
@@ -688,7 +716,17 @@ function update(dt) {
     if (!e.alive) continue;
     if (e.ai) botThink(e, dt);
     const ox = e.x, oy = e.y;
-    if (e.wrapT > 0) e.wrapT -= dt;
+    if (e.jump) {
+      const j = e.jump; j.t += dt; const k = Math.min(1, j.t / j.T); e.x = j.sx + (j.tx - j.sx) * k; e.y = j.sy + (j.ty - j.sy) * k;
+      if (k >= 1) { e.jump = null; collide(e); const def = j.def;
+        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: '#8a5a2a' });
+        for (let i = 0; i < 22; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: '#a87a4a' });
+        if (dist(e, G.player) < 700) G.shake = 0.45;
+        for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < def.radius + o.rad) { damage(o, def.dmg, e); o.stunT = def.stun; }
+      }
+    }
+    else if (e.wrapT > 0) e.wrapT -= dt;
+    else if (e.stunT > 0) e.stunT -= dt;
     else if (e.dash) {
       e.dash.t -= dt; e.x += e.dash.vx * dt; e.y += e.dash.vy * dt;
       for (const o of G.fighters) if (foe(e, o) && o.alive && !e.dash.hit.has(o) && dist(e, o) < (e.rad + o.rad) * 1.1) { e.dash.hit.add(o); damage(o, e.dash.dmg, e); }
@@ -701,7 +739,7 @@ function update(dt) {
     }
     collide(e);
     e.vx = (e.x - ox) / dt; e.vy = (e.y - oy) / dt;
-    if (e.ai && (e.mx || e.my) && !e.dash && !(e.wrapT > 0) && Math.hypot(e.x - ox, e.y - oy) < e.ch.speed * e.slowF * dt * 0.3) {
+    if (e.ai && (e.mx || e.my) && !e.dash && !e.jump && !(e.wrapT > 0) && !(e.stunT > 0) && Math.hypot(e.x - ox, e.y - oy) < e.ch.speed * e.slowF * dt * 0.3) {
       e.ai.stuckT += dt; if (e.ai.stuckT > 0.25) { e.ai.stuckT = 0; e.ai.detour = e.mx ? [0, Math.random() < .5 ? 1 : -1] : [Math.random() < .5 ? 1 : -1, 0]; e.ai.detourT = 0.6; }
     } else if (e.ai) e.ai.stuckT = 0;
     e.cdT -= dt; e.boostT -= dt; e.flashT -= dt;
@@ -888,7 +926,8 @@ function render() {
   const fol = p.alive ? p : G.mode === 'knockout' ? G.fighters.find(f => f.alive && f.team === 'blue') : null;
   if (fol) { cam.x += (fol.x - cam.x) * 0.15; cam.y += (fol.y - cam.y) * 0.15; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a120c'; ctx.fillRect(0, 0, W, H);
-  ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - cam.x * z), DPR * (H / 2 - cam.y * z));
+  let shx = 0, shy = 0; if (G.shake > 0) { G.shake -= 1 / 60; shx = rand(-1, 1) * G.shake * 30; shy = rand(-1, 1) * G.shake * 30; }
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - (cam.x + shx) * z), DPR * (H / 2 - (cam.y + shy) * z));
   const vx0 = cam.x - W / 2 / z, vy0 = cam.y - H / 2 / z, vx1 = cam.x + W / 2 / z, vy1 = cam.y + H / 2 / z;
   if (G.mode === 'training') drawPot(); else if (G.mode === 'knockout') drawDrawer(); else {
   // Riesiges Backblech
@@ -954,7 +993,10 @@ function render() {
     if (f.x < vx0 - 80 || f.x > vx1 + 80 || f.y < vy0 - 100 || f.y > vy1 + 80) continue;
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
-    Art.draw(ctx, f.ch.id, f.x, f.y, f.rad, { skin: f.skin, walk: f.wrapT > 0 ? 0 : f.walk, fx: f.fx, fy: f.fy, flash: f.flashT > 0 });
+    const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * 110 : 0;
+    if (lift) ell(ctx, f.x, f.y + 34, 30 * (1 - lift / 220), 9, 'rgba(0,0,0,.3)');
+    Art.draw(ctx, f.ch.id, f.x + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift, f.rad, { shadow: !lift, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk, fx: f.fx, fy: f.fy, flash: f.flashT > 0 });
+    if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
     if (f.wrapT > 0) { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = 0.72 * a; ell(ctx, f.x, f.y - 2, 40, 46, '#ff8fb8'); ctx.globalAlpha = a; ctx.strokeStyle = '#d9578a'; ctx.lineWidth = 4;
       for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(f.x, f.y - 30 + i * 18, 38 - Math.abs(i - 1.5) * 4, 7, 0.2 * (i % 2 ? 1 : -1), 0, Math.PI); ctx.stroke(); }
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
