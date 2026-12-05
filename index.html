@@ -78,14 +78,23 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .roadBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #24104f}
 .roadBtn .rt{font-size:22px}.roadBtn small{font-size:11px;opacity:.85;margin-top:2px}
 .roadBtn .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.roadBtn .dot.on{display:block}
-#road{flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#4a2a9a,#1a0f3a 70%)}
+#road{flex-direction:column;gap:10px;background:linear-gradient(180deg,transparent 0 68%,#c8301e 68% 69.5%,#fff 69.5% 71%,#c8301e 71% 72.5%,transparent 72.5%),
+  repeating-conic-gradient(#2b2b2b 0 25%,#f3eee4 0 50%) 0 100%/60px 60px,
+  linear-gradient(#e9e1d2,#e9e1d2);
+  background-size:100% 100%,60px 60px,100% 100%}
+#road::before{content:"";position:absolute;inset:0 0 32% 0;background:
+  repeating-linear-gradient(0deg,rgba(150,130,110,.35) 0 2px,transparent 2px 34px),
+  repeating-linear-gradient(90deg,rgba(150,130,110,.35) 0 2px,transparent 2px 68px),#f6f1e7;pointer-events:none}
+#road>*{position:relative}
+#road h2{color:#c8301e!important;text-shadow:0 3px 0 #fff,0 5px 10px rgba(0,0,0,.25)}
+.roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-.roadRow{display:flex;align-items:center;position:relative}
-.rSeg{width:46px;height:12px;background:#2a1a5a;border-radius:6px;overflow:hidden;flex:none}.rSeg i{display:block;height:100%;background:linear-gradient(90deg,#ffb02e,#ffe27a)}
-.rNode{flex:none;width:132px;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 8px;color:#fff;text-align:center}
-.rNode.got{border-color:#ffd75a;background:rgba(255,215,90,.14)}.rNode.done{opacity:.6}
-.rNode .th{font:900 18px Nunito,sans-serif;color:#ffd75a}.rNode .rw{font:900 22px Nunito,sans-serif;display:flex;align-items:center;gap:6px}
-.rNode .btn{min-height:38px;padding:6px 12px;font-size:15px}.rNode .st{font-weight:800;font-size:14px;opacity:.85;min-height:38px;display:flex;align-items:center}
+.roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
+.rSeg{width:46px;height:12px;background:#5a3a1e;border-radius:6px;overflow:hidden;flex:none;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}.rSeg i{display:block;height:100%;background:linear-gradient(90deg,#ffb02e,#ffe27a)}
+.rNode{flex:none;width:136px;height:136px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:4px;background:radial-gradient(circle,#fff 0 56%,#e8e2d8 57% 60%,#fff 61%);border:3px solid #d8d0c2;border-radius:50%;padding:8px;color:#2a1a12;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.rNode.got{border-color:#ffc83a;box-shadow:0 0 0 4px rgba(255,200,58,.45),0 6px 0 rgba(0,0,0,.25)}.rNode.done{filter:saturate(.4);opacity:.75}
+.rNode .th{font:900 17px Nunito,sans-serif;color:#c8301e}.rNode .rw{font:900 22px Nunito,sans-serif;display:flex;align-items:center;gap:6px}
+.rNode .btn{min-height:36px;padding:5px 12px;font-size:15px}.rNode .st{font-weight:800;font-size:13px;opacity:.8;min-height:36px;display:flex;align-items:center}
 .missionBtn{background:#2b2f3a;color:#8dffb8;box-shadow:0 5px 0 #11141a,0 8px 16px rgba(0,0,0,.35);position:relative}
 .missionBtn:active{box-shadow:0 2px 0 #11141a}
 .missionBtn .dot{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
@@ -211,7 +220,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 
 <div id="road" class="screen">
   <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
-  <p style="margin:0;color:#e8dcff;font-weight:700;text-align:center">Alle Trophäen deiner Charaktere zählen zusammen. Erreiche die Stufen und hol dir die Belohnungen ab!</p>
+  <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen. Hol dir die Belohnungen ab!</p>
   <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
 </div>
 
