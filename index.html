@@ -1164,7 +1164,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1372,6 +1372,22 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
+  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.BPM; },
+  setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
+  // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
+  SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
+  SPY_BASS: [0, null, 0, 12, null, 10, null, 7, 0, null, 3, null, 5, null, 7, 6],
+  SPY_MEL: [[[0, 74], [3, 77], [6, 81], [10, 80], [12, 81]], [], [[0, 82], [4, 81], [8, 77], [11, 79]], [[0, 76], [6, 73], [12, 76]]],
+  playSpy(s, t) {
+    const e8 = 30 / this.bpm(), bar = Math.floor(s / 16) % 4, b = s % 16, root = this.SPY_ROOT[bar], bl = this.SPY_BASS[b];
+    if (bl !== null) { this.tone('triangle', this.hz(root + bl), t, 0.22, 0.008, e8 * 0.75); this.tone('square', this.hz(root + bl), t, 0.025, 0.005, e8 * 0.4); }
+    if (b === 0) this.tone('sawtooth', this.hz(root + 12), t, 0.018, 0.4, e8 * 14);
+    if (b === 3 || b === 11) [12, 12 + this.SPY_CH[bar][0], 12 + this.SPY_CH[bar][1]].forEach(m => this.tone('square', this.hz(root + 12 + m), t, 0.014, 0.004, e8 * 0.5, true));
+    if (Math.floor(s / 64) % 2 === 1) for (const [st, m] of this.SPY_MEL[bar]) if (st === b) { this.tone('sine', this.hz(m), t, 0.07, 0.006, e8 * 3, true); this.tone('sine', this.hz(m) * 4, t, 0.012, 0.004, e8 * 0.8); }
+    if (b === 0 || b === 10) this.kick(t);
+    if (b === 4 || b === 12) this.hit(t, 2600, 'bandpass', 0.07, 0.04);
+    this.hit(t, 6500, 'highpass', b % 2 ? 0.012 : 0.022, b % 4 === 2 ? 0.12 : 0.04);
+  },
   init() {
     if (this.ac) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -1387,6 +1403,7 @@ const Music = {
   hit(t, freq, type, peak, dec) { const a = this.ac, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.noise; f.type = type; f.frequency.value = freq; this.env(g, t, peak, 0.003, dec); s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.05); },
   kick(t) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); this.env(g, t, 0.45, 0.004, 0.28); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.35); },
   play(s, t) {
+    if (this.style === 'spy') return this.playSpy(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
     if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
     if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
@@ -1397,7 +1414,7 @@ const Music = {
     this.hit(t, 7000, 'highpass', b % 2 ? 0.018 : 0.03, 0.05);
     if (b % 2 === 1 && Math.random() < 0.35) this.tone('sine', this.hz(this.MELODY[Math.floor(Math.random() * this.MELODY.length)]), t, 0.045, 0.01, e8 * 2.5, true);
   },
-  tick() { if (!this.playing) return; const e8 = 30 / this.BPM; while (this.nextT < this.ac.currentTime + 0.25) { this.play(this.step, this.nextT + (this.step % 2 ? e8 * 0.16 : 0)); this.nextT += e8; this.step++; } },
+  tick() { if (!this.playing) return; const e8 = 30 / this.bpm(); while (this.nextT < this.ac.currentTime + 0.25) { this.play(this.step, this.nextT + (this.step % 2 && this.style !== 'spy' ? e8 * 0.16 : 0)); this.nextT += e8; this.step++; } },
   start() {
     if (!Save.data.music || !this.init()) return;
     const a = this.ac; if (a.state === 'suspended') a.resume().catch(() => {});
