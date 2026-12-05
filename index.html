@@ -274,6 +274,7 @@ const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
   { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, currency: 'spice', pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
+  { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
   { id: 'pizzabrot', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
@@ -434,20 +435,26 @@ const Art = {
     ell(c, -16, 15, 3.5, 2, 'rgba(255,110,150,.55)'); ell(c, 16, 15, 3.5, 2, 'rgba(255,110,150,.55)');
   },
   defti(c, t) {
-    legs(c, t, '#5a3a22', '#2b1a0e');
+    const an = t.skin === 'wuetenddefti';
+    legs(c, t, an ? '#5a1008' : '#5a3a22', '#2b1a0e');
     const s = Math.cos(t.walk) * 5;
-    c.strokeStyle = '#e9b25e'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 4); c.lineTo(-32, 10 + s); c.moveTo(22, 4); c.lineTo(32, 10 - s); c.stroke();
-    rr(c, -25, 16, 50, 12, 6, '#e0a04e', '#9a6224', 2);
-    rr(c, -24, -1, 48, 19, 6, '#7a4423', '#3d1f0e', 2);
-    for (let i = 0; i < 3; i++) for (const x of [-9, 1]) rr(c, x, 1 + i * 5.5, 8, 4.2, 2, '#95582f');
+    c.strokeStyle = an ? '#c8301e' : '#e9b25e'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 4); c.lineTo(-32, 10 + s); c.moveTo(22, 4); c.lineTo(32, 10 - s); c.stroke();
+    rr(c, -25, 16, 50, 12, 6, an ? '#d8402a' : '#e0a04e', an ? '#7a120a' : '#9a6224', 2);
+    rr(c, -24, -1, 48, 19, 6, an ? '#6a1a10' : '#7a4423', '#3d1f0e', 2);
+    for (let i = 0; i < 3; i++) for (const x of [-9, 1]) rr(c, x, 1 + i * 5.5, 8, 4.2, 2, an ? '#8a2a1a' : '#95582f');
     c.strokeStyle = '#3d1f0e'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 1); c.lineTo(0, 17); c.stroke();
     for (let x = -24; x <= 24; x += 8) circ(c, x, -2, 4.5, '#5cc24a');
     c.beginPath(); c.moveTo(-28, -1); c.quadraticCurveTo(-28, -33, 0, -33); c.quadraticCurveTo(28, -33, 28, -1); c.closePath();
-    c.fillStyle = '#f0b25a'; c.fill(); c.strokeStyle = '#9a6224'; c.lineWidth = 2; c.stroke();
-    for (const [x, y, a] of [[-16, -24, .4], [16, -24, -.4], [-3, -29, .1], [6, -28, -.2], [-22, -12, .8], [22, -12, -.8]]) ell(c, x, y, 2.6, 1.4, '#fff8e1', a);
+    c.fillStyle = an ? '#ff4a32' : '#f0b25a'; c.fill(); c.strokeStyle = an ? '#7a120a' : '#9a6224'; c.lineWidth = 2; c.stroke();
+    for (const [x, y, a] of [[-16, -24, .4], [16, -24, -.4], [-3, -29, .1], [6, -28, -.2], [-22, -12, .8], [22, -12, -.8]]) ell(c, x, y, 2.6, 1.4, an ? '#ffd0c4' : '#fff8e1', a);
     eyes(c, t, 8, -16, 5);
+    if (an) {
+      c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -26); c.lineTo(-3, -20); c.moveTo(14, -26); c.lineTo(3, -20); c.stroke();
+      rr(c, -7, -11, 14, 6, 2, '#fff', '#2a0804', 1.8); c.beginPath(); c.moveTo(-7, -8); c.lineTo(7, -8); c.moveTo(-2.5, -11); c.lineTo(-2.5, -5); c.moveTo(2.5, -11); c.lineTo(2.5, -5); c.lineWidth = 1; c.stroke();
+      c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, sx * 18, -40, 5, 4, '#f2f2f2'); ell(c, sx * 23, -46, 4, 3.2, '#f2f2f2'); ell(c, sx * 27, -51, 3, 2.4, '#f2f2f2'); } c.globalAlpha = 1;
+    } else {
     c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
-    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
   },
   powi(c, t) {
@@ -1305,7 +1312,7 @@ function renderShop() {
   if (shopTab === 'skins' || shopTab === 'pantry') {
     const list = SKINS.filter(k => !!k.pantry === (shopTab === 'pantry'));
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
-    $('grid').innerHTML = (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown und für Knockout-Matches.</p>` : '') + list.map(k => {
+    $('grid').innerHTML = (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${RARITIES[ch.rarity].color}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
