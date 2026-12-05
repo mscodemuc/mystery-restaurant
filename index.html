@@ -87,6 +87,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .dealCard canvas{width:120px;height:96px}
 .dealName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#5a2aa8}.dealRar{font-weight:800;font-size:13px;color:#8a6acc}
 .dealPrice{font:900 28px Nunito,sans-serif;color:#e0251a}
+.limitedNote{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 54px);right:max(18px,env(safe-area-inset-right));margin:0;background:#fff;color:#e0251a;font-weight:900;border:3px solid #e0251a;border-radius:12px;padding:6px 12px;z-index:2;max-width:300px}
 .dealCard .btn{min-height:40px;padding:6px 18px}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
@@ -267,7 +268,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 
 <div id="deals" class="screen">
   <canvas id="dealsCv"></canvas>
-  <div class="misTop"><button class="btn sec" id="dealsBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #a8180c,0 6px 12px rgba(0,0,0,.4)">Günstige Angebote</h2></div>
+  <div class="misTop"><button class="btn sec" id="dealsBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #a8180c,0 6px 12px rgba(0,0,0,.4)">Günstige Angebote</h2><button class="dealBtn" id="limitedBtn" style="margin-left:auto">⏰ Nur für kurze Zeit!</button></div>
+  <p id="limitedNote" class="limitedNote" style="display:none">Diese Angebote gibt es nur für kurze Zeit. Schnell sein lohnt sich!</p>
   <div class="dealRow" id="dealRow"></div>
 </div>
 
@@ -1683,6 +1685,7 @@ $('roadBack').onclick = () => show('menu');
 $('passBtn').onclick = () => show('pass');
 $('dealBtn').onclick = () => { renderDeals(); show('deals'); };
 $('dealsBack').onclick = () => show('shop');
+$('limitedBtn').onclick = () => { const n = $('limitedNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 
 $('passBack').onclick = () => show('menu');
 { let shown = '';
