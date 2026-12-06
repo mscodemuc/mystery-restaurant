@@ -1994,7 +1994,7 @@ function drawHotRoom(cvs, t) {
   { const g = c.createLinearGradient(0, fy, 0, h); g.addColorStop(0, '#6b737e'); g.addColorStop(0.15, '#c9ced6'); g.addColorStop(1, '#3a3f46'); c.fillStyle = g; c.fillRect(0, fy, w, h - fy); }
   for (let i = 0; i < 6; i++) { const kx = w * (0.1 + i * 0.16), ky = fy + (h - fy) * 0.45; circ(c, kx, ky, Math.min(16, (h - fy) * 0.22), '#2b2f36', '#121418', 2); c.strokeStyle = '#ff5a1e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + Math.cos(i * 0.9 - 1) * 10, ky + Math.sin(i * 0.9 - 1) * 10); c.stroke(); }
   // Figuren hüpfen über die heiße Platte und pusten sich die Füße
-  ['paolini', 'defti', 'medium', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
+  ['paolini', 'defti', 'salabam', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
     Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2 });
     if (hop > 12) { c.fillStyle = '#ffd23a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Au!', px, h - 62 - hop); } });
 }
