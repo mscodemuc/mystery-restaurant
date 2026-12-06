@@ -1228,8 +1228,9 @@ const Input = {
   KEYS: { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] },
   reset() { this.keys = []; this.ptrs.clear(); this.joy = null; this.mouse.down = false; },
   move() {
-    if (this.keys.length) return this.KEYS[this.keys[this.keys.length - 1]];
-    if (this.joy) { const dx = this.joy.x - this.joy.cx, dy = this.joy.y - this.joy.cy; if (Math.hypot(dx, dy) < 14) return [0, 0]; this.prev = snap4(dx, dy, this.prev); return this.prev; }
+    // schräg laufen (Michi): gedrückte Tasten zusammenzählen, Joystick in jede Richtung
+    if (this.keys.length) { let x = 0, y = 0; for (const k of new Set(this.keys)) { const v = this.KEYS[k]; if (v) { x += v[0]; y += v[1]; } } x = Math.sign(x); y = Math.sign(y); const d = Math.hypot(x, y); return d ? [x / d, y / d] : [0, 0]; }
+    if (this.joy) { const dx = this.joy.x - this.joy.cx, dy = this.joy.y - this.joy.cy, d = Math.hypot(dx, dy); if (d < 14) return [0, 0]; return [dx / d, dy / d]; }
     return [0, 0];
   },
   autoFire() { if (this.mouse.down && G.player.ammo >= 1 && G.player.cdT <= 0) this.fireAt(this.mouseWorld()); },
