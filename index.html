@@ -1981,7 +1981,7 @@ function drawRankRoom(cvs, t) {
   for (const b of BADGES) { const x = X(b.at), got = n >= b.at; drawBadge(c, x, sy - sh / 2 - br * 2.2, br, b, got, t); c.fillStyle = got ? b.col : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText(b.name, x, sy - sh / 2 - br * 3.45); }
   // Charakter auf dem Streifen
   const px = X(n), pr = Math.min(h * 0.075, 34);
-  Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
+  Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: null, walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
 // Abschnitt 3: Süßigkeitenland (Michi)
 function drawNinja(c, x, y, k, t, ph) {
@@ -2076,7 +2076,7 @@ function drawMedRoom(cvs, t) {
   // Medium in groß an der Seite, schaut sich vorsichtig um
   const r = Math.min(h * 0.3, w * 0.17), mx = w * 0.22, my = h * 0.58 + Math.sin(t * 1.5) * 3, look = Math.sin(t * 0.7);
   ell(c, mx, my + r * 1.35, r * 0.9, r * 0.2, 'rgba(0,0,0,.5)');
-  Art.draw(c, 'medium', mx, my, r, { walk: 0, fx: look * 0.9, fy: 0.1, shadow: false, skin: Save.skinOf('medium') });
+  Art.draw(c, 'medium', mx, my, r, { walk: 0, fx: look * 0.9, fy: 0.1, shadow: false, skin: null });
   c.save(); c.translate(mx, my); c.scale(r / R, r / R); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke(); c.restore();
   c.fillStyle = 'rgba(5,2,0,.22)'; c.fillRect(0, 0, w, h); // alles etwas dunkler, wie in einer geschlossenen Schublade
 }
@@ -2135,7 +2135,7 @@ function drawKitchenRoom(cvs, t) {
     rr(c, cx0 + 6, dy, cw - 10 + out, dh, 5, '#3a2210', '#7a4a22', 2);
     const pr = Math.min(dh * 0.62, cw * 0.28), mx = cx0 + cw * 0.5 + out * 0.5, my = dy + pr * 0.35;
     c.save(); c.beginPath(); c.rect(cx0, dy - pr * 2, cw + out + 10, pr * 2 + dh * 0.45); c.clip();
-    Art.draw(c, 'medium', mx + sh, my, pr, { walk: 0, fx: 0.6, fy: 0.1, shadow: false, skin: Save.skinOf && Save.skinOf('medium') });
+    Art.draw(c, 'medium', mx + sh, my, pr, { walk: 0, fx: 0.6, fy: 0.1, shadow: false, skin: null });
     c.save(); c.translate(mx + sh, my); c.scale(pr / R, pr / R);
     // ängstliches Gesicht: hochgezogene Augenbrauen, zitternder offener Mund, Schweißtropfen
     c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke();
@@ -2155,7 +2155,7 @@ function drawKitchenRoom(cvs, t) {
     rr(c, px - lw * 0.62, seat - pr * 1.5, pr * 0.3, pr * 1.6, 3, '#a8743e', '#6a4a22', 1.5); // Lehne
     rr(c, px - lw / 2, seat - 5, lw, 9, 3, '#b07a48', '#6a4a22', 2);
     const by = seat - 5 - pr * 0.95, bob = Math.abs(Math.sin(t * 2)) * -2;
-    Art.draw(c, 'paolini', px, by + bob, pr, { walk: 0, fx: 0.6, fy: 0.3, skin: Save.skinOf('paolini') });
+    Art.draw(c, 'paolini', px, by + bob, pr, { walk: 0, fx: 0.6, fy: 0.3, skin: null });
     // Liste in der Hand
     const lx = px + pr * 0.95, ly = by + bob - pr * 0.15; c.save(); c.translate(lx, ly); c.rotate(0.18 + Math.sin(t * 1.3) * 0.05);
     rr(c, -pr * 0.42, -pr * 0.6, pr * 0.84, pr * 1.1, 2, '#fffdf2', '#8a7a5a', 1.5); rr(c, -pr * 0.18, -pr * 0.68, pr * 0.36, pr * 0.16, 2, '#c8302a');
@@ -2229,7 +2229,7 @@ function drawCandyRoom(cvs, t) {
     // Arme winken verzweifelt aus dem Loch
     c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
     for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = '#5d6b33'; c.lineWidth = Math.max(3, pr * 0.16); /* Arme in Uniformfarbe (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
-    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: Save.skinOf('powi') });
+    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: null });
     c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
     c.restore();
     // Schoko-Rand vorne
@@ -2480,7 +2480,7 @@ function drawDealsRoom(cvs, t) {
   for (let i = 0; i < 10; i++) { const x = ((i * 0.107 + 0.04) % 1) * w, y = h * 0.2 + ((i * 53) % (h * 0.45)) + Math.sin(t * 2 + i) * 8; if (Math.abs(x - w / 2) < w * 0.2) continue; c.save(); c.translate(x, y); c.rotate(Math.sin(t + i) * 0.25);
     if (i % 3) { c.fillStyle = i % 2 ? '#e0251a' : '#fff'; c.fillText('%', 0, 12); } else { rr(c, -22, -12, 44, 24, 5, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = '900 14px Nunito,sans-serif'; c.fillText('SALE', 0, 5); c.font = '900 34px Nunito,sans-serif'; } c.restore(); }
   // Paolini als Verkäufer
-  const px = w * 0.11, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: Save.skinOf('paolini') });
+  const px = w * 0.11, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: null });
   rr(c, px - pr * 1.2, fy - pr * 3.5, pr * 2.4, pr * 0.9, 10, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = `900 ${Math.max(12, pr * 0.32)}px Nunito,sans-serif`; c.fillText('Super Preise!', px, fy - pr * 2.95);
 }
 function fitRoad(count) {
@@ -2554,7 +2554,7 @@ function drawMissionRoom(cvs, t) {
   // Lampenkegel und Powi vorne
   const pr = Math.min(h * 0.2, w * 0.13), px = w * 0.17, feet = h * 0.93;
   const lg = c.createRadialGradient(px, feet, 4, px, feet, pr * 2.6); lg.addColorStop(0, 'rgba(120,255,180,.35)'); lg.addColorStop(1, 'rgba(120,255,180,0)'); c.fillStyle = lg; c.beginPath(); c.ellipse(px, feet, pr * 2.6, pr * 0.7, 0, 0, TAU); c.fill();
-  Art.draw(c, 'powi', px, feet - 34 * pr / R + Math.sin(t * 2.5) * 2, pr, { skin: Save.skinOf('powi'), walk: t * 1.5, fx: 0.4, fy: 0.2 });
+  Art.draw(c, 'powi', px, feet - 34 * pr / R + Math.sin(t * 2.5) * 2, pr, { skin: null, walk: t * 1.5, fx: 0.4, fy: 0.2 });
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
 }
 function renderMenu() {
@@ -2706,7 +2706,7 @@ function frame(now) {
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
-  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || Save.skinOf(b.dataset.id))); }
+  if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, null); } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
 }
 /* =====================================================================
