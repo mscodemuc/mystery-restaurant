@@ -139,6 +139,20 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .roadTrack{margin:0 max(64px,10vw)}
 #road h2{color:#c8301e!important;text-shadow:0 3px 0 #fff,0 5px 10px rgba(0,0,0,.25)}
 .roadSec{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(#ff6a3a,#c8301e);border:3px solid #ffd75a;border-radius:12px;padding:4px 12px 2px;box-shadow:0 4px 0 #7a120a;transform:rotate(-2deg);align-self:center;font-size:22px;margin-top:-4px}
+.roadSecs{display:flex;align-items:center;gap:12px;align-self:center}
+.roadArrow{width:40px;height:40px;border-radius:50%;border:3px solid #ffd75a;background:#c8301e;color:#fff;font:900 24px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #7a120a;padding:0 0 3px}
+.roadArrow:disabled{opacity:.3;cursor:default}
+.roadArrow:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#road.secret{background:#0c0f14}
+#road.secret h2{color:#8dffb8!important;text-shadow:0 0 12px rgba(61,255,160,.6),0 3px 0 #000}
+#road.secret .roadSec{background:linear-gradient(#2b2f3a,#11141a);border-color:#3dffa0;color:#8dffb8;box-shadow:0 4px 0 #000,0 0 14px rgba(61,255,160,.45)}
+#road.secret .roadArrow{background:#1b1f28;border-color:#3dffa0;color:#8dffb8;box-shadow:0 3px 0 #000}
+#road.secret .roadIntro{background:rgba(20,26,34,.9);color:#8dffb8}
+#road.secret .roadRow{background:linear-gradient(#2b2f3a,#1b1f28 70%,#0c0f14);border-top-color:#3dffa0;box-shadow:0 10px 0 #000,0 0 24px rgba(61,255,160,.25)}
+#road.secret .rSeg{background:#0c0f14}#road.secret .rSeg i{background:linear-gradient(90deg,#1fae6a,#8dffb8)}
+#road.secret .rNode{background:radial-gradient(circle,#1b2a24 0 56%,#0f1a16 57% 60%,#1b2a24 61%);border-color:#2f4a3e;color:#cfffe4}
+#road.secret .rNode.got{border-color:#3dffa0;box-shadow:0 0 0 4px rgba(61,255,160,.4),0 6px 0 rgba(0,0,0,.4)}
+#road.secret .rNode .th{color:#8dffb8}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
@@ -294,7 +308,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 
 <div id="res" class="screen">
   <canvas id="resCv"></canvas>
-  <div class="misTop"><button class="btn sec" id="resBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #5a2a08,0 6px 12px rgba(0,0,0,.4)">📦 Ressourcen</h2><div class="coins" title="Gewürze" style="margin-left:auto"><i class="spice"></i><b id="spiceVal5">0</b></div></div>
+  <div class="misTop"><button class="btn sec" id="resBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #5a2a08,0 6px 12px rgba(0,0,0,.4)">📦 Ressourcen</h2><div class="coins" title="Gewürze" style="margin-left:auto"><i class="spice"></i><b id="spiceValR">0</b></div></div>
   <div class="dealRow resRow">
     <div class="dealCard resCard">
       <span class="dealTag">VORRAT!</span>
@@ -354,7 +368,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 <div id="road" class="screen">
   <canvas id="roadCv"></canvas>
   <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
-  <div class="roadSec">Abschnitt 1 · Große Halle</div>
+  <div class="roadSecs"><button class="roadArrow" id="roadPrev" aria-label="Vorheriger Abschnitt">‹</button><div class="roadSec" id="roadSecName">Abschnitt 1 · Große Halle</div><button class="roadArrow" id="roadNext" aria-label="Nächster Abschnitt">›</button></div>
   <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen.</p>
   <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
 </div>
@@ -533,8 +547,13 @@ const RANK_MAX = 120;
 // Trophäenpfad (Belohnungen von Claude gewählt): Gesamt-Trophäen aller Charaktere
 const ROAD = [
   { at: 10, coins: 50 }, { at: 25, spices: 5 }, { at: 50, coins: 100 }, { at: 75, spices: 10 }, { at: 100, coins: 150 }, { at: 150, spices: 15 },
-  { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000 }
+  { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000 },
+  // Abschnitt 2 · Geheime Gasse (Michi), Belohnungen von Claude gewählt
+  { at: 600, spices: 50, sec: 2 }, { at: 700, coins: 500, sec: 2 }, { at: 800, spices: 60, sec: 2 }, { at: 900, coins: 600, sec: 2 }, { at: 1000, spices: 80, sec: 2 },
+  { at: 1200, coins: 800, sec: 2 }, { at: 1400, spices: 100, sec: 2 }, { at: 1600, coins: 1000, sec: 2 }, { at: 1800, spices: 150, sec: 2 }, { at: 2000, coins: 2000, sec: 2 }
 ];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle' }, { n: 2, name: 'Geheime Gasse' }];
+let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
 const PASS_TIERS = 60, PASS_STEP = 100;
 function xpFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout') return o.win ? 40 : 0; return o.place === 1 ? 50 : o.place <= 3 ? 20 : 0; }
@@ -1515,7 +1534,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceVal5').textContent = Save.data.spices; }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? (roadSec === 2 ? 'spy' : 'kitchen') : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1603,6 +1622,49 @@ function drawRankRoom(cvs, t) {
   // Charakter auf dem Streifen
   const px = X(n), pr = Math.min(h * 0.075, 34);
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
+}
+// Abschnitt 2: Geheime Gasse (Michi): dunkel, überall Monitore, an der Seite Powis Büro
+function drawAlleyRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
+  c.fillStyle = '#0c0f14'; c.fillRect(0, 0, w, fy);
+  // dunkle Ziegel
+  c.fillStyle = '#141a22'; for (let r = 0, y = 0; y < fy; r++, y += 22) for (let x = (r % 2) * -24; x < w; x += 48) c.fillRect(x + 1, y + 1, 46, 20);
+  // Rohre und Kabel
+  c.strokeStyle = '#2a3340'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, h * 0.12); c.lineTo(w, h * 0.12); c.stroke();
+  c.strokeStyle = '#1b2230'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(i * w / 4 + 30, h * 0.12); c.quadraticCurveTo(i * w / 4 + 80, h * 0.2 + i * 6, i * w / 4 + 150, h * 0.12); c.stroke(); }
+  // Monitor-Helfer
+  const mon = (x, y, mw, mh, kind, i) => {
+    c.globalAlpha = 0.08; ell(c, x + mw / 2, y + mh / 2, mw * 0.75, mh * 0.8, '#3dffa0'); c.globalAlpha = 1;
+    rr(c, x - 4, y - 4, mw + 8, mh + 8, 4, '#07090c', '#2a3340', 2); rr(c, x, y, mw, mh, 3, i % 3 === 2 ? '#0a1a3a' : '#06241a');
+    c.save(); c.beginPath(); c.rect(x, y, mw, mh); c.clip(); const col = i % 3 === 2 ? 'rgba(120,180,255,.9)' : 'rgba(80,255,160,.85)'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.4;
+    if (kind === 0) { const cx = x + mw / 2, cy = y + mh / 2, r = Math.min(mw, mh) * 0.4; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, r * 0.5, 0, TAU); c.stroke(); const a = t * 2 + i; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke(); }
+    else if (kind === 1) { for (let j = 0; j < 5; j++) c.fillRect(x + 5, y + 5 + j * (mh - 10) / 5, mw * (0.25 + ((j * 37 + i * 11 + Math.floor(t * 2)) % 60) / 100), 2.5); }
+    else { c.beginPath(); for (let k = 0; k <= mw; k += 3) { const yy = y + mh / 2 + Math.sin(k / 7 + t * 5 + i) * mh * 0.3; k ? c.lineTo(x + k, yy) : c.moveTo(x + k, yy); } c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.05)'; for (let k = y; k < y + mh; k += 3) c.fillRect(x, k, mw, 1); c.restore();
+    if (Math.sin(t * 3 + i * 2) > 0.6) circ(c, x + mw - 4, y + mh + 2, 1.6, '#ff3b3b');
+  };
+  const mw = Math.min(w * 0.075, 80), mh = mw * 0.62;
+  for (let i = 0; i < 14; i++) { const col = i % 7, row = Math.floor(i / 7), x = sw * 1.4 + col * (w - sw * 2.8) / 6.4 + (row ? mw * 0.6 : 0), y = h * (0.2 + row * 0.19) + ((i * 13) % 3) * 6; if (x + mw > w - sw * 1.3) continue; mon(x, y, mw, mh, i % 3, i); }
+  // links: Powis Büro (Tür mit Schild)
+  { const dx = 6, dw = sw - 12, dy = h * 0.3, dh = fy - dy;
+    c.globalAlpha = 0.25; c.fillStyle = '#3dffa0'; c.beginPath(); c.moveTo(dx + dw, fy); c.lineTo(dx + dw + sw * 0.9, h); c.lineTo(dx, h); c.closePath(); c.fill(); c.globalAlpha = 1;
+    rr(c, dx, dy, dw, dh, 4, '#1f2833', '#3a4656', 2); rr(c, dx + 4, dy + 4, dw - 8, dh - 4, 3, '#0f3a2a'); circ(c, dx + dw - 10, dy + dh * 0.55, 3, '#c9a24a');
+    // Powi späht aus der Tür
+    Art.draw(c, 'powi', dx + dw * 0.5, fy - Math.min(26, dh * 0.2), Math.min(18, dw * 0.3), { walk: 0, fx: 0.7, fy: 0.2 });
+    const on = Math.sin(t * 2.2) > -0.85; rr(c, dx - 2, dy - 30, dw + 4, 22, 5, '#0b0e12', on ? '#3dffa0' : '#1f5a3e', 2);
+    c.fillStyle = on ? '#8dffb8' : '#2f6a4e'; c.textAlign = 'center'; c.font = `900 ${Math.max(9, Math.min(13, dw * 0.2))}px Nunito,sans-serif`; c.fillText('Powis Büro', dx + dw / 2, dy - 15); }
+  // rechts: Monitorturm und Satellitenschüssel
+  { const rx = w - sw + 6, rw = sw - 12; for (let k = 0; k < 3; k++) mon(rx, h * 0.3 + k * (rw * 0.62 + 14), rw, rw * 0.62, (k + 1) % 3, 20 + k);
+    c.strokeStyle = '#4a5666'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx + rw / 2, h * 0.26); c.lineTo(rx + rw / 2, h * 0.17); c.stroke(); c.beginPath(); c.ellipse(rx + rw / 2, h * 0.16, rw * 0.35, rw * 0.14, -0.4 + Math.sin(t) * 0.1, 0, Math.PI); c.fillStyle = '#6a7686'; c.fill(); }
+  // nasser Boden mit Pfützen
+  c.fillStyle = '#10141a'; c.fillRect(0, fy, w, h - fy); c.fillStyle = '#1b222c'; c.fillRect(0, fy, w, 5);
+  c.fillStyle = 'rgba(255,255,255,.03)'; for (let y = fy + 12; y < h; y += 16) c.fillRect(0, y, w, 1);
+  for (const [x, rw] of [[w * 0.3, 60], [w * 0.62, 80], [w * 0.85, 40]]) { ell(c, x, fy + (h - fy) * 0.55, rw, 7, 'rgba(61,255,160,.10)'); }
+  // Suchscheinwerfer
+  { const a = Math.sin(t * 0.6) * 0.5, x0 = w / 2; c.globalAlpha = 0.07; c.fillStyle = '#d8fff0'; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + Math.sin(a - 0.12) * h * 1.2, h); c.lineTo(x0 + Math.sin(a + 0.12) * h * 1.2, h); c.closePath(); c.fill(); c.globalAlpha = 1; }
+  // Pewe und Powi schleichen unten durch die Gasse
+  ['pewe', 'powi'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70) % span) - 60;
+    Art.draw(c, id, x, h - 26 + Math.sin(t * 6 + i) * 1, 14, { walk: t * 6 + i, fx: 0.8, fy: 0.2 }); });
 }
 function drawRoadRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
@@ -1749,7 +1811,10 @@ function drawDealsRoom(cvs, t) {
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
   $('roadTotal').textContent = n; $('coinVal4').textContent = D.coins; $('spiceVal4').textContent = D.spices;
-  ROAD.forEach((r, i) => {
+  const sec = ROAD_SECS.find(x => x.n === roadSec); $('roadSecName').textContent = `Abschnitt ${sec.n} · ${sec.name}`; $('road').classList.toggle('secret', roadSec === 2);
+  $('roadPrev').disabled = roadSec <= 1; $('roadNext').disabled = roadSec >= ROAD_SECS.length; if (screenOn === 'road') Music.setStyle(roadSec === 2 ? 'spy' : 'kitchen');
+  const list = ROAD.filter(r => (r.sec || 1) === roadSec), first = ROAD.indexOf(list[0]); prev = first > 0 ? ROAD[first - 1].at : 0;
+  list.forEach((r, i) => {
     const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = D.road.includes(r.at);
     if (focus < 0 && (!got || !done)) focus = i;
     const rw = r.coins ? `<i class="coin"></i>${r.coins}` : `<i class="spice"></i>${r.spices}`;
@@ -1762,6 +1827,7 @@ function renderRoad(scroll) {
     const r = ROAD.find(x => x.at === +b.dataset.at); if (!r || D.road.includes(r.at) || totalTrophies() < r.at) return;
     D.road.push(r.at); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; Save.save(); renderRoad(false);
   });
+  if (scroll && focus < 0) $('roadTrack').scrollLeft = 0;
   if (scroll && focus >= 0) { const el = $('roadRow').querySelectorAll('.rNode')[focus], tr = $('roadTrack'); requestAnimationFrame(() => { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = Math.max(0, el.offsetLeft - tr.clientWidth / 2 + el.offsetWidth / 2); tr.style.scrollBehavior = ''; }); }
 }
 function renderMission() {
@@ -1905,7 +1971,9 @@ $('shopBack').onclick = () => show('menu');
 $('missionBtn').onclick = () => show('mission');
 $('missionBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
-$('roadBtn').onclick = () => show('road');
+$('roadBtn').onclick = () => { const n = totalTrophies(), nx = ROAD.find(r => n < r.at || !Save.data.road.includes(r.at)); roadSec = nx ? (nx.sec || 1) : ROAD_SECS.length; show('road'); };
+$('roadPrev').onclick = () => { if (roadSec > 1) { roadSec--; renderRoad(true); } };
+$('roadNext').onclick = () => { if (roadSec < ROAD_SECS.length) { roadSec++; renderRoad(true); } };
 $('roadBack').onclick = () => show('menu');
 $('passBtn').onclick = () => show('pass');
 $('dealBtn').onclick = () => { renderDeals(); show('deals'); };
@@ -1941,7 +2009,7 @@ function frame(now) {
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
-  if (screenOn === 'road') drawRoadRoom($('roadCv'), t);
+  if (screenOn === 'road') (roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
