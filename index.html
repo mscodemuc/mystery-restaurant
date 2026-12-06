@@ -179,6 +179,16 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #road.kitchen4 .rNode{background:radial-gradient(circle,#fff 0 56%,#e6e9ee 57% 60%,#fff 61%);border-color:#9aa2ad}
 #road.kitchen4 .rNode.got{border-color:#ffc21e;box-shadow:0 0 0 4px rgba(255,194,30,.45),0 6px 0 rgba(0,0,0,.25)}
 #road.kitchen4 .rNode .th{color:#c8700a}
+#road.hot5{background:#1a0a06}
+#road.hot5 h2{color:#ffb02e!important;text-shadow:0 0 14px rgba(255,90,20,.8),0 3px 0 #5a1004}
+#road.hot5 .roadSec{background:linear-gradient(#ff5a1e,#b81a08);border-color:#ffd23a;color:#fff;box-shadow:0 4px 0 #4a0802,0 0 20px rgba(255,80,20,.75)}
+#road.hot5 .roadArrow{background:#b81a08;border-color:#ffd23a;box-shadow:0 3px 0 #4a0802}
+#road.hot5 .roadIntro{background:rgba(30,8,4,.9);color:#ffc28a}
+#road.hot5 .roadRow{background:linear-gradient(#3a3f46,#22262c 70%,#121418);border-top-color:#ff5a1e;box-shadow:0 10px 0 #000,0 0 30px rgba(255,80,20,.45)}
+#road.hot5 .rSeg{background:#121418}#road.hot5 .rSeg i{background:linear-gradient(90deg,#ff3a1e,#ffd23a)}
+#road.hot5 .rNode{background:radial-gradient(circle,#fff4e8 0 56%,#ffd9c0 57% 60%,#fff4e8 61%);border-color:#ff7a3a}
+#road.hot5 .rNode.got{border-color:#ff3a1e;box-shadow:0 0 0 4px rgba(255,90,30,.5),0 6px 0 rgba(0,0,0,.35)}
+#road.hot5 .rNode .th{color:#d4291f}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
@@ -626,9 +636,12 @@ const ROAD = [
   { at: 3300, coins: 3000, sec: 3 }, { at: 3600, spices: 300, sec: 3 }, { at: 4000, coins: 5000, sec: 3 },
   // Abschnitt 4 Küche (Michi), Belohnungen von Claude
   { at: 4400, spices: 350, sec: 4 }, { at: 4800, coins: 6000, sec: 4 }, { at: 5200, spices: 400, sec: 4 }, { at: 5600, coins: 7000, sec: 4 },
-  { at: 6000, spices: 500, sec: 4 }, { at: 6500, coins: 8000, sec: 4 }, { at: 7000, spices: 600, sec: 4 }, { at: 7500, coins: 10000, sec: 4 }
+  { at: 6000, spices: 500, sec: 4 }, { at: 6500, coins: 8000, sec: 4 }, { at: 7000, spices: 600, sec: 4 }, { at: 7500, coins: 10000, sec: 4 },
+  // Abschnitt 5 Heiße Herdplatte (Michi), Belohnungen von Claude
+  { at: 8000, spices: 700, sec: 5 }, { at: 8600, coins: 11000, sec: 5 }, { at: 9200, spices: 800, sec: 5 }, { at: 9800, coins: 12000, sec: 5 },
+  { at: 10500, spices: 900, sec: 5 }, { at: 11200, coins: 14000, sec: 5 }, { at: 12000, spices: 1000, sec: 5 }, { at: 13000, coins: 20000, sec: 5 }
 ];
-const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'bake' }];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'bake' }, { n: 5, name: 'Heiße Herdplatte', cls: 'hot5', music: 'oven' }];
 const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
@@ -1958,6 +1971,33 @@ function drawRankRoom(cvs, t) {
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
 // Abschnitt 3: Süßigkeitenland (Michi)
+function drawHotRoom(cvs, t) {
+  // Abschnitt 5 Heiße Herdplatte (Michi): riesige glühende Herdplatte, Hitzeflimmern, Funken
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.74;
+  // schwarzes Ceranfeld als Hintergrund mit rotem Glühen
+  c.fillStyle = '#140806'; c.fillRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.42, R0 = Math.max(w, h) * 0.55, pulse = 0.85 + 0.15 * Math.sin(t * 2.2);
+  { const g = c.createRadialGradient(cx, cy, 10, cx, cy, R0); g.addColorStop(0, `rgba(255,120,30,${0.55 * pulse})`); g.addColorStop(0.35, `rgba(220,40,10,${0.4 * pulse})`); g.addColorStop(1, 'rgba(40,5,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  // glühende Heizringe
+  for (let i = 9; i >= 1; i--) { const r = i * Math.min(w, h) * 0.075, hot = (Math.sin(t * 2.2 - i * 0.6) + 1) / 2;
+    c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = `rgb(${200 + hot * 55},${40 + hot * 120 * (1 - i / 12)},${10 + hot * 20})`; c.lineWidth = Math.max(5, Math.min(w, h) * 0.022); c.stroke();
+    c.strokeStyle = `rgba(255,230,150,${0.35 * hot})`; c.lineWidth = 2; c.stroke(); }
+  circ(c, cx, cy, Math.min(w, h) * 0.05, `rgb(255,${200 + 40 * pulse},120)`);
+  // kleine Herdplatten links und rechts
+  for (const [x, y, r] of [[w * 0.08, h * 0.25, Math.min(w, h) * 0.11], [w * 0.92, h * 0.28, Math.min(w, h) * 0.13]]) for (let i = 4; i >= 1; i--) { c.beginPath(); c.arc(x, y, r * i / 4, 0, TAU); c.strokeStyle = i % 2 ? '#c8301e' : '#ff6a1e'; c.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3 + i + x); c.lineWidth = r * 0.12; c.stroke(); } c.globalAlpha = 1;
+  // Funken steigen auf
+  for (let i = 0; i < 40; i++) { const k = (t * (0.3 + (i % 5) * 0.08) + i * 0.137) % 1, x = (i * 0.0731 % 1) * w + Math.sin(t * 2 + i) * 14, y = fy - k * fy;
+    c.globalAlpha = (1 - k) * 0.9; circ(c, x, y, 1.5 + (i % 3), i % 3 ? '#ffb02e' : '#fff0a0'); } c.globalAlpha = 1;
+  // Hitzeflimmern (Wellenlinien)
+  c.strokeStyle = 'rgba(255,200,150,.12)'; c.lineWidth = 3; for (let j = 0; j < 6; j++) { const y = h * 0.15 + j * h * 0.1; c.beginPath(); for (let x = 0; x <= w; x += 20) c.lineTo(x, y + Math.sin(x / 40 + t * 4 + j) * 6); c.stroke(); }
+  // Boden: Herdrand aus Edelstahl
+  { const g = c.createLinearGradient(0, fy, 0, h); g.addColorStop(0, '#6b737e'); g.addColorStop(0.15, '#c9ced6'); g.addColorStop(1, '#3a3f46'); c.fillStyle = g; c.fillRect(0, fy, w, h - fy); }
+  for (let i = 0; i < 6; i++) { const kx = w * (0.1 + i * 0.16), ky = fy + (h - fy) * 0.45; circ(c, kx, ky, Math.min(16, (h - fy) * 0.22), '#2b2f36', '#121418', 2); c.strokeStyle = '#ff5a1e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + Math.cos(i * 0.9 - 1) * 10, ky + Math.sin(i * 0.9 - 1) * 10); c.stroke(); }
+  // Figuren hüpfen über die heiße Platte und pusten sich die Füße
+  ['paolini', 'defti', 'medium', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
+    Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2 });
+    if (hop > 12) { c.fillStyle = '#ffd23a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Au!', px, h - 62 - hop); } });
+}
 function drawMedRoom(cvs, t) {
   // Mediums Schublade (Michi): sehr dunkel, Medium groß an der Seite
   const { x: c, w, h } = fitCanvas(cvs);
@@ -2606,7 +2646,7 @@ function frame(now) {
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
-  if (screenOn === 'road') (roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
+  if (screenOn === 'road') (roadSec === 5 ? drawHotRoom : roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'medRoom') drawMedRoom($('medCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
