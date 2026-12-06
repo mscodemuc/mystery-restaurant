@@ -633,7 +633,7 @@ const BADGES = [
   { at: 75, id: 'gold', name: 'Gold', col: '#ffcf3a', dark: '#a8780e' },
   { at: 100, id: 'master', name: 'Meisterkoch', col: '#b06bff', dark: '#4e1f8f' }
 ];
-const RANK_MAX = 120;
+const RANK_MAX = 100; // nach Meisterkoch kommt nichts mehr, mehr als 100 Trophäen pro Charakter gibt es nicht (Michi)
 // Trophäenpfad (Belohnungen von Claude gewählt): Gesamt-Trophäen aller Charaktere
 const ROAD = [
   { at: 10, coins: 50 }, { at: 25, spices: 5 }, { at: 50, coins: 100 }, { at: 75, spices: 10 }, { at: 100, coins: 150 }, { at: 150, spices: 15 },
@@ -677,7 +677,7 @@ const Save = {
         if (Number.isFinite(d.coins)) this.data.coins = Math.max(0, Math.floor(d.coins));
         if (Number.isFinite(d.spices)) this.data.spices = Math.max(0, Math.floor(d.spices));
         if (d.daily && typeof d.daily === 'object' && typeof d.daily.date === 'string') this.data.daily = { date: d.daily.date, id: String(d.daily.id), progress: Math.max(0, d.daily.progress | 0), claimed: !!d.daily.claimed };
-        if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.max(0, Math.floor(n));
+        if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.min(RANK_MAX, Math.max(0, Math.floor(n)));
         if (Number.isFinite(d.xp)) this.data.xp = Math.max(0, Math.floor(d.xp));
         if (Array.isArray(d.pass)) this.data.pass = d.pass.filter(i => Number.isInteger(i) && i >= 1 && i <= PASS_TIERS);
         if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
@@ -1468,10 +1468,10 @@ function finishMatch() {
   const o = G.over;
   const misDone = Mission.track({ mode: G.mode, kills: o.kills || 0, win: !!o.win, place: o.place, supers: G.player.supers || 0 });
   $('resMission').textContent = misDone ? 'Tagesmission erfüllt! Hol dir deine 10 Gewürze bei Powi ab.' : '';
-  { const cid = G.player.ch.id, tr = trophiesFor(G.mode, o), T = Save.data.trophies, before = T[cid] || 0;
+  { const cid = G.player.ch.id, T = Save.data.trophies, before = T[cid] || 0, tr = Math.min(trophiesFor(G.mode, o), RANK_MAX - before);
     if (G.mode !== 'training') { T[cid] = before + tr; Save.save(); }
     const nb = badgeOf(T[cid] || 0), ob = badgeOf(before);
-    $('resTrophy').textContent = G.mode === 'training' ? '' : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]})` + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
+    $('resTrophy').textContent = G.mode === 'training' ? '' : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
   { const xp = xpFor(G.mode, o), L0 = passLevel(); if (xp) { Save.data.xp += xp; Save.save(); }
     $('resXp').textContent = xp ? `✦ +${xp} XP für den Mystery Pass` + (passLevel() > L0 ? ` · Stufe ${passLevel()} erreicht!` : '') : ''; }
   if (G.mode === 'training') {
@@ -1971,7 +1971,7 @@ function drawRankRoom(cvs, t) {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24154a'); g.addColorStop(1, '#0f0a22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.5), tw = 0.5 + 0.5 * Math.sin(t * 2 + i); c.globalAlpha = 0.2 + 0.5 * tw; c.fillRect(x, y, 2, 2); } c.globalAlpha = 1;
   // langer Streifen
-  const x0 = Math.max(40, w * 0.06), x1 = w - x0, sy = h * 0.56, sh = Math.max(22, h * 0.07), X = v => x0 + (x1 - x0) * Math.min(v, RANK_MAX) / RANK_MAX;
+  const x0 = Math.max(40, w * 0.06), x1 = w - Math.max(80, w * 0.09), sy = h * 0.56, sh = Math.max(22, h * 0.07), X = v => x0 + (x1 - x0) * Math.min(v, RANK_MAX) / RANK_MAX;
   rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, '#3a2a6a', '#120a2a', 3);
   rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, '#1a1238');
   if (n > 0) { const fg = c.createLinearGradient(x0, 0, X(n), 0); fg.addColorStop(0, '#ffb02e'); fg.addColorStop(1, '#ffe27a'); rr(c, x0, sy - sh / 2, Math.max(sh, X(n) - x0), sh, sh / 2, fg); }
