@@ -1687,6 +1687,25 @@ function drawCandyRoom(cvs, t) {
   // Zuckerwatte-Wolken
   for (let i = 0; i < 5; i++) { const x = ((i * 0.23 + t * 0.008 * (1 + i % 2)) % 1.2) * w - w * 0.1, y = h * (0.1 + (i % 3) * 0.08), k = Math.min(1.4, w / 900) * (0.7 + (i % 2) * 0.3);
     for (const [dx, dy, r] of [[0, 0, 22], [22, -8, 18], [40, 2, 20], [18, 8, 18]]) circ(c, x + dx * k, y + dy * k, r * k, i % 2 ? '#ffffff' : '#ffe0f2'); }
+  // pinkes Zuckerguss-Schloss (Michi)
+  { const cx = w * 0.79, bw = Math.min(w * 0.2, 260), top = h * 0.32, x0 = cx - bw / 2;
+    const drip = (x, y, ww, k) => { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + ww, y); for (let i = 6; i >= 0; i--) { const xx = x + ww * i / 6, d = (i % 2 ? 6 : 12) * k + ((i * 7) % 3) * 2 * k; c.lineTo(xx, y + d); } c.closePath(); c.fill(); };
+    const tower = (tx, tw, tt, flag) => { rr(c, tx - tw / 2, tt, tw, fy - tt, 4, '#ff8ad0', '#e0409a', 2); drip(tx - tw / 2, tt, tw, tw / 40);
+      c.beginPath(); c.moveTo(tx - tw * 0.62, tt + 2); c.lineTo(tx, tt - tw * 1.1); c.lineTo(tx + tw * 0.62, tt + 2); c.closePath(); c.fillStyle = '#e0409a'; c.fill(); c.strokeStyle = '#a01a68'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#fff'; for (const k of [0.3, 0.6]) circ(c, tx - tw * 0.18 + k * tw * 0.3, tt - tw * 1.1 * (1 - k) - 2, 2.2, '#fff');
+      circ(c, tx, tt - tw * 1.1, 4, '#ffd23a'); if (flag) { c.strokeStyle = '#a01a68'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, tt - tw * 1.1); c.lineTo(tx, tt - tw * 1.1 - 18); c.stroke(); const fw = Math.sin(t * 4 + tx) * 3; c.beginPath(); c.moveTo(tx, tt - tw * 1.1 - 18); c.quadraticCurveTo(tx + 8, tt - tw * 1.1 - 16 + fw, tx + 15, tt - tw * 1.1 - 13); c.lineTo(tx, tt - tw * 1.1 - 9); c.closePath(); c.fillStyle = '#7dd3ff'; c.fill(); }
+      c.fillStyle = '#a01a68'; rr(c, tx - tw * 0.15, tt + tw * 0.5, tw * 0.3, tw * 0.45, tw * 0.15, '#a01a68'); };
+    // Hauptgebäude mit Zinnen
+    rr(c, x0, top, bw, fy - top, 6, '#ffa6dc', '#e0409a', 2);
+    for (let i = 0; i < 7; i++) if (i % 2 === 0) rr(c, x0 + bw * i / 7, top - 12, bw / 7, 14, 3, '#ffa6dc', '#e0409a', 2);
+    drip(x0, top, bw, 1.1);
+    // Tor und Fenster
+    c.beginPath(); c.moveTo(cx - bw * 0.12, fy); c.lineTo(cx - bw * 0.12, fy - bw * 0.22); c.arc(cx, fy - bw * 0.22, bw * 0.12, Math.PI, 0); c.lineTo(cx + bw * 0.12, fy); c.closePath(); c.fillStyle = '#a01a68'; c.fill();
+    for (const fx of [-0.3, 0.3]) { const wx = cx + bw * fx, wy = top + (fy - top) * 0.35, hr = bw * 0.035; c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(wx, wy + hr); c.bezierCurveTo(wx - hr * 2, wy - hr * 0.5, wx - hr * 0.7, wy - hr * 1.8, wx, wy - hr * 0.6); c.bezierCurveTo(wx + hr * 0.7, wy - hr * 1.8, wx + hr * 2, wy - hr * 0.5, wx, wy + hr); c.fill(); }
+    // Türme
+    tower(x0, bw * 0.2, top - bw * 0.15, true); tower(x0 + bw, bw * 0.2, top - bw * 0.15, true); tower(cx, bw * 0.24, top - bw * 0.38, true);
+    // Streusel auf dem Schloss
+    const sc2 = ['#ffd23a', '#7dd3ff', '#fff', '#7dff8a']; for (let i = 0; i < 14; i++) { const x = x0 + ((i * 37.7) % bw), y = top + 18 + ((i * 23.3) % (fy - top - 24)); c.save(); c.translate(x, y); c.rotate(i * 1.3); c.fillStyle = sc2[i % 4]; c.fillRect(-3, -1, 6, 2); c.restore(); } }
   // Gummibärchen-Hügel
   for (const [x, r, col] of [[0.12, 0.16, '#9be38a'], [0.4, 0.2, '#8fd3ff'], [0.7, 0.18, '#ffd36b'], [0.95, 0.15, '#c8a2ff']]) { c.beginPath(); c.arc(w * x, fy, w * r, Math.PI, 0); c.fillStyle = col; c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(w * x - w * r * 0.4, fy - w * r * 0.55, w * r * 0.12, 0, TAU); c.fill(); }
   // Lollipop-Bäume
