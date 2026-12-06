@@ -153,6 +153,16 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #road.secret .rNode{background:radial-gradient(circle,#1b2a24 0 56%,#0f1a16 57% 60%,#1b2a24 61%);border-color:#2f4a3e;color:#cfffe4}
 #road.secret .rNode.got{border-color:#3dffa0;box-shadow:0 0 0 4px rgba(61,255,160,.4),0 6px 0 rgba(0,0,0,.4)}
 #road.secret .rNode .th{color:#8dffb8}
+#road.candy{background:#ffd6ec}
+#road.candy h2{color:#ff4fa3!important;text-shadow:0 3px 0 #fff,0 5px 12px rgba(255,79,163,.4)}
+#road.candy .roadSec{background:linear-gradient(#ff8ad0,#e0409a);border-color:#fff;box-shadow:0 4px 0 #a01a68,0 0 14px rgba(255,138,208,.6)}
+#road.candy .roadArrow{background:#e0409a;border-color:#fff;box-shadow:0 3px 0 #a01a68}
+#road.candy .roadIntro{background:#fff;color:#a01a68}
+#road.candy .roadRow{background:repeating-linear-gradient(135deg,#fff 0 18px,#ff6fae 18px 36px);border-top-color:#ffc2e2;box-shadow:0 10px 0 #a01a68,0 16px 24px rgba(160,26,104,.35)}
+#road.candy .rSeg{background:#a01a68}#road.candy .rSeg i{background:linear-gradient(90deg,#ff8ad0,#ffe27a)}
+#road.candy .rNode{background:radial-gradient(circle,#fff 0 56%,#ffd6ec 57% 60%,#fff 61%);border-color:#ff8ad0}
+#road.candy .rNode.got{border-color:#ff4fa3;box-shadow:0 0 0 4px rgba(255,79,163,.4),0 6px 0 rgba(0,0,0,.2)}
+#road.candy .rNode .th{color:#e0409a}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
@@ -556,9 +566,13 @@ const ROAD = [
   { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000 },
   // Abschnitt 2 · Geheime Gasse (Michi), Belohnungen von Claude gewählt
   { at: 600, spices: 50, sec: 2 }, { at: 700, coins: 500, sec: 2 }, { at: 800, spices: 60, sec: 2 }, { at: 900, coins: 600, sec: 2 }, { at: 1000, spices: 80, sec: 2 },
-  { at: 1200, coins: 800, sec: 2 }, { at: 1400, spices: 100, sec: 2 }, { at: 1600, coins: 1000, sec: 2 }, { at: 1800, spices: 150, sec: 2 }, { at: 2000, coins: 2000, sec: 2 }
+  { at: 1200, coins: 800, sec: 2 }, { at: 1400, spices: 100, sec: 2 }, { at: 1600, coins: 1000, sec: 2 }, { at: 1800, spices: 150, sec: 2 }, { at: 2000, coins: 2000, sec: 2 },
+  // Abschnitt 3 · Süßigkeitenland (Michi), Belohnungen von Claude gewählt
+  { at: 2200, spices: 175, sec: 3 }, { at: 2400, coins: 2200, sec: 3 }, { at: 2600, spices: 200, sec: 3 }, { at: 2800, coins: 2500, sec: 3 }, { at: 3000, spices: 250, sec: 3 },
+  { at: 3300, coins: 3000, sec: 3 }, { at: 3600, spices: 300, sec: 3 }, { at: 4000, coins: 5000, sec: 3 }
 ];
-const ROAD_SECS = [{ n: 1, name: 'Große Halle' }, { n: 2, name: 'Geheime Gasse' }];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }];
+const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
 const PASS_TIERS = 60, PASS_STEP = 100;
@@ -1577,7 +1591,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? (roadSec === 2 ? 'spy' : 'kitchen') : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1666,12 +1680,54 @@ function drawRankRoom(cvs, t) {
   const px = X(n), pr = Math.min(h * 0.075, 34);
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
+// Abschnitt 3: Süßigkeitenland (Michi)
+function drawCandyRoom(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
+  const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#ffc2e2'); g.addColorStop(1, '#fff0f8'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
+  // Zuckerwatte-Wolken
+  for (let i = 0; i < 5; i++) { const x = ((i * 0.23 + t * 0.008 * (1 + i % 2)) % 1.2) * w - w * 0.1, y = h * (0.1 + (i % 3) * 0.08), k = Math.min(1.4, w / 900) * (0.7 + (i % 2) * 0.3);
+    for (const [dx, dy, r] of [[0, 0, 22], [22, -8, 18], [40, 2, 20], [18, 8, 18]]) circ(c, x + dx * k, y + dy * k, r * k, i % 2 ? '#ffffff' : '#ffe0f2'); }
+  // Gummibärchen-Hügel
+  for (const [x, r, col] of [[0.12, 0.16, '#9be38a'], [0.4, 0.2, '#8fd3ff'], [0.7, 0.18, '#ffd36b'], [0.95, 0.15, '#c8a2ff']]) { c.beginPath(); c.arc(w * x, fy, w * r, Math.PI, 0); c.fillStyle = col; c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(w * x - w * r * 0.4, fy - w * r * 0.55, w * r * 0.12, 0, TAU); c.fill(); }
+  // Lollipop-Bäume
+  for (const [fx, col1, col2] of [[0.22, '#ff4fa3', '#fff'], [0.52, '#3fa7ff', '#fff'], [0.66, '#ffb02e', '#fff']]) { const x = w * fx, r = Math.min(34, h * 0.07), top = fy - h * 0.22 + Math.sin(t + fx * 9) * 2;
+    c.fillStyle = '#fff'; c.fillRect(x - 3, top, 6, fy - top); c.save(); c.translate(x, top); c.rotate(t * 0.6 + fx * 5); circ(c, 0, 0, r, col1);
+    c.strokeStyle = col2; c.lineWidth = r * 0.22; c.beginPath(); for (let a = 0; a < 12; a += 0.2) { const rr2 = r * a / 12; c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } c.stroke(); c.restore(); }
+  // links: Lebkuchenhaus
+  { const x = 6, hw = sw - 12, hh = Math.min(h * 0.26, hw * 1.2), y = fy - hh;
+    rr(c, x, y + hh * 0.35, hw, hh * 0.65, 4, '#b8742a', '#6a3a10', 2);
+    c.beginPath(); c.moveTo(x - 6, y + hh * 0.4); c.lineTo(x + hw / 2, y); c.lineTo(x + hw + 6, y + hh * 0.4); c.closePath(); c.fillStyle = '#8a4a1a'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke();
+    rr(c, x + hw * 0.36, y + hh * 0.62, hw * 0.28, hh * 0.38, 6, '#5a2a0a'); for (const [dx, col] of [[0.18, '#ff4fa3'], [0.5, '#3fbf4f'], [0.82, '#3fa7ff']]) circ(c, x + hw * dx, y + hh * 0.48, 4, col, '#fff', 1.5); }
+  // rechts: Zuckerstangen
+  for (let i = 0; i < 2; i++) { const x = w - sw * (0.3 + i * 0.4), top = fy - h * (0.28 - i * 0.06), r = Math.min(14, sw * 0.18);
+    c.lineCap = 'round'; c.lineWidth = r * 0.8; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(x, fy); c.lineTo(x, top); c.arc(x - r, top, r, 0, Math.PI, true); c.stroke();
+    c.strokeStyle = '#e0251a'; c.setLineDash([6, 7]); c.lineDashOffset = -t * 6; c.stroke(); c.setLineDash([]); }
+  // Schokoladen-Boden mit Streuseln
+  c.fillStyle = '#6a3a1a'; c.fillRect(0, fy, w, h - fy); c.fillStyle = '#8a5028'; c.beginPath(); c.moveTo(0, fy); for (let x = 0; x <= w; x += 20) c.lineTo(x, fy + 8 + Math.sin(x / 30 + t * 2) * 4); c.lineTo(w, fy); c.closePath(); c.fill();
+  const sc = ['#ff4fa3', '#ffd23a', '#3fa7ff', '#7dff8a', '#fff', '#b06bff']; for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = fy + 14 + ((i * 53.7) % (h - fy - 18)); c.save(); c.translate(x, y); c.rotate(i); c.fillStyle = sc[i % 6]; c.fillRect(-4, -1.2, 8, 2.4); c.restore(); }
+  // fallende Bonbons
+  for (let i = 0; i < 8; i++) { const x = ((i * 0.131 + 0.05) % 1) * w, y = ((t * (30 + i * 4) + i * 90) % (fy + 40)) - 20; c.save(); c.translate(x, y); c.rotate(t * 2 + i); ell(c, 0, 0, 7, 5, sc[i % 6]); c.fillStyle = sc[(i + 2) % 6]; c.beginPath(); c.moveTo(-7, 0); c.lineTo(-12, -4); c.lineTo(-12, 4); c.closePath(); c.fill(); c.beginPath(); c.moveTo(7, 0); c.lineTo(12, -4); c.lineTo(12, 4); c.closePath(); c.fill(); c.restore(); }
+  // süße Gäste laufen durchs Land
+  ['mystery', 'terrine', 'paolini'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (38 + i * 7) + i * 300) % span) - 60, px = dir > 0 ? x : w - x;
+    Art.draw(c, id, px, h - 26 + Math.abs(Math.sin(t * 6 + i)) * -4, 14, { walk: t * 7 + i, fx: dir * 0.8, fy: 0.2, skin: id === 'mystery' ? 'sternen' : null }); });
+}
 // Abschnitt 2: Geheime Gasse (Michi): dunkel, überall Monitore, an der Seite Powis Büro
 function drawAlleyRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
   c.fillStyle = '#0c0f14'; c.fillRect(0, 0, w, fy);
   // dunkle Ziegel
   c.fillStyle = '#141a22'; for (let r = 0, y = 0; y < fy; r++, y += 22) for (let x = (r % 2) * -24; x < w; x += 48) c.fillRect(x + 1, y + 1, 46, 20);
+  // Graffiti an den Wänden (Michi)
+  { c.save(); c.textAlign = 'center'; c.lineJoin = 'round';
+    const tags = [['POWI', '#ff4fa3', 0.22, 0.345, -0.12], ['SPY', '#ff8a1e', 0.37, 0.33, 0.1], ['PEWE', '#ffd23a', 0.52, 0.35, 0.06], ['POMO', '#3fa7ff', 0.68, 0.335, -0.08], ['MR', '#7dff8a', 0.81, 0.35, 0.14]];
+    for (const [txt, col, fx, fy2, rot] of tags) { const x = w * fx, y = h * fy2, fs = Math.max(18, Math.min(46, w * 0.034));
+      c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = 0.55; c.font = `400 ${fs}px "Luckiest Guy",Nunito,sans-serif`;
+      c.strokeStyle = '#000'; c.lineWidth = 6; c.strokeText(txt, 0, 0); c.fillStyle = col; c.fillText(txt, 0, 0); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeText(txt, 0, 0);
+      c.fillStyle = col; for (let i = 0; i < 3; i++) { const dx = (i - 1) * fs * 0.6 + fs * 0.1, dl = fs * (0.3 + ((i * 7 + Math.round(x)) % 5) * 0.08); c.fillRect(dx, fs * 0.05, 2.5, dl); circ(c, dx + 1.2, fs * 0.05 + dl, 2.2, col); } c.restore(); }
+    c.globalAlpha = 0.5; c.strokeStyle = '#ff4fa3'; c.lineWidth = 3; const hx = w * 0.445, hy = h * 0.36, hr = Math.max(8, w * 0.01);
+    c.beginPath(); c.moveTo(hx, hy + hr); c.bezierCurveTo(hx - hr * 2, hy - hr * 0.5, hx - hr * 0.7, hy - hr * 1.8, hx, hy - hr * 0.6); c.bezierCurveTo(hx + hr * 0.7, hy - hr * 1.8, hx + hr * 2, hy - hr * 0.5, hx, hy + hr); c.stroke();
+    c.strokeStyle = '#ffd23a'; const sx = w * 0.6, sy = h * 0.32, sr = Math.max(8, w * 0.012); c.beginPath(); for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? sr * 0.45 : sr; c.lineTo(sx + Math.cos(a) * rr2, sy + Math.sin(a) * rr2); } c.stroke();
+    c.restore(); }
   // Rohre und Kabel
   c.strokeStyle = '#2a3340'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, h * 0.12); c.lineTo(w, h * 0.12); c.stroke();
   c.strokeStyle = '#1b2230'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(i * w / 4 + 30, h * 0.12); c.quadraticCurveTo(i * w / 4 + 80, h * 0.2 + i * 6, i * w / 4 + 150, h * 0.12); c.stroke(); }
@@ -1723,7 +1779,7 @@ function drawAlleyRoom(cvs, t) {
       c.restore(); };
     const span = w + hs * 4;
     heli(((t * 70) % span) - hs * 2, h * 0.1 + Math.sin(t * 0.9) * 10, 1, true, 0);
-    heli(w - (((t * 52 + span * 0.5) % span) - hs * 2), h * 0.33 + Math.sin(t * 0.7 + 2) * 8, -1, false, 3); }
+    heli(w - (((t * 52 + span * 0.5) % span) - hs * 2), h * 0.24 + Math.sin(t * 0.7 + 2) * 8, -1, false, 3); }
   // geparkte Polizeiautos und schwarze Autos (Michi)
   { const cw = Math.min(140, w * 0.13, h * 0.16), ch = cw * 0.42, cy = Math.max(fy + (h - fy) * 0.5, h - ch * 0.75);
     const car = (x, police, flip) => { c.save(); c.translate(x, cy); if (flip) c.scale(-1, 1);
@@ -1891,8 +1947,8 @@ function drawDealsRoom(cvs, t) {
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
   $('roadTotal').textContent = n; $('coinVal4').textContent = D.coins; $('spiceVal4').textContent = D.spices;
-  const sec = ROAD_SECS.find(x => x.n === roadSec); $('roadSecName').textContent = `Abschnitt ${sec.n} · ${sec.name}`; $('road').classList.toggle('secret', roadSec === 2);
-  $('roadPrev').disabled = roadSec <= 1; $('roadNext').disabled = roadSec >= ROAD_SECS.length; if (screenOn === 'road') Music.setStyle(roadSec === 2 ? 'spy' : 'kitchen');
+  const sec = ROAD_SECS.find(x => x.n === roadSec); $('roadSecName').textContent = `Abschnitt ${sec.n} · ${sec.name}`; for (const d of ROAD_SECS) if (d.cls) $('road').classList.toggle(d.cls, d === sec);
+  $('roadPrev').disabled = roadSec <= 1; $('roadNext').disabled = roadSec >= ROAD_SECS.length; if (screenOn === 'road') Music.setStyle(sec.music);
   const list = ROAD.filter(r => (r.sec || 1) === roadSec), first = ROAD.indexOf(list[0]); prev = first > 0 ? ROAD[first - 1].at : 0;
   list.forEach((r, i) => {
     const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = D.road.includes(r.at);
@@ -2089,7 +2145,7 @@ function frame(now) {
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
-  if (screenOn === 'road') (roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
+  if (screenOn === 'road') (roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
@@ -2104,7 +2160,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'candy' ? 132 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -2161,6 +2217,16 @@ const Music = {
     if (b === 0) { this.tone('sawtooth', this.hz(40), t, 0.03, 0.6, e8 * 15); this.tone('sine', this.hz(52), t, 0.06, 0.6, e8 * 15); }
     if (b % 2 === 0) { const n = S[(b / 2 + ph * 3) % 5]; this.tone('triangle', this.hz(n), t, 0.05, 0.002, e8 * 0.9); this.tone('triangle', this.hz(n) * 2.01, t, 0.012, 0.002, e8 * 0.3); }
     if (ph >= 1) for (const [st, i] of this.ONI_MEL) if (st === b) { const n = S[(i + (ph === 3 ? 1 : 0)) % S.length] + 12; this.tone('sine', this.hz(n), t, 0.06, 0.05, e8 * 1.8, true); this.tone('triangle', this.hz(n) * 1.005, t, 0.015, 0.05, e8 * 1.6); }
+  },
+  // Süßigkeitenland: hüpfende Spieluhr in C-Dur
+  CANDY_ROOT: [48, 53, 55, 48], CANDY_MEL: [[0, 76], [1, 79], [2, 84], [3, 79], [4, 76], [6, 72], [7, 74]],
+  playCandy(s, t) {
+    const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.CANDY_ROOT[bar], up = bar === 1 ? 5 : bar === 2 ? 7 : 0;
+    if (b === 0 || b === 4) this.tone('triangle', this.hz(root - (b === 4 ? 5 : 0)), t, 0.2, 0.004, e8 * 1.4);
+    if (b === 2 || b === 6) for (const m of [12, 16, 19]) this.tone('square', this.hz(root + m), t, 0.01, 0.003, e8 * 0.4);
+    for (const [st, m] of this.CANDY_MEL) if (st === b && (b % 2 === 0 || Math.floor(s / 32) % 2)) { this.tone('sine', this.hz(m + up), t, 0.09, 0.002, e8 * 1.2, true); this.tone('sine', this.hz(m + up) * 3, t, 0.015, 0.002, e8 * 0.3); }
+    if (b % 2 === 1) this.hit(t, 7000, 'highpass', 0.025, 0.03);
+    if (b === 0 || b === 4) this.kick(t);
   },
   playMystery(s, t) {
     const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.MYS_ROOT[bar];
@@ -2222,6 +2288,7 @@ const Music = {
     if (this.style === 'mystery') return this.playMystery(s, t);
     if (this.style === 'oni') return this.playOni(s, t);
     if (this.style === 'lager') return this.playLager(s, t);
+    if (this.style === 'candy') return this.playCandy(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
     if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
     if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
