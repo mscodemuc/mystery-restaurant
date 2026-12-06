@@ -1704,6 +1704,8 @@ function drawCandyRoom(cvs, t) {
     for (const fx of [-0.3, 0.3]) { const wx = cx + bw * fx, wy = top + (fy - top) * 0.35, hr = bw * 0.035; c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(wx, wy + hr); c.bezierCurveTo(wx - hr * 2, wy - hr * 0.5, wx - hr * 0.7, wy - hr * 1.8, wx, wy - hr * 0.6); c.bezierCurveTo(wx + hr * 0.7, wy - hr * 1.8, wx + hr * 2, wy - hr * 0.5, wx, wy + hr); c.fill(); }
     // Türme
     tower(x0, bw * 0.2, top - bw * 0.15, true); tower(x0 + bw, bw * 0.2, top - bw * 0.15, true); tower(cx, bw * 0.24, top - bw * 0.38, true);
+    // Terrine steht oben auf der Mauer (Michi)
+    { const tr = Math.max(12, bw * 0.08), tx = x0 + bw * 0.28 + Math.sin(t * 0.8) * bw * 0.06; Art.draw(c, 'terrine', tx, top - 12 - 33 * tr / R, tr, { walk: Math.abs(Math.sin(t * 0.8)) > 0.95 ? 0 : t * 5, fx: Math.cos(t * 0.8) > 0 ? 0.8 : -0.8, fy: 0.2, shadow: false }); }
     // Streusel auf dem Schloss
     const sc2 = ['#ffd23a', '#7dd3ff', '#fff', '#7dff8a']; for (let i = 0; i < 14; i++) { const x = x0 + ((i * 37.7) % bw), y = top + 18 + ((i * 23.3) % (fy - top - 24)); c.save(); c.translate(x, y); c.rotate(i * 1.3); c.fillStyle = sc2[i % 4]; c.fillRect(-3, -1, 6, 2); c.restore(); } }
   // Gummibärchen-Hügel
@@ -1727,7 +1729,7 @@ function drawCandyRoom(cvs, t) {
   // fallende Bonbons
   for (let i = 0; i < 8; i++) { const x = ((i * 0.131 + 0.05) % 1) * w, y = ((t * (30 + i * 4) + i * 90) % (fy + 40)) - 20; c.save(); c.translate(x, y); c.rotate(t * 2 + i); ell(c, 0, 0, 7, 5, sc[i % 6]); c.fillStyle = sc[(i + 2) % 6]; c.beginPath(); c.moveTo(-7, 0); c.lineTo(-12, -4); c.lineTo(-12, 4); c.closePath(); c.fill(); c.beginPath(); c.moveTo(7, 0); c.lineTo(12, -4); c.lineTo(12, 4); c.closePath(); c.fill(); c.restore(); }
   // süße Gäste laufen durchs Land
-  ['mystery', 'terrine', 'paolini'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (38 + i * 7) + i * 300) % span) - 60, px = dir > 0 ? x : w - x;
+  ['mystery', 'salabam', 'paolini'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (38 + i * 7) + i * 300) % span) - 60, px = dir > 0 ? x : w - x;
     Art.draw(c, id, px, h - 26 + Math.abs(Math.sin(t * 6 + i)) * -4, 14, { walk: t * 7 + i, fx: dir * 0.8, fy: 0.2, skin: id === 'mystery' ? 'sternen' : null }); });
 }
 // Abschnitt 2: Geheime Gasse (Michi): dunkel, überall Monitore, an der Seite Powis Büro
