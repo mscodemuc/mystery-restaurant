@@ -632,7 +632,7 @@ const Art = {
   draw(c, id, x, y, r, o = {}) {
     c.save(); c.translate(x, y); const s = r / R; c.scale(s, s);
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
-    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back }, fn = this[id] || this.paolini;
+    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0 }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
     fn.call(this, c, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
@@ -768,17 +768,20 @@ const Art = {
     // grimmiges Gesicht mit Ketchup
     eyes(c, t, 7, -14, 4); angryBrows(c, 3, 12, -18, -22, 3.5); frown(c, 0, -5, 4);
     if (!ART_BACK) { ell(c, 11, -8, 4, 2.6, '#d4291f', 0.3); circ(c, 13, -4, 1.6, '#d4291f'); ell(c, -12, -6, 3, 2, '#d4291f', -0.4); ell(c, -3, -1, 2.5, 1.6, '#d4291f'); }
+    // Kanone dreht sich zum Ziel, die Figur bleibt gerade (Michi); Hände wandern mit
+    const ph = -(t.aim || 0), pcx = -20, pcy = 10 - s * 0.5, pc = Math.cos(ph), ps = Math.sin(ph), at = (dx, dy) => [pcx + dx * pc - dy * ps, pcy + dx * ps + dy * pc];
+    const [lhx, lhy] = at(-4, 5), [rhx, rhy] = at(14, 1);
     // linke Hand hinter der Kanone (Michi)
-    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(-23, 14 - s * 0.5); c.stroke(); circ(c, -24, 15 - s * 0.5, 4.5, '#ffd24a', '#c8901c', 1.5);
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(lhx + 1, lhy - 1); c.stroke(); circ(c, lhx, lhy, 4.5, '#ffd24a', '#c8901c', 1.5);
     // riesige Ketchup-Kanone im linken Arm, zeigt nach links (Michi)
-    c.save(); c.translate(-20, 10 - s * 0.5); c.scale(-1, 1);
+    c.save(); c.translate(pcx, pcy); c.rotate(ph); c.scale(-1, 1);
     rr(c, -8, -9, 18, 18, 5, '#d4291f', '#8a1410', 2); rr(c, -5, -15, 8, 7, 2, '#fff', '#999', 1); c.save(); c.scale(-1, 1); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('K', -1, 3); c.restore();
     rr(c, 8, -6, 26, 12, 3, '#7a7f88', '#3a3f48', 2); rr(c, 32, -8, 6, 16, 2, '#5a5f68', '#2a2f38', 1.5); circ(c, 38, 0, 3.5, '#d4291f');
     c.fillStyle = '#3a3f48'; c.fillRect(14, 6, 4, 8);
     c.restore();
     // beide Hände an der Kanone (Michi), linke Hand hinter der Kanone
     // rechter Arm: grün und dick (Michi), mit dunkler Kante damit er sich von der Uniform abhebt
-    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, -4, 11 - s * 0.5); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, -6, 11 - s * 0.5, 5.5, '#ffd24a', '#c8901c', 1.5);
+    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, '#ffd24a', '#c8901c', 1.5);
     c.restore();
   },
   salabam(c, t) {
@@ -797,7 +800,7 @@ const Art = {
     // Gesicht auf der Schüssel
     eyes(c, t, 8, 8, 4.4); mouth(c, 0, 16, 4.5);
     // Dressing-Öl-Packung in der Hand
-    const bx = 33, by = 6 - s; rr(c, bx - 6, by - 2, 12, 20, 3, '#e8c83a', '#a8861a', 1.5); rr(c, bx - 2.5, by - 8, 5, 7, 1.5, '#2f7a22'); rr(c, bx - 5, by + 6, 10, 6, 2, '#fff'); ell(c, bx, by + 9, 3, 2, '#5a9a2a');
+    const bx = 33, by = 6 - s; c.save(); c.translate(32, 14 - s); c.rotate(t.aim || 0); c.translate(-32, -(14 - s)); rr(c, bx - 6, by - 2, 12, 20, 3, '#e8c83a', '#a8861a', 1.5); rr(c, bx - 2.5, by - 8, 5, 7, 1.5, '#2f7a22'); rr(c, bx - 5, by + 6, 10, 6, 2, '#fff'); ell(c, bx, by + 9, 3, 2, '#5a9a2a'); c.restore();
     circ(c, 32, 14 - s, 4.5, '#fff', '#333', 1.5);
   },
   powi(c, t) {
@@ -1511,11 +1514,11 @@ function render() {
     const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
     // in die Schuss-/Blickrichtung drehen (Michi): Figur wird gespiegelt, Pomos Kanone zeigt von sich aus nach links
     if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); if (f.fy < -0.6) f.back = true; else if (f.fy > -0.3) f.back = false; const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
-    // nach oben/unten zielen (Michi): Figur kippt mit der Waffe zum Ziel, kurz nach dem Schuss wieder gerade
+    // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
-    const aimRot = aimW ? Math.atan2(asa, Math.abs(aca)) * 0.7 * (f.face || 1) * aimW : 0;
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt + aimRot); ctx.scale(sqx * mir, sqy);
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0) });
+    const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx * mir, sqy);
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA });
     ctx.restore();
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
