@@ -757,7 +757,8 @@ const Art = {
     c.fillStyle = '#3a3f48'; c.fillRect(14, 6, 4, 8);
     c.restore();
     // beide Hände an der Kanone (Michi), linke Hand hinter der Kanone
-    c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 16, -4, 11 - s * 0.5); c.stroke(); circ(c, -6, 11 - s * 0.5, 4.5, '#ffd24a', '#c8901c', 1.5);
+    // rechter Arm: grün und dick (Michi), mit dunkler Kante damit er sich von der Uniform abhebt
+    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, -4, 11 - s * 0.5); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, -6, 11 - s * 0.5, 5.5, '#ffd24a', '#c8901c', 1.5);
     c.restore();
   },
   salabam(c, t) {
