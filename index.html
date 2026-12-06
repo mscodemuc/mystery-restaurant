@@ -1705,6 +1705,24 @@ function drawAlleyRoom(cvs, t) {
   for (const [x, rw] of [[w * 0.3, 60], [w * 0.62, 80], [w * 0.85, 40]]) { ell(c, x, fy + (h - fy) * 0.55, rw, 7, 'rgba(61,255,160,.10)'); }
   // Suchscheinwerfer
   { const a = Math.sin(t * 0.6) * 0.5, x0 = w / 2; c.globalAlpha = 0.07; c.fillStyle = '#d8fff0'; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + Math.sin(a - 0.12) * h * 1.2, h); c.lineTo(x0 + Math.sin(a + 0.12) * h * 1.2, h); c.closePath(); c.fill(); c.globalAlpha = 1; }
+  // geparkte Polizeiautos und schwarze Autos (Michi)
+  { const cw = Math.min(140, w * 0.13, h * 0.16), ch = cw * 0.42, cy = Math.max(fy + (h - fy) * 0.5, h - ch * 0.75);
+    const car = (x, police, flip) => { c.save(); c.translate(x, cy); if (flip) c.scale(-1, 1);
+      ell(c, 0, ch * 0.55, cw * 0.55, ch * 0.12, 'rgba(0,0,0,.45)');
+      const body = police ? '#e8edf2' : '#0b0c10', top = police ? '#1f4fb8' : '#0b0c10', edge = police ? '#7a8696' : '#2a2d36';
+      rr(c, -cw / 2, -ch * 0.15, cw, ch * 0.55, ch * 0.18, body, edge, 2);
+      c.beginPath(); c.moveTo(-cw * 0.3, -ch * 0.15); c.lineTo(-cw * 0.18, -ch * 0.55); c.lineTo(cw * 0.16, -ch * 0.55); c.lineTo(cw * 0.3, -ch * 0.15); c.closePath(); c.fillStyle = police ? body : '#111319'; c.fill(); c.strokeStyle = edge; c.lineWidth = 2; c.stroke();
+      c.fillStyle = police ? '#9fc4e8' : '#1c2230'; c.beginPath(); c.moveTo(-cw * 0.25, -ch * 0.18); c.lineTo(-cw * 0.16, -ch * 0.48); c.lineTo(-cw * 0.02, -ch * 0.48); c.lineTo(-cw * 0.02, -ch * 0.18); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(cw * 0.02, -ch * 0.18); c.lineTo(cw * 0.02, -ch * 0.48); c.lineTo(cw * 0.14, -ch * 0.48); c.lineTo(cw * 0.25, -ch * 0.18); c.closePath(); c.fill();
+      if (police) { c.fillStyle = top; c.fillRect(-cw / 2 + 2, ch * 0.05, cw - 4, ch * 0.12); c.save(); if (flip) c.scale(-1, 1); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 ${Math.max(7, ch * 0.16)}px Nunito,sans-serif`; c.fillText('POLIZEI', 0, ch * 0.15); c.restore();
+        const on = Math.sin(t * 10 + x) > 0; rr(c, -cw * 0.1, -ch * 0.68, cw * 0.2, ch * 0.13, 3, '#333');
+        c.globalAlpha = 0.9; rr(c, -cw * 0.1 + 1, -ch * 0.67, cw * 0.09, ch * 0.11, 2, on ? '#3a8aff' : '#123a7a'); rr(c, cw * 0.01, -ch * 0.67, cw * 0.09, ch * 0.11, 2, on ? '#123a7a' : '#3a8aff');
+        c.globalAlpha = 0.18; circ(c, on ? -cw * 0.05 : cw * 0.05, -ch * 0.62, cw * 0.35, '#3a8aff'); c.globalAlpha = 1; }
+      else { c.strokeStyle = 'rgba(255,255,255,.15)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-cw * 0.45, ch * 0.02); c.lineTo(cw * 0.45, ch * 0.02); c.stroke(); }
+      ell(c, cw * 0.47, ch * 0.02, 3, 4, police ? '#fff7c0' : '#d8e4ff'); ell(c, -cw * 0.48, ch * 0.02, 2.5, 4, '#e0251a');
+      for (const wx of [-cw * 0.3, cw * 0.3]) { circ(c, wx, ch * 0.4, ch * 0.2, '#111', '#000', 1); circ(c, wx, ch * 0.4, ch * 0.09, police ? '#aab' : '#444'); }
+      c.restore(); };
+    car(w * 0.2, true, false); car(w * 0.38, false, true); car(w * 0.58, false, false); car(w * 0.78, true, true); }
   // Pewe, Powi und Pomo (Michi) schleichen unten durch die Gasse
   ['pewe', 'powi', 'pomo'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70 + (i === 2 ? span * 0.5 : 0)) % span) - 60;
     Art.draw(c, id, x, h - 26 + Math.sin(t * 6 + i) * 1, 14, { walk: t * 6 + i, fx: 0.8, fy: 0.2 }); });
