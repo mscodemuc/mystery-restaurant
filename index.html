@@ -1375,7 +1375,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
+function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? 'kitchen' : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1778,7 +1778,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -1806,6 +1806,19 @@ const Music = {
   clang(t, f, peak) { for (const k of [1, 2.76, 5.4]) this.tone('sine', f * k, t, peak / k, 0.002, 0.25 / Math.sqrt(k)); },
   // Geheimnisvolle Musik für den Mystery Pass (eigene Melodie, Ganztonleiter, Spieluhr-Klang)
   MYS_ROOT: [38, 40, 36, 38], MYS_MEL: [74, 78, 80, 76, 82, 78, 84, 80],
+  // Oni-Musik für „Nur für kurze Zeit“ (eigene Melodie, dunkle fernöstliche Tonleiter, Trommeln und Zupfklang)
+  ONI_SCALE: [52, 53, 57, 59, 60, 64, 65, 69, 71, 72],
+  ONI_MEL: [[0, 7], [2, 6], [3, 5], [4, 7], [6, 8], [8, 9], [10, 8], [11, 7], [12, 5], [14, 6]],
+  taiko(t, f, peak) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.45, t + 0.35); this.env(g, t, peak, 0.004, 0.55); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.65); this.hit(t, 900, 'lowpass', peak * 0.25, 0.08); },
+  playOni(s, t) {
+    const e8 = 30 / this.bpm(), b = s % 16, ph = Math.floor(s / 16) % 4, S = this.ONI_SCALE;
+    if (b === 0 || b === 6 || b === 8 || b === 11) this.taiko(t, b === 0 ? 70 : 90, b === 0 ? 0.5 : 0.32);
+    if (b === 14 && ph === 3) { this.taiko(t, 110, 0.3); this.taiko(t + e8 * 0.5, 120, 0.3); }
+    if (b % 4 === 2) this.hit(t, 3200, 'bandpass', 0.06, 0.03);
+    if (b === 0) { this.tone('sawtooth', this.hz(40), t, 0.03, 0.6, e8 * 15); this.tone('sine', this.hz(52), t, 0.06, 0.6, e8 * 15); }
+    if (b % 2 === 0) { const n = S[(b / 2 + ph * 3) % 5]; this.tone('triangle', this.hz(n), t, 0.05, 0.002, e8 * 0.9); this.tone('triangle', this.hz(n) * 2.01, t, 0.012, 0.002, e8 * 0.3); }
+    if (ph >= 1) for (const [st, i] of this.ONI_MEL) if (st === b) { const n = S[(i + (ph === 3 ? 1 : 0)) % S.length] + 12; this.tone('sine', this.hz(n), t, 0.06, 0.05, e8 * 1.8, true); this.tone('triangle', this.hz(n) * 1.005, t, 0.015, 0.05, e8 * 1.6); }
+  },
   playMystery(s, t) {
     const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.MYS_ROOT[bar];
     if (b === 0) { this.tone('sine', this.hz(root - 12), t, 0.18, 0.6, e8 * 7.5); for (const m of [12, 16, 20]) this.tone('triangle', this.hz(root + m), t, 0.025, 1.0, e8 * 7, true); }
@@ -1864,6 +1877,7 @@ const Music = {
     if (this.style === 'space') return this.playSpace(s, t);
     if (this.style === 'kitchen') return this.playKitchen(s, t);
     if (this.style === 'mystery') return this.playMystery(s, t);
+    if (this.style === 'oni') return this.playOni(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
     if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
     if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
