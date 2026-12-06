@@ -477,6 +477,12 @@ const CHARS = [
       dmg: 750, speed: 0, range: 130, arc: 0.9, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.2, cd: 0.3, kind: 'glove', melee: true },
     super: { name: 'Bodenbeben', text: 'Springt hoch in die Luft und landet mit voller Wucht. Der Boden bebt: Gegner in der Nähe bekommen 1200 Schaden und wackeln 1 Sekunde lang, ohne laufen zu können.',
       kind: 'slam', range: 450, radius: 260, dmg: 1200, stun: 1, charge: 2000 } },
+  { id: 'medium', name: 'Medium', rarity: 'selten', speed: 240,
+    desc: 'Medium ist ein sehr saftiges und leckeres Steak. Alle rennen ihm hinterher, weil er so lecker ist. Deswegen muss er tagsüber in einer Schublade bleiben, und abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.',
+    attack: { name: 'Kräuterbutter-Spritzer', text: 'Spritzt mit seiner Dose Kräuterbutter auf Gegner: vier Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
+      dmg: 220, speed: 720, range: 440, r: 10, count: 4, spread: 0.3, ammo: 3, reload: 1.4, cd: 0.35, kind: 'butter' },
+    super: { name: 'Steak-Rutsche', text: 'Medium legt sich hin und gleitet 15 Sekunden lang glitzernd und superschnell übers Feld. Wen er dabei rammt, bekommt 350 Schaden.',
+      kind: 'glide', dur: 15, boost: 1.8, dmg: 350, range: 400, charge: 2000 } },
   { id: 'salabam', name: 'Salabam', rarity: 'episch', speed: 250,
     desc: 'Salabam ist der Vater des gesunden Essens und zaubert perfekte und schmackhafte Salate. Deswegen sind Paolini und er auch ziemlich gute Freunde.',
     attack: { name: 'Dressing-Spritzer', text: 'Spritzt mit seiner Packung Dressing-Öl auf Gegner: drei Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -856,6 +862,27 @@ const Art = {
     c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, '#ffd24a', '#c8901c', 1.5);
     c.restore();
   },
+  medium(c, t) {
+    // Medium (Michi): saftiges Steak mit einer Dose Kräuterbutter
+    legs(c, t, '#7a2a1a', '#3a1a10');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#8a3020'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(-33, 13 + s); c.moveTo(24, 4); c.lineTo(32, 12 - s); c.stroke();
+    circ(c, -33, 14 + s, 4.5, '#fff', '#333', 1.5);
+    // Steak mit Fettrand
+    c.beginPath(); c.moveTo(-26, -20); c.bezierCurveTo(-10, -34, 18, -32, 28, -16); c.bezierCurveTo(34, 0, 26, 24, 6, 26); c.bezierCurveTo(-14, 28, -32, 18, -30, 0); c.closePath();
+    c.fillStyle = '#f4e2c8'; c.fill(); c.strokeStyle = '#b8946a'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-22, -17); c.bezierCurveTo(-8, -28, 16, -27, 24, -14); c.bezierCurveTo(29, 0, 22, 20, 5, 21); c.bezierCurveTo(-12, 23, -27, 15, -25, 0); c.closePath();
+    c.fillStyle = '#9a3a24'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 1.5; c.stroke();
+    // saftiger Glanz und Grillstreifen
+    ell(c, -8, -14, 9, 3.5, 'rgba(255,190,160,.45)', -0.3);
+    c.strokeStyle = '#4a160c'; c.lineWidth = 3; c.beginPath(); for (const k of [-14, -2, 10]) { c.moveTo(k - 6, -20); c.lineTo(k + 10, 16); } c.stroke();
+    if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); }
+    // Dose Kräuterbutter in der Hand
+    c.save(); c.translate(32, 13 - s); c.rotate(t.aim || 0);
+    rr(c, -2, -10, 16, 15, 3, '#fff6d8', '#a8861a', 1.5); rr(c, -3, -13, 18, 5, 2, '#3f9a2f', '#1f6a1a', 1.2);
+    ell(c, 6, -2, 5, 3, '#ffe27a'); circ(c, 4, -3, 1, '#3f9a2f'); circ(c, 8, -1, 1, '#3f9a2f'); rr(c, 13, -6, 5, 4, 1.5, '#fff6d8', '#a8861a', 1);
+    c.restore(); circ(c, 32, 13 - s, 4.5, '#fff', '#333', 1.5);
+  },
   salabam(c, t) {
     legs(c, t, '#d9d2c4', '#3a2a1a');
     const s = Math.cos(t.walk) * 5;
@@ -942,6 +969,8 @@ function drawProjectile(c, p) {
     case 'ketchup': case 'ketchupmega': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       if (p.kind === 'ketchupmega') { c.globalAlpha = 0.35; for (let i = 1; i <= 3; i++) circ(c, -r * 0.9 * i, Math.sin(p.age * 20 + i) * r * 0.15, r * (1 - i * 0.2), '#d4291f'); c.globalAlpha = 1; }
       ell(c, 0, 0, r * 1.15, r, '#d4291f'); c.strokeStyle = '#8a1410'; c.lineWidth = Math.max(1.5, r * 0.12); c.stroke(); ell(c, r * 0.25, -r * 0.35, r * 0.35, r * 0.2, 'rgba(255,200,190,.7)'); circ(c, -r * 0.5, r * 0.4, r * 0.18, '#a81a12'); break; }
+    case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
+      circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
     case 'pickle': circ(c, 0, 0, p.r, '#6dbb3c', '#3d7a1c', 2); circ(c, 0, 0, p.r * .55, '#b7e07a'); break;
     case 'stick': c.rotate(Math.atan2(p.vy, p.vx)); c.strokeStyle = '#c9a46a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -2); c.lineTo(16, -2); c.moveTo(-16, 3); c.lineTo(16, 3); c.stroke(); break;
@@ -1072,7 +1101,7 @@ function roundOver(w) {
 }
 function nextRound() {
   const ko = G.ko; ko.round++; ko.msg = '';
-  for (const f of G.fighters) Object.assign(f, { x: f.spawn.x, y: f.spawn.y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0 });
+  for (const f of G.fighters) Object.assign(f, { x: f.spawn.x, y: f.spawn.y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, glideT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0 });
   G.proj = []; G.puddles = []; G.tornados = []; G.rings = []; G.lobs = [];
   G.cam.x = G.player.x; G.cam.y = G.player.y; Input.reset();
   G.feed.push({ text: `Runde ${ko.round}!`, t: 3, hot: true });
@@ -1112,7 +1141,7 @@ function updateHunt(dt) {
   for (const f of G.fighters) { if (f.alive || !(f.respawnT > 0)) continue; f.respawnT -= dt; if (f.respawnT > 0) continue;
     // Wiederbelebungspunkt (Michi): der Punkt, der am weitesten von den Gegnern weg ist
     let best = HUNT.pads[0], bd = -1; for (const pd of HUNT.pads) { let m = 1e9; for (const o of G.fighters) if (o.alive && foe(f, o)) m = Math.min(m, Math.hypot(o.x - pd[0], o.y - pd[1])); m += rand(0, 200); if (m > bd) { bd = m; best = pd; } }
-    Object.assign(f, { x: best[0], y: best[1], hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0, carry: 0 });
+    Object.assign(f, { x: best[0], y: best[1], hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, glideT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0, carry: 0 });
     G.fx.push({ type: 'ring', x: f.x, y: f.y, r: 10, R: 90, t: 0.5, T: 0.5, col: '#ff5fbf' });
     if (f.isPlayer) { G.cam.x = f.x; G.cam.y = f.y; } }
   if (!G.over) for (const tm of ['blue', 'red']) if (teamCarry(tm) >= HUNT.goal) { G.over = { win: tm === 'blue', kills: G.player.kills, score: { blue: teamCarry('blue'), red: teamCarry('red') } }; H2.msg = tm === 'blue' ? 'Dein Team hat 10 Zutaten!' : 'Das rote Team hat 10 Zutaten!'; break; }
@@ -1191,6 +1220,9 @@ function useSuper(e, ang, d, def) {
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
       break;
     }
+    case 'glide':
+      e.glideT = def.dur; e.glideDef = def; e.glideHit = new Map(); e.glideDir = [ca, sa]; e.dash = null;
+      G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 90, t: 0.4, T: 0.4, col: '#ffe27a' }); break;
     case 'megashot':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'ketchupmega', age: 0, pierce: new Set() });
       G.shake = Math.max(G.shake, 0.3); for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * R * 1.5, y: e.y + sa * R * 1.5, vx: ca * 300 + rand(-200, 200), vy: sa * 300 + rand(-200, 200), t: 0.4, col: '#d4291f' }); break;
@@ -1335,6 +1367,15 @@ function update(dt) {
     }
     else if (e.wrapT > 0) e.wrapT -= dt;
     else if (e.stunT > 0) e.stunT -= dt;
+    else if (e.glideT > 0) {
+      // Steak-Rutsche (Michi): liegt und gleitet weiter in die letzte Richtung, lenkbar
+      const g = e.glideDef; e.glideT -= dt;
+      if (e.mx || e.my) { const l = Math.hypot(e.mx, e.my); e.glideDir = [e.mx / l, e.my / l]; }
+      const sp = e.ch.speed * g.boost * Math.max(0.5, e.slowF); e.x += e.glideDir[0] * sp * dt; e.y += e.glideDir[1] * sp * dt; e.walk += dt * 4;
+      if (G.time - e.lastShot > 0.4) { e.fx = e.glideDir[0]; e.fy = e.glideDir[1]; }
+      for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < (e.rad + o.rad) * 1.05 && G.time - (e.glideHit.get(o) || -9) > 1) { e.glideHit.set(o, G.time); damage(o, g.dmg, e); const d = dist(e, o) || 1; o.x += (o.x - e.x) / d * 40; o.y += (o.y - e.y) / d * 40; collide(o); }
+      if (Math.random() < 0.8) G.fx.push({ type: 'crumb', x: e.x + rand(-20, 20), y: e.y + rand(0, 24), vx: rand(-40, 40), vy: rand(-60, 0), t: 0.5, col: ['#fff6a0', '#ffe27a', '#fff', '#8fe07a'][Math.floor(Math.random() * 4)] });
+    }
     else if (e.dash) {
       e.dash.t -= dt; e.x += e.dash.vx * dt; e.y += e.dash.vy * dt;
       for (const o of G.fighters) if (foe(e, o) && o.alive && !e.dash.hit.has(o) && dist(e, o) < (e.rad + o.rad) * 1.1) { e.dash.hit.add(o); damage(o, e.dash.dmg, e); }
@@ -1703,7 +1744,9 @@ function render() {
     // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx * mir, sqy);
+    const lie = f.glideT > 0 ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
+    if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45); ctx.scale(sqx * mir, sqy);
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA });
     ctx.restore();
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
