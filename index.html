@@ -1505,7 +1505,10 @@ function render() {
     const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
     // in die Schuss-/Blickrichtung drehen (Michi): Figur wird gespiegelt, Pomos Kanone zeigt von sich aus nach links
     if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx * mir, sqy);
+    // nach oben/unten zielen (Michi): Figur kippt mit der Waffe zum Ziel, kurz nach dem Schuss wieder gerade
+    const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
+    const aimRot = aimW ? Math.atan2(asa, Math.abs(aca)) * 0.7 * (f.face || 1) * aimW : 0;
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt + aimRot); ctx.scale(sqx * mir, sqy);
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0 });
     ctx.restore();
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
