@@ -164,6 +164,16 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #road.candy .rNode{background:radial-gradient(circle,#fff 0 56%,#ffd6ec 57% 60%,#fff 61%);border-color:#ff8ad0}
 #road.candy .rNode.got{border-color:#ff4fa3;box-shadow:0 0 0 4px rgba(255,79,163,.4),0 6px 0 rgba(0,0,0,.2)}
 #road.candy .rNode .th{color:#e0409a}
+#road.kitchen4{background:#3a2a22}
+#road.kitchen4 h2{color:#ffd23a!important;text-shadow:0 3px 0 #7a3a10,0 5px 14px rgba(255,190,40,.45)}
+#road.kitchen4 .roadSec{background:linear-gradient(#ffd23a,#e08a10);border-color:#fff3c0;color:#5a2a08;box-shadow:0 4px 0 #6a3208,0 0 16px rgba(255,200,40,.55)}
+#road.kitchen4 .roadArrow{background:#e08a10;border-color:#fff3c0;box-shadow:0 3px 0 #6a3208}
+#road.kitchen4 .roadIntro{background:rgba(40,28,20,.9);color:#ffe27a}
+#road.kitchen4 .roadRow{background:linear-gradient(#c9ced6,#9aa2ad 70%,#6b737e);border-top-color:#eef1f5;box-shadow:0 10px 0 #3a3f46,0 16px 24px rgba(0,0,0,.45)}
+#road.kitchen4 .rSeg{background:#3a3f46}#road.kitchen4 .rSeg i{background:linear-gradient(90deg,#ff9a1e,#ffe23a)}
+#road.kitchen4 .rNode{background:radial-gradient(circle,#fff 0 56%,#e6e9ee 57% 60%,#fff 61%);border-color:#9aa2ad}
+#road.kitchen4 .rNode.got{border-color:#ffc21e;box-shadow:0 0 0 4px rgba(255,194,30,.45),0 6px 0 rgba(0,0,0,.25)}
+#road.kitchen4 .rNode .th{color:#c8700a}
 .roadIntro{margin:0;color:#4a2a14;font-weight:800;text-align:center;background:#fff7ec;border-radius:12px;padding:4px 12px;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .roadTrack{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:10px 30px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .roadRow{display:flex;align-items:center;position:relative;padding:12px 18px 18px;background:linear-gradient(#b07a48,#8a5a2e 70%,#5a3a1e);border-radius:14px;box-shadow:0 10px 0 #3d2412,0 16px 24px rgba(0,0,0,.35);border-top:6px solid #d9a46a}
@@ -586,9 +596,12 @@ const ROAD = [
   { at: 1200, coins: 800, sec: 2 }, { at: 1400, spices: 100, sec: 2 }, { at: 1600, coins: 1000, sec: 2 }, { at: 1800, spices: 150, sec: 2 }, { at: 2000, coins: 2000, sec: 2 },
   // Abschnitt 3 · Süßigkeitenland (Michi), Belohnungen von Claude gewählt
   { at: 2200, spices: 175, sec: 3 }, { at: 2400, coins: 2200, sec: 3 }, { at: 2600, spices: 200, sec: 3 }, { at: 2800, coins: 2500, sec: 3 }, { at: 3000, spices: 250, sec: 3 },
-  { at: 3300, coins: 3000, sec: 3 }, { at: 3600, spices: 300, sec: 3 }, { at: 4000, coins: 5000, sec: 3 }
+  { at: 3300, coins: 3000, sec: 3 }, { at: 3600, spices: 300, sec: 3 }, { at: 4000, coins: 5000, sec: 3 },
+  // Abschnitt 4 Küche (Michi), Belohnungen von Claude
+  { at: 4400, spices: 350, sec: 4 }, { at: 4800, coins: 6000, sec: 4 }, { at: 5200, spices: 400, sec: 4 }, { at: 5600, coins: 7000, sec: 4 },
+  { at: 6000, spices: 500, sec: 4 }, { at: 6500, coins: 8000, sec: 4 }, { at: 7000, spices: 600, sec: 4 }, { at: 7500, coins: 10000, sec: 4 }
 ];
-const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'kitchen' }];
 const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
@@ -1881,6 +1894,66 @@ function drawRankRoom(cvs, t) {
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
 // Abschnitt 3: Süßigkeitenland (Michi)
+function drawKitchenRoom(cvs, t) {
+  // Abschnitt 4 Küche (Michi): Herd mit Topf, aus dem es gelb brodelt
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
+  // Wand mit weißen Fliesen, warmes Licht
+  c.fillStyle = '#efe6d6'; c.fillRect(0, 0, w, fy);
+  const T = Math.max(28, w / 34); c.strokeStyle = 'rgba(150,120,90,.35)'; c.lineWidth = 2; c.beginPath();
+  for (let y = 0; y < fy; y += T) { c.moveTo(0, y); c.lineTo(w, y); } for (let x = 0; x < w; x += T) { c.moveTo(x, 0); c.lineTo(x, fy); } c.stroke();
+  for (let i = 0; i < 18; i++) { const x = Math.floor((i * 7.3) % (w / T)) * T, y = Math.floor((i * 3.7) % (fy / T)) * T; c.fillStyle = i % 2 ? '#e8a23a' : '#3f8a6a'; c.globalAlpha = .55; c.fillRect(x + 2, y + 2, T - 4, T - 4); } c.globalAlpha = 1;
+  const wl = c.createRadialGradient(w * 0.5, fy * 0.6, 10, w * 0.5, fy * 0.6, w * 0.55); wl.addColorStop(0, 'rgba(255,210,80,.35)'); wl.addColorStop(1, 'rgba(60,30,10,.35)'); c.fillStyle = wl; c.fillRect(0, 0, w, fy);
+  // Regal links mit Gläsern und hängenden Kellen
+  { const sx = w * 0.04, sw2 = Math.min(w * 0.2, 220), sy = h * 0.3; rr(c, sx, sy, sw2, 10, 3, '#8a5a2e', '#5a3a1e', 2);
+    for (let i = 0; i < 5; i++) { const jx = sx + 10 + i * (sw2 - 20) / 5, jh = 26 + (i % 3) * 6; rr(c, jx, sy - jh, (sw2 - 20) / 5 - 6, jh, 5, 'rgba(220,240,255,.7)', '#7a8a96', 1.5); rr(c, jx + 2, sy - jh * 0.6, (sw2 - 20) / 5 - 10, jh * 0.6 - 2, 3, ['#e8322a', '#ffd23a', '#7a4a1a', '#3fae3a', '#ff8a1e'][i]); rr(c, jx - 1, sy - jh - 5, (sw2 - 20) / 5 - 4, 6, 2, '#c8302a'); }
+    c.strokeStyle = '#5a3a1e'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx, sy + 40); c.lineTo(sx + sw2, sy + 40); c.stroke();
+    for (let i = 0; i < 4; i++) { const ux = sx + 20 + i * sw2 / 4, sway = Math.sin(t * 1.5 + i) * 0.06; c.save(); c.translate(ux, sy + 40); c.rotate(sway); c.strokeStyle = '#9aa2ad'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 46); c.stroke();
+      if (i % 2) ell(c, 0, 52, 9, 7, '#9aa2ad'); else rr(c, -8, 44, 16, 14, 3, '#9aa2ad'); c.restore(); } }
+  // großer Herd in der Mitte
+  const cx = w * 0.5, sw = Math.min(w * 0.42, 520), x0 = cx - sw / 2, pw = sw * 0.62, ph = Math.min(h * 0.16, pw * 0.5), py = h * 0.385, st = py + ph + 10; // Topfrand liegt zwischen Schild und Belohnungsleiste, damit man das Brodeln sieht
+  // Dunstabzug
+  { const hw = sw * 0.75; c.beginPath(); c.moveTo(cx - hw * 0.25, 0); c.lineTo(cx + hw * 0.25, 0); c.lineTo(cx + hw / 2, h * 0.12); c.lineTo(cx - hw / 2, h * 0.12); c.closePath(); c.fillStyle = '#b9c0ca'; c.fill(); c.strokeStyle = '#7d858e'; c.lineWidth = 2; c.stroke(); rr(c, cx - hw / 2 - 6, h * 0.12, hw + 12, 10, 3, '#9aa2ad', '#6b737e', 2); }
+  rr(c, x0, st, sw, fy - st + 10, 10, '#2b2f36', '#101216', 3);
+  rr(c, x0 - 8, st - 10, sw + 16, 16, 5, '#4a4f58', '#1b1d21', 2);
+  // Knöpfe und Backofentür
+  for (let i = 0; i < 5; i++) { const kx = x0 + sw * (0.18 + i * 0.16); circ(c, kx, st + 22, 8, '#d5dae0', '#6b7178', 2); c.strokeStyle = '#30343a'; c.lineWidth = 2; c.beginPath(); c.moveTo(kx, st + 22); c.lineTo(kx + Math.cos(i + 1) * 7, st + 22 + Math.sin(i + 1) * 7); c.stroke(); }
+  { const dy = st + 40, dh = fy - dy - 8; rr(c, x0 + sw * 0.1, dy, sw * 0.8, dh, 8, '#3a3f46', '#15171b', 2); rr(c, x0 + sw * 0.18, dy + dh * 0.22, sw * 0.64, dh * 0.6, 6, 'rgba(255,140,40,' + (0.45 + 0.1 * Math.sin(t * 3)) + ')', '#15171b', 2); rr(c, x0 + sw * 0.2, dy + 8, sw * 0.6, 7, 3, '#c9ced6'); }
+  // Flammen unter dem Topf
+  for (let i = 0; i < 9; i++) { const fx = cx - pw * 0.4 + i * pw * 0.1, fh = 10 + Math.abs(Math.sin(t * 12 + i * 1.7)) * 10; c.beginPath(); c.moveTo(fx - 6, st - 8); c.quadraticCurveTo(fx, st - 8 - fh * 1.4, fx + 6, st - 8); c.fillStyle = '#3f8aff'; c.fill(); c.beginPath(); c.moveTo(fx - 3, st - 8); c.quadraticCurveTo(fx, st - 8 - fh * 0.8, fx + 3, st - 8); c.fillStyle = '#bfe0ff'; c.fill(); }
+  // Riesentopf
+  rr(c, cx - pw / 2 - 16, py + ph * 0.25, 18, 12, 5, '#30343a'); rr(c, cx + pw / 2 - 2, py + ph * 0.25, 18, 12, 5, '#30343a');
+  { const pg = c.createLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0); pg.addColorStop(0, '#6b7178'); pg.addColorStop(0.35, '#e4e8ee'); pg.addColorStop(0.6, '#b9c0ca'); pg.addColorStop(1, '#585e66');
+    rr(c, cx - pw / 2, py, pw, ph, 12, pg, '#3a3f46', 3); }
+  // gelb brodelnde Suppe (Michi)
+  const rimY = py + 2, rx = pw / 2 - 4, ry = Math.max(8, ph * 0.16);
+  { const yg = c.createRadialGradient(cx, rimY, 4, cx, rimY, rx); yg.addColorStop(0, '#fff6a0'); yg.addColorStop(0.6, '#ffd21e'); yg.addColorStop(1, '#e8a010'); c.beginPath(); c.ellipse(cx, rimY, rx, ry, 0, 0, TAU); c.fillStyle = yg; c.fill(); c.strokeStyle = '#3a3f46'; c.lineWidth = 4; c.stroke(); }
+  // Glühen über dem Topf
+  { const gl = c.createRadialGradient(cx, rimY - ph * 0.3, 5, cx, rimY - ph * 0.3, pw * 0.8); gl.addColorStop(0, 'rgba(255,230,60,' + (0.35 + 0.1 * Math.sin(t * 4)) + ')'); gl.addColorStop(1, 'rgba(255,230,60,0)'); c.fillStyle = gl; c.fillRect(cx - pw, rimY - ph * 1.6, pw * 2, ph * 1.8); }
+  // Blasen, die aufsteigen und platzen
+  c.save(); c.beginPath(); c.rect(cx - pw, 0, pw * 2, rimY + ry); c.clip();
+  for (let i = 0; i < 14; i++) { const ph2 = (t * (0.9 + (i % 4) * 0.2) + i * 0.37) % 1, bx = cx + Math.sin(i * 2.3) * rx * 0.8, by = rimY + Math.cos(i * 1.7) * ry * 0.6 - ph2 * ph2 * ph * 0.25, br = (3 + (i % 3) * 3) * (0.5 + ph2) * Math.max(1, pw / 300);
+    c.globalAlpha = ph2 > 0.85 ? (1 - ph2) / 0.15 : 1; circ(c, bx, by, br, '#ffe24a', '#c88a0a', 1.5); circ(c, bx - br * 0.3, by - br * 0.3, br * 0.3, '#fffbe0'); }
+  c.restore(); c.globalAlpha = 1;
+  // Spritzer
+  for (let i = 0; i < 6; i++) { const k = (t * 1.3 + i / 6) % 1, sx = cx + Math.sin(i * 4.1) * rx * 0.7 + Math.sin(i * 7) * k * 40, sy = rimY - Math.sin(k * Math.PI) * ph * 0.7; c.globalAlpha = 1 - k; circ(c, sx, sy, 4, '#ffd21e'); } c.globalAlpha = 1;
+  // Dampf
+  for (let i = 0; i < 7; i++) { const k = (t * 0.25 + i / 7) % 1, sx = cx + Math.sin(i * 2.7 + t * 0.6) * pw * 0.3, sy = rimY - k * h * 0.35; c.globalAlpha = 0.45 * (1 - k); circ(c, sx, sy, 14 + k * 30, '#fffdf2'); } c.globalAlpha = 1;
+  // Kochlöffel im Topf
+  { const a = Math.sin(t * 1.6) * 0.25; c.save(); c.translate(cx + rx * 0.35, rimY); c.rotate(0.5 + a); rr(c, -4, -ph * 0.9, 8, ph * 0.9, 4, '#b07a48', '#6a4a22', 1.5); c.restore(); }
+  // Kühlschrank rechts mit Uhr
+  { const fw = Math.min(w * 0.13, 150), fx0 = w * 0.93 - fw, ft = h * 0.18; rr(c, fx0, ft, fw, fy - ft, 12, '#e4e8ee', '#8a929c', 3); c.strokeStyle = '#8a929c'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx0, ft + (fy - ft) * 0.38); c.lineTo(fx0 + fw, ft + (fy - ft) * 0.38); c.stroke();
+    rr(c, fx0 + 10, ft + 18, 6, 40, 3, '#9aa2ad'); rr(c, fx0 + 10, ft + (fy - ft) * 0.38 + 18, 6, 60, 3, '#9aa2ad');
+    for (let i = 0; i < 3; i++) rr(c, fx0 + fw * 0.35 + i * 18, ft + 30 + (i % 2) * 12, 14, 14, 3, ['#ff5f9f', '#ffd23a', '#3fa7ff'][i]);
+    const ux = w * 0.75, uy = h * 0.2, ur = Math.min(26, w * 0.03); circ(c, ux, uy, ur, '#fff', '#3a3f46', 3); c.strokeStyle = '#3a3f46'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ux, uy); c.lineTo(ux + Math.cos(t * 0.5) * ur * 0.75, uy + Math.sin(t * 0.5) * ur * 0.75); c.moveTo(ux, uy); c.lineTo(ux + Math.cos(t * 0.04 - 1) * ur * 0.5, uy + Math.sin(t * 0.04 - 1) * ur * 0.5); c.stroke(); }
+  // Fliesenboden schwarz-weiß
+  const ft2 = Math.max(24, w / 30); for (let y = fy, j = 0; y < h; y += ft2, j++) for (let x = 0, i = 0; x < w; x += ft2, i++) { c.fillStyle = (i + j) % 2 ? '#2b2f36' : '#e8e4dc'; c.fillRect(x, y, ft2, ft2); }
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, fy, w, 8);
+  // gelbe Pfütze auf dem Boden, weil es überkocht
+  ell(c, cx + sw * 0.3, fy + 14, 40, 8, '#ffd21e'); ell(c, cx + sw * 0.3 - 8, fy + 12, 14, 3, '#fff6a0');
+  // Köche laufen durch die Küche
+  ['defti', 'terrine', 'rey'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (36 + i * 8) + i * 330) % span) - 60, px = dir > 0 ? x : w - x;
+    Art.draw(c, id, px, h - 26 + Math.abs(Math.sin(t * 6 + i)) * -4, 14, { walk: t * 7 + i, fx: dir * 0.8, fy: 0.2 }); });
+}
 function drawCandyRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
   const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#ffc2e2'); g.addColorStop(1, '#fff0f8'); c.fillStyle = g; c.fillRect(0, 0, w, fy);
@@ -1933,7 +2006,7 @@ function drawCandyRoom(cvs, t) {
     const py = hy - pr * 0.35 + Math.abs(Math.sin(t * 3)) * -pr * 0.15;
     // Arme winken verzweifelt aus dem Loch
     c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
-    for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
+    for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = sd > 0 ? '#3fbf3f' : '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); /* rechter Arm grün (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
     Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: Save.skinOf('powi') });
     c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
     c.restore();
@@ -2390,7 +2463,7 @@ function frame(now) {
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
-  if (screenOn === 'road') (roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
+  if (screenOn === 'road') (roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
