@@ -97,6 +97,11 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .resBtn{min-height:44px;padding:6px 12px;border:2px solid #fff;border-radius:12px;cursor:pointer;font:900 15px Nunito,sans-serif;color:#fff;background:linear-gradient(#e08a3a,#9a4a14);box-shadow:0 4px 0 #5a2a08;white-space:nowrap}
 .resBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res{padding:0}#res.on{display:block}
+#medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
+#medRoom h2{color:#ffb08a;text-shadow:0 0 14px rgba(255,120,80,.45),0 3px 0 #000}
+.medNote{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);max-width:min(300px,38vw);background:#efe3c8;color:#3a2210;border-radius:6px;padding:14px 16px;font:700 15px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.medNote b{display:block;font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#9a3a24;margin-bottom:6px}
+@media (max-height:420px){.medNote{font-size:12px;padding:10px 12px}.medNote b{font-size:17px}}
 #resCv{position:absolute;inset:0;width:100%;height:100%}
 .resCard{width:min(30vw,250px);border-color:#e0562a;box-shadow:0 10px 0 #7a2a10,0 18px 30px rgba(0,0,0,.45)}
 .resCard canvas{width:170px;height:120px}
@@ -351,6 +356,12 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <p id="resNote" style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
     </div>
   </div>
+</div>
+
+<div id="medRoom" class="screen">
+  <canvas id="medCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="medBack">‹ Zurück</button><h2>Mediums Schublade</h2></div>
+  <div class="medNote"><b>Psst!</b>Hier versteckt sich Medium tagsüber, damit ihn niemand aufisst. Erst abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.</div>
 </div>
 
 <div id="limited" class="screen">
@@ -1857,7 +1868,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -1947,6 +1958,34 @@ function drawRankRoom(cvs, t) {
   Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: Save.skinOf(rankChar), walk: 0, fx: Math.sin(t) * .5, fy: .3 });
 }
 // Abschnitt 3: Süßigkeitenland (Michi)
+function drawMedRoom(cvs, t) {
+  // Mediums Schublade (Michi): sehr dunkel, Medium groß an der Seite
+  const { x: c, w, h } = fitCanvas(cvs);
+  c.fillStyle = '#0d0805'; c.fillRect(0, 0, w, h);
+  // Holzbretter der Schublade innen
+  for (let i = 0; i < 9; i++) { const y = h * 0.08 + i * h * 0.1; c.fillStyle = i % 2 ? '#1c120b' : '#22160d'; c.fillRect(0, y, w, h * 0.1); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+    c.strokeStyle = 'rgba(90,60,30,.18)'; c.lineWidth = 1.5; c.beginPath(); for (let x = 0; x < w; x += 90) { c.moveTo(x, y + h * 0.03 + (i * 13 + x) % 9); c.quadraticCurveTo(x + 45, y + h * 0.05, x + 90, y + h * 0.03); } c.stroke(); }
+  // Lichtspalt oben (die Schublade ist einen Spalt offen)
+  const fl = 0.75 + 0.1 * Math.sin(t * 1.3) + 0.05 * Math.sin(t * 7.1);
+  c.fillStyle = `rgba(255,220,150,${0.8 * fl})`; c.fillRect(0, h * 0.06, w, 4);
+  { const g = c.createLinearGradient(0, h * 0.06, 0, h * 0.75); g.addColorStop(0, `rgba(255,200,120,${0.22 * fl})`); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(w * 0.25, h * 0.06); c.lineTo(w * 0.65, h * 0.06); c.lineTo(w * 0.85, h * 0.75); c.lineTo(w * 0.05, h * 0.75); c.closePath(); c.fill(); }
+  // Schubladen-Wände vorne/hinten
+  c.fillStyle = '#080503'; c.fillRect(0, 0, w, h * 0.06); c.fillRect(0, h * 0.9, w, h * 0.1);
+  // Besteck und Krimskrams im Dunkeln
+  c.globalAlpha = 0.5; c.save(); c.translate(w * 0.62, h * 0.82); c.rotate(-0.15); rr(c, -120, -6, 160, 12, 6, '#5a6068'); ell(c, 70, 0, 40, 18, '#5a6068'); c.restore();
+  c.save(); c.translate(w * 0.45, h * 0.86); c.rotate(0.1); rr(c, -80, -5, 110, 10, 5, '#4a5058'); for (let i = 0; i < 4; i++) rr(c, 30, -12 + i * 7, 40, 4, 2, '#4a5058'); c.restore();
+  circ(c, w * 0.8, h * 0.84, 22, '#5a3a1e'); c.globalAlpha = 1;
+  // Staubkörnchen im Licht
+  for (let i = 0; i < 22; i++) { const x = w * 0.15 + ((i * 97 + t * 8 * (1 + i % 3)) % (w * 0.65)), y = h * 0.1 + ((i * 53 + t * 5) % (h * 0.6)); c.globalAlpha = 0.25 + 0.2 * Math.sin(t * 2 + i); circ(c, x, y, 1.5, '#ffe0b0'); } c.globalAlpha = 1;
+  // dunkler Rand (Vignette)
+  const v = c.createRadialGradient(w * 0.45, h * 0.5, Math.min(w, h) * 0.2, w * 0.45, h * 0.5, Math.max(w, h) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.75)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+  // Medium in groß an der Seite, schaut sich vorsichtig um
+  const r = Math.min(h * 0.3, w * 0.17), mx = w * 0.22, my = h * 0.58 + Math.sin(t * 1.5) * 3, look = Math.sin(t * 0.7);
+  ell(c, mx, my + r * 1.35, r * 0.9, r * 0.2, 'rgba(0,0,0,.5)');
+  Art.draw(c, 'medium', mx, my, r, { walk: 0, fx: look * 0.9, fy: 0.1, shadow: false, skin: Save.skinOf('medium') });
+  c.save(); c.translate(mx, my); c.scale(r / R, r / R); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke(); c.restore();
+  c.fillStyle = 'rgba(5,2,0,.22)'; c.fillRect(0, 0, w, h); // alles etwas dunkler, wie in einer geschlossenen Schublade
+}
 function drawKitchenRoom(cvs, t) {
   // Abschnitt 4 Küche (Michi): Herd mit Topf, aus dem es gelb brodelt
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
@@ -2012,6 +2051,8 @@ function drawKitchenRoom(cvs, t) {
     // Vorderseite der Schublade vor ihm
     rr(c, cx0 + 4, dy + dh * 0.45, cw - 6 + out, dh * 0.6, 5, '#d9a060', '#7a4a22', 2); rr(c, cx0 + (cw + out) * 0.4, dy + dh * 0.68, (cw + out) * 0.2, 6, 3, '#9aa2ad');
     // Zitterstriche
+    MED_HOT = { x: cx0, y: my - pr * 1.4, w: cw + out + 10, h: dy + dh - (my - pr * 1.4) };
+    { const bx = mx + pr * 0.9, by = my - pr * 1.55 + Math.sin(t * 3) * 2; rr(c, bx - 4, by - 12, 46, 20, 7, '#fff', '#7a4a22', 1.5); c.fillStyle = '#9a3a24'; c.font = '900 12px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Psst!', bx + 19, by + 2); }
     c.strokeStyle = 'rgba(60,30,10,.6)'; c.lineWidth = 2; c.beginPath(); for (const sd of [-1, 1]) { const xx = mx + sd * pr * 1.25; c.moveTo(xx, my - pr * 0.6); c.lineTo(xx + sd * 4, my - pr * 0.4); c.lineTo(xx, my - pr * 0.2); } c.stroke(); }
   // Paolini steht neben dem Topf auf einem Stuhl und hält eine Liste (Michi)
   { const pr = Math.max(14, Math.min(24, h * 0.034)), px = cx - pw / 2 - pr * 2.1, seat = py + ph * 0.55, lw = pr * 2.2;
@@ -2530,6 +2571,13 @@ $('dealsBack').onclick = () => show('shop');
 $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
+// Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
+let MED_HOT = null;
+$('road').addEventListener('click', e => { if (roadSec !== 4 || !MED_HOT || e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  if (x >= MED_HOT.x && x <= MED_HOT.x + MED_HOT.w && y >= MED_HOT.y && y <= MED_HOT.y + MED_HOT.h) show('medRoom'); });
+$('road').addEventListener('mousemove', e => { if (roadSec !== 4 || !MED_HOT) { $('road').style.cursor = ''; return; } const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  $('road').style.cursor = x >= MED_HOT.x && x <= MED_HOT.x + MED_HOT.w && y >= MED_HOT.y && y <= MED_HOT.y + MED_HOT.h ? 'pointer' : ''; });
+$('medBack').onclick = () => show('road');
 $('resBuy').onclick = () => { const n = $('resNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 $('limitedBack').onclick = () => show('deals');
 document.querySelectorAll('.limBuy').forEach(b => b.onclick = () => { const n = b.nextElementSibling; n.style.display = n.style.display === 'none' ? '' : 'none'; });
@@ -2560,6 +2608,7 @@ function frame(now) {
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') (roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
+  if (screenOn === 'medRoom') drawMedRoom($('medCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
