@@ -2030,7 +2030,7 @@ function drawCandyRoom(cvs, t) {
     const py = hy - pr * 0.35 + Math.abs(Math.sin(t * 3)) * -pr * 0.15;
     // Arme winken verzweifelt aus dem Loch
     c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
-    for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = sd > 0 ? '#3fbf3f' : '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); /* rechter Arm grün (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
+    for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = '#5d6b33'; c.lineWidth = Math.max(3, pr * 0.16); /* Arme in Uniformfarbe (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
     Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: Save.skinOf('powi') });
     c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
     c.restore();
