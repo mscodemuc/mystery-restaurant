@@ -1003,6 +1003,7 @@ function shoot(e, ang) {
   const a = e.ch.attack;
   if (!e.alive || e.ammo < 1 || e.cdT > 0 || e.dash || e.jump) return false;
   e.ammo -= 1; e.cdT = a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
+  e.atkT = G.time; e.atkMelee = !!a.melee; e.atkAng = ang; // Angriffs-Bewegung (Michi)
   if (a.melee) {
     G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22 });
     for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > a.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < a.arc || d < o.rad * 1.5) damage(o, a.dmg, e); }
@@ -1025,7 +1026,7 @@ function shoot(e, ang) {
 function useSuper(e, ang, d, def) {
   def = def || e.ch.super;
   if (!e.alive) return false;
-  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; }
+  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
     case 'bigboom': {
@@ -1496,7 +1497,16 @@ function render() {
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
     const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * 110 : 0;
     if (lift) ell(ctx, f.x, f.y + 34, 30 * (1 - lift / 220), 9, 'rgba(0,0,0,.3)');
-    Art.draw(ctx, f.ch.id, f.x + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift, f.rad, { shadow: !lift, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk, fx: f.fx, fy: f.fy, flash: f.flashT > 0 });
+    // Figuren bewegen sich beim Schießen (Michi): Rückstoß / Ausfallschritt, Neigen, Stauchen; bei der Superkraft ein Sprung
+    const ak = f.atkT != null ? (G.time - f.atkT) / (f.atkMelee ? 0.3 : 0.26) : 9, ap = ak >= 0 && ak < 1 ? Math.sin(ak * Math.PI) : 0;
+    const sk = f.supT != null ? (G.time - f.supT) / 0.5 : 9, sp2 = sk >= 0 && sk < 1 ? Math.sin(sk * Math.PI) : 0;
+    const aca = Math.cos(f.atkAng || 0), asa = Math.sin(f.atkAng || 0), push = f.atkMelee ? 16 * ap : -7 * ap;
+    const ox = aca * push, oy = asa * push * 0.6 - sp2 * 26, tilt = (aca >= 0 ? 1 : -1) * (f.atkMelee ? 0.22 : 0.12) * ap + Math.sin(sk * Math.PI * 2) * 0.15 * sp2;
+    const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx, sqy);
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx, fy: f.fy, flash: f.flashT > 0 });
+    ctx.restore();
+    if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
     if (f.wrapT > 0 && f.wrapLook === 'leaf') { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = a; drawLeaf(ctx, f.x, f.y - 8, 56 * f.rad / R, Math.sin(G.time * 2) * 0.05 - 0.2);
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
