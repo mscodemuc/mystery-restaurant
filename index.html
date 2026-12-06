@@ -402,6 +402,12 @@ const CHARS = [
       dmg: 400, speed: 720, range: 620, r: 13, count: 1, spread: 0, ammo: 3, reload: 1.4, cd: 0.3, kind: 'goo' },
     super: { name: 'Brei-Falle', text: 'Wickelt einen Gegner in pinken Brei ein. Der Gegner kann sich 10 Sekunden lang nicht mehr bewegen.',
       kind: 'wrap', range: 650, dur: 10, pspeed: 760, charge: 2000 } },
+  { id: 'pewe', name: 'Pewe', rarity: 'mythisch', speed: 260,
+    desc: 'Pewe ist ein Teil von Powis Spezialeinheit und dazu noch Powis kleiner Bruder. Außerdem ist er der Technikexperte der Truppe.',
+    attack: { name: 'Mayogranate', text: 'Wirft eine Mayogranate im Bogen über Hindernisse. Sie explodiert beim Aufprall und trifft alle Gegner in der Nähe. 3 Würfe, dann muss er nachladen.',
+      dmg: 650, range: 560, ammo: 3, reload: 1.6, cd: 0.45, kind: 'mayonade', lob: true, radius: 95, flight: 0.6 },
+    super: { name: 'Riesen-Mayogranate', text: 'Wirft eine riesige Mayogranate. Sie macht eine große Explosion und richtet viel Schaden an.',
+      kind: 'bigboom', range: 640, radius: 230, dmg: 1800, flight: 0.9, charge: 2200 } },
   { id: 'terrine', name: 'Terrine', rarity: 'legendaer', speed: 245,
     desc: 'Terrine ist die Königin der Süßigkeiten. Sie regiert das Land der Süßigkeiten, das in der obersten Schublade liegt. Dort ist alles bunt, voller Regenbogen und Leckereien.',
     attack: { name: 'Kerzenfeuer', text: 'Schießt mit ihren 3 brennenden Kerzen Feuer. 3 Schüsse, dann muss sie nachladen.',
@@ -641,6 +647,26 @@ const Art = {
     c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
   },
+  pewe(c, t) {
+    c.save(); c.scale(0.88, 0.88); c.translate(0, 4);
+    // Rucksack mit Antenne hinten
+    rr(c, -15, -8, 30, 26, 5, '#3f4a22', '#232a12', 2); c.strokeStyle = '#555'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, -8); c.lineTo(16, -46); c.stroke();
+    circ(c, 16, -47, 3, Math.sin((t.walk || 0) * 2 + Date.now() / 300) > 0 ? '#ff3b3b' : '#7a1010');
+    legs(c, t, '#4b5a2a', '#0e0e10');
+    const s = Math.cos(t.walk) * 5;
+    rr(c, -11, -24, 22, 44, 7, '#ffd24a', '#c8901c', 2);
+    rr(c, -14, 2, 28, 20, 6, '#5d6b33', '#33401a', 2);
+    for (const [x, y, r] of [[-8, 7, 3.5], [5, 6, 3], [-2, 15, 3.5], [8, 15, 2.6]]) ell(c, x, y, r, r * .7, '#3f4a22');
+    c.fillStyle = '#2b2b20'; c.fillRect(-14, 17, 28, 3.5); rr(c, -9, 0, 3, 20, 1, '#2b2b20'); rr(c, 6, 0, 3, 20, 1, '#2b2b20');
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-23, 14 + s); c.moveTo(13, 6); c.lineTo(23, 14 - s); c.stroke();
+    drawMayonade(c, -25, 18 + s, 0.7, -0.3); drawMayonade(c, 25, 18 - s, 0.7, 0.3);
+    circ(c, -23, 14 + s, 4, '#ffd24a', '#c8901c', 1.5); circ(c, 23, 14 - s, 4, '#ffd24a', '#c8901c', 1.5);
+    eyes(c, t, 5, -10, 3.8); mouth(c, 0, -3, 3);
+    // Mayo-Klecks auf dem Kopf
+    c.fillStyle = '#fff8e8'; c.strokeStyle = '#d8cfae'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-11, -23); c.quadraticCurveTo(-12, -32, -4, -31); c.quadraticCurveTo(-3, -38, 3, -35); c.quadraticCurveTo(10, -36, 9, -29); c.quadraticCurveTo(13, -27, 11, -23); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(1, -35); c.quadraticCurveTo(4, -42, 0, -44); c.strokeStyle = '#fff8e8'; c.lineWidth = 3; c.stroke();
+    c.restore();
+  },
   salabam(c, t) {
     legs(c, t, '#d9d2c4', '#3a2a1a');
     const s = Math.cos(t.walk) * 5;
@@ -704,6 +730,13 @@ const Art = {
   }
 };
 
+function drawMayonade(c, x, y, k, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(k, k);
+  ell(c, 0, 2, 9, 11, '#fff8e8'); c.strokeStyle = '#c9b98a'; c.lineWidth = 1.5; c.stroke();
+  c.strokeStyle = 'rgba(200,180,120,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.moveTo(-7, 6); c.lineTo(7, 6); c.stroke();
+  rr(c, -4, -12, 8, 5, 1.5, '#ffd54f', '#a8861a', 1); c.strokeStyle = '#666'; c.lineWidth = 1.5; c.beginPath(); c.arc(6, -12, 3, 0, TAU); c.stroke();
+  c.restore();
+}
 function drawLeaf(c, x, y, s, rot) {
   c.save(); c.translate(x, y); c.rotate(rot || 0);
   c.beginPath(); c.moveTo(0, -s); for (let i = 0; i <= 12; i++) { const k = i / 12, a = -Math.PI / 2 + k * Math.PI, w = s * 0.75 * Math.sin(k * Math.PI) + (i % 2 ? 4 : -2); c.lineTo(Math.cos(a) * 0 + w, -s + k * 2 * s); }
@@ -727,6 +760,7 @@ function drawProjectile(c, p) {
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
     case 'goo': circ(c, 0, 0, p.r, '#ff8fb8', '#d9578a', 2); circ(c, -p.r * .3, -p.r * .3, p.r * .3, '#ffd0e2'); circ(c, p.r * .35, p.r * .2, p.r * .22, '#e85c94'); break;
     case 'oil': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); c.beginPath(); c.moveTo(p.r * 1.6, 0); c.quadraticCurveTo(0, p.r, -p.r, 0); c.quadraticCurveTo(0, -p.r, p.r * 1.6, 0); c.fillStyle = '#e8c83a'; c.fill(); c.strokeStyle = '#a8861a'; c.lineWidth = 1.5; c.stroke(); circ(c, 0, -p.r * .3, p.r * .25, '#fff6c0'); circ(c, -p.r * .2, p.r * .25, p.r * .18, '#5a9a2a'); break; }
+    case 'mayonade': drawMayonade(c, 0, 0, p.r / 12, 0); break;
     case 'leafbig': drawLeaf(c, 0, 0, p.r * 1.4, p.age * 6); break;
     case 'goobig': circ(c, 0, 0, p.r, '#ff7fae', '#c2447a', 3); circ(c, -p.r * .3, -p.r * .35, p.r * .3, '#ffd0e2'); for (let i = 0; i < 5; i++) { const a = i * 1.26 + p.age * 4; circ(c, Math.cos(a) * p.r * .9, Math.sin(a) * p.r * .9, p.r * .25, '#ff9fc4'); } break;
     default: circ(c, 0, 0, p.r, `hsl(${(p.age * 600) % 360},70%,72%)`, '#666', 2); c.fillStyle = '#333'; c.font = '900 12px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('?', 0, 4);
@@ -862,6 +896,12 @@ function shoot(e, ang) {
     for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > a.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < a.arc || d < o.rad * 1.5) damage(o, a.dmg, e); }
     return true;
   }
+  if (a.lob) {
+    let d = a.range * 0.8; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const od = dist(e, o); let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.45 && od <= a.range && od < d + 1e9 && (d === a.range * 0.8 || od < d)) d = od; }
+    const tx = clamp(e.x + Math.cos(ang) * d, 0, MAP_SIZE), ty = clamp(e.y + Math.sin(ang) * d, 0, MAP_SIZE);
+    G.lobs.push({ sx: e.x, sy: e.y - 20, tx, ty, t: 0, T: a.flight, boom: { r: a.radius, dmg: a.dmg, big: false }, owner: e });
+    return true;
+  }
   const sp = ['#fff', '#4fc3f7', '#ffd54f', '#81c784', '#ff7eb6'];
   for (let i = 0; i < a.count; i++) {
     const off = a.count > 1 ? (i / (a.count - 1) - .5) * a.spread * 2 : 0, an = ang + off;
@@ -876,6 +916,10 @@ function useSuper(e, ang, d, def) {
   if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
+    case 'bigboom': {
+      const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, 0, MAP_SIZE), ty = clamp(e.y + sa * r, 0, MAP_SIZE);
+      G.lobs.push({ sx: e.x, sy: e.y - 20, tx, ty, t: 0, T: def.flight, boom: { r: def.radius, dmg: def.dmg, big: true }, owner: e }); break;
+    }
     case 'puddle': {
       const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, 0, MAP_SIZE), ty = clamp(e.y + sa * r, 0, MAP_SIZE);
       G.lobs.push({ sx: e.x, sy: e.y - 20, tx, ty, t: 0, T: 0.4, def, owner: e }); break;
@@ -1012,7 +1056,12 @@ function update(dt) {
   }
   G.tornados = G.tornados.filter(tn => tn.t < tn.dur);
 
-  for (const l of G.lobs) { l.t += dt; if (l.t >= l.T) { G.puddles.push({ x: l.tx, y: l.ty, r: 20, R: l.def.radius, t: 0, dur: l.def.dur, dps: l.def.dps, slow: l.def.slow, owner: l.owner }); for (let i = 0; i < 14; i++) G.fx.push({ type: 'crumb', x: l.tx, y: l.ty, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.5, col: '#d4291f' }); } }
+  for (const l of G.lobs) { l.t += dt; if (l.t >= l.T && l.boom) { const b = l.boom;
+      for (const f of G.fighters) if (foe(l.owner, f) && f.alive && Math.hypot(f.x - l.tx, f.y - l.ty) < b.r + f.rad) damage(f, b.dmg, l.owner);
+      G.fx.push({ type: 'ring', x: l.tx, y: l.ty, r: 10, R: b.r, t: 0.4, T: 0.4, col: '#fff6c0' }); if (b.big) G.shake = Math.max(G.shake, 0.35);
+      for (let i = 0; i < (b.big ? 36 : 14); i++) G.fx.push({ type: 'crumb', x: l.tx, y: l.ty, vx: rand(-1, 1) * b.r * 3.5, vy: rand(-1, 1) * b.r * 3.5, t: 0.5, col: i % 3 ? '#fff8e0' : '#ffd54f' });
+      continue; }
+    if (l.t >= l.T) { G.puddles.push({ x: l.tx, y: l.ty, r: 20, R: l.def.radius, t: 0, dur: l.def.dur, dps: l.def.dps, slow: l.def.slow, owner: l.owner }); for (let i = 0; i < 14; i++) G.fx.push({ type: 'crumb', x: l.tx, y: l.ty, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.5, col: '#d4291f' }); } }
   G.lobs = G.lobs.filter(l => l.t < l.T);
 
   for (const e of G.fighters) {
@@ -1320,7 +1369,8 @@ function render() {
     ctx.globalAlpha = 1;
   }
   // Würfe (Soße im Flug)
-  for (const l of G.lobs) { const k = l.t / l.T, x = l.sx + (l.tx - l.sx) * k, y = l.sy + (l.ty - l.sy) * k - Math.sin(k * Math.PI) * 120; circ(ctx, x, y, 16, '#d4291f', '#8a1410', 3); }
+  for (const l of G.lobs) { const k = l.t / l.T, x = l.sx + (l.tx - l.sx) * k, y = l.sy + (l.ty - l.sy) * k - Math.sin(k * Math.PI) * (l.boom && l.boom.big ? 220 : 120);
+    if (l.boom) { ctx.globalAlpha = 0.25; ell(ctx, l.tx, l.ty, l.boom.r, l.boom.r * 0.5, '#fff6c0'); ctx.globalAlpha = 1; drawMayonade(ctx, x, y, l.boom.big ? 2.4 : 1, l.t * 10); } else circ(ctx, x, y, 16, '#d4291f', '#8a1410', 3); }
   // Spieler
   const list = G.fighters.filter(f => f.alive).sort((a, b) => a.y - b.y);
   for (const f of list) {
