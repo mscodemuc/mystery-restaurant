@@ -1726,6 +1726,23 @@ function drawCandyRoom(cvs, t) {
   // Schokoladen-Boden mit Streuseln
   c.fillStyle = '#6a3a1a'; c.fillRect(0, fy, w, h - fy); c.fillStyle = '#8a5028'; c.beginPath(); c.moveTo(0, fy); for (let x = 0; x <= w; x += 20) c.lineTo(x, fy + 8 + Math.sin(x / 30 + t * 2) * 4); c.lineTo(w, fy); c.closePath(); c.fill();
   const sc = ['#ff4fa3', '#ffd23a', '#3fa7ff', '#7dff8a', '#fff', '#b06bff']; for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = fy + 14 + ((i * 53.7) % (h - fy - 18)); c.save(); c.translate(x, y); c.rotate(i); c.fillStyle = sc[i % 6]; c.fillRect(-4, -1.2, 8, 2.4); c.restore(); }
+  // Loch im Schokoladenboden, aus dem Powi verzweifelt herausschaut (Michi)
+  { const hx = w - sw * 0.55, hy = fy + (h - fy) * 0.45, hr = Math.min(36, sw * 0.42), pr = hr * 0.62, wob = Math.sin(t * 7) * 2;
+    ell(c, hx, hy, hr, hr * 0.38, '#2a1406');
+    c.save(); c.beginPath(); c.rect(hx - hr * 2, hy - hr * 3, hr * 4, hr * 3); c.clip();
+    const py = hy - pr * 0.35 + Math.abs(Math.sin(t * 3)) * -pr * 0.15;
+    // Arme winken verzweifelt aus dem Loch
+    c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
+    for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
+    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: Save.skinOf('powi') });
+    c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
+    c.restore();
+    // Schoko-Rand vorne
+    c.beginPath(); c.ellipse(hx, hy, hr, hr * 0.38, 0, 0, Math.PI); c.lineWidth = 5; c.strokeStyle = '#8a5028'; c.stroke();
+    // Tränen und Schweiß
+    for (const sd of [-1, 1]) { const k = ((t * 1.5 + (sd > 0 ? 0.5 : 0)) % 1); c.globalAlpha = 1 - k; ell(c, hx + wob + sd * pr * (0.3 + k * 0.5), py - pr * 0.2 + k * pr * 0.5, 2.2, 3, '#7dd3ff'); } c.globalAlpha = 1;
+    // Sprechblase
+    if (Math.sin(t * 1.2) > -0.3) { const bx = hx - hr * 1.2, by = hy - hr * 2.1; rr(c, bx - 30, by - 13, 60, 24, 8, '#fff', '#e0409a', 2); c.beginPath(); c.moveTo(bx + 12, by + 11); c.lineTo(bx + 22, by + 20); c.lineTo(bx + 20, by + 11); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#e0409a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Hilfe!', bx, by + 4); } }
   // fallende Bonbons
   for (let i = 0; i < 8; i++) { const x = ((i * 0.131 + 0.05) % 1) * w, y = ((t * (30 + i * 4) + i * 90) % (fy + 40)) - 20; c.save(); c.translate(x, y); c.rotate(t * 2 + i); ell(c, 0, 0, 7, 5, sc[i % 6]); c.fillStyle = sc[(i + 2) % 6]; c.beginPath(); c.moveTo(-7, 0); c.lineTo(-12, -4); c.lineTo(-12, 4); c.closePath(); c.fill(); c.beginPath(); c.moveTo(7, 0); c.lineTo(12, -4); c.lineTo(12, 4); c.closePath(); c.fill(); c.restore(); }
   // süße Gäste laufen durchs Land
