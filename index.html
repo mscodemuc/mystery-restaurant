@@ -1615,7 +1615,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle(id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle(id == null && G && G.mode === 'showdown' ? 'oven' : id === 'pause' && G && G.mode === 'showdown' ? 'oven' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -2229,7 +2229,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'candy' ? 132 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -2239,6 +2239,24 @@ const Music = {
   RAGE_ROOT: [40, 40, 41, 38],
   RAGE_BASS: [0, 0, 12, 0, 1, 0, 3, 0, 0, 0, 12, 0, 5, 3, 1, 0],
   RAGE_LEAD: [[0, 76], [2, 77], [4, 76], [6, 74], [8, 71], [11, 72], [14, 71]],
+  // Showdown (Michi): stressige, wütende Ofen-Musik: rasender Bass in d-Moll (harmonisch), tickende Ofenuhr, Zisch-Geräusche, Alarm-Piepen
+  OVEN_ROOT: [38, 38, 34, 37], OVEN_BASS: [0, 0, 12, 0, 1, 0, 12, 0, 0, 0, 12, 0, 3, 1, 0, 1], OVEN_LEAD: [[0, 74], [2, 77], [3, 76], [4, 74], [6, 73], [8, 74], [10, 77], [11, 81], [12, 80], [14, 77]],
+  playOven(s, t) {
+    const e8 = 30 / this.bpm(), ph = Math.floor(s / 16), b = s % 16, root = this.OVEN_ROOT[ph % 4];
+    this.tone('sawtooth', this.hz(root + this.OVEN_BASS[b]), t, 0.08, 0.003, e8 * 0.55); this.tone('square', this.hz(root + this.OVEN_BASS[b] - 12), t, 0.06, 0.003, e8 * 0.5);
+    if (b % 4 === 0) this.kick(t); if (b === 14) this.kick(t);
+    if (b % 8 === 4) { this.hit(t, 1600, 'bandpass', 0.2, 0.12); this.hit(t, 5000, 'highpass', 0.06, 0.08); }
+    // tickende Ofenuhr
+    this.hit(t, b % 2 ? 6500 : 9000, 'highpass', b % 2 ? 0.025 : 0.045, 0.02);
+    // Zischen wie heißes Fett
+    if (b === 0 && ph % 2 === 1) this.hit(t, 3500, 'bandpass', 0.06, e8 * 6);
+    // wütende Akkord-Stöße
+    if (b === 0 || b === 6 || b === 12) for (const m of [12, 15, 19]) { this.tone('sawtooth', this.hz(root + m), t, 0.028, 0.004, e8 * 1.2); this.tone('sawtooth', this.hz(root + m) * 1.008, t, 0.022, 0.004, e8 * 1.2); }
+    // schrille Melodie in den späteren Takten
+    if (ph % 4 >= 2) for (const [st, m] of this.OVEN_LEAD) if (st === b) { const n = m + (ph % 4 === 3 ? -2 : 0); this.tone('square', this.hz(n), t, 0.035, 0.003, e8 * 1.1, true); this.tone('sawtooth', this.hz(n) * 1.01, t, 0.02, 0.003, e8 * 1.0); }
+    // Ofen-Alarm piept am Ende jeder 4. Phrase
+    if (ph % 4 === 3 && b >= 12 && b % 2 === 0) this.tone('square', 1760, t, 0.03, 0.002, e8 * 0.7);
+  },
   playRage(s, t) {
     const e8 = 30 / this.bpm(), ph = Math.floor(s / 16), root = this.RAGE_ROOT[ph % 4], b = s % 16, bl = this.RAGE_BASS[b];
     this.tone('sawtooth', this.hz(root + bl), t, 0.075, 0.004, e8 * 0.7); this.tone('square', this.hz(root + bl - 12), t, 0.05, 0.004, e8 * 0.6);
@@ -2358,6 +2376,7 @@ const Music = {
     if (this.style === 'oni') return this.playOni(s, t);
     if (this.style === 'lager') return this.playLager(s, t);
     if (this.style === 'candy') return this.playCandy(s, t);
+    if (this.style === 'oven') return this.playOven(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
     if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
     if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
