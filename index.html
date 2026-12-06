@@ -103,6 +103,10 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .resAmt .spice{width:26px;height:31px}
 .resAmt{white-space:nowrap;font-size:26px}
 @media (max-width:1100px){.shopTop .lng{display:none}}
+.shopTop{flex-wrap:wrap;row-gap:8px}.shopTop>*{flex:none}.shopTop h2{flex:1 1 auto}
+.shopTop .tab,.shopTop .btn,.dealBtn,.resBtn{white-space:nowrap}
+#detail>*{flex-shrink:0}#detail .btn{height:auto;line-height:1.2}
+@media (max-width:820px){.shopTop{gap:8px}.shopTop .btn{padding:8px 14px;min-height:42px;font-size:16px}.shopTop .tab{padding:8px 10px;font-size:14px}.dealBtn,.resBtn{padding:6px 10px;font-size:14px}.shopTop .coins{font-size:16px;padding:4px 10px 4px 5px}}
 @media (max-height:460px){.resCard{padding-top:10px;gap:2px}.resCard canvas{height:80px}.resRow{top:60%}}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
