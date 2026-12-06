@@ -1940,6 +1940,20 @@ function drawKitchenRoom(cvs, t) {
   for (let i = 0; i < 7; i++) { const k = (t * 0.25 + i / 7) % 1, sx = cx + Math.sin(i * 2.7 + t * 0.6) * pw * 0.3, sy = rimY - k * h * 0.35; c.globalAlpha = 0.45 * (1 - k); circ(c, sx, sy, 14 + k * 30, '#fffdf2'); } c.globalAlpha = 1;
   // Kochlöffel im Topf
   { const a = Math.sin(t * 1.6) * 0.25; c.save(); c.translate(cx + rx * 0.35, rimY); c.rotate(0.5 + a); rr(c, -4, -ph * 0.9, 8, ph * 0.9, 4, '#b07a48', '#6a4a22', 1.5); c.restore(); }
+  // Paolini steht neben dem Topf auf einem Stuhl und hält eine Liste (Michi)
+  { const pr = Math.max(14, Math.min(24, h * 0.034)), px = cx - pw / 2 - pr * 2.1, seat = py + ph * 0.55, lw = pr * 2.2;
+    c.strokeStyle = '#6a4a22'; c.lineWidth = Math.max(3, pr * 0.2); c.lineCap = 'round'; c.beginPath();
+    for (const sd of [-1, 1]) { c.moveTo(px + sd * lw * 0.4, seat); c.lineTo(px + sd * lw * 0.45, fy); } c.moveTo(px - lw * 0.42, seat + (fy - seat) * 0.55); c.lineTo(px + lw * 0.42, seat + (fy - seat) * 0.55); c.stroke();
+    rr(c, px - lw * 0.62, seat - pr * 1.5, pr * 0.3, pr * 1.6, 3, '#a8743e', '#6a4a22', 1.5); // Lehne
+    rr(c, px - lw / 2, seat - 5, lw, 9, 3, '#b07a48', '#6a4a22', 2);
+    const by = seat - 5 - pr * 0.95, bob = Math.abs(Math.sin(t * 2)) * -2;
+    Art.draw(c, 'paolini', px, by + bob, pr, { walk: 0, fx: 0.6, fy: 0.3, skin: Save.skinOf('paolini') });
+    // Liste in der Hand
+    const lx = px + pr * 0.95, ly = by + bob - pr * 0.15; c.save(); c.translate(lx, ly); c.rotate(0.18 + Math.sin(t * 1.3) * 0.05);
+    rr(c, -pr * 0.42, -pr * 0.6, pr * 0.84, pr * 1.1, 2, '#fffdf2', '#8a7a5a', 1.5); rr(c, -pr * 0.18, -pr * 0.68, pr * 0.36, pr * 0.16, 2, '#c8302a');
+    c.strokeStyle = '#5a6a8a'; c.lineWidth = Math.max(1, pr * 0.06); c.beginPath(); for (let i = 0; i < 4; i++) { const yy = -pr * 0.38 + i * pr * 0.22; c.moveTo(-pr * 0.3, yy); c.lineTo(pr * (0.1 + (i % 2) * 0.18), yy); } c.stroke();
+    c.strokeStyle = '#2f9a3a'; c.lineWidth = Math.max(1.2, pr * 0.08); c.beginPath(); c.moveTo(pr * 0.2, -pr * 0.4); c.lineTo(pr * 0.26, -pr * 0.32); c.lineTo(pr * 0.36, -pr * 0.46); c.stroke(); c.restore();
+    circ(c, lx - pr * 0.1, ly + pr * 0.15, pr * 0.14, '#ffd24a', '#c8901c', 1); }
   // Kühlschrank rechts mit Uhr
   { const fw = Math.min(w * 0.13, 150), fx0 = w * 0.93 - fw, ft = h * 0.18; rr(c, fx0, ft, fw, fy - ft, 12, '#e4e8ee', '#8a929c', 3); c.strokeStyle = '#8a929c'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx0, ft + (fy - ft) * 0.38); c.lineTo(fx0 + fw, ft + (fy - ft) * 0.38); c.stroke();
     rr(c, fx0 + 10, ft + 18, 6, 40, 3, '#9aa2ad'); rr(c, fx0 + 10, ft + (fy - ft) * 0.38 + 18, 6, 60, 3, '#9aa2ad');
