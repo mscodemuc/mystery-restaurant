@@ -1503,8 +1503,10 @@ function render() {
     const aca = Math.cos(f.atkAng || 0), asa = Math.sin(f.atkAng || 0), push = f.atkMelee ? 16 * ap : -7 * ap;
     const ox = aca * push, oy = asa * push * 0.6 - sp2 * 26, tilt = (aca >= 0 ? 1 : -1) * (f.atkMelee ? 0.22 : 0.12) * ap + Math.sin(sk * Math.PI * 2) * 0.15 * sp2;
     const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx, sqy);
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx, fy: f.fy, flash: f.flashT > 0 });
+    // in die Schuss-/Blickrichtung drehen (Michi): Figur wird gespiegelt, Pomos Kanone zeigt von sich aus nach links
+    if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt); ctx.scale(sqx * mir, sqy);
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0 });
     ctx.restore();
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
