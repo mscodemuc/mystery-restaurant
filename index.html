@@ -2184,6 +2184,14 @@ function drawChocoRoom(cvs, t) {
     Art.draw(c, 'powi', px, py, pr, { walk: 0, fx: Math.sin(t * 0.8) * 0.8, fy: 0.1, shadow: false });
     c.save(); c.translate(px, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); c.restore();
     for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; circ(c, px + Math.cos(a) * pr * 0.9, py - pr * 0.9 + Math.sin(a) * 6, 3, '#5a2c12'); } }
+  // Donny versteckt sich an der Seite im Dunkeln und lacht (Michi)
+  { const dr = Math.min(h * 0.11, 46), dx = w * 0.2, dy = fy - dr * 1.05 + Math.abs(Math.sin(t * 9)) * -3, sh = Math.sin(t * 18) * 1.5;
+    Art.draw(c, 'donny', dx + sh, dy, dr, { walk: 0, fx: 0.7, fy: 0.1, shadow: false });
+    c.save(); c.translate(dx + sh, dy); c.scale(dr / R, dr / R); ell(c, 0, 13, 6, 4.5, '#8a1a40'); ell(c, 0, 15, 3.5, 2, '#ff6f9f'); c.restore();
+    { const g = c.createRadialGradient(dx, dy, dr * 0.3, dx, dy, dr * 2.2); g.addColorStop(0, 'rgba(10,4,2,.55)'); g.addColorStop(0.6, 'rgba(10,4,2,.5)'); g.addColorStop(1, 'rgba(10,4,2,0)'); c.fillStyle = g; c.fillRect(dx - dr * 2.3, dy - dr * 2.3, dr * 4.6, dr * 4.6); }
+    for (const sd of [-1, 1]) circ(c, dx + sh + sd * dr * 0.3, dy - dr * 0.33, dr * 0.1, 'rgba(255,170,220,.85)');
+    const k = (t * 0.8) % 1; c.globalAlpha = Math.min(1, (1 - k) * 2); c.fillStyle = '#ffb0d0'; c.font = `900 ${Math.max(13, dr * 0.42)}px Nunito,sans-serif`; c.textAlign = 'center';
+    c.fillText('Hihihi!', dx + dr * 0.9, dy - dr * 1.4 - k * 20); c.globalAlpha = 1; }
   // dunkler Rand
   const v = c.createRadialGradient(lx, h * 0.5, Math.min(w, h) * 0.15, lx, h * 0.5, Math.max(w, h) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
 }
