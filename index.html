@@ -1732,7 +1732,7 @@ function drawHUD() {
   const p = G.player, pb = UI.pause;
   circ(ctx, pb.x, pb.y, pb.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = '#fff'; ctx.fillRect(pb.x - 7, pb.y - 8, 5, 16); ctx.fillRect(pb.x + 2, pb.y - 8, 5, 16);
   ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  const txt = G.mode === 'hunt' ? `Zutaten  Blau ${teamCarry('blue')} : ${teamCarry('red')} Rot   (Ziel ${HUNT.goal})` : G.mode === 'knockout' ? `Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
+  const txt = G.mode === 'hunt' ? 'Zutatenjagd' : G.mode === 'knockout' ? `Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
   { const m = UI.mute, on = Save.data.music; circ(ctx, m.x, m.y, m.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.45)'; ctx.font = '900 20px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', m.x, m.y + 7);
     if (!on) { ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m.x - 12, m.y + 12); ctx.lineTo(m.x + 12, m.y - 12); ctx.stroke(); } ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4; }
   // Minikarte
@@ -1741,6 +1741,16 @@ function drawHUD() {
   ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { ctx.fillStyle = '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#d9b07a'; ctx.fillRect(mx + DRAWER.x * k, my + DRAWER.y * k, DRAWER.w * k, DRAWER.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
   for (const o of G.obs) { ctx.fillStyle = 'rgba(80,45,25,.6)'; ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(2, o.w * k), Math.max(2, o.h * k)); }
   if (p.alive) circ(ctx, mx + p.x * k, my + p.y * k, 4, '#3fbf4f', '#fff', 1.5);
+  // Zutaten-Leiste oben rechts (Michi): wie viele Zutaten jedes Team hat
+  if (G.hunt) { const bw = Math.max(ms, 150), bx = W - bw - 14; let by = my + ms + 12;
+    rr(ctx, bx - 6, by - 6, bw + 12, 74, 10, 'rgba(0,0,0,.55)');
+    for (const tm of ['blue', 'red']) { const n = Math.min(HUNT.goal, teamCarry(tm)), col = tm === 'blue' ? '#3fa7ff' : '#ff4b3e';
+      drawIngredient(ctx, 'tomato', bx + 12, by + 14, 0.6);
+      const lx = bx + 28, lw = bw - 28 - 34; rr(ctx, lx, by + 6, lw, 18, 8, 'rgba(255,255,255,.18)');
+      if (n) rr(ctx, lx, by + 6, Math.max(14, lw * n / HUNT.goal), 18, 8, col);
+      for (let i = 1; i < HUNT.goal; i++) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(lx + lw * i / HUNT.goal - 1, by + 8, 2, 14); }
+      ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = n + '/' + HUNT.goal; ctx.strokeText(tx, bx + bw, by + 21); ctx.fillStyle = '#fff'; ctx.fillText(tx, bx + bw, by + 21);
+      by += 32; } ctx.textAlign = 'left'; }
   // Meldungen
   ctx.textAlign = 'center'; ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
   G.feed.forEach((f, i) => { const y = 30 + i * 22; ctx.globalAlpha = Math.min(1, f.t); ctx.strokeText(f.text, W / 2, y); ctx.fillStyle = f.hot ? '#ffb27a' : '#fff'; ctx.fillText(f.text, W / 2, y); ctx.globalAlpha = 1; });
