@@ -90,8 +90,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .limitedNote{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 54px);right:max(18px,env(safe-area-inset-right));margin:0;background:#fff;color:#e0251a;font-weight:900;border:3px solid #e0251a;border-radius:12px;padding:6px 12px;z-index:2;max-width:300px}
 #limited{padding:0}#limited.on{display:block}
 #limitedCv{position:absolute;inset:0;width:100%;height:100%}
-.limRow{left:58%}
-.limCard{width:min(30vw,240px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
+.limRow{left:60%}
+.limCard{width:min(23vw,210px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
 .dealCard .btn{min-height:40px;padding:6px 18px}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
@@ -298,6 +298,15 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
       <button class="btn limBuy">Kaufen</button>
       <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
     </div>
+    <div class="dealCard limCard">
+      <span class="dealTag">NEU!</span>
+      <canvas data-c="powi" data-s="onipowi"></canvas>
+      <b class="dealName" style="color:#1a2350">Oni Powi</b>
+      <span class="dealRar" style="background:#3a4aa8;color:#fff;border-radius:8px;padding:1px 8px">Skin für Powi</span>
+      <span class="dealPrice">4,99 €</span>
+      <button class="btn limBuy">Kaufen</button>
+      <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+    </div>
   </div>
 </div>
 
@@ -412,6 +421,7 @@ const SKINS = [
   { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
+  { id: 'onipowi', char: 'powi', name: 'Oni Powi', price: 0, limited: true, desc: 'Powi in Dunkelblau, mit schwarzer Mütze, rotem Stern und roten Augen. Nur für kurze Zeit.' },
   { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
@@ -626,10 +636,10 @@ const Art = {
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
   },
   powi(c, t) {
-    const ag = t.skin === 'agent', an = t.skin === 'wuetendpowi';
-    legs(c, t, ag ? '#1b1b1f' : '#4b5a2a', '#0e0e10');
+    const ag = t.skin === 'agent', an = t.skin === 'wuetendpowi', on = t.skin === 'onipowi';
+    legs(c, t, ag ? '#1b1b1f' : on ? '#121a40' : '#4b5a2a', '#0e0e10');
     const s = Math.cos(t.walk) * 5;
-    rr(c, -13, -30, 26, 52, 8, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 2);
+    rr(c, -13, -30, 26, 52, 8, on ? '#2a3680' : an ? '#ff4a32' : '#ffd24a', on ? '#0c1230' : an ? '#7a120a' : '#c8901c', 2);
     c.strokeStyle = an ? 'rgba(120,10,5,.5)' : 'rgba(200,140,30,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-6, -24); c.lineTo(-6, -14); c.moveTo(6, -26); c.lineTo(6, -18); c.stroke();
     if (ag) {
       rr(c, -16, 2, 32, 22, 6, '#1b1b1f', '#000', 2);
@@ -638,22 +648,23 @@ const Art = {
       c.strokeStyle = '#3a3a42'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-6, 2); c.lineTo(-2, 20); c.moveTo(6, 2); c.lineTo(2, 20); c.stroke();
       circ(c, 0, 17, 1.4, '#3a3a42'); circ(c, 0, 21, 1.4, '#3a3a42');
     } else {
-      rr(c, -16, 2, 32, 22, 6, '#5d6b33', '#33401a', 2);
-      for (const [x, y, r] of [[-9, 8, 4], [6, 6, 3.5], [-2, 17, 4], [10, 17, 3]]) ell(c, x, y, r, r * .7, '#3f4a22');
+      rr(c, -16, 2, 32, 22, 6, on ? '#1a2350' : '#5d6b33', on ? '#0c1230' : '#33401a', 2);
+      for (const [x, y, r] of [[-9, 8, 4], [6, 6, 3.5], [-2, 17, 4], [10, 17, 3]]) ell(c, x, y, r, r * .7, on ? '#121a40' : '#3f4a22');
       c.fillStyle = '#2b2b20'; c.fillRect(-16, 18, 32, 4); rr(c, -3, 17, 6, 6, 1, '#c9a23a');
       circ(c, -8, 10, 1.6, '#c9a23a'); circ(c, 8, 10, 1.6, '#c9a23a');
     }
-    c.strokeStyle = ag ? '#1b1b1f' : '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, 6); c.lineTo(-26, 15 + s); c.moveTo(15, 6); c.lineTo(26, 15 - s); c.stroke();
+    c.strokeStyle = ag ? '#1b1b1f' : on ? '#1a2350' : '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, 6); c.lineTo(-26, 15 + s); c.moveTo(15, 6); c.lineTo(26, 15 - s); c.stroke();
     // Ketchup rechts (vom Betrachter links), Mayo links
     rr(c, -33, 4 + s, 12, 22, 4, '#d8261c', '#8a1410', 1.5); rr(c, -30, -2 + s, 6, 7, 2, '#fff'); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('K', -27, 19 + s);
     rr(c, 21, 4 - s, 12, 22, 4, '#fff6d8', '#b9a76a', 1.5); rr(c, 24, -2 - s, 6, 7, 2, '#3f6fb5'); c.fillStyle = '#b9a76a'; c.fillText('M', 27, 19 - s);
-    circ(c, -26, 15 + s, 4.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5); circ(c, 26, 15 - s, 4.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5);
+    { const hf = on ? '#2a3680' : an ? '#ff4a32' : '#ffd24a', hs = on ? '#0c1230' : an ? '#7a120a' : '#c8901c'; circ(c, -26, 15 + s, 4.5, hf, hs, 1.5); circ(c, 26, 15 - s, 4.5, hf, hs, 1.5); }
     if (ag) { rr(c, -12, -16, 10, 7, 2.5, '#0e0e10'); rr(c, 2, -16, 10, 7, 2.5, '#0e0e10'); c.strokeStyle = '#0e0e10'; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, -13); c.lineTo(2, -13); c.moveTo(-12, -14); c.lineTo(-14, -15); c.moveTo(12, -14); c.lineTo(14, -15); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-10, -15, 3, 1.5); c.fillRect(4, -15, 3, 1.5); }
+    else if (on) { c.globalAlpha = 0.35; circ(c, -6, -12, 7, '#ff2020'); circ(c, 6, -12, 7, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 6, -12, 4.2, '#ff2a2a'); }
     else eyes(c, t, 6, -12, 4.2);
     if (an) { angryBrows(c, 11, 2, -20, -16, 3); frown(c, 0, -5, 3.5); } else mouth(c, 0, -5, 3.5);
-    c.beginPath(); c.moveTo(-15, -26); c.quadraticCurveTo(0, -44, 15, -26); c.closePath(); c.fillStyle = '#4b5a2a'; c.fill(); c.strokeStyle = '#2c3616'; c.lineWidth = 2; c.stroke();
-    rr(c, -16, -28, 32, 6, 2, '#3f4a22'); ell(c, 8, -24, 14, 4, '#33401a', 0.12);
-    c.fillStyle = '#ffc83a'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU * 2 / 5; c.lineTo(Math.cos(a) * 4, -33 + Math.sin(a) * 4); } c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-15, -26); c.quadraticCurveTo(0, -44, 15, -26); c.closePath(); c.fillStyle = on ? '#1b1b20' : '#4b5a2a'; c.fill(); c.strokeStyle = on ? '#000' : '#2c3616'; c.lineWidth = 2; c.stroke();
+    rr(c, -16, -28, 32, 6, 2, on ? '#111' : '#3f4a22'); ell(c, 8, -24, 14, 4, on ? '#0a0a0c' : '#33401a', 0.12);
+    c.fillStyle = on ? '#ff2a2a' : '#ffc83a'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU * 2 / 5; c.lineTo(Math.cos(a) * 4, -33 + Math.sin(a) * 4); } c.closePath(); c.fill();
     if (an) steam(c, 0, -38, 0.9);
   },
   mystery(c, t) {
