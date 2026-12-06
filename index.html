@@ -621,19 +621,22 @@ function ell(c, x, y, rx, ry, fill, rot) { c.beginPath(); c.ellipse(x, y, rx, ry
 function rr(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
 function legs(c, t, col, shoe) { const s = Math.sin(t.walk) * 6; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-8, 16); c.lineTo(-9 + s, 32); c.moveTo(8, 16); c.lineTo(9 - s, 32); c.stroke(); ell(c, -10 + s, 33, 6.5, 3.5, shoe); ell(c, 10 - s, 33, 6.5, 3.5, shoe); }
 function arms(c, t, col, x, y) { const s = Math.cos(t.walk) * 5; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(-x - 11, y + 9 + s); c.moveTo(x, y); c.lineTo(x + 11, y + 9 - s); c.stroke(); circ(c, -x - 11, y + 9 + s, 4.5, '#fff', '#333', 1.5); circ(c, x + 11, y + 9 - s, 4.5, '#fff', '#333', 1.5); }
-function eyes(c, t, x, y, r, white) { for (const sx of [-x, x]) { const px = sx + t.fx * r * 0.4, py = y + t.fy * r * 0.4; circ(c, sx, y, r, white || '#fff', '#2a1a12', 1.5); circ(c, px, py, r * 0.5, '#1d120c'); circ(c, px - r * 0.18, py - r * 0.2, r * 0.17, '#fff'); } }
+let ART_BACK = false; // Rückansicht (Michi): Gesicht wird nicht gezeichnet
+function eyes(c, t, x, y, r, white) { if (ART_BACK) return; for (const sx of [-x, x]) { const px = sx + t.fx * r * 0.4, py = y + t.fy * r * 0.4; circ(c, sx, y, r, white || '#fff', '#2a1a12', 1.5); circ(c, px, py, r * 0.5, '#1d120c'); circ(c, px - r * 0.18, py - r * 0.2, r * 0.17, '#fff'); } }
 function steam(c, x, y, k = 1) { c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, x + sx * 18 * k, y, 5 * k, 4 * k, '#f2f2f2'); ell(c, x + sx * 23 * k, y - 6 * k, 4 * k, 3.2 * k, '#f2f2f2'); ell(c, x + sx * 27 * k, y - 11 * k, 3 * k, 2.4 * k, '#f2f2f2'); } c.globalAlpha = 1; }
-function angryBrows(c, x0, x1, y0, y1, w = 3.5) { c.strokeStyle = '#2a0804'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(-x0, y0); c.lineTo(-x1, y1); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
-function frown(c, x, y, r) { c.beginPath(); c.arc(x, y + r, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.lineCap = 'round'; c.stroke(); }
-function mouth(c, x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = col || '#5a1a10'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); }
+function angryBrows(c, x0, x1, y0, y1, w = 3.5) { if (ART_BACK) return; c.strokeStyle = '#2a0804'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(-x0, y0); c.lineTo(-x1, y1); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+function frown(c, x, y, r) { if (ART_BACK) return; c.beginPath(); c.arc(x, y + r, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.lineCap = 'round'; c.stroke(); }
+function mouth(c, x, y, r, col) { if (ART_BACK) return; c.beginPath(); c.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = col || '#5a1a10'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); }
 
 const Art = {
   draw(c, id, x, y, r, o = {}) {
     c.save(); c.translate(x, y); const s = r / R; c.scale(s, s);
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
-    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null }, fn = this[id] || this.paolini;
+    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back }, fn = this[id] || this.paolini;
+    ART_BACK = !!o.back;
     fn.call(this, c, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
+    ART_BACK = false;
     c.restore();
   },
   paolini(c, t) {
@@ -661,6 +664,7 @@ const Art = {
     }
     { const hf = oni ? '#1b1b20' : '#fff', hs = oni ? '#000' : '#c9ced6'; circ(c, -9, -37, 8, hf, hs, 1.5); circ(c, 9, -37, 8, hf, hs, 1.5); circ(c, 0, -41, 9.5, hf, hs, 1.5); rr(c, -13, -34, 26, 12, 2, hf, hs, 1.5); }
     if (oni) { c.globalAlpha = 0.35; circ(c, -7, -6, 8, '#ff2020'); circ(c, 7, -6, 8, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 7, -6, 5, '#ff2a2a'); } else eyes(c, t, 7, -6, 5);
+    if (ART_BACK) return;
     if (angry) { c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -14); c.lineTo(-3, -10); c.moveTo(13, -14); c.lineTo(3, -10); c.stroke(); }
     ell(c, -5.5, 1.5, 6, 2.6, '#4a2511', 0.25); ell(c, 5.5, 1.5, 6, 2.6, '#4a2511', -0.25);
     circ(c, -11, -0.5, 2, '#4a2511'); circ(c, 11, -0.5, 2, '#4a2511');
@@ -677,9 +681,11 @@ const Art = {
     c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
     if (an) angryBrows(c, 13, 3, -3, 2.5); else { c.strokeStyle = '#9a9aa3'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, 0); c.lineTo(-4, 1); c.moveTo(12, 0); c.lineTo(4, 1); c.stroke(); }
     if (oni) { c.globalAlpha = 0.35; circ(c, -8, 5, 7, '#ff2020'); circ(c, 8, 5, 7, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 8, 5, 3.8, '#ff2a2a'); } else eyes(c, t, 8, 5, 3.8);
+    if (!ART_BACK) {
     c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = '#c9c9cf'; c.fill(); c.strokeStyle = '#8d8d96'; c.lineWidth = 1.5; c.stroke();
     ell(c, -5, 12, 6, 2.4, '#b4b4bc', 0.2); ell(c, 5, 12, 6, 2.4, '#b4b4bc', -0.2);
     if (an) { c.beginPath(); c.arc(0, 17, 2.6, Math.PI, TAU); c.fillStyle = '#2a0804'; c.fill(); steam(c, 0, -30, 1.1); } else { c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill(); }
+    } else if (an) steam(c, 0, -30, 1.1);
     const s = Math.cos(t.walk) * 5; c.strokeStyle = '#8a5a2a'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(38, -40 - s); c.lineTo(34, 36 - s); c.stroke(); circ(c, 35, 15 - s, 4.5, '#fff', '#333', 1.5);
   },
   terrine(c, t) {
@@ -715,8 +721,8 @@ const Art = {
       rr(c, -7, -11, 14, 6, 2, '#fff', '#2a0804', 1.8); c.beginPath(); c.moveTo(-7, -8); c.lineTo(7, -8); c.moveTo(-2.5, -11); c.lineTo(-2.5, -5); c.moveTo(2.5, -11); c.lineTo(2.5, -5); c.lineWidth = 1; c.stroke();
       c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, sx * 18, -40, 5, 4, '#f2f2f2'); ell(c, sx * 23, -46, 4, 3.2, '#f2f2f2'); ell(c, sx * 27, -51, 3, 2.4, '#f2f2f2'); } c.globalAlpha = 1;
     } else {
-    c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
-    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); }
+    if (!ART_BACK) { c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
+    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); } }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
   },
   pewe(c, t) {
@@ -761,7 +767,7 @@ const Art = {
     c.beginPath(); c.ellipse(0, -27, 22, 12, 0, Math.PI, 0); c.fillStyle = '#4b5a2a'; c.fill(); c.strokeStyle = '#26300f'; c.lineWidth = 2; c.stroke(); rr(c, -24, -28, 48, 5, 2, '#3f4a22', '#26300f', 1.5);
     // grimmiges Gesicht mit Ketchup
     eyes(c, t, 7, -14, 4); angryBrows(c, 3, 12, -18, -22, 3.5); frown(c, 0, -5, 4);
-    ell(c, 11, -8, 4, 2.6, '#d4291f', 0.3); circ(c, 13, -4, 1.6, '#d4291f'); ell(c, -12, -6, 3, 2, '#d4291f', -0.4); ell(c, -3, -1, 2.5, 1.6, '#d4291f');
+    if (!ART_BACK) { ell(c, 11, -8, 4, 2.6, '#d4291f', 0.3); circ(c, 13, -4, 1.6, '#d4291f'); ell(c, -12, -6, 3, 2, '#d4291f', -0.4); ell(c, -3, -1, 2.5, 1.6, '#d4291f'); }
     // linke Hand hinter der Kanone (Michi)
     c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(-23, 14 - s * 0.5); c.stroke(); circ(c, -24, 15 - s * 0.5, 4.5, '#ffd24a', '#c8901c', 1.5);
     // riesige Ketchup-Kanone im linken Arm, zeigt nach links (Michi)
@@ -1504,12 +1510,12 @@ function render() {
     const ox = aca * push, oy = asa * push * 0.6 - sp2 * 26, tilt = (aca >= 0 ? 1 : -1) * (f.atkMelee ? 0.22 : 0.12) * ap + Math.sin(sk * Math.PI * 2) * 0.15 * sp2;
     const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
     // in die Schuss-/Blickrichtung drehen (Michi): Figur wird gespiegelt, Pomos Kanone zeigt von sich aus nach links
-    if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
+    if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); if (f.fy < -0.6) f.back = true; else if (f.fy > -0.3) f.back = false; const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
     // nach oben/unten zielen (Michi): Figur kippt mit der Waffe zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimRot = aimW ? Math.atan2(asa, Math.abs(aca)) * 0.7 * (f.face || 1) * aimW : 0;
     ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy); ctx.rotate(tilt + aimRot); ctx.scale(sqx * mir, sqy);
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0 });
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0) });
     ctx.restore();
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
