@@ -1993,6 +1993,26 @@ function drawKitchenRoom(cvs, t) {
   for (let i = 0; i < 7; i++) { const k = (t * 0.25 + i / 7) % 1, sx = cx + Math.sin(i * 2.7 + t * 0.6) * pw * 0.3, sy = rimY - k * h * 0.35; c.globalAlpha = 0.45 * (1 - k); circ(c, sx, sy, 14 + k * 30, '#fffdf2'); } c.globalAlpha = 1;
   // Kochlöffel im Topf
   { const a = Math.sin(t * 1.6) * 0.25; c.save(); c.translate(cx + rx * 0.35, rimY); c.rotate(0.5 + a); rr(c, -4, -ph * 0.9, 8, ph * 0.9, 4, '#b07a48', '#6a4a22', 1.5); c.restore(); }
+  // Küchenschublade an der Seite, aus der Medium verängstigt herausschaut (Michi)
+  { const cw = Math.max(70, Math.min(w * 0.12, 170)), cx0 = 0, ct = Math.max(h * 0.5, fy - Math.min(h * 0.26, 200)), ch = fy - ct;
+    rr(c, cx0 - 10, ct, cw + 10, ch, 6, '#c98a4e', '#7a4a22', 3); rr(c, cx0 - 14, ct - 10, cw + 22, 14, 4, '#e6e1d8', '#9a948a', 2);
+    rr(c, cx0 + 8, ct + ch * 0.62, cw - 18, ch * 0.3, 5, '#b87a40', '#7a4a22', 2); rr(c, cx0 + cw * 0.4, ct + ch * 0.74, cw * 0.2, 6, 3, '#9aa2ad');
+    // offene Schublade, ein Stück herausgezogen
+    const dy = ct + ch * 0.12, dh = ch * 0.38, out = cw * 0.18, sh = Math.sin(t * 25) * 1.2;
+    rr(c, cx0 + 6, dy, cw - 10 + out, dh, 5, '#3a2210', '#7a4a22', 2);
+    const pr = Math.min(dh * 0.62, cw * 0.28), mx = cx0 + cw * 0.5 + out * 0.5, my = dy + pr * 0.35;
+    c.save(); c.beginPath(); c.rect(cx0, dy - pr * 2, cw + out + 10, pr * 2 + dh * 0.45); c.clip();
+    Art.draw(c, 'medium', mx + sh, my, pr, { walk: 0, fx: 0.6, fy: 0.1, shadow: false, skin: Save.skinOf && Save.skinOf('medium') });
+    c.save(); c.translate(mx + sh, my); c.scale(pr / R, pr / R);
+    // ängstliches Gesicht: hochgezogene Augenbrauen, zitternder offener Mund, Schweißtropfen
+    c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke();
+    ell(c, 0, 9, 7, 5, '#9a3a24'); ell(c, 0, 10, 3.5, 4.2, '#2a0a05');
+    const k = (t * 1.6) % 1; c.globalAlpha = 1 - k; ell(c, 17, -14 + k * 14, 2.4, 3.6, '#7dd3ff'); c.globalAlpha = 1;
+    c.restore(); c.restore();
+    // Vorderseite der Schublade vor ihm
+    rr(c, cx0 + 4, dy + dh * 0.45, cw - 6 + out, dh * 0.6, 5, '#d9a060', '#7a4a22', 2); rr(c, cx0 + (cw + out) * 0.4, dy + dh * 0.68, (cw + out) * 0.2, 6, 3, '#9aa2ad');
+    // Zitterstriche
+    c.strokeStyle = 'rgba(60,30,10,.6)'; c.lineWidth = 2; c.beginPath(); for (const sd of [-1, 1]) { const xx = mx + sd * pr * 1.25; c.moveTo(xx, my - pr * 0.6); c.lineTo(xx + sd * 4, my - pr * 0.4); c.lineTo(xx, my - pr * 0.2); } c.stroke(); }
   // Paolini steht neben dem Topf auf einem Stuhl und hält eine Liste (Michi)
   { const pr = Math.max(14, Math.min(24, h * 0.034)), px = cx - pw / 2 - pr * 2.1, seat = py + ph * 0.55, lw = pr * 2.2;
     c.strokeStyle = '#6a4a22'; c.lineWidth = Math.max(3, pr * 0.2); c.lineCap = 'round'; c.beginPath();
