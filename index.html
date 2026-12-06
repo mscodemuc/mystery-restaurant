@@ -1801,6 +1801,13 @@ function drawAlleyRoom(cvs, t) {
   // Pewe, Powi und Pomo (Michi) schleichen unten durch die Gasse
   ['pewe', 'powi', 'pomo'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70 + (i === 2 ? span * 0.5 : 0)) % span) - 60;
     Art.draw(c, id, x, h - 26 + Math.sin(t * 6 + i) * 1, 14, { walk: t * 6 + i, fx: 0.8, fy: 0.2 }); });
+  // Mystery-Muffin versteckt sich hinter einer Hausecke vorne rechts (Michi)
+  { const pw = Math.max(34, w * 0.045), px = w - pw, top = fy + 4, r = Math.min(22, h * 0.05);
+    const cyc = (t * 0.3) % 1, peek = cyc < 0.12 ? cyc / 0.12 : cyc < 0.6 ? 1 : cyc < 0.72 ? 1 - (cyc - 0.6) / 0.12 : 0;
+    Art.draw(c, 'mystery', px + r * 0.3 - peek * r * 1.2, h - r * 1.25, r, { walk: 0, fx: -0.9, fy: 0, shadow: false });
+    if (peek > 0.8) { c.fillStyle = '#e4e4e8'; c.font = `900 ${Math.max(12, r * 0.8)}px Nunito,sans-serif`; c.textAlign = 'center'; c.fillText('?', px - r * 0.8, h - r * 2.9 + Math.sin(t * 6) * 2); }
+    c.fillStyle = '#1b222c'; c.fillRect(px, top, pw, h - top); c.fillStyle = '#2f3a48'; c.fillRect(px, top, 3, h - top);
+    c.fillStyle = 'rgba(0,0,0,.35)'; for (let y = top + 12, k = 0; y < h; y += 16, k++) { c.fillRect(px, y, pw, 2); c.fillRect(px + (k % 2 ? pw * 0.5 : pw * 0.2), y - 14, 2, 14); } }
 }
 function drawRoadRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.7, sw = Math.max(64, w * 0.1);
