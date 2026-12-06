@@ -98,6 +98,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .resBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res{padding:0}#res.on{display:block}
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
+#chocoRoom{padding:0}#chocoRoom.on{display:block}#chocoCv{position:absolute;inset:0;width:100%;height:100%}#chocoRoom h2{color:#e8b48a;text-shadow:0 0 12px rgba(160,90,40,.6),0 3px 0 #000}
 #medRoom h2{color:#ffb08a;text-shadow:0 0 14px rgba(255,120,80,.45),0 3px 0 #000}
 .medNote{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);max-width:min(300px,38vw);background:#efe3c8;color:#3a2210;border-radius:6px;padding:14px 16px;font:700 15px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .medNote b{display:block;font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#9a3a24;margin-bottom:6px}
@@ -382,6 +383,11 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <canvas id="medCv"></canvas>
   <div class="misTop"><button class="btn sec" id="medBack">‹ Zurück</button><h2>Mediums Schublade</h2></div>
   <div class="medNote"><b>Psst!</b>Hier versteckt sich Medium tagsüber, damit ihn niemand aufisst. Erst abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.</div>
+</div>
+
+<div id="chocoRoom" class="screen">
+  <canvas id="chocoCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="chocoBack">‹ Zurück</button><h2>Schoko-Höhle</h2></div>
 </div>
 
 <div id="limited" class="screen">
@@ -1894,7 +1900,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -2050,6 +2056,37 @@ function drawHotRoom(cvs, t) {
   ['paolini', 'defti', 'salabam', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
     Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2 });
     if (hop > 12) { c.fillStyle = '#ffd23a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Au!', px, h - 62 - hop); } });
+}
+function drawChocoRoom(cvs, t) {
+  // Schoko-Höhle unter dem Süßigkeitenland (Michi): dunkel und voller Schokolade
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
+  c.fillStyle = '#120804'; c.fillRect(0, 0, w, h);
+  // Höhlenwände aus Schokolade mit Rippen
+  for (let i = 0; i < 14; i++) { const x = i / 13 * w, bw = w / 9; c.fillStyle = i % 2 ? '#2a1408' : '#331a0c'; c.beginPath(); c.moveTo(x - bw, 0); c.quadraticCurveTo(x, h * 0.35 + (i % 3) * 20, x + bw, 0); c.fill(); }
+  // Lichtstrahl vom Loch oben, durch das Powi gefallen ist
+  const lx = w * 0.62; { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, 'rgba(255,190,230,.35)'); g.addColorStop(1, 'rgba(255,190,230,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(lx - 40, 0); c.lineTo(lx + 40, 0); c.lineTo(lx + 160, fy); c.lineTo(lx - 160, fy); c.closePath(); c.fill(); }
+  ell(c, lx, 6, 50, 14, '#ffc2e2');
+  // tropfende Schokolade von der Decke
+  for (let i = 0; i < 16; i++) { const x = (i * 0.0631 % 1) * w, L = 30 + (i * 37) % 70, k = (t * (0.3 + (i % 4) * 0.07) + i * 0.29) % 1;
+    c.fillStyle = '#4a2410'; rr(c, x - 6, 0, 12, L, 6, '#4a2410'); circ(c, x, L, 8, '#4a2410'); circ(c, x - 2, L - 3, 2.5, 'rgba(255,220,180,.25)');
+    const dy = L + k * (fy - L); c.globalAlpha = 1 - k * 0.6; ell(c, x, dy, 4, 6, '#5a2c12'); c.globalAlpha = 1; }
+  // Schokoladen-Stapel und Pralinen an den Seiten
+  for (const [x, n] of [[w * 0.08, 5], [w * 0.88, 4]]) for (let j = 0; j < n; j++) { const bw = Math.min(110, w * 0.11), bh = Math.min(30, h * 0.05), y = fy - (j + 1) * bh, ox = (j % 2) * 10;
+    rr(c, x - bw / 2 + ox, y, bw, bh - 2, 4, '#5a2c12', '#2a1206', 2); for (let k = 0; k < 4; k++) rr(c, x - bw / 2 + ox + 4 + k * (bw - 8) / 4, y + 4, (bw - 8) / 4 - 3, bh - 10, 2, '#6a3618', 'rgba(255,200,160,.15)', 1); }
+  for (let i = 0; i < 9; i++) { const x = w * (0.2 + i * 0.07), y = fy - 8 - (i % 2) * 6; circ(c, x, y, 12, ['#3a1a0a', '#6a3618', '#f2e2c8'][i % 3], '#1a0a04', 1.5); if (i % 3 === 1) c.fillStyle = '#ff7eb6', circ(c, x, y - 4, 3, '#ff7eb6'); }
+  // Schokoladen-Fluss am Boden
+  c.fillStyle = '#3a1c0a'; c.fillRect(0, fy, w, h - fy);
+  c.fillStyle = '#5a2c12'; c.beginPath(); c.moveTo(0, fy + 10); for (let x = 0; x <= w; x += 16) c.lineTo(x, fy + 10 + Math.sin(x / 50 + t * 2) * 5); c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,210,170,.18)'; c.lineWidth = 3; for (let j = 0; j < 4; j++) { const y = fy + 30 + j * (h - fy) * 0.2; c.beginPath(); for (let x = 0; x <= w; x += 20) c.lineTo(x, y + Math.sin(x / 40 - t * 3 + j) * 4); c.stroke(); }
+  // Blubberblasen im Fluss
+  for (let i = 0; i < 8; i++) { const k = (t * 0.7 + i * 0.37) % 1, x = (i * 0.137 % 1) * w; c.globalAlpha = 1 - k; circ(c, x, fy + 20 + (h - fy) * 0.5 * (1 - k), 3 + k * 5, null, '#7a4020', 2); } c.globalAlpha = 1;
+  // Powi sitzt im Lichtstrahl auf einer Schokotafel und schaut sich ängstlich um
+  { const pr = Math.min(h * 0.16, 64), px = lx, py = fy - pr * 1.05 + Math.sin(t * 2) * 2; rr(c, px - pr * 1.3, fy - pr * 0.22, pr * 2.6, pr * 0.3, 5, '#5a2c12', '#2a1206', 2);
+    Art.draw(c, 'powi', px, py, pr, { walk: 0, fx: Math.sin(t * 0.8) * 0.8, fy: 0.1, shadow: false });
+    c.save(); c.translate(px, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); c.restore();
+    for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; circ(c, px + Math.cos(a) * pr * 0.9, py - pr * 0.9 + Math.sin(a) * 6, 3, '#5a2c12'); } }
+  // dunkler Rand
+  const v = c.createRadialGradient(lx, h * 0.5, Math.min(w, h) * 0.15, lx, h * 0.5, Math.max(w, h) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
 }
 function drawMedRoom(cvs, t) {
   // Mediums Schublade (Michi): sehr dunkel, Medium groß an der Seite
@@ -2222,6 +2259,7 @@ function drawCandyRoom(cvs, t) {
   const sc = ['#ff4fa3', '#ffd23a', '#3fa7ff', '#7dff8a', '#fff', '#b06bff']; for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = fy + 14 + ((i * 53.7) % (h - fy - 18)); c.save(); c.translate(x, y); c.rotate(i); c.fillStyle = sc[i % 6]; c.fillRect(-4, -1.2, 8, 2.4); c.restore(); }
   // Loch im Schokoladenboden, aus dem Powi verzweifelt herausschaut (Michi)
   { const hx = w - sw * 0.55, hy = fy + (h - fy) * 0.45, hr = Math.min(36, sw * 0.42), pr = hr * 0.62, wob = Math.sin(t * 7) * 2;
+    POWI_HOT = { x: hx - hr * 1.6, y: hy - hr * 2.6, w: hr * 3.2, h: hr * 3.2 }; // antippen öffnet die Schoko-Höhle (Michi)
     ell(c, hx, hy, hr, hr * 0.38, '#2a1406');
     c.save(); c.beginPath(); c.rect(hx - hr * 2, hy - hr * 3, hr * 4, hr * 3); c.clip();
     const py = hy - pr * 0.35 + Math.abs(Math.sin(t * 3)) * -pr * 0.15;
@@ -2666,14 +2704,16 @@ $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
-let MED_HOT = null, MUF_HOT = null, shopFrom = null;
+let MED_HOT = null, MUF_HOT = null, POWI_HOT = null, shopFrom = null;
 const inHot = (H, x, y) => H && x >= H.x && x <= H.x + H.w && y >= H.y && y <= H.y + H.h;
 $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (roadSec === 4 && inHot(MED_HOT, x, y)) show('medRoom');
+  else if (roadSec === 3 && inHot(POWI_HOT, x, y)) show('chocoRoom');
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  $('road').style.cursor = (roadSec === 4 && inHot(MED_HOT, x, y)) || (roadSec === 2 && inHot(MUF_HOT, x, y)) ? 'pointer' : ''; });
+  $('road').style.cursor = (roadSec === 4 && inHot(MED_HOT, x, y)) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && inHot(POWI_HOT, x, y)) ? 'pointer' : ''; });
 $('medBack').onclick = () => show('road');
+$('chocoBack').onclick = () => show('road');
 $('resBuy').onclick = () => { const n = $('resNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 $('limitedBack').onclick = () => show('deals');
 document.querySelectorAll('.limBuy').forEach(b => b.onclick = () => { const n = b.nextElementSibling; n.style.display = n.style.display === 'none' ? '' : 'none'; });
@@ -2705,6 +2745,7 @@ function frame(now) {
   if (screenOn === 'road') (roadSec === 6 ? drawNinjaRoom : roadSec === 5 ? drawHotRoom : roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'medRoom') drawMedRoom($('medCv'), t);
+  if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
