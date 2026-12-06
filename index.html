@@ -182,6 +182,16 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .rNode.got{border-color:#ffc83a;box-shadow:0 0 0 4px rgba(255,200,58,.45),0 6px 0 rgba(0,0,0,.25)}.rNode.done{filter:saturate(.4);opacity:.75}
 .rNode .th{font:900 17px Nunito,sans-serif;color:#c8301e}.rNode .rw{font:900 22px Nunito,sans-serif;display:flex;align-items:center;gap:6px}
 .rNode .btn{min-height:36px;padding:5px 12px;font-size:15px}.rNode .st{font-weight:800;font-size:13px;opacity:.8;min-height:36px;display:flex;align-items:center}
+/* alle Belohnungen eines Abschnitts klein auf einen Blick (Michi): Größe --n wird in fitRoad() aus der Breite berechnet */
+.roadTrack{justify-content:center}.roadRow{margin:0 auto;padding:10px 14px 14px}
+.rSeg{width:var(--g,46px);height:max(6px,calc(var(--n,136px)*.09))}
+.rNode{width:var(--n,136px);height:calc(var(--n,136px)*1.3);border-radius:calc(var(--n,136px)*.28);padding:2px;gap:calc(var(--n,136px)*.03);font-family:Nunito,sans-serif;line-height:1.05}
+.rNode .th{font-size:max(8px,calc(var(--n,136px)*.16))}
+.rNode .rw{font-size:max(9px,calc(var(--n,136px)*.2));flex-direction:column;gap:1px}.rNode .rw i{width:max(14px,calc(var(--n,136px)*.3))!important;height:max(14px,calc(var(--n,136px)*.3))!important}
+.rNode .st{font-size:max(8px,calc(var(--n,136px)*.15));min-height:0}
+button.rNode{cursor:pointer;animation:rPulse 1.1s ease-in-out infinite}button.rNode .st{opacity:1;color:#fff;background:#e0601a;border-radius:6px;padding:1px 4px}
+button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes rPulse{50%{transform:translateY(-3px) scale(1.06)}}
 .missionBtn{background:#2b2f3a;color:#8dffb8;box-shadow:0 5px 0 #11141a,0 8px 16px rgba(0,0,0,.35);position:relative}
 .missionBtn:active{box-shadow:0 2px 0 #11141a}
 .missionBtn .dot{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
@@ -601,7 +611,7 @@ const ROAD = [
   { at: 4400, spices: 350, sec: 4 }, { at: 4800, coins: 6000, sec: 4 }, { at: 5200, spices: 400, sec: 4 }, { at: 5600, coins: 7000, sec: 4 },
   { at: 6000, spices: 500, sec: 4 }, { at: 6500, coins: 8000, sec: 4 }, { at: 7000, spices: 600, sec: 4 }, { at: 7500, coins: 10000, sec: 4 }
 ];
-const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'kitchen' }];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'bake' }];
 const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
@@ -2275,6 +2285,13 @@ function drawDealsRoom(cvs, t) {
   const px = w * 0.11, pr = Math.min(h * 0.12, 44); Art.draw(c, 'paolini', px, fy - pr * 0.9 + Math.sin(t * 3) * 1.5, pr, { walk: 0, fx: 0.6, fy: 0.2, skin: Save.skinOf('paolini') });
   rr(c, px - pr * 1.2, fy - pr * 3.5, pr * 2.4, pr * 0.9, 10, '#fff', '#e0251a', 2); c.fillStyle = '#e0251a'; c.font = `900 ${Math.max(12, pr * 0.32)}px Nunito,sans-serif`; c.fillText('Super Preise!', px, fy - pr * 2.95);
 }
+function fitRoad(count) {
+  const tr = $('roadTrack'), row = $('roadRow'); count = count || row.querySelectorAll('.rNode').length; if (!count || !tr.clientWidth) return;
+  const avail = tr.clientWidth - 70, rows = avail / count < 40 ? 2 : 1; row.style.flexWrap = rows > 1 ? 'wrap' : ''; row.style.justifyContent = rows > 1 ? 'center' : ''; row.style.rowGap = rows > 1 ? '8px' : '';
+  const per = avail / Math.ceil(count / rows), g = Math.max(6, Math.min(40, per * 0.16)), n = Math.max(34, Math.min(110, per - g, (innerHeight * 0.42) / 1.3));
+  row.style.setProperty('--n', n.toFixed(1) + 'px'); row.style.setProperty('--g', g.toFixed(1) + 'px');
+}
+addEventListener('resize', () => { if (screenOn === 'road') fitRoad(); });
 function renderRoad(scroll) {
   const n = totalTrophies(), D = Save.data; let prev = 0, html = '', focus = -1;
   $('roadTotal').textContent = n; $('coinVal4').textContent = D.coins; $('spiceVal4').textContent = D.spices;
@@ -2285,11 +2302,13 @@ function renderRoad(scroll) {
     const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = D.road.includes(r.at);
     if (focus < 0 && (!got || !done)) focus = i;
     const rw = r.coins ? `<i class="coin"></i>${r.coins}` : `<i class="spice"></i>${r.spices}`;
-    const act = done ? '<span class="st">✓ Abgeholt</span>' : got ? `<button class="btn" data-at="${r.at}">Abholen</button>` : `<span class="st">🔒 noch ${r.at - n}</span>`;
-    html += `<div class="rSeg"><i style="width:${fill * 100}%"></i></div><div class="rNode${got ? ' got' : ''}${done ? ' done' : ''}"><span class="th">🏆 ${r.at}</span><span class="rw">${rw}</span>${act}</div>`;
+    const act = done ? '<span class="st">✓</span>' : got ? '<span class="st">Holen!</span>' : '<span class="st">🔒</span>';
+    const tip = `${r.at} Trophäen: ${r.coins ? r.coins + ' Münzen' : r.spices + ' Gewürze'}` + (done ? ' (abgeholt)' : got ? ' (abholen)' : ` (noch ${r.at - n})`);
+    const tag = got && !done ? 'button' : 'div';
+    html += `<div class="rSeg"><i style="width:${fill * 100}%"></i></div><${tag} class="rNode${got ? ' got' : ''}${done ? ' done' : ''}" title="${tip}" aria-label="${tip}"${tag === 'button' ? ` data-at="${r.at}"` : ''}><span class="th">🏆${r.at}</span><span class="rw">${rw}</span>${act}</${tag}>`;
     prev = r.at;
   });
-  $('roadRow').innerHTML = html;
+  $('roadRow').innerHTML = html; fitRoad(list.length);
   $('roadRow').querySelectorAll('button[data-at]').forEach(b => b.onclick = () => {
     const r = ROAD.find(x => x.at === +b.dataset.at); if (!r || D.road.includes(r.at) || totalTrophies() < r.at) return;
     D.road.push(r.at); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; Save.save(); renderRoad(false);
@@ -2491,7 +2510,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -2546,6 +2565,9 @@ const Music = {
   SPACE_ARP: [0, 2, 4, 3, 1, 3, 4, 2],
   // Fröhliche Küchenmusik für den Trophäenpfad (eigene Melodie, F-Dur, mit Topf- und Löffel-Klappern)
   KIT_ROOT: [41, 46, 36, 41], KIT_THIRD: [4, 4, 4, 4],
+  // Backmusik (Michi) für Abschnitt 4 Küche: gemütlicher Swing in B-Dur, Schneebesen-Rasseln, Ofen-Ding (Claude)
+  BAKE_ROOT: [46, 43, 39, 41], BAKE_Q: [[0, 4, 7, 11], [0, 3, 7, 10], [0, 4, 7, 11], [0, 4, 7, 10]],
+  BAKE_MEL: [[[0, 70], [3, 74], [4, 77], [6, 75]], [[0, 74], [2, 72], [4, 70], [6, 67]], [[0, 67], [3, 70], [4, 75], [6, 74]], [[0, 72], [2, 74], [4, 72], [7, 69]]],
   KIT_MEL: [[[0, 72], [2, 77], [3, 76], [4, 74], [6, 72]], [[0, 74], [2, 77], [4, 81], [6, 79]], [[0, 79], [1, 77], [2, 76], [4, 72], [6, 76]], [[0, 77], [3, 72], [4, 77]]],
   clang(t, f, peak) { for (const k of [1, 2.76, 5.4]) this.tone('sine', f * k, t, peak / k, 0.002, 0.25 / Math.sqrt(k)); },
   // Geheimnisvolle Musik für den Mystery Pass (eigene Melodie, Ganztonleiter, Spieluhr-Klang)
@@ -2597,6 +2619,21 @@ const Music = {
     if (b === 4 && bar % 2 === 1) this.tone('sine', this.hz(root + 30), t, 0.03, 0.4, e8 * 4, true);
     if (b === 0 || b === 5) this.hit(t, 300, 'lowpass', 0.06, 0.35);
     if (b === 3) this.hit(t, 6000, 'bandpass', 0.02, 0.2);
+  },
+  playBake(s, t) {
+    const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.BAKE_ROOT[bar], q = this.BAKE_Q[bar], round = Math.floor(s / 32) % 2;
+    // gezupfter Walking-Bass
+    if (b % 2 === 0) this.tone('triangle', this.hz(root - 24 + [0, 7, 12, 7][b / 2]), t, 0.2, 0.004, e8 * 1.4);
+    // weiche Akkorde wie ein E-Piano
+    if (b === 1 || b === 5) for (const m of q) this.tone('sine', this.hz(root + m), t, 0.035, 0.01, e8 * 1.8, true);
+    // Melodie wie eine Spieluhr/Marimba
+    for (const [st, m] of this.BAKE_MEL[bar]) if (st === b && (round === 0 || Math.random() < 0.85)) { this.tone('triangle', this.hz(m), t, 0.08, 0.003, e8 * 1.1, true); this.tone('sine', this.hz(m) * 2, t, 0.025, 0.002, e8 * 0.4); }
+    // Schneebesen-Rasseln und leiser Holzlöffel
+    this.hit(t, 6000, 'highpass', b % 2 ? 0.03 : 0.012, 0.05);
+    if (b === 2 || b === 6) this.hit(t, 1800, 'bandpass', 0.06, 0.05);
+    if (b === 0) this.kick(t);
+    // Ofen-Ding am Ende jeder Runde
+    if (bar === 3 && b === 6 && round === 1) this.clang(t, 1760, 0.06);
   },
   playKitchen(s, t) {
     const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.KIT_ROOT[bar];
@@ -2651,6 +2688,7 @@ const Music = {
     if (this.style === 'oni') return this.playOni(s, t);
     if (this.style === 'lager') return this.playLager(s, t);
     if (this.style === 'candy') return this.playCandy(s, t);
+    if (this.style === 'bake') return this.playBake(s, t);
     if (this.style === 'oven') return this.playOven(s, t);
     if (this.style === 'dark') return this.playDark(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
@@ -2663,7 +2701,7 @@ const Music = {
     this.hit(t, 7000, 'highpass', b % 2 ? 0.018 : 0.03, 0.05);
     if (b % 2 === 1 && Math.random() < 0.35) this.tone('sine', this.hz(this.MELODY[Math.floor(Math.random() * this.MELODY.length)]), t, 0.045, 0.01, e8 * 2.5, true);
   },
-  tick() { if (!this.playing) return; const e8 = 30 / this.bpm(); while (this.nextT < this.ac.currentTime + 0.25) { this.play(this.step, this.nextT + (this.step % 2 && (this.style === 'chill' || this.style === 'kitchen') ? e8 * 0.16 : 0)); this.nextT += e8; this.step++; } },
+  tick() { if (!this.playing) return; const e8 = 30 / this.bpm(); while (this.nextT < this.ac.currentTime + 0.25) { this.play(this.step, this.nextT + (this.step % 2 && (this.style === 'chill' || this.style === 'kitchen' || this.style === 'bake') ? e8 * 0.16 : 0)); this.nextT += e8; this.step++; } },
   start() {
     if (!Save.data.music || !this.init()) return;
     const a = this.ac; if (a.state === 'suspended') a.resume().catch(() => {});
