@@ -2016,8 +2016,7 @@ function drawNinjaRoom(cvs, t) {
     for (let y = fy - 40; y > 0; y -= 46) { c.fillStyle = '#1f4a1a'; c.fillRect(bx - 4 + sway * (1 - y / fy), y, 8, 3); if ((y + i * 20) % 92 < 46) ell(c, bx + (i < 4 ? 12 : -12) + sway * (1 - y / fy), y - 6, 12, 3, '#4f9a3a', i < 4 ? -0.4 : 0.4); } }
   // fallende Kirschblüten
   for (let i = 0; i < 24; i++) { const k = (t * (0.06 + (i % 4) * 0.015) + i * 0.17) % 1, x = ((i * 0.113 + k * 0.3) % 1) * w + Math.sin(t * 2 + i) * 20, y = k * (h + 20) - 10; c.save(); c.translate(x, y); c.rotate(t * 2 + i); ell(c, 0, 0, 4, 2.6, i % 3 ? '#ffb0c8' : '#ffd6e2'); c.restore(); }
-  // Ninjas springen über die Berge (Bogen-Sprünge)
-  for (let i = 0; i < 3; i++) { const k = (t * 0.22 + i / 3) % 1, x = w * (0.15 + k * 0.7) + i * 20, y = fy * 0.52 - Math.sin(k * Math.PI) * fy * 0.25 + i * 14; drawNinja(c, x, y, Math.max(0.6, Math.min(1.1, h / 600)), t, i * 2); }
+  // keine springenden Ninjas mehr (Michi)
   // fliegende Wurfsterne
   for (let i = 0; i < 2; i++) { const k = (t * 0.35 + i * 0.5) % 1, x = w * (1 - k) , y = fy * (0.3 + i * 0.25) + Math.sin(k * 6) * 10; c.save(); c.translate(x, y); c.rotate(t * 18); c.fillStyle = '#c9ced6'; c.beginPath(); for (let a = 0; a < 8; a++) { const r = a % 2 ? 3 : 10, an = a / 8 * TAU; c.lineTo(Math.cos(an) * r, Math.sin(an) * r); } c.closePath(); c.fill(); circ(c, 0, 0, 2, '#1b1f2e'); c.restore(); }
   // Holzboden (Dojo)
