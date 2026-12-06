@@ -1703,8 +1703,8 @@ function drawAlleyRoom(cvs, t) {
   for (const [x, rw] of [[w * 0.3, 60], [w * 0.62, 80], [w * 0.85, 40]]) { ell(c, x, fy + (h - fy) * 0.55, rw, 7, 'rgba(61,255,160,.10)'); }
   // Suchscheinwerfer
   { const a = Math.sin(t * 0.6) * 0.5, x0 = w / 2; c.globalAlpha = 0.07; c.fillStyle = '#d8fff0'; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + Math.sin(a - 0.12) * h * 1.2, h); c.lineTo(x0 + Math.sin(a + 0.12) * h * 1.2, h); c.closePath(); c.fill(); c.globalAlpha = 1; }
-  // Pewe und Powi schleichen unten durch die Gasse
-  ['pewe', 'powi'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70) % span) - 60;
+  // Pewe, Powi und Pomo (Michi) schleichen unten durch die Gasse
+  ['pewe', 'powi', 'pomo'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70 + (i === 2 ? span * 0.5 : 0)) % span) - 60;
     Art.draw(c, id, x, h - 26 + Math.sin(t * 6 + i) * 1, 14, { walk: t * 6 + i, fx: 0.8, fy: 0.2 }); });
 }
 function drawRoadRoom(cvs, t) {
