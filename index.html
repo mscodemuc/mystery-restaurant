@@ -2059,8 +2059,7 @@ function drawAlleyRoom(cvs, t) {
   { const dx = 6, dw = sw - 12, dy = h * 0.3, dh = fy - dy;
     c.globalAlpha = 0.25; c.fillStyle = '#3dffa0'; c.beginPath(); c.moveTo(dx + dw, fy); c.lineTo(dx + dw + sw * 0.9, h); c.lineTo(dx, h); c.closePath(); c.fill(); c.globalAlpha = 1;
     rr(c, dx, dy, dw, dh, 4, '#1f2833', '#3a4656', 2); rr(c, dx + 4, dy + 4, dw - 8, dh - 4, 3, '#0f3a2a'); circ(c, dx + dw - 10, dy + dh * 0.55, 3, '#c9a24a');
-    // Powi späht aus der Tür
-    Art.draw(c, 'powi', dx + dw * 0.5, fy - Math.min(26, dh * 0.2), Math.min(18, dw * 0.3), { walk: 0, fx: 0.7, fy: 0.2 });
+    // Powi steht nicht mehr an der Tür (Michi), er läuft nur noch durch die Gasse
     const on = Math.sin(t * 2.2) > -0.85; rr(c, dx - 2, dy - 30, dw + 4, 22, 5, '#0b0e12', on ? '#3dffa0' : '#1f5a3e', 2);
     c.fillStyle = on ? '#8dffb8' : '#2f6a4e'; c.textAlign = 'center'; c.font = `900 ${Math.max(9, Math.min(13, dw * 0.2))}px Nunito,sans-serif`; c.fillText('Powis Büro', dx + dw / 2, dy - 15); }
   // rechts: Monitorturm und Satellitenschüssel
