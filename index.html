@@ -93,6 +93,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .limRow{left:60%}
 .limCard{width:min(23vw,210px);border-color:#ff5a3a;box-shadow:0 10px 0 #6a0a0a,0 0 40px rgba(255,90,58,.6)}
 .dealCard .btn{min-height:40px;padding:6px 18px}
+@media (max-width:1000px){.limRow{left:50%;gap:8px;top:58%}.limCard{width:22vw;padding:12px 6px 10px}.limCard canvas{width:90px;height:70px}.limCard .dealName{font-size:17px}.limCard .dealPrice{font-size:22px}.limCard .dealRar{font-size:11px}.limCard .btn{min-height:34px;padding:4px 14px;font-size:15px}}
 .resBtn{min-height:44px;padding:6px 12px;border:2px solid #fff;border-radius:12px;cursor:pointer;font:900 15px Nunito,sans-serif;color:#fff;background:linear-gradient(#e08a3a,#9a4a14);box-shadow:0 4px 0 #5a2a08;white-space:nowrap}
 .resBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res{padding:0}#res.on{display:block}
@@ -363,6 +364,15 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
       <button class="btn limBuy">Kaufen</button>
       <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
     </div>
+    <div class="dealCard limCard">
+      <span class="dealTag">NEU!</span>
+      <canvas data-c="defti" data-s="mutant"></canvas>
+      <b class="dealName" style="color:#1a2350">Mutierender Burger</b>
+      <span class="dealRar" style="background:#7a0a14;color:#fff;border-radius:8px;padding:1px 8px">Skin für Defti</span>
+      <span class="dealPrice">4,99 €</span>
+      <button class="btn limBuy">Kaufen</button>
+      <p style="display:none;margin:0;font-weight:800;color:#a8180c">Kaufen mit Euro kommt bald!</p>
+    </div>
   </div>
 </div>
 
@@ -495,6 +505,7 @@ const SKINS = [
   { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
+  { id: 'mutant', char: 'defti', name: 'Mutierender Burger', price: 0, limited: true, desc: 'Defti in Schwarz-Blau, mit roten Augen und dunkelroten Ranken um den Körper. Schaut richtig fies. Nur für kurze Zeit.' },
   { id: 'onipowi', char: 'powi', name: 'Oni Powi', price: 0, limited: true, desc: 'Powi in Dunkelblau, mit schwarzer Mütze, rotem Stern und roten Augen. Nur für kurze Zeit.' },
   { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
@@ -703,6 +714,7 @@ const Art = {
     ell(c, -16, 15, 3.5, 2, 'rgba(255,110,150,.55)'); ell(c, 16, 15, 3.5, 2, 'rgba(255,110,150,.55)');
   },
   defti(c, t) {
+    if (t.skin === 'mutant') return this.mutantDefti(c, t);
     const an = t.skin === 'wuetenddefti';
     legs(c, t, an ? '#5a1008' : '#5a3a22', '#2b1a0e');
     const s = Math.cos(t.walk) * 5;
@@ -724,6 +736,37 @@ const Art = {
     if (!ART_BACK) { c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
     c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); } }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
+  },
+  // Skin Mutierender Burger (Michi): schwarz-blauer Defti, rote Augen, dunkelrote Ranken, richtig fies
+  mutantDefti(c, t) {
+    const s = Math.cos(t.walk) * 5, now = Date.now() / 1000;
+    legs(c, t, '#0b0e1a', '#000');
+    c.strokeStyle = '#1a2340'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 4); c.lineTo(-32, 10 + s); c.moveTo(22, 4); c.lineTo(32, 10 - s); c.stroke();
+    rr(c, -25, 16, 50, 12, 6, '#22305a', '#05070f', 2);
+    rr(c, -24, -1, 48, 19, 6, '#0c0f1c', '#000', 2);
+    for (let i = 0; i < 3; i++) for (const x of [-9, 1]) rr(c, x, 1 + i * 5.5, 8, 4.2, 2, '#1b2238');
+    for (let x = -24; x <= 24; x += 8) circ(c, x, -2, 4.5, '#2a3f6a');
+    c.beginPath(); c.moveTo(-28, -1); c.quadraticCurveTo(-28, -33, 0, -33); c.quadraticCurveTo(28, -33, 28, -1); c.closePath();
+    const g = c.createLinearGradient(0, -33, 0, 0); g.addColorStop(0, '#1a2a5a'); g.addColorStop(1, '#0a0d1a'); c.fillStyle = g; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 2; c.stroke();
+    for (const [x, y, a] of [[-16, -24, .4], [16, -24, -.4], [-3, -29, .1], [6, -28, -.2], [-22, -12, .8], [22, -12, -.8]]) ell(c, x, y, 2.6, 1.4, '#3a4a8a', a);
+    // dunkelrote Ranken wickeln sich um ihn
+    c.lineCap = 'round';
+    const vine = (pts, w) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i += 2) c.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); c.strokeStyle = '#3a0408'; c.lineWidth = w + 2; c.stroke(); c.strokeStyle = '#7a0a14'; c.lineWidth = w; c.stroke(); };
+    const wv = Math.sin(now * 2) * 2;
+    vine([[-30, 26], [-36, 6 + wv], [-20, -8], [0, -20], [22, -26]], 3.5);
+    vine([[30, 24], [34, 2 - wv], [14, 8], [-6, 14], [-26, 4]], 3);
+    vine([[-18, -30], [-6, -42 + wv], [8, -36], [20, -30], [24, -40]], 2.5);
+    c.fillStyle = '#a01020'; for (const [x, y, a] of [[-26, -2, -0.6], [-8, -16, -0.3], [12, -24, 0.2], [22, 10, 0.8], [2, 12, 2.4], [-14, 9, 2.8], [0, -40, -1.2], [16, -32, -0.4]]) { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-2, 0); c.lineTo(0, -5); c.lineTo(2, 0); c.closePath(); c.fill(); c.restore(); }
+    if (!ART_BACK) {
+      // rote leuchtende Augen, richtig fieser Blick
+      c.globalAlpha = 0.35; circ(c, -8, -16, 8, '#ff2020'); circ(c, 8, -16, 8, '#ff2020'); c.globalAlpha = 1;
+      eyes(c, t, 8, -16, 5, '#ff2a2a');
+      c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath(); c.moveTo(-15, -27); c.lineTo(-3, -19); c.moveTo(15, -27); c.lineTo(3, -19); c.stroke();
+      // fieses Grinsen mit spitzen Zähnen
+      c.beginPath(); c.moveTo(-11, -9); c.quadraticCurveTo(0, -1, 11, -9); c.quadraticCurveTo(0, -5, -11, -9); c.fillStyle = '#000'; c.fill();
+      c.fillStyle = '#fff'; for (let x = -8; x <= 6; x += 4) { c.beginPath(); c.moveTo(x, -7.6); c.lineTo(x + 2, -4.5); c.lineTo(x + 4, -7.6); c.closePath(); c.fill(); }
+    }
+    for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#7a0a14'); circ(c, x, y, 8, '#14182c', '#000', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(160,20,40,.6)'); }
   },
   pewe(c, t) {
     const bb = t.skin === 'blaubeer';
