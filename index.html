@@ -442,6 +442,12 @@ const CHARS = [
       dmg: 260, speed: 760, range: 480, r: 10, count: 3, spread: 0.22, ammo: 3, reload: 1.4, cd: 0.35, kind: 'oil' },
     super: { name: 'Riesen-Salatblatt', text: 'Legt ein riesiges Salatblatt über einen Gegner. Der Gegner ist 10 Sekunden lang unter dem Blatt gefangen.',
       kind: 'wrap', look: 'leaf', range: 650, dur: 10, pspeed: 700, charge: 2000 } },
+  { id: 'pomo', name: 'Pomo', rarity: 'episch', speed: 225,
+    desc: 'Pomo ist der älteste Bruder und ist fast so stark wie Defti. Außerdem redet er nicht so gern.',
+    attack: { name: 'Ketchup-Kanone', text: 'Schießt mit seiner riesigen Ketchup-Kanone eine dicke Ketchup-Kugel. 3 Schüsse, dann muss er nachladen.',
+      dmg: 950, speed: 640, range: 600, r: 15, count: 1, spread: 0, ammo: 3, reload: 1.8, cd: 0.55, kind: 'ketchup' },
+    super: { name: 'Riesen-Ketchupschuss', text: 'Feuert eine riesige Ketchup-Kugel, die durch Hindernisse und durch alle Gegner hindurchfliegt. Jeder Getroffene bekommt 2000 Schaden.',
+      kind: 'megashot', range: 850, pspeed: 560, r: 46, dmg: 2000, charge: 2300 } },
   { id: 'powi', name: 'Powi', rarity: 'mythisch', speed: 250,
     desc: 'Powi ist der Anführer einer geheimen Spezialeinheit. Er und seine Truppe werden oft zum Spionieren anderer Restaurants beauftragt.',
     attack: { name: 'Pinker Brei', text: 'Schießt einen pinken Brei aus Mayo und Ketchup. 3 Schüsse, dann muss er nachladen.',
@@ -725,6 +731,34 @@ const Art = {
     c.beginPath(); c.moveTo(1, -35); c.quadraticCurveTo(4, -42, 0, -44); c.strokeStyle = '#fff8e8'; c.lineWidth = 3; c.stroke();
     c.restore();
   },
+  pomo(c, t) {
+    // großer, dicker Pommes in Militärkleidung mit Ketchup-Kanone (Michi)
+    c.save(); c.scale(1.12, 1.12); c.translate(0, -2);
+    legs(c, t, '#3f4a22', '#0e0e10');
+    const s = Math.cos(t.walk) * 4;
+    rr(c, -19, -28, 38, 50, 10, '#ffd24a', '#c8901c', 2.5);
+    c.strokeStyle = 'rgba(200,144,28,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -26); c.lineTo(-8, -6); c.moveTo(7, -26); c.lineTo(7, -8); c.stroke();
+    // Uniform mit Tarnflecken, Gürtel, Abzeichen
+    rr(c, -21, -2, 42, 25, 8, '#5d6b33', '#33401a', 2);
+    for (const [x, y, r] of [[-12, 4, 4], [3, 6, 3.5], [13, 12, 3.5], [-4, 15, 4], [-15, 16, 2.6]]) ell(c, x, y, r, r * .7, '#3f4a22');
+    c.fillStyle = '#2b2b20'; c.fillRect(-21, 15, 42, 4); rr(c, -3, 14, 6, 6, 1, '#c9a24a');
+    c.beginPath(); c.moveTo(-14, 2); c.lineTo(-11, 7); c.lineTo(-8, 2); c.closePath(); c.fillStyle = '#ffd24a'; c.fill();
+    // Helm
+    c.beginPath(); c.ellipse(0, -27, 22, 12, 0, Math.PI, 0); c.fillStyle = '#4b5a2a'; c.fill(); c.strokeStyle = '#26300f'; c.lineWidth = 2; c.stroke(); rr(c, -24, -28, 48, 5, 2, '#3f4a22', '#26300f', 1.5);
+    // grimmiges Gesicht mit Ketchup
+    eyes(c, t, 7, -14, 4); angryBrows(c, 3, 12, -18, -22, 3.5); frown(c, 0, -5, 4);
+    ell(c, 11, -8, 4, 2.6, '#d4291f', 0.3); circ(c, 13, -4, 1.6, '#d4291f'); ell(c, -12, -6, 3, 2, '#d4291f', -0.4); ell(c, -3, -1, 2.5, 1.6, '#d4291f');
+    // linker Arm
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(-27, 14 + s); c.stroke(); circ(c, -27, 15 + s, 4.5, '#ffd24a', '#c8901c', 1.5);
+    // riesige Ketchup-Kanone im rechten Arm
+    c.save(); c.translate(20, 10 - s * 0.5);
+    rr(c, -8, -9, 18, 18, 5, '#d4291f', '#8a1410', 2); rr(c, -5, -15, 8, 7, 2, '#fff', '#999', 1); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('K', 1, 3);
+    rr(c, 8, -6, 26, 12, 3, '#7a7f88', '#3a3f48', 2); rr(c, 32, -8, 6, 16, 2, '#5a5f68', '#2a2f38', 1.5); circ(c, 38, 0, 3.5, '#d4291f');
+    c.fillStyle = '#3a3f48'; c.fillRect(14, 6, 4, 8);
+    c.restore();
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.beginPath(); c.moveTo(19, 4); c.lineTo(23, 14 - s * 0.5); c.stroke(); circ(c, 24, 15 - s * 0.5, 4.5, '#ffd24a', '#c8901c', 1.5);
+    c.restore();
+  },
   salabam(c, t) {
     legs(c, t, '#d9d2c4', '#3a2a1a');
     const s = Math.cos(t.walk) * 5;
@@ -808,6 +842,9 @@ function drawLeaf(c, x, y, s, rot) {
 function drawProjectile(c, p) {
   c.save(); c.translate(p.x, p.y);
   switch (p.kind) {
+    case 'ketchup': case 'ketchupmega': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
+      if (p.kind === 'ketchupmega') { c.globalAlpha = 0.35; for (let i = 1; i <= 3; i++) circ(c, -r * 0.9 * i, Math.sin(p.age * 20 + i) * r * 0.15, r * (1 - i * 0.2), '#d4291f'); c.globalAlpha = 1; }
+      ell(c, 0, 0, r * 1.15, r, '#d4291f'); c.strokeStyle = '#8a1410'; c.lineWidth = Math.max(1.5, r * 0.12); c.stroke(); ell(c, r * 0.25, -r * 0.35, r * 0.35, r * 0.2, 'rgba(255,200,190,.7)'); circ(c, -r * 0.5, r * 0.4, r * 0.18, '#a81a12'); break; }
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
     case 'pickle': circ(c, 0, 0, p.r, '#6dbb3c', '#3d7a1c', 2); circ(c, 0, 0, p.r * .55, '#b7e07a'); break;
     case 'stick': c.rotate(Math.atan2(p.vy, p.vx)); c.strokeStyle = '#c9a46a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -2); c.lineTo(16, -2); c.moveTo(-16, 3); c.lineTo(16, 3); c.stroke(); break;
@@ -1008,6 +1045,9 @@ function useSuper(e, ang, d, def) {
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
       break;
     }
+    case 'megashot':
+      G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'ketchupmega', age: 0, pierce: new Set() });
+      G.shake = Math.max(G.shake, 0.3); for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * R * 1.5, y: e.y + sa * R * 1.5, vx: ca * 300 + rand(-200, 200), vy: sa * 300 + rand(-200, 200), t: 0.4, col: '#d4291f' }); break;
     case 'wrap':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: 0, wrap: def.dur, look: def.look || 'goo', r: def.look === 'leaf' ? 28 : 22, range: def.range, trav: 0, owner: e, kind: def.look === 'leaf' ? 'leafbig' : 'goobig', age: 0 }); break;
     case 'chaos': {
@@ -1172,8 +1212,9 @@ function update(dt) {
   for (const pr of G.proj) {
     const sx = pr.vx * dt, sy = pr.vy * dt; pr.x += sx; pr.y += sy; pr.trav += Math.hypot(sx, sy); pr.age += dt;
     if (pr.trav > pr.range) { pr.dead = true; continue; }
-    for (const o of G.obs) if (pr.x > o.x - pr.r && pr.x < o.x + o.w + pr.r && pr.y > o.y - pr.r && pr.y < o.y + o.h + pr.r) { pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    if (!pr.pierce) for (const o of G.obs) if (pr.x > o.x - pr.r && pr.x < o.x + o.w + pr.r && pr.y > o.y - pr.r && pr.y < o.y + o.h + pr.r) { pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
     if (pr.dead) continue;
+    if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
     for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
