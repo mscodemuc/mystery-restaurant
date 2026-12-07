@@ -611,6 +611,7 @@ const SKINS = [
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', euro: '7,50', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'blaubeer', euro: '6,00', char: 'pewe', name: 'Blaubeeren Pommes', price: 450, desc: 'Pewe mit Blaubeeren statt Mayo auf dem Kopf, blauen Granaten und einer Uniform voller Blaubeerflecken.' },
+  { id: 'psycho', char: 'donny', name: 'Psycho Donut', price: 350, desc: 'Donny mit gruseligen, leuchtenden Augen wie in der Schoko-Höhle und einem irren Grinsen.' },
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
   { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
@@ -974,8 +975,16 @@ const Art = {
     // Streusel
     for (const [x, y, a, col] of [[-16, -6, .6, '#fff'], [14, -12, -.4, '#ffd23a'], [-6, -20, 1.2, '#5fc8ff'], [18, 6, .9, '#8fe07a'], [-18, 10, -.8, '#ffd23a'], [8, -20, .2, '#fff'], [12, 16, 1.4, '#5fc8ff'], [-10, 18, .3, '#b06bff']]) { c.save(); c.translate(x, y); c.rotate(a); rr(c, -3, -1, 6, 2.2, 1, col); c.restore(); }
     // Gesicht mit Wimpern
-    eyes(c, t, 9, -10, 4.4);
-    if (!ART_BACK) { c.strokeStyle = '#3a1020'; c.lineWidth = 1.6; c.beginPath(); for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) { c.moveTo(sx * 9 + k * 2.5, -14.5); c.lineTo(sx * 9 + k * 3.6, -17.5); } c.stroke();
+    const ps = t.skin === 'psycho';
+    if (ps) { if (!ART_BACK) {
+      // Psycho Donut (Michi): gruselige leuchtende Augen wie in der Schoko-Höhle, irres Grinsen
+      for (const sx of [-1, 1]) { ell(c, sx * 9, -10, 5.6, 5, '#1a0410'); c.globalAlpha = 0.45 + 0.2 * Math.sin(Date.now() / 180); circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 4.2, '#ff6fb8'); c.globalAlpha = 1; circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 2.4, 'rgba(255,170,220,.95)'); circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 0.9, '#fff'); }
+      c.strokeStyle = '#3a0818'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -18); c.lineTo(-5, -15); c.moveTo(14, -18); c.lineTo(5, -15); c.stroke();
+      c.beginPath(); c.moveTo(-14, 9); c.quadraticCurveTo(0, 24, 14, 9); c.quadraticCurveTo(0, 15, -14, 9); c.closePath(); c.fillStyle = '#3a0818'; c.fill();
+      c.fillStyle = '#fff6fa'; for (let i = 0; i < 6; i++) { const x = -10 + i * 4; c.beginPath(); c.moveTo(x - 1.6, 10.5 + Math.abs(x) * 0.08); c.lineTo(x + 1.6, 10.5 + Math.abs(x) * 0.08); c.lineTo(x, 14 - Math.abs(x) * 0.12); c.closePath(); c.fill(); }
+      ell(c, -16, 5, 3.5, 1.6, 'rgba(120,10,50,.45)'); ell(c, 16, 5, 3.5, 1.6, 'rgba(120,10,50,.45)'); } }
+    else eyes(c, t, 9, -10, 4.4);
+    if (!ART_BACK && !ps) { c.strokeStyle = '#3a1020'; c.lineWidth = 1.6; c.beginPath(); for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) { c.moveTo(sx * 9 + k * 2.5, -14.5); c.lineTo(sx * 9 + k * 3.6, -17.5); } c.stroke();
       mouth(c, 0, 13, 4, '#8a1a40'); ell(c, -15, 8, 3.5, 2, 'rgba(255,90,140,.55)'); ell(c, 15, 8, 3.5, 2, 'rgba(255,90,140,.55)'); }
     // Schleife oben
     c.fillStyle = '#ff4f9f'; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -27); c.lineTo(sd * 12, -34); c.lineTo(sd * 11, -22); c.closePath(); c.fill(); } circ(c, 0, -27, 3.5, '#e0307a');
@@ -2512,6 +2521,32 @@ function drawKitchenRoom(cvs, t) {
     rr(c, fx0 + 10, ft + 18, 6, 40, 3, '#9aa2ad'); rr(c, fx0 + 10, ft + (fy - ft) * 0.38 + 18, 6, 60, 3, '#9aa2ad');
     for (let i = 0; i < 3; i++) rr(c, fx0 + fw * 0.35 + i * 18, ft + 30 + (i % 2) * 12, 14, 14, 3, ['#ff5f9f', '#ffd23a', '#3fa7ff'][i]);
     const ux = w * 0.75, uy = h * 0.2, ur = Math.min(26, w * 0.03); circ(c, ux, uy, ur, '#fff', '#3a3f46', 3); c.strokeStyle = '#3a3f46'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ux, uy); c.lineTo(ux + Math.cos(t * 0.5) * ur * 0.75, uy + Math.sin(t * 0.5) * ur * 0.75); c.moveTo(ux, uy); c.lineTo(ux + Math.cos(t * 0.04 - 1) * ur * 0.5, uy + Math.sin(t * 0.04 - 1) * ur * 0.5); c.stroke(); }
+  // Zahnarztpraxis von Doktor Broth rechts neben dem Herd (Michi)
+  { const pw2 = Math.max(92, Math.min(w * 0.11, 150)), pt = h * 0.26, sh2 = Math.max(24, pw2 * 0.24), wy = pt + sh2 + 10, wh = Math.min(h * 0.17, pw2 * 0.9), ww = pw2 * 0.76;
+    let px0 = x0 + sw + 10;
+    // nicht hinter dem Hinweistext verstecken (Handy): dann weiter nach rechts vor den Kühlschrank
+    { const ib = document.querySelector('#road .roadIntro'), cb = cvs.getBoundingClientRect(); if (ib) { const b = ib.getBoundingClientRect(), bx0 = b.left - cb.left, bx1 = b.right - cb.left, by0 = b.top - cb.top, by1 = b.bottom - cb.top; if (bx1 > px0 && bx0 < px0 + pw2 && by1 > pt - 22 && by0 < wy + wh) px0 = Math.min(w - pw2 - 4, bx1 + 8); } }
+    const wx = px0 + pw2 * 0.12;
+    rr(c, px0, pt, pw2, fy - pt, 6, '#dff5ee', '#5a8a7a', 2.5);
+    // blinkendes rotes Kreuz oben drauf
+    { const on = Math.sin(t * 4) > 0; const kx = px0 + pw2 - 16; rr(c, kx - 7, pt - 20, 14, 18, 3, on ? '#ff3a3a' : '#a02020'); c.fillStyle = '#fff'; c.fillRect(kx - 1.5, pt - 17, 3, 12); c.fillRect(kx - 6, pt - 12.5, 12, 3); }
+    // Schild mit Zahn
+    rr(c, px0 + 4, pt + 5, pw2 - 8, sh2, 5, '#fff', '#2a6a9a', 2);
+    { const tx = px0 + 6 + sh2 * 0.5, tyy = pt + 5 + sh2 * 0.5, z = sh2 * 0.32; c.beginPath(); c.moveTo(tx - z, tyy - z * 0.6); c.quadraticCurveTo(tx - z, tyy - z * 1.2, tx - z * 0.3, tyy - z); c.quadraticCurveTo(tx, tyy - z * 0.8, tx + z * 0.3, tyy - z); c.quadraticCurveTo(tx + z, tyy - z * 1.2, tx + z, tyy - z * 0.6); c.lineTo(tx + z * 0.6, tyy + z); c.lineTo(tx + z * 0.15, tyy + z); c.lineTo(tx, tyy + z * 0.2); c.lineTo(tx - z * 0.15, tyy + z); c.lineTo(tx - z * 0.6, tyy + z); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#2a6a9a'; c.lineWidth = 1.6; c.stroke(); }
+    c.fillStyle = '#2a6a9a'; c.textAlign = 'center'; c.font = `900 ${Math.max(9, sh2 * 0.36)}px Nunito,sans-serif`; c.fillText('Dr. Broth', px0 + 6 + sh2 + (pw2 - 12 - sh2) / 2, pt + 5 + sh2 * 0.47);
+    c.font = `800 ${Math.max(7, sh2 * 0.26)}px Nunito,sans-serif`; c.fillStyle = '#5a8a7a'; c.fillText('Praxis', px0 + 6 + sh2 + (pw2 - 12 - sh2) / 2, pt + 5 + sh2 * 0.82);
+    // gestreiftes Vordach
+    for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff' : '#3aa0d8'; c.beginPath(); const ax = px0 + 2 + i * (pw2 - 4) / 6, aw = (pw2 - 4) / 6; c.moveTo(ax, wy - 6); c.lineTo(ax + aw, wy - 6); c.lineTo(ax + aw, wy + 4); c.quadraticCurveTo(ax + aw / 2, wy + 10, ax, wy + 4); c.closePath(); c.fill(); }
+    // Fenster: Behandlungsstuhl, Lampe und Doktor Broth
+    c.save(); rr(c, wx, wy + 8, ww, wh, 6, '#bfe6ff'); c.beginPath(); c.rect(wx, wy + 8, ww, wh); c.clip();
+    { const lx = wx + ww * 0.78, ly = wy + 14; c.strokeStyle = '#7a8a96'; c.lineWidth = 2; c.beginPath(); c.moveTo(lx, wy + 8); c.lineTo(lx, ly); c.stroke(); ell(c, lx, ly + 4, 9, 5, '#fff7b0'); c.globalAlpha = 0.35 + 0.1 * Math.sin(t * 5); c.beginPath(); c.moveTo(lx - 8, ly + 6); c.lineTo(lx + 8, ly + 6); c.lineTo(lx + 22, wy + 8 + wh); c.lineTo(lx - 22, wy + 8 + wh); c.closePath(); c.fillStyle = '#fffbd0'; c.fill(); c.globalAlpha = 1; }
+    rr(c, wx + ww * 0.55, wy + 8 + wh * 0.55, ww * 0.42, wh * 0.18, 5, '#3aa0d8'); rr(c, wx + ww * 0.88, wy + 8 + wh * 0.3, ww * 0.1, wh * 0.45, 4, '#3aa0d8');
+    const br = Math.min(wh * 0.36, ww * 0.3), bx = wx + ww * 0.34, by2 = wy + 8 + wh - br * 0.55 + Math.sin(t * 2) * 1.5;
+    Art.draw(c, 'broth', bx, by2, br, { walk: 0, fx: 0.5 + Math.sin(t * 0.7) * 0.3, fy: 0.2, shadow: false, skin: null });
+    c.restore();
+    c.strokeStyle = '#5a8a7a'; c.lineWidth = 3; c.strokeRect(wx, wy + 8, ww, wh); c.lineWidth = 2; c.beginPath(); c.moveTo(wx, wy + 8 + wh * 0.5); c.lineTo(wx + ww * 0.12, wy + 8 + wh * 0.5); c.stroke();
+    // Tür darunter
+    rr(c, px0 + pw2 * 0.25, wy + wh + 22, pw2 * 0.5, fy - (wy + wh + 22), 4, '#3aa0d8', '#1f6a9a', 2); circ(c, px0 + pw2 * 0.67, wy + wh + 22 + (fy - wy - wh - 22) * 0.55, 3, '#ffd23a'); }
   // Fliesenboden schwarz-weiß
   const ft2 = Math.max(24, w / 30); for (let y = fy, j = 0; y < h; y += ft2, j++) for (let x = 0, i = 0; x < w; x += ft2, i++) { c.fillStyle = (i + j) % 2 ? '#2b2f36' : '#e8e4dc'; c.fillRect(x, y, ft2, ft2); }
   c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, fy, w, 8);
@@ -2545,11 +2580,11 @@ function drawCandyRoom(cvs, t) {
     // Türme
     tower(x0, bw * 0.2, top - bw * 0.15, true); tower(x0 + bw, bw * 0.2, top - bw * 0.15, true); tower(cx, bw * 0.24, top - bw * 0.38, true);
     // Terrine steht still an einer Stelle oben auf der Mauer (Michi)
-    { const tr = Math.max(12, bw * 0.08), ty = top - 12 - 33 * tr / R;
+    { const tr = Math.max(12, bw * 0.08); let ty = top - 12 - 33 * tr / R;
       // auf Handy/iPad nicht hinter Schild und Text verstecken (Michi): Platz auf der Mauer suchen, der frei ist
       const cb = cvs.getBoundingClientRect(), boxes = ['.roadIntro', '#roadSecName', '#roadPrev', '#roadNext', '#road .shopTop'].map(q => document.querySelector(q)).filter(Boolean).map(el => { const b = el.getBoundingClientRect(); return { x: b.left - cb.left, y: b.top - cb.top, w: b.width, h: b.height }; });
       const hits = x => boxes.reduce((n, b) => n + Math.max(0, Math.min(x + tr * 1.6, b.x + b.w) - Math.max(x - tr * 1.6, b.x)) * Math.max(0, Math.min(ty + tr * 1.3, b.y + b.h) - Math.max(ty - tr * 2.4, b.y)), 0);
-      let tx = x0 + bw * 0.3; if (hits(tx) > 0) { let best = 1e18; for (const f of [0.3, 0.75, 0.84, 0.16, 0.5]) { const hx = x0 + bw * f, v = hits(hx); if (v < best) { best = v; tx = hx; } if (v === 0) break; } }
+      let tx = x0 + bw * 0.3; if (hits(tx) > 0) { let best = 1e18; for (const f of [0.3, 0.75, 0.84, 0.16, 0.5]) { const hx = x0 + bw * f, v = hits(hx); if (v < best) { best = v; tx = hx; } if (v === 0) break; } ty += tr * 1.25; } // weiter unten auf den Zinnen (Michi)
       Art.draw(c, 'terrine', tx, ty, tr, { walk: 0, fx: 0, fy: 0.3, shadow: false });
       // kleine Krone darüber als Hinweis: antippen öffnet den pinken Thronsaal (Michi)
       { const ky = ty - tr * 1.7 + Math.sin(t * 3) * 2, kw = Math.max(8, tr * 0.55); c.fillStyle = '#ffd23a'; c.strokeStyle = '#b8860b'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tx - kw, ky + kw * 0.5); c.lineTo(tx - kw, ky - kw * 0.3); c.lineTo(tx - kw * 0.5, ky + kw * 0.1); c.lineTo(tx, ky - kw * 0.55); c.lineTo(tx + kw * 0.5, ky + kw * 0.1); c.lineTo(tx + kw, ky - kw * 0.3); c.lineTo(tx + kw, ky + kw * 0.5); c.closePath(); c.fill(); c.stroke(); circ(c, tx, ky + kw * 0.15, kw * 0.14, '#ff4fa8'); }
