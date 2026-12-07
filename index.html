@@ -70,8 +70,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .shopSide:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .shopSide span{display:block;text-shadow:0 2px 0 #ffc83a}
 .passSide{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(50% - 134px);width:92px;height:44px;border:3px solid #ffd75a;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#5a2aa8,#2a1060);box-shadow:0 5px 0 #1a0838,0 0 14px rgba(176,107,255,.6);font:400 15px/1 "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;padding:4px 2px 0}
+@media(max-width:600px){.limSeason{display:none}}
 .seasonTag{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.04em;color:#2a1060;background:linear-gradient(#fff3b0,#ffc83a);border:3px solid #fff;border-radius:12px;padding:4px 12px 1px;box-shadow:0 4px 0 #a86f00,0 0 14px rgba(255,215,90,.6);transform:rotate(-3deg);white-space:nowrap}
-@media(max-width:600px){.roadSeason{display:none}}
 .passBuy{min-height:38px;padding:5px 10px;font-size:14px;background:linear-gradient(#ff7ad9,#b06bff);color:#fff;box-shadow:0 5px 0 #5a2aa8,0 0 14px rgba(255,122,217,.6)}
 .passBuy.plus{background:linear-gradient(#5ad7ff,#3a5aff);box-shadow:0 5px 0 #1a2a8a,0 0 14px rgba(90,215,255,.6)}
 .euroBtn{background:linear-gradient(#7ee08a,#2e9a48);color:#fff;box-shadow:0 5px 0 #1a5a2a,0 8px 16px rgba(0,0,0,.35)}
@@ -399,7 +399,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div id="limited" class="screen">
   <canvas id="limitedCv"></canvas>
-  <div class="misTop"><button class="btn sec" id="limitedBack">‹ Zurück</button><h2 style="color:#ffd75a;text-shadow:0 3px 0 #6a0a0a,0 0 14px rgba(255,80,60,.6)">⏰ Nur für kurze Zeit</h2></div>
+  <div class="misTop"><button class="btn sec" id="limitedBack">‹ Zurück</button><h2 style="color:#ffd75a;text-shadow:0 3px 0 #6a0a0a,0 0 14px rgba(255,80,60,.6)">⏰ Nur für kurze Zeit</h2><span class="seasonTag limSeason">Season 1</span></div>
   <div class="dealRow limRow">
     <div class="dealCard limCard">
       <span class="dealTag">NUR KURZ!</span>
@@ -451,7 +451,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div id="road" class="screen">
   <canvas id="roadCv"></canvas>
-  <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><div style="flex:1;display:flex;align-items:center;gap:12px;min-width:0"><h2 style="flex:none;font-size:30px;color:#ffd75a">Trophäenpfad</h2><span class="seasonTag roadSeason">Season 1</span></div><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
+  <div class="shopTop"><button class="btn sec" id="roadBack">‹ Zurück</button><h2 style="flex:1;font-size:30px;color:#ffd75a">Trophäenpfad</h2><div class="coins" title="Trophäen gesamt">🏆 <b id="roadTotal">0</b></div><div class="coins"><i class="coin"></i><b id="coinVal4">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal4">0</b></div></div>
   <div class="roadSecs"><button class="roadArrow" id="roadPrev" aria-label="Vorheriger Abschnitt">‹</button><div class="roadSec" id="roadSecName">Abschnitt 1 · Große Halle</div><button class="roadArrow" id="roadNext" aria-label="Nächster Abschnitt">›</button></div>
   <p class="roadIntro">Alle Trophäen deiner Charaktere zählen zusammen.</p>
   <div class="roadTrack" id="roadTrack"><div class="roadRow" id="roadRow"></div></div>
