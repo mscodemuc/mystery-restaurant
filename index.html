@@ -712,13 +712,14 @@ function xpFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knock
 function passReward(i) { if (i === PASS_TIERS) return { skin: 'sternen' }; if (i % 10 === 0) return { coins: 250 + i * 5 }; if (i % 5 === 0) return { spices: 10 }; return i % 2 ? { coins: 50 } : { spices: 3 }; }
 function passLevel() { return Math.min(PASS_TIERS, Math.floor(Save.data.xp / PASS_STEP)); }
 function passClaimable() { const L = passLevel(); for (let i = 1; i <= L; i++) if (!Save.data.pass.includes(i)) return true; return false; }
-function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0); }
+// Pfad zählt alle gewonnenen Trophäen, auch die nach Meisterkoch (Michi): die stehen in extraTrophies
+function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
 function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !Save.data.road.includes(r.at)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || mode === 'hunt') return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
 function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, road: [], xp: 0, pass: [] },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -729,6 +730,7 @@ const Save = {
         if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.min(RANK_MAX, Math.max(0, Math.floor(n)));
         if (Number.isFinite(d.xp)) this.data.xp = Math.max(0, Math.floor(d.xp));
         if (Array.isArray(d.pass)) this.data.pass = d.pass.filter(i => Number.isInteger(i) && i >= 1 && i <= PASS_TIERS);
+        if (Number.isFinite(d.extraTrophies)) this.data.extraTrophies = Math.max(0, Math.floor(d.extraTrophies));
         if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
@@ -1725,10 +1727,10 @@ function finishMatch() {
   const o = G.over;
   const misDone = Mission.track({ mode: G.mode, kills: o.kills || 0, win: !!o.win, place: o.place, supers: G.player.supers || 0 });
   $('resMission').textContent = misDone ? 'Tagesmission erfüllt! Hol dir deine 10 Gewürze bei Powi ab.' : '';
-  { const cid = G.player.ch.id, T = Save.data.trophies, before = T[cid] || 0, tr = Math.min(trophiesFor(G.mode, o), RANK_MAX - before);
-    if (G.mode !== 'training') { T[cid] = before + tr; Save.save(); }
+  { const cid = G.player.ch.id, T = Save.data.trophies, before = T[cid] || 0, full = trophiesFor(G.mode, o), tr = Math.min(full, RANK_MAX - before), extra = G.mode === 'training' ? 0 : full - tr;
+    if (G.mode !== 'training') { T[cid] = before + tr; Save.data.extraTrophies = (Save.data.extraTrophies || 0) + extra; Save.save(); }
     const nb = badgeOf(T[cid] || 0), ob = badgeOf(before);
-    $('resTrophy').textContent = G.mode === 'training' ? '' : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
+    $('resTrophy').textContent = G.mode === 'training' ? '' : before >= RANK_MAX ? `🏆 ${G.player.ch.name} ist schon Meisterkoch` + (extra > 0 ? ` · +${extra} Trophäen zählen für den Trophäenpfad` : '') : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (extra > 0 ? ` · +${extra} zählen für den Trophäenpfad` : '') + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
   { const xp = xpFor(G.mode, o), L0 = passLevel(); if (xp) { Save.data.xp += xp; Save.save(); }
     $('resXp').textContent = xp ? `✦ +${xp} XP für den Mystery Pass` + (passLevel() > L0 ? ` · Stufe ${passLevel()} erreicht!` : '') : ''; }
   if (G.mode === 'training') {
