@@ -2192,6 +2192,7 @@ function drawHotRoom(cvs, t) {
     c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = `rgb(${200 + hot * 55},${40 + hot * 120 * (1 - i / 12)},${10 + hot * 20})`; c.lineWidth = Math.max(5, Math.min(w, h) * 0.022); c.stroke();
     c.strokeStyle = `rgba(255,230,150,${0.35 * hot})`; c.lineWidth = 2; c.stroke(); }
   circ(c, cx, cy, Math.min(w, h) * 0.05, `rgb(255,${200 + 40 * pulse},120)`);
+  { const hr = Math.max(26, Math.min(w, h) * 0.08); HOT_HOT = { x: cx - hr, y: cy - hr, w: hr * 2, h: hr * 2 }; } // antippen öffnet die Speisekammer (Michi)
   // kleine Herdplatten links und rechts
   for (const [x, y, r] of [[w * 0.08, h * 0.25, Math.min(w, h) * 0.11], [w * 0.92, h * 0.28, Math.min(w, h) * 0.13]]) for (let i = 4; i >= 1; i--) { c.beginPath(); c.arc(x, y, r * i / 4, 0, TAU); c.strokeStyle = i % 2 ? '#c8301e' : '#ff6a1e'; c.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3 + i + x); c.lineWidth = r * 0.12; c.stroke(); } c.globalAlpha = 1;
   // Funken steigen auf
@@ -2916,15 +2917,16 @@ $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
-let MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, shopFrom = null;
+let MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
 const inHot = (H, x, y) => H && x >= H.x && x <= H.x + H.w && y >= H.y && y <= H.y + H.h;
 $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (roadSec === 4 && inHot(MED_HOT, x, y)) show('medRoom');
   else if (roadSec === 3 && inHot(POWI_HOT, x, y)) show('chocoRoom');
   else if (roadSec === 3 && inHot(TERR_HOT, x, y)) show('throneRoom');
+  else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  $('road').style.cursor = (roadSec === 4 && inHot(MED_HOT, x, y)) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) ? 'pointer' : ''; });
+  $('road').style.cursor = (roadSec === 4 && inHot(MED_HOT, x, y)) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
 $('medBack').onclick = () => show('road');
 $('chocoBack').onclick = () => show('road');
 $('throneBack').onclick = () => show('road');
