@@ -2398,6 +2398,8 @@ function drawKitchenRoom(cvs, t) {
     rr(c, px - lw * 0.62, seat - pr * 1.5, pr * 0.3, pr * 1.6, 3, '#a8743e', '#6a4a22', 1.5); // Lehne
     rr(c, px - lw / 2, seat - 5, lw, 9, 3, '#b07a48', '#6a4a22', 2);
     const by = seat - 5 - pr * 0.95, bob = Math.abs(Math.sin(t * 2)) * -2;
+    // Chessy steht hinter Paolini mit auf dem Stuhl (Michi)
+    Art.draw(c, 'chessy', px - pr * 0.95, by - pr * 0.12 + Math.abs(Math.sin(t * 2 + 1.2)) * -2, pr * 0.92, { walk: 0, fx: 0.5, fy: 0.25, skin: null, shadow: false });
     Art.draw(c, 'paolini', px, by + bob, pr, { walk: 0, fx: 0.6, fy: 0.3, skin: null });
     // Liste in der Hand
     const lx = px + pr * 0.95, ly = by + bob - pr * 0.15; c.save(); c.translate(lx, ly); c.rotate(0.18 + Math.sin(t * 1.3) * 0.05);
