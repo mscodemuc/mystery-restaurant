@@ -536,6 +536,12 @@ const CHARS = [
       dmg: 750, speed: 0, range: 130, arc: 0.9, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.2, cd: 0.3, kind: 'glove', melee: true },
     super: { name: 'Bodenbeben', text: 'Springt hoch in die Luft und landet mit voller Wucht. Der Boden bebt: Gegner in der Nähe bekommen 1200 Schaden und wackeln 1 Sekunde lang, ohne laufen zu können.',
       kind: 'slam', range: 450, radius: 260, dmg: 1200, stun: 1, charge: 2000 } },
+  { id: 'broth', name: 'Doktor Broth', rarity: 'superselten', speed: 245,
+    desc: 'Doktor Broth ist gleichzeitig Zahnarzt, Ohrenarzt, Augenarzt und Krankenpfleger. Im Grunde genommen ist er ein Arzt für alles. Er hat eine Praxis in der Küche, doch wer dort reingeht, kommt nicht mehr NORMAL heraus.',
+    attack: { name: 'Spritzen-Stich', text: 'Sticht Gegner in seiner Nähe mit seiner großen Spritze. 3 Stiche, dann muss er nachladen.',
+      dmg: 720, speed: 0, range: 150, arc: 0.6, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.3, cd: 0.33, kind: 'syringe', melee: true },
+    super: { name: 'Giftspritze', text: 'Sticht mit seiner Spritze in den Boden. Der Boden um ihn herum wird 8 Sekunden lang grün und giftig: Gegner darauf bekommen 350 Schaden pro Sekunde.',
+      kind: 'poison', range: 230, radius: 230, dur: 8, dps: 350, slow: 1, charge: 2000 } },
   { id: 'medium', name: 'Medium', rarity: 'selten', speed: 240,
     desc: 'Medium ist ein sehr saftiges und leckeres Steak. Alle rennen ihm hinterher, weil er so lecker ist. Deswegen muss er tagsüber in einer Schublade bleiben, und abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.',
     attack: { name: 'Kräuterbutter-Spritzer', text: 'Spritzt mit seiner Dose Kräuterbutter auf Gegner: vier Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -810,6 +816,9 @@ const Art = {
       circ(c, 0, 0, 28, '#e8b07a', '#a86a34', 2); circ(c, 0, 0, 22, null, 'rgba(160,100,50,.35)', 2); ell(c, -8, -10, 9, 4, 'rgba(255,240,210,.4)', -0.5);
       circ(c, 0, 2, 7.5, '#c8865a', '#a86a34', 1.5); circ(c, 0, 3, 4.5, '#8a4a24');
       c.fillStyle = '#ff4f9f'; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -27); c.lineTo(sd * 12, -34); c.lineTo(sd * 11, -22); c.closePath(); c.fill(); } circ(c, 0, -27, 3.5, '#e0307a');
+    } else if (id === 'broth') {
+      // Rückseite: Kruste mit Einschnitten
+      c.strokeStyle = 'rgba(122,74,26,.6)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-14, -4, 6]) { c.moveTo(-10, y + 4); c.lineTo(10, y - 2); } c.stroke();
     } else if (id === 'chessy') {
       // Rückseite: mehr Löcher statt Gesicht
       for (const [x, y, r] of [[-3, -6, 4], [9, -1, 2.6], [-10, 4, 2.4]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
@@ -848,6 +857,35 @@ const Art = {
     ell(c, -5.5, 1.5, 6, 2.6, '#4a2511', 0.25); ell(c, 5.5, 1.5, 6, 2.6, '#4a2511', -0.25);
     circ(c, -11, -0.5, 2, '#4a2511'); circ(c, 11, -0.5, 2, '#4a2511');
     if (angry) { c.beginPath(); c.arc(0, 10, 3.5, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.stroke(); } else mouth(c, 0, 5.5, 3.5);
+  },
+  broth(c, t) {
+    // Doktor Broth (Michi): ein Brot mit Spritze, Arzt für alles
+    legs(c, t, '#7a4a1a', '#2b1a0e');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#c98a3e'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
+    const loaf = k => { c.beginPath(); c.moveTo(-22 * k, 24 - (1 - k) * 4); c.lineTo(-22 * k, -10 * k); c.bezierCurveTo(-34 * k, -22 * k, -20 * k, -38 * k, 0, -34 * k); c.bezierCurveTo(20 * k, -38 * k, 34 * k, -22 * k, 22 * k, -10 * k); c.lineTo(22 * k, 24 - (1 - k) * 4); c.closePath(); };
+    loaf(1); c.fillStyle = '#c98a3e'; c.fill(); c.strokeStyle = '#7a4a1a'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    loaf(0.8); c.fillStyle = '#f4dca0'; c.fill();
+    for (const [x, y] of [[-10, 12], [8, 16], [12, -18], [-14, -16], [2, -24], [-4, 18]]) ell(c, x, y, 1.6, 1, 'rgba(160,110,40,.45)');
+    eyes(c, t, 7, -8, 4.4);
+    if (!ART_BACK) {
+      mouth(c, 0, 3, 4.5);
+      // Stirnspiegel
+      c.strokeStyle = '#5a5a66'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-23, -21); c.quadraticCurveTo(0, -27, 23, -21); c.stroke();
+      circ(c, -6, -25, 6.5, '#e4e8ee', '#5a5a66', 1.6); circ(c, -6, -25, 2, '#5a5a66'); ell(c, -8.5, -27.5, 2, 1.2, '#fff', -0.6);
+      // Stethoskop
+      c.strokeStyle = '#3a3a44'; c.lineWidth = 2; c.beginPath(); c.moveTo(-15, 8); c.quadraticCurveTo(-12, 20, 0, 20); c.quadraticCurveTo(12, 20, 15, 8); c.moveTo(0, 20); c.lineTo(4, 24); c.stroke(); circ(c, 5.5, 25.5, 3, '#c8ccd4', '#3a3a44', 1.4);
+    } else { c.strokeStyle = '#5a5a66'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-23, -21); c.quadraticCurveTo(0, -27, 23, -21); c.stroke(); }
+    circ(c, -30, 14 + s, 4.5, '#c98a3e', '#7a4a1a', 1.5);
+    // Spritze in der Hand
+    c.save(); c.translate(30, 8 - s); c.rotate(0.25);
+    c.strokeStyle = '#9aa2ad'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -30); c.lineTo(0, -46); c.stroke();
+    rr(c, -2, -32, 4, 4, 1, '#9aa2ad');
+    rr(c, -5, -28, 10, 24, 3, 'rgba(235,245,255,.9)', '#6a7a8a', 1.5); rr(c, -3.5, -26, 7, 14, 2, '#6ae04a');
+    c.strokeStyle = 'rgba(40,80,40,.6)'; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 4; k++) { c.moveTo(-5, -24 + k * 5); c.lineTo(-2, -24 + k * 5); } c.stroke();
+    rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
+    c.restore();
+    circ(c, 30, 8 - s, 4.5, '#c98a3e', '#7a4a1a', 1.5);
   },
   chessy(c, t) {
     // Chessy (Michi): ein Stück Käse mit einer Axt aus Käse
@@ -1193,6 +1231,7 @@ function drawProjectile(c, p) {
     case 'jalapeno': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.5, p.r * .7, '#3f9b2f'); circ(c, p.r, 0, 2, '#bff0a0'); break;
     case 'sprinkle': c.rotate(Math.atan2(p.vy, p.vx)); c.fillStyle = p.color; c.fillRect(-7, -2.5, 14, 5); break;
     case 'staff': c.rotate(-0.8); c.strokeStyle = '#8a5a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.stroke(); break;
+    case 'syringe': c.rotate(0.7); c.strokeStyle = '#9aa2ad'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -40); c.stroke(); rr(c, -7, -24, 14, 30, 4, '#eef6ff', '#6a7a8a', 2); rr(c, -5, -21, 10, 18, 3, '#6ae04a'); rr(c, -11, 6, 22, 4, 2, '#6a7a8a'); rr(c, -2, 8, 4, 12, 1, '#c8ccd4'); rr(c, -7, 19, 14, 4, 2, '#6a7a8a'); break;
     case 'axe': c.rotate(-0.6); rr(c, -3, -26, 6, 52, 3, '#e8b020', '#8a5a10', 1.5); c.beginPath(); c.moveTo(2, -24); c.lineTo(20, -32); c.quadraticCurveTo(27, -18, 20, -4); c.lineTo(2, -10); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.stroke(); circ(c, 11, -18, 3, '#e0aa10'); break;
     case 'glove': c.rotate(-0.5); rr(c, -26, -9, 14, 18, 4, '#fff'); circ(c, 0, 0, 22, '#d8261c', '#7a0c06', 4); circ(c, -7, -7, 7, 'rgba(255,255,255,.5)'); break;
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
@@ -1380,7 +1419,7 @@ function shoot(e, ang) {
   if (!rapid) e.ammo -= 1; e.cdT = rapid ? e.ch.super.rate : a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
   e.atkT = G.time; e.atkMelee = !!a.melee; e.atkAng = ang; // Angriffs-Bewegung (Michi)
   if (a.melee) {
-    G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22, col: a.kind === 'axe' ? '#ffe27a' : '#fff' });
+    G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22, col: a.kind === 'axe' ? '#ffe27a' : a.kind === 'syringe' ? '#9dff7a' : '#fff' });
     for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > a.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < a.arc || d < o.rad * 1.5) damage(o, a.dmg, e); }
     return true;
   }
@@ -1436,6 +1475,14 @@ function useSuper(e, ang, d, def) {
       const inside = new Set(G.fighters.filter(o => foe(e, o) && o.alive && Math.hypot(o.x - tx, o.y - ty) < def.radius));
       G.rings.push({ x: tx, y: ty, r: def.radius, t: 0, dur: def.dur, every: def.every, tick: 0, dmg: def.dmg, owner: e, inside });
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
+      break;
+    }
+    case 'poison': {
+      // Giftspritze (Michi): Spritze in den Boden, grünes Giftfeld um ihn herum
+      e.atkT = G.time; e.atkMelee = true;
+      G.puddles.push({ x: e.x, y: e.y + 10, r: 20, R: def.radius, t: 0, dur: def.dur, dps: def.dps, slow: def.slow, owner: e, look: 'poison' });
+      G.fx.push({ type: 'ring', x: e.x, y: e.y + 10, r: 10, R: def.radius, t: 0.5, T: 0.5, col: '#6ae04a' });
+      for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 10, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.5, col: i % 2 ? '#6ae04a' : '#b8ff8a' });
       break;
     }
     case 'crack': {
@@ -1912,8 +1959,14 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
+    if (pd.look === 'poison') {
+      ctx.globalAlpha = 0.55 * fade; circ(ctx, pd.x, pd.y, pd.r, '#2f9a2a'); ctx.globalAlpha = 0.35 * fade; circ(ctx, pd.x, pd.y, pd.r * 0.7, '#7ae04a');
+      ctx.globalAlpha = 0.8 * fade; ctx.beginPath(); ctx.arc(pd.x, pd.y, pd.r, 0, TAU); ctx.strokeStyle = '#9dff7a'; ctx.lineWidth = 5; ctx.setLineDash([18, 12]); ctx.lineDashOffset = -pd.t * 30; ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < 10; i++) { const k = (pd.t * 0.7 + i * 0.37) % 1, a = i * 2.4, rr0 = pd.r * (0.15 + (i * 0.29 % 0.75)); ctx.globalAlpha = (1 - k) * 0.85 * fade; circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 30, 4 + k * 6, null, '#c8ff9a', 2); }
+    } else {
     ctx.globalAlpha = 0.85 * fade; circ(ctx, pd.x, pd.y, pd.r, '#c4231b'); ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x - pd.r * .2, pd.y - pd.r * .2, pd.r * .55, '#e8473c');
     for (let i = 0; i < 6; i++) { const a = i + pd.t * 0.6; circ(ctx, pd.x + Math.cos(a) * pd.r * .6, pd.y + Math.sin(a * 1.3) * pd.r * .5, 8, '#ff8a7a'); }
+    }
     ctx.globalAlpha = 1;
   }
   // Hindernisse
@@ -2492,7 +2545,12 @@ function drawCandyRoom(cvs, t) {
     // Türme
     tower(x0, bw * 0.2, top - bw * 0.15, true); tower(x0 + bw, bw * 0.2, top - bw * 0.15, true); tower(cx, bw * 0.24, top - bw * 0.38, true);
     // Terrine steht still an einer Stelle oben auf der Mauer (Michi)
-    { const tr = Math.max(12, bw * 0.08), tx = x0 + bw * 0.3, ty = top - 12 - 33 * tr / R; Art.draw(c, 'terrine', tx, ty, tr, { walk: 0, fx: 0, fy: 0.3, shadow: false });
+    { const tr = Math.max(12, bw * 0.08), ty = top - 12 - 33 * tr / R;
+      // auf Handy/iPad nicht hinter Schild und Text verstecken (Michi): Platz auf der Mauer suchen, der frei ist
+      const cb = cvs.getBoundingClientRect(), boxes = ['.roadIntro', '#roadSecName', '#roadPrev', '#roadNext', '#road .shopTop'].map(q => document.querySelector(q)).filter(Boolean).map(el => { const b = el.getBoundingClientRect(); return { x: b.left - cb.left, y: b.top - cb.top, w: b.width, h: b.height }; });
+      const hits = x => boxes.reduce((n, b) => n + Math.max(0, Math.min(x + tr * 1.6, b.x + b.w) - Math.max(x - tr * 1.6, b.x)) * Math.max(0, Math.min(ty + tr * 1.3, b.y + b.h) - Math.max(ty - tr * 2.4, b.y)), 0);
+      let tx = x0 + bw * 0.3; if (hits(tx) > 0) { let best = 1e18; for (const f of [0.3, 0.68, 0.84, 0.16, 0.5]) { const hx = x0 + bw * f, v = hits(hx); if (v < best) { best = v; tx = hx; } if (v === 0) break; } }
+      Art.draw(c, 'terrine', tx, ty, tr, { walk: 0, fx: 0, fy: 0.3, shadow: false });
       // kleine Krone darüber als Hinweis: antippen öffnet den pinken Thronsaal (Michi)
       { const ky = ty - tr * 1.7 + Math.sin(t * 3) * 2, kw = Math.max(8, tr * 0.55); c.fillStyle = '#ffd23a'; c.strokeStyle = '#b8860b'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tx - kw, ky + kw * 0.5); c.lineTo(tx - kw, ky - kw * 0.3); c.lineTo(tx - kw * 0.5, ky + kw * 0.1); c.lineTo(tx, ky - kw * 0.55); c.lineTo(tx + kw * 0.5, ky + kw * 0.1); c.lineTo(tx + kw, ky - kw * 0.3); c.lineTo(tx + kw, ky + kw * 0.5); c.closePath(); c.fill(); c.stroke(); circ(c, tx, ky + kw * 0.15, kw * 0.14, '#ff4fa8'); }
       const hs = Math.max(48, tr * 3); TERR_HOT = { x: tx - hs / 2, y: ty - hs * 0.65, w: hs, h: hs }; }
