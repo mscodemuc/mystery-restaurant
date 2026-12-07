@@ -2444,7 +2444,7 @@ function drawDocRoom(cvs, t) {
     if (Math.sin(t * 0.9) > 0.2) { const bxx = pcx + pr * 1.4, byy = pcy - pr * 1.2; rr(c, bxx - 30, byy - 14, 60, 22, 8, '#fff', '#5a7a6a', 1.5); c.fillStyle = '#8a1a40'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Hihihi…', bxx, byy + 2); } }
   // Doktor Broth steht daneben mit der Spritze
   { const dr = Math.min(h * 0.17, 76), dx = bx0 - Math.max(dr * 2.6, w * 0.12), dy = fy - dr * 1.1 + Math.abs(Math.sin(t * 2)) * -2;
-    Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null });
+    ART_EVIL = true; Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null }); ART_EVIL = false; // böses Grinsen auch in der Praxis-Lobby (Michi)
     // Glanz auf der Nadel
     if ((t * 0.7) % 1 < 0.15) { const gx = dx + dr * 1.05, gy = dy - dr * 1.25; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(gx - 6, gy); c.lineTo(gx + 6, gy); c.moveTo(gx, gy - 6); c.lineTo(gx, gy + 6); c.stroke(); }
     const sbx = dx, sby = dy - dr * 1.75 + Math.sin(t * 2.5) * 2; rr(c, sbx - 74, sby - 16, 148, 26, 9, '#fff', '#2a6a9a', 2); c.fillStyle = '#2a6a9a'; c.font = '900 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Der Nächste, bitte!', sbx, sby + 2); }
@@ -3447,7 +3447,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 133'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 134'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
