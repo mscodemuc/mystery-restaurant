@@ -3408,7 +3408,9 @@ if (document.fonts) document.fonts.ready.then(() => { if (screenOn === 'menu') r
 requestAnimationFrame(frame);
 
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
-const Loader = { t0: performance.now(), dur: 3200, done: false };
+const Loader = { t0: performance.now(), dur: 3200, done: false, prev: Music.style };
+// Oni-Musik im Ladebildschirm (Michi); der Browser spielt sie, sobald man einmal tippt
+Music.setStyle('oni'); Music.start();
 function drawLoadScreen(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
   { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#0b0820'); g.addColorStop(0.6, '#2a0e3a'); g.addColorStop(1, '#5a1420'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
@@ -3436,7 +3438,7 @@ function loaderTick(now) {
   const k = Math.min(1, (now - Loader.t0) / Loader.dur), e = 1 - Math.pow(1 - k, 1.6), pct = Math.floor(e * 100);
   $('loadFill').style.width = pct + '%'; $('loadTxt').textContent = pct >= 100 ? 'Fertig! 100 %' : `Lädt… ${pct} %`;
   drawLoadScreen($('loadCv'), now / 1000);
-  if (k >= 1) { Loader.done = true; setTimeout(() => { $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
+  if (k >= 1) { Loader.done = true; setTimeout(() => { if (Music.style === 'oni') Music.setStyle(Loader.prev || 'chill'); $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
