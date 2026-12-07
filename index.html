@@ -508,6 +508,12 @@ const CHARS = [
       dmg: 450, speed: 760, range: 640, r: 12, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.3, kind: 'meatball' },
     super: { name: 'Tomatensoßen-Pfütze', text: 'Erzeugt eine riesige Pfütze Tomatensoße, die 10 Sekunden liegen bleibt. Gegner kleben darin fest und bekommen 200 Schaden pro Sekunde.',
       kind: 'puddle', range: 520, radius: 200, dur: 10, dps: 200, slow: 0.18, charge: 2000 } },
+  { id: 'chessy', name: 'Chessy', rarity: 'selten', speed: 240,
+    desc: 'Chessy ist der Assistent von Paolini. Er und Paolini können zusammen riesige Gerichte zaubern, die allen schmecken. Aber wenn Mittagspause ist, ist er plötzlich weg, und niemand weiß, wo er hingeht.',
+    attack: { name: 'Käseaxt-Hieb', text: 'Haut Gegner in seiner Nähe mit seiner Axt aus Käse. 3 Hiebe, dann muss er nachladen.',
+      dmg: 680, speed: 0, range: 150, arc: 1.0, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.3, cd: 0.35, kind: 'axe', melee: true },
+    super: { name: 'Käse-Riss', text: 'Chessy schlägt mit seiner Axt in den Boden. Ein langer Riss bricht auf, und jeder Gegner darauf bekommt 400 Schaden.',
+      kind: 'crack', range: 640, width: 70, dmg: 400, charge: 1600 } },
   { id: 'rey', name: 'Master Rey', rarity: 'episch', speed: 245,
     desc: 'Master Rey ist ein weiser alter Mann. Alle glauben, dass er einfach nur ein netter alter Mann ist, aber er hat geheimnisvolle Kräfte, von denen keiner etwas weiß.',
     attack: { name: 'Holzstock-Schlag', text: 'Schlägt Gegner in seiner Nähe mit seinem langen Holzstock. 3 Schläge, dann muss er nachladen.',
@@ -791,6 +797,9 @@ const Art = {
       circ(c, 0, 0, 28, '#e8b07a', '#a86a34', 2); circ(c, 0, 0, 22, null, 'rgba(160,100,50,.35)', 2); ell(c, -8, -10, 9, 4, 'rgba(255,240,210,.4)', -0.5);
       circ(c, 0, 2, 7.5, '#c8865a', '#a86a34', 1.5); circ(c, 0, 3, 4.5, '#8a4a24');
       c.fillStyle = '#ff4f9f'; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -27); c.lineTo(sd * 12, -34); c.lineTo(sd * 11, -22); c.closePath(); c.fill(); } circ(c, 0, -27, 3.5, '#e0307a');
+    } else if (id === 'chessy') {
+      // Rückseite: mehr Löcher statt Gesicht
+      for (const [x, y, r] of [[-3, -6, 4], [9, -1, 2.6], [-10, 4, 2.4]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
     } else if (id === 'terrine') {
       ell(c, -16, 15, 4, 2.5, '#ffe3ec'); ell(c, 16, 15, 4, 2.5, '#ffe3ec');
       c.fillStyle = '#ff6fa8'; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, 12); c.lineTo(sd * 10, 7); c.lineTo(sd * 10, 17); c.closePath(); c.fill(); } circ(c, 0, 12, 3, '#e0407a');
@@ -826,6 +835,27 @@ const Art = {
     ell(c, -5.5, 1.5, 6, 2.6, '#4a2511', 0.25); ell(c, 5.5, 1.5, 6, 2.6, '#4a2511', -0.25);
     circ(c, -11, -0.5, 2, '#4a2511'); circ(c, 11, -0.5, 2, '#4a2511');
     if (angry) { c.beginPath(); c.arc(0, 10, 3.5, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.stroke(); } else mouth(c, 0, 5.5, 3.5);
+  },
+  chessy(c, t) {
+    // Chessy (Michi): ein Stück Käse mit einer Axt aus Käse
+    legs(c, t, '#e0a818', '#8a5a10');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#f2c23a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
+    // Käsestück: schräge Oberseite, helle Rinde, Löcher
+    c.beginPath(); c.moveTo(-25, 22); c.lineTo(25, 22); c.lineTo(25, -10); c.lineTo(-25, -30); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = '#ffe98a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-23, -27); c.lineTo(23, -8.5); c.stroke();
+    for (const [x, y, r] of [[-17, 13, 4.5], [15, 14, 4], [18, -2, 3], [-19, -15, 3.2], [3, 18, 2.5], [-8, -20, 2.2]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
+    eyes(c, t, 7, -6, 4.4);
+    if (!ART_BACK) { mouth(c, 0, 3, 4.5); ell(c, -13, 3, 3, 2, 'rgba(255,140,60,.35)'); ell(c, 13, 3, 3, 2, 'rgba(255,140,60,.35)'); }
+    circ(c, -30, 14 + s, 4.5, '#f2c23a', '#b88a10', 1.5);
+    // Axt aus Käse in der Hand
+    c.save(); c.translate(30, 8 - s); c.rotate(-0.15);
+    rr(c, -2.8, -40, 5.6, 54, 2.5, '#e8b020', '#8a5a10', 1.5);
+    c.beginPath(); c.moveTo(1, -40); c.lineTo(18, -48); c.quadraticCurveTo(24, -36, 18, -22); c.lineTo(1, -28); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 1.8; c.stroke();
+    c.strokeStyle = '#fff3b0'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, -46); c.quadraticCurveTo(23, -36, 18, -24); c.stroke();
+    circ(c, 9, -37, 2.6, '#e0aa10'); circ(c, 13, -30, 1.8, '#e0aa10');
+    c.restore();
+    circ(c, 30, 8 - s, 4.5, '#f2c23a', '#b88a10', 1.5);
   },
   rey(c, t) {
     const oni = t.skin === 'oni', an = t.skin === 'wuetendrey';
@@ -1117,6 +1147,7 @@ function drawProjectile(c, p) {
     case 'jalapeno': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.5, p.r * .7, '#3f9b2f'); circ(c, p.r, 0, 2, '#bff0a0'); break;
     case 'sprinkle': c.rotate(Math.atan2(p.vy, p.vx)); c.fillStyle = p.color; c.fillRect(-7, -2.5, 14, 5); break;
     case 'staff': c.rotate(-0.8); c.strokeStyle = '#8a5a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.stroke(); break;
+    case 'axe': c.rotate(-0.6); rr(c, -3, -26, 6, 52, 3, '#e8b020', '#8a5a10', 1.5); c.beginPath(); c.moveTo(2, -24); c.lineTo(20, -32); c.quadraticCurveTo(27, -18, 20, -4); c.lineTo(2, -10); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.stroke(); circ(c, 11, -18, 3, '#e0aa10'); break;
     case 'glove': c.rotate(-0.5); rr(c, -26, -9, 14, 18, 4, '#fff'); circ(c, 0, 0, 22, '#d8261c', '#7a0c06', 4); circ(c, -7, -7, 7, 'rgba(255,255,255,.5)'); break;
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
     case 'goo': circ(c, 0, 0, p.r, '#ff8fb8', '#d9578a', 2); circ(c, -p.r * .3, -p.r * .3, p.r * .3, '#ffd0e2'); circ(c, p.r * .35, p.r * .2, p.r * .22, '#e85c94'); break;
@@ -1303,7 +1334,7 @@ function shoot(e, ang) {
   if (!rapid) e.ammo -= 1; e.cdT = rapid ? e.ch.super.rate : a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
   e.atkT = G.time; e.atkMelee = !!a.melee; e.atkAng = ang; // Angriffs-Bewegung (Michi)
   if (a.melee) {
-    G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22 });
+    G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22, col: a.kind === 'axe' ? '#ffe27a' : '#fff' });
     for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > a.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < a.arc || d < o.rad * 1.5) damage(o, a.dmg, e); }
     return true;
   }
@@ -1359,6 +1390,15 @@ function useSuper(e, ang, d, def) {
       const inside = new Set(G.fighters.filter(o => foe(e, o) && o.alive && Math.hypot(o.x - tx, o.y - ty) < def.radius));
       G.rings.push({ x: tx, y: ty, r: def.radius, t: 0, dur: def.dur, every: def.every, tick: 0, dmg: def.dmg, owner: e, inside });
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
+      break;
+    }
+    case 'crack': {
+      // Käse-Riss (Michi): Axt in den Boden, ein Riss trifft alle Gegner darauf
+      e.atkT = G.time; e.atkMelee = true;
+      let L = def.range; const A = arenaRect(); for (let k = 0; k <= def.range; k += 20) { const x = e.x + ca * k, y = e.y + sa * k; if (x < 0 || y < 0 || x > MAP_SIZE || y > MAP_SIZE || (A && (x < A.x || y < A.y || x > A.x + A.w || y > A.y + A.h))) { L = k; break; } }
+      for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const px = o.x - e.x, py = o.y - e.y, along = px * ca + py * sa, side = Math.abs(-px * sa + py * ca); if (along > -o.rad && along < L + o.rad && side < def.width / 2 + o.rad) damage(o, def.dmg, e); }
+      G.fx.push({ type: 'crack', x: e.x + ca * 22, y: e.y + 14 + sa * 22, ang, L, t: 1.4, T: 1.4, seed: Math.random() * 100 });
+      G.shake = Math.max(G.shake, 0.35); for (let i = 0; i < 18; i++) { const k = Math.random() * L; G.fx.push({ type: 'crumb', x: e.x + ca * k, y: e.y + sa * k, vx: rand(-120, 120), vy: rand(-200, -60), t: 0.5, col: i % 2 ? '#ffd23a' : '#7a5a30' }); }
       break;
     }
     case 'rapid':
@@ -1819,6 +1859,11 @@ function render() {
   ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, MAP_SIZE - 6, MAP_SIZE - 6);
   }
   // Pfützen
+  // Käse-Risse liegen auf dem Boden, unter den Kämpfern
+  for (const f of G.fx) if (f.type === 'crack') { const k = 1 - f.t / f.T, open = Math.min(1, k * 6), ca = Math.cos(f.ang), sa = Math.sin(f.ang), n = Math.max(2, Math.round(f.L / 28));
+      ctx.globalAlpha = Math.min(1, f.t / 0.4); const pts = []; for (let i = 0; i <= n * open; i++) { const d = i / n * f.L, o = i === 0 ? 0 : Math.sin(i * 12.9898 + f.seed) * 13; pts.push([f.x + ca * d - sa * o, f.y + sa * d + ca * o]); }
+      for (const [col, lw] of [['#5a3a12', 16], ['#1a0e04', 9], ['#ffd23a', 3]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+      ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
     ctx.globalAlpha = 0.85 * fade; circ(ctx, pd.x, pd.y, pd.r, '#c4231b'); ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x - pd.r * .2, pd.y - pd.r * .2, pd.r * .55, '#e8473c');
@@ -1924,7 +1969,7 @@ function render() {
   for (const f of G.fx) {
     if (f.type === 'crumb') { ctx.globalAlpha = Math.min(1, f.t * 2); circ(ctx, f.x, f.y, 5, f.col); }
     else if (f.type === 'puff') { ctx.globalAlpha = f.t * 3; circ(ctx, f.x, f.y, 14 * (1.3 - f.t * 2), '#fff'); }
-    else if (f.type === 'swing') { const k = 1 - f.t / f.T; ctx.globalAlpha = f.t / f.T; ctx.beginPath(); ctx.arc(f.x, f.y, f.R * (0.6 + 0.4 * k), f.ang - f.arc, f.ang - f.arc + f.arc * 2 * Math.min(1, k * 2)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.stroke(); }
+    else if (f.type === 'swing') { const k = 1 - f.t / f.T; ctx.globalAlpha = f.t / f.T; ctx.beginPath(); ctx.arc(f.x, f.y, f.R * (0.6 + 0.4 * k), f.ang - f.arc, f.ang - f.arc + f.arc * 2 * Math.min(1, k * 2)); ctx.strokeStyle = f.col || '#fff'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.stroke(); }
     else if (f.type === 'ring') { ctx.globalAlpha = f.t / f.T; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.strokeStyle = f.col; ctx.lineWidth = 14; ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
