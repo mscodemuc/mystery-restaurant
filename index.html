@@ -605,7 +605,7 @@ const SKINS = [
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', euro: '7,50', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'blaubeer', euro: '6,00', char: 'pewe', name: 'Blaubeeren Pommes', price: 450, desc: 'Pewe mit Blaubeeren statt Mayo auf dem Kopf, blauen Granaten und einer Uniform voller Blaubeerflecken.' },
-  { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
+  { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
   { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
 SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
@@ -778,11 +778,11 @@ const Art = {
       c.beginPath(); c.moveTo(-28, -1); c.quadraticCurveTo(-28, -33, 0, -33); c.quadraticCurveTo(28, -33, 28, -1); c.closePath(); c.fillStyle = mu ? '#1a2340' : an ? '#ff4a32' : '#f0b25a'; c.fill(); c.strokeStyle = mu ? '#05070f' : an ? '#7a120a' : '#9a6224'; c.lineWidth = 2; c.stroke();
       for (const [x, y, a] of [[-14, -22, .3], [12, -24, -.3], [-2, -27, .1], [4, -16, -.2], [-20, -10, .7], [20, -9, -.7], [-6, -12, .2]]) ell(c, x, y, 2.6, 1.4, mu ? '#4a5a8a' : an ? '#ffd0c4' : '#fff8e1', a);
     } else if (id === 'rey') {
-      const mo = sk === 'onimonster', oni = sk === 'oni' || mo, an = sk === 'wuetendrey';
-      ell(c, 0, 3, 26, 22, mo ? '#2a46c4' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
-      for (const [x, y] of [[-14, 10], [12, 14], [-6, 18], [16, 2], [-18, 0]]) ell(c, x, y, 2.4, 1.4, oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
+      const ws = sk === 'weise', mo = sk === 'onimonster', oni = sk === 'oni' || mo, an = sk === 'wuetendrey';
+      ell(c, 0, 3, 26, 22, ws ? '#a8a8b0' : mo ? '#2a46c4' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
+      for (const [x, y] of [[-14, 10], [12, 14], [-6, 18], [16, 2], [-18, 0]]) ell(c, x, y, 2.4, 1.4, ws ? '#c0c0c8' : oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
       rr(c, -7, 0, 14, 24, 3, '#1f3a22', '#0e1a10', 1.5);
-      ell(c, 0, -9, 28, 11, mo ? '#1a2a8a' : oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
+      ell(c, 0, -9, 28, 11, ws ? '#7c7c86' : mo ? '#1a2a8a' : oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = ws ? '#4e4e56' : oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
       c.strokeStyle = oni ? 'rgba(110,140,255,.5)' : 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x + 7, -2); c.lineTo(x, -16); } c.stroke();
       c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = mo ? '#c8141c' : oni ? '#1b1b20' : sk === 'weise' ? '#f0d68a' : '#e2c27a'; c.fill(); c.strokeStyle = oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
       c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
@@ -873,11 +873,11 @@ const Art = {
   rey(c, t) {
     if (t.skin === 'onimonster') return this.reyMonster(c, t);
     const oni = t.skin === 'oni', an = t.skin === 'wuetendrey', ws = t.skin === 'weise';
-    legs(c, t, oni ? '#1a2350' : an ? '#5a1008' : '#6b6b6b', '#2b2b2b'); arms(c, t, oni ? '#24306e' : an ? '#c8301e' : '#f4f1ea', 24, 6);
-    ell(c, 0, 3, 26, 22, oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
-    for (const [x, y] of [[-18, 14], [16, 16], [-20, 0], [20, 2]]) ell(c, x, y, 2.4, 1.4, oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
-    ell(c, 0, -9, 28, 11, oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
-    c.strokeStyle = oni ? 'rgba(110,140,255,.5)' : 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x, -2); c.lineTo(x + 7, -16); } c.stroke();
+    legs(c, t, ws ? '#55555c' : oni ? '#1a2350' : an ? '#5a1008' : '#6b6b6b', '#2b2b2b'); arms(c, t, ws ? '#9a9aa2' : oni ? '#24306e' : an ? '#c8301e' : '#f4f1ea', 24, 6);
+    ell(c, 0, 3, 26, 22, ws ? '#a8a8b0' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
+    for (const [x, y] of [[-18, 14], [16, 16], [-20, 0], [20, 2]]) ell(c, x, y, 2.4, 1.4, ws ? '#c0c0c8' : oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
+    ell(c, 0, -9, 28, 11, ws ? '#7c7c86' : oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = ws ? '#4e4e56' : oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = oni ? 'rgba(110,140,255,.5)' : ws ? 'rgba(220,220,228,.55)' : 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x, -2); c.lineTo(x + 7, -16); } c.stroke();
     c.beginPath(); c.moveTo(ws ? -40 : -36, -16); c.lineTo(ws ? 40 : 36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = oni ? '#1b1b20' : ws ? '#f0d68a' : '#e2c27a'; c.fill(); c.strokeStyle = oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
     c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
     if (ws) { c.strokeStyle = 'rgba(170,120,40,.6)'; c.lineWidth = 1; c.beginPath(); for (let k = 1; k <= 4; k++) { const y = -44 + k * 5.6, hw = (y + 44) * 40 / 28; c.moveTo(-hw, y); c.lineTo(hw, y); } c.stroke(); rr(c, -17, -22, 34, 4, 2, '#8a3a1a'); c.strokeStyle = '#c8a050'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-38, -30, 30, 38]) { c.moveTo(x, -16); c.lineTo(x + (x < 0 ? -2 : 2), -12); } c.stroke(); }
