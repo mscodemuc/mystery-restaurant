@@ -101,6 +101,14 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
 #chocoRoom{padding:0}#chocoRoom.on{display:block}#chocoCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom{padding:0}#throneRoom.on{display:block}#throneCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom h2{color:#fff;text-shadow:0 0 12px rgba(255,90,180,.8),0 3px 0 #a01a68}
 #docRoom{padding:0}#docRoom.on{display:block}#docCv{position:absolute;inset:0;width:100%;height:100%}#docRoom h2{color:#fff;text-shadow:0 0 10px rgba(80,200,120,.8),0 3px 0 #1f5a3a}
+#loader{position:fixed;inset:0;z-index:9999;background:#0b0820;transition:opacity .5s;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#loader.done{opacity:0;pointer-events:none}
+#loadCv{position:absolute;inset:0;width:100%;height:100%}
+#loadTitle{position:absolute;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;font:400 clamp(30px,6vw,64px) "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;text-shadow:0 4px 0 #6a0a0a,0 0 24px rgba(255,80,60,.7);letter-spacing:.03em}
+#loadTitle span{display:inline-block;margin-left:12px;font-size:.45em;vertical-align:middle;color:#fff;background:linear-gradient(#e0251a,#8a0a10);border:3px solid #ffd75a;border-radius:12px;padding:6px 14px 2px;transform:rotate(-4deg);text-shadow:0 2px 0 #3a0000}
+#loadBox{position:relative;width:min(560px,80vw);text-align:center;color:#fff;font:900 16px Nunito,sans-serif}
+#loadBar{height:22px;border-radius:12px;background:rgba(255,255,255,.15);border:3px solid #ffd75a;overflow:hidden;margin-top:6px;box-shadow:0 0 18px rgba(255,90,58,.5)}
+#loadFill{height:100%;width:0;background:linear-gradient(90deg,#e0251a,#ff7a3a,#ffd75a)}
 #chocoRoom h2{color:#e8b48a;text-shadow:0 0 12px rgba(160,90,40,.6),0 3px 0 #000}
 #medRoom h2{color:#ffb08a;text-shadow:0 0 14px rgba(255,120,80,.45),0 3px 0 #000}
 .medNote{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);max-width:min(300px,38vw);background:#efe3c8;color:#3a2210;border-radius:6px;padding:14px 16px;font:700 15px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6)}
@@ -303,6 +311,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="loader"><canvas id="loadCv"></canvas><div id="loadTitle">Mystery Restaurant<span>Oni Edition</span></div><div id="loadBox"><div id="loadTxt">Lädt… 0 %</div><div id="loadBar"><div id="loadFill"></div></div></div></div>
 <canvas id="game"></canvas>
 
 <div id="menu" class="screen on">
@@ -3397,6 +3406,40 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Music
 Save.load(); syncMusicBtn(); show('menu');
 if (document.fonts) document.fonts.ready.then(() => { if (screenOn === 'menu') renderMenu(); });
 requestAnimationFrame(frame);
+
+// Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
+const Loader = { t0: performance.now(), dur: 3200, done: false };
+function drawLoadScreen(cvs, t) {
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
+  { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#0b0820'); g.addColorStop(0.6, '#2a0e3a'); g.addColorStop(1, '#5a1420'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 70; i++) { const x = (i * 0.137 % 1) * w, y = (i * 0.311 % 1) * fy * 0.8; c.globalAlpha = 0.4 + 0.4 * Math.sin(t * 2 + i); circ(c, x, y, 1 + (i % 3) * 0.6, '#fff'); } c.globalAlpha = 1;
+  // roter Mond
+  { const mx = w * 0.78, my = h * 0.26, mr = Math.min(w, h) * 0.13; const g = c.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 2.2); g.addColorStop(0, 'rgba(255,80,60,.5)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.fillRect(mx - mr * 2.2, my - mr * 2.2, mr * 4.4, mr * 4.4); circ(c, mx, my, mr, '#e8402a'); circ(c, mx - mr * 0.3, my - mr * 0.2, mr * 0.18, 'rgba(120,10,10,.35)'); circ(c, mx + mr * 0.3, my + mr * 0.3, mr * 0.12, 'rgba(120,10,10,.35)'); }
+  // Berge und Pagode als Schatten
+  c.fillStyle = '#1a0a24'; c.beginPath(); c.moveTo(0, fy); for (let i = 0; i <= 8; i++) c.lineTo(i / 8 * w, fy - h * (0.16 + 0.1 * Math.sin(i * 1.7))); c.lineTo(w, fy); c.closePath(); c.fill();
+  { const px = w * 0.12, pw = Math.min(w * 0.12, 130); c.fillStyle = '#12061a'; for (let k = 0; k < 4; k++) { const y = fy - (k + 1) * pw * 0.55, ww = pw * (1 - k * 0.15); c.fillRect(px - ww * 0.35, y, ww * 0.7, pw * 0.55); c.beginPath(); c.moveTo(px - ww * 0.65, y + 6); c.quadraticCurveTo(px, y - pw * 0.25, px + ww * 0.65, y + 6); c.closePath(); c.fill(); } }
+  // Laternen
+  c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, h * 0.16); c.quadraticCurveTo(w / 2, h * 0.3, w, h * 0.16); c.stroke();
+  for (let i = 1; i < 7; i++) { const k = i / 7, x = k * w, y = h * 0.16 + Math.sin(k * Math.PI) * h * 0.07 + 14 + Math.sin(t * 2 + i) * 2, lr = Math.min(w, h) * 0.025; c.globalAlpha = 0.3; circ(c, x, y, lr * 2.2, '#ff5a3a'); c.globalAlpha = 1; ell(c, x, y, lr, lr * 1.25, '#e0251a'); c.fillStyle = '#2a0a0a'; c.fillRect(x - lr * 0.5, y - lr * 1.35, lr, 4); c.fillRect(x - lr * 0.5, y + lr * 1.1, lr, 4); }
+  // Boden
+  c.fillStyle = '#2a1410'; c.fillRect(0, fy, w, h - fy); c.fillStyle = 'rgba(255,90,58,.12)'; c.fillRect(0, fy, w, 6);
+  // die Oni-Skins stehen nebeneinander, Oni Monster Rey in der Mitte
+  const cr = Math.min(h * 0.11, w * 0.06, 64), list = [['paolini', 'onipaolini', -2], ['rey', 'oni', -1], ['rey', 'onimonster', 0], ['powi', 'onipowi', 1], ['defti', 'mutant', 2]];
+  for (const [id, sk, i] of list) { if (!CHAR[id]) continue; const big = i === 0 ? 1.35 : 1, x = w / 2 + i * cr * 2.7, y = fy - cr * big * 1.05 + Math.sin(t * 3 + i) * 2 * (i === 0 ? 0 : 1);
+    c.globalAlpha = 0.35; ell(c, x, fy + 4, cr * big * 0.9, cr * big * 0.22, '#000'); c.globalAlpha = 1;
+    Art.draw(c, id, x, y, cr * big, { walk: 0, fx: -i * 0.25, fy: 0.25, shadow: false, skin: sk }); }
+  // Glühen unten
+  const g2 = c.createLinearGradient(0, h, 0, h * 0.8); g2.addColorStop(0, 'rgba(10,4,20,.85)'); g2.addColorStop(1, 'rgba(10,4,20,0)'); c.fillStyle = g2; c.fillRect(0, h * 0.8, w, h * 0.2);
+}
+function loaderTick(now) {
+  if (Loader.done) return;
+  const k = Math.min(1, (now - Loader.t0) / Loader.dur), e = 1 - Math.pow(1 - k, 1.6), pct = Math.floor(e * 100);
+  $('loadFill').style.width = pct + '%'; $('loadTxt').textContent = pct >= 100 ? 'Fertig! 100 %' : `Lädt… ${pct} %`;
+  drawLoadScreen($('loadCv'), now / 1000);
+  if (k >= 1) { Loader.done = true; setTimeout(() => { $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
+  requestAnimationFrame(loaderTick);
+}
+requestAnimationFrame(loaderTick);
 }
 </script>
 <script>
