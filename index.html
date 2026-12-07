@@ -2186,12 +2186,23 @@ function rarityTag(el, rid) { el.textContent = RARITIES[rid].name; el.style.setP
 
 function drawLobby(cvs, id, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.64;
-  // Fliesenwand
-  c.fillStyle = '#f3ede2'; c.fillRect(0, 0, w, fy);
-  c.strokeStyle = 'rgba(150,140,125,.35)'; c.lineWidth = 1; c.beginPath();
+  // Fliesenwand, nachts im Oni-Stil (Michi): dunkelblau-violett mit rotem Laternenlicht
+  { const wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, '#1e1838'); wg.addColorStop(1, '#3a2a4a'); c.fillStyle = wg; c.fillRect(0, 0, w, fy); }
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; c.beginPath();
   for (let y = 0, r = 0; y < fy; y += 22, r++) { c.moveTo(0, y); c.lineTo(w, y); for (let x = (r % 2) * 22; x < w; x += 44) { c.moveTo(x, y); c.lineTo(x, Math.min(fy, y + 22)); } }
   c.stroke();
   c.fillStyle = '#c92c22'; c.fillRect(0, fy * 0.5, w, 8); c.fillStyle = '#ffc83a'; c.fillRect(0, fy * 0.5 + 8, w, 3);
+  // runder Fensterausschnitt mit rotem Mond und Kirschblütenzweig
+  { const mx = w * 0.35, my = fy * 0.7, mr = Math.min(w, h) * 0.06; if (w > 1000) { circ(c, mx, my, mr * 1.35, '#0b0820', '#5a2a18', 6); c.save(); c.beginPath(); c.arc(mx, my, mr * 1.32, 0, TAU); c.clip();
+      for (let i = 0; i < 14; i++) circ(c, mx + Math.cos(i * 2.4) * mr * (0.3 + i % 4 * 0.25), my + Math.sin(i * 1.7) * mr, 1, 'rgba(255,255,255,.7)');
+      { const g = c.createRadialGradient(mx + mr * 0.25, my - mr * 0.1, 2, mx + mr * 0.25, my - mr * 0.1, mr * 1.4); g.addColorStop(0, 'rgba(255,90,60,.55)'); g.addColorStop(1, 'rgba(255,90,60,0)'); c.fillStyle = g; c.fillRect(mx - mr * 1.4, my - mr * 1.4, mr * 2.8, mr * 2.8); }
+      circ(c, mx + mr * 0.25, my - mr * 0.1, mr * 0.62, '#e8402a'); c.restore();
+      c.strokeStyle = '#3a2014'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx - mr * 1.5, my + mr * 0.9); c.quadraticCurveTo(mx - mr * 0.6, my + mr * 0.5, mx + mr * 0.2, my + mr * 0.8); c.stroke();
+      for (const [dx, dy] of [[-1.2, 0.8], [-0.7, 0.6], [-0.2, 0.68], [0.15, 0.85]]) { for (let k = 0; k < 5; k++) circ(c, mx + mr * dx + Math.cos(k * 1.26) * 3.5, my + mr * dy + Math.sin(k * 1.26) * 3.5, 2.6, '#ffb7d0'); circ(c, mx + mr * dx, my + mr * dy, 1.6, '#ff5a8a'); } } }
+  // rote Papierlaternen an einer Schnur
+  { const ly0 = h * 0.03; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, ly0); c.quadraticCurveTo(w / 2, ly0 + h * 0.08, w, ly0); c.stroke();
+    for (let i = 1; i < 8; i++) { const k = i / 8, x = k * w; if (x > w * 0.33 && x < w * 0.67) continue; const y = ly0 + Math.sin(k * Math.PI) * h * 0.04 + 16 + Math.sin(t * 1.8 + i) * 2, lr = Math.min(w, h) * 0.022;
+      c.globalAlpha = 0.28; circ(c, x, y, lr * 2.4, '#ff5a3a'); c.globalAlpha = 1; ell(c, x, y, lr, lr * 1.25, '#e0251a'); c.strokeStyle = 'rgba(120,0,0,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, lr * 0.5, lr * 1.2, 0, 0, TAU); c.stroke(); c.fillStyle = '#2a0a0a'; c.fillRect(x - lr * 0.5, y - lr * 1.35, lr, 3); c.fillRect(x - lr * 0.5, y + lr * 1.15, lr, 3); } }
   // Hängende Küchenhelfer
   const rx0 = w * 0.36, rx1 = w * 0.64, ry = h * 0.07;
   c.strokeStyle = '#9aa1a9'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(rx0, ry); c.lineTo(rx1, ry); c.stroke();
@@ -3431,7 +3442,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 131'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 132'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
