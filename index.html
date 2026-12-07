@@ -100,6 +100,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #res{padding:0}#res.on{display:block}
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
 #chocoRoom{padding:0}#chocoRoom.on{display:block}#chocoCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom{padding:0}#throneRoom.on{display:block}#throneCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom h2{color:#fff;text-shadow:0 0 12px rgba(255,90,180,.8),0 3px 0 #a01a68}
+#potRoom{padding:0}#potRoom.on{display:block}#potCv{position:absolute;inset:0;width:100%;height:100%}#potRoom h2{color:#fff;text-shadow:0 0 10px rgba(255,170,0,.9),0 3px 0 #b86a00}
 #docRoom{padding:0}#docRoom.on{display:block}#docCv{position:absolute;inset:0;width:100%;height:100%}#docRoom h2{color:#fff;text-shadow:0 0 10px rgba(80,200,120,.8),0 3px 0 #1f5a3a}
 #loader{position:fixed;inset:0;z-index:9999;background:#0b0820;transition:opacity .5s;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(28px,env(safe-area-inset-bottom))}
 #loader.done{opacity:0;pointer-events:none}
@@ -400,6 +401,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="medNote"><b>Psst!</b>Hier versteckt sich Medium tagsüber, damit ihn niemand aufisst. Erst abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.</div>
 </div>
 
+<div id="potRoom" class="screen">
+  <canvas id="potCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="potBack">‹ Zurück</button><h2>Der gelbe Topf</h2></div>
+</div>
 <div id="docRoom" class="screen">
   <canvas id="docCv"></canvas>
   <div class="misTop"><button class="btn sec" id="docBack">‹ Zurück</button><h2>Praxis Dr. Broth</h2></div>
@@ -2183,7 +2188,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
@@ -2394,6 +2399,28 @@ function drawThroneRoom(cvs, t) {
   // Konfetti / Zuckerstreusel fallen
   const sc = ['#ffd23a', '#7dd3ff', '#fff', '#7dff8a', '#ff4fa8']; for (let i = 0; i < 34; i++) { const k = (t * (0.08 + (i % 5) * 0.02) + i * 0.137) % 1, x = (i * 0.0731 % 1) * w + Math.sin(t + i) * 12, y = k * h; c.save(); c.translate(x, y); c.rotate(t * 2 + i); c.fillStyle = sc[i % 5]; c.fillRect(-4, -1.5, 8, 3); c.restore(); }
 }
+function drawPotRoom(cvs, t) {
+  // Lobby im gelben Topf (Michi): ganz gelb, in der Mitte weiße Schrift
+  const { x: c, w, h } = fitCanvas(cvs), cx = w / 2, cy = h * 0.52, m = Math.min(w, h);
+  { const g = c.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.75); g.addColorStop(0, '#fff7a8'); g.addColorStop(0.45, '#ffd21e'); g.addColorStop(1, '#f0a808'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  // drehende Lichtstrahlen
+  c.save(); c.translate(cx, cy); c.rotate(t * 0.12); c.fillStyle = 'rgba(255,255,255,.16)';
+  for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, Math.max(w, h), i * TAU / 16, i * TAU / 16 + TAU / 40); c.closePath(); c.fill(); } c.restore();
+  // aufsteigende Blasen
+  for (let i = 0; i < 26; i++) { const k = (t * (0.08 + (i % 5) * 0.02) + i * 0.137) % 1, bx = ((i * 0.381) % 1) * w + Math.sin(t * 1.3 + i) * 12, by = h * (1.05 - k * 1.15), br = (6 + (i % 4) * 5) * Math.max(1, m / 500);
+    c.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 0.85; circ(c, bx, by, br, 'rgba(255,240,140,.7)', 'rgba(200,130,10,.6)', 1.5); circ(c, bx - br * 0.3, by - br * 0.3, br * 0.28, '#fffbe0'); } c.globalAlpha = 1;
+  // Glitzer
+  for (let i = 0; i < 18; i++) { const a = (Math.sin(t * 3 + i * 1.9) + 1) / 2, sx = ((i * 0.618) % 1) * w, sy = ((i * 0.293 + 0.1) % 0.9) * h, sz = (4 + (i % 3) * 3) * a;
+    c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(sx, sy - sz * 2); c.lineTo(sx + sz * 0.5, sy - sz * 0.5); c.lineTo(sx + sz * 2, sy); c.lineTo(sx + sz * 0.5, sy + sz * 0.5); c.lineTo(sx, sy + sz * 2); c.lineTo(sx - sz * 0.5, sy + sz * 0.5); c.lineTo(sx - sz * 2, sy); c.lineTo(sx - sz * 0.5, sy - sz * 0.5); c.closePath(); c.fill(); }
+  // heller Schein hinter der Schrift
+  { const g = c.createRadialGradient(cx, cy, 5, cx, cy, m * 0.45); g.addColorStop(0, `rgba(255,255,255,${0.45 + 0.1 * Math.sin(t * 2)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  // weiße Schrift in der Mitte (Michi)
+  const fs = Math.max(20, Math.min(w * (w < 620 ? 0.075 : 0.055), h * 0.1, 64)), lines = w < 620 ? ['Hier könnte ein', 'neuer legendärer', 'Charakter entstehen.'] : ['Hier könnte ein neuer legendärer', 'Charakter entstehen.'];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${fs}px 'Luckiest Guy',Nunito,sans-serif`; c.lineJoin = 'round';
+  const y0 = cy - (lines.length - 1) * fs * 0.6 + Math.sin(t * 1.5) * 3;
+  lines.forEach((ln, i) => { const y = y0 + i * fs * 1.2; c.strokeStyle = '#c87a00'; c.lineWidth = fs * 0.16; c.strokeText(ln, cx, y + fs * 0.07); c.strokeStyle = '#e89a00'; c.strokeText(ln, cx, y); c.fillStyle = '#fff'; c.fillText(ln, cx, y); });
+  c.textBaseline = 'alphabetic';
+}
 function drawDocRoom(cvs, t) {
   // Praxis von Doktor Broth (Michi): Broth mit Spritze, daneben liegt ein Patient im Bett, dem es gar nicht gut geht
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.74;
@@ -2569,6 +2596,7 @@ function drawKitchenRoom(cvs, t) {
   for (let i = 0; i < 6; i++) { const k = (t * 1.3 + i / 6) % 1, sx = cx + Math.sin(i * 4.1) * rx * 0.7 + Math.sin(i * 7) * k * 40, sy = rimY - Math.sin(k * Math.PI) * ph * 0.7; c.globalAlpha = 1 - k; circ(c, sx, sy, 4, '#ffd21e'); } c.globalAlpha = 1;
   // Dampf
   for (let i = 0; i < 7; i++) { const k = (t * 0.25 + i / 7) % 1, sx = cx + Math.sin(i * 2.7 + t * 0.6) * pw * 0.3, sy = rimY - k * h * 0.35; c.globalAlpha = 0.45 * (1 - k); circ(c, sx, sy, 14 + k * 30, '#fffdf2'); } c.globalAlpha = 1;
+  POT_HOT = { x: cx - pw / 2 - 16, y: rimY - ph * 0.9, w: pw + 32, h: ph * 1.9 }; // antippen öffnet den gelben Topf (Michi)
   // Kochlöffel im Topf
   { const a = Math.sin(t * 1.6) * 0.25; c.save(); c.translate(cx + rx * 0.35, rimY); c.rotate(0.5 + a); rr(c, -4, -ph * 0.9, 8, ph * 0.9, 4, '#b07a48', '#6a4a22', 1.5); c.restore(); }
   // Küchenschublade an der Seite, aus der Medium verängstigt herausschaut (Michi)
@@ -3150,20 +3178,22 @@ $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
-let DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
+let POT_HOT = null, DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
 const inHot = (H, x, y) => H && x >= H.x && x <= H.x + H.w && y >= H.y && y <= H.y + H.h;
 $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (roadSec === 4 && inHot(MED_HOT, x, y)) show('medRoom');
   else if (roadSec === 4 && inHot(DOC_HOT, x, y)) show('docRoom');
+  else if (roadSec === 4 && inHot(POT_HOT, x, y)) show('potRoom');
   else if (roadSec === 3 && inHot(POWI_HOT, x, y)) show('chocoRoom');
   else if (roadSec === 3 && inHot(TERR_HOT, x, y)) show('throneRoom');
   else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(DOC_HOT, x, y))) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
+  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
 $('medBack').onclick = () => show('road');
 $('chocoBack').onclick = () => show('road');
 $('docBack').onclick = () => show('road');
+$('potBack').onclick = () => show('road');
 $('throneBack').onclick = () => show('road');
 $('resBuy').onclick = () => { const n = $('resNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; };
 $('limitedBack').onclick = () => show('deals');
@@ -3198,6 +3228,7 @@ function frame(now) {
   if (screenOn === 'medRoom') drawMedRoom($('medCv'), t);
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
+  if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
@@ -3447,7 +3478,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 134'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 135'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
