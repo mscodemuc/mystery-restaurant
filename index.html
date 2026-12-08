@@ -720,7 +720,7 @@ const ROAD = [
   { at: 14000, spices: 1100, sec: 6 }, { at: 15000, coins: 22000, sec: 6 }, { at: 16000, spices: 1200, sec: 6 }, { at: 17000, coins: 25000, sec: 6 },
   { at: 18000, spices: 1400, sec: 6 }, { at: 19500, coins: 30000, sec: 6 }, { at: 21000, spices: 1600, sec: 6 }, { at: 22500, coins: 40000, sec: 6 }
 ];
-const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'spy' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'bake' }, { n: 5, name: 'Heiße Herdplatte', cls: 'hot5', music: 'oven' }, { n: 6, name: 'Land der Ninja', cls: 'ninja6', music: 'oni' }];
+const ROAD_SECS = [{ n: 1, name: 'Große Halle', cls: '', music: 'kitchen' }, { n: 2, name: 'Geheime Gasse', cls: 'secret', music: 'alley' }, { n: 3, name: 'Süßigkeitenland', cls: 'candy', music: 'candy' }, { n: 4, name: 'Küche', cls: 'kitchen4', music: 'bake' }, { n: 5, name: 'Heiße Herdplatte', cls: 'hot5', music: 'oven' }, { n: 6, name: 'Land der Ninja', cls: 'ninja6', music: 'oni' }];
 const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
@@ -3268,7 +3268,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' || this.style === 'alley' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -3423,6 +3423,15 @@ const Music = {
     if (b === 4 || b === 12) this.hit(t, 2600, 'bandpass', 0.07, 0.04);
     this.hit(t, 6500, 'highpass', b % 2 ? 0.012 : 0.022, b % 4 === 2 ? 0.12 : 0.04);
   },
+  // Polizeisirene für die Geheime Gasse (Michi): fährt vorbei, abwechselnd Tatütata und Heulen
+  siren(t, kind) {
+    const a = this.ac, o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(), dur = 5.5;
+    o.type = 'square'; o2.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 1800;
+    if (kind === 'tatue') { for (let k = 0; k * 0.55 < dur; k++) { const hi = k % 2 ? 1 : 0, fr = (hi ? 585 : 440) * (1 - k * 0.006); o.frequency.setValueAtTime(fr, t + k * 0.55); o2.frequency.setValueAtTime(fr * 1.005, t + k * 0.55); } }
+    else { o.frequency.setValueAtTime(500, t); o2.frequency.setValueAtTime(502, t); for (let k = 0; k * 1.4 < dur; k++) { o.frequency.linearRampToValueAtTime(900, t + k * 1.4 + 0.7); o.frequency.linearRampToValueAtTime(500, t + k * 1.4 + 1.4); o2.frequency.linearRampToValueAtTime(904, t + k * 1.4 + 0.7); o2.frequency.linearRampToValueAtTime(502, t + k * 1.4 + 1.4); } }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(this.out); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  },
   init() {
     if (this.ac) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -3439,6 +3448,7 @@ const Music = {
   kick(t) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); this.env(g, t, 0.45, 0.004, 0.28); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.35); },
   play(s, t) {
     if (this.style === 'spy') return this.playSpy(s, t);
+    if (this.style === 'alley') { this.playSpy(s, t); if (s % 64 === 8) this.siren(t, (s / 64) % 2 ? 'wail' : 'tatue'); return; }
     if (this.style === 'rage') return this.playRage(s, t);
     if (this.style === 'space') return this.playSpace(s, t);
     if (this.style === 'kitchen') return this.playKitchen(s, t);
@@ -3503,7 +3513,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 137'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 138'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
