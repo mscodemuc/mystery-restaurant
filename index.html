@@ -590,7 +590,7 @@ const CHARS = [
     super: { name: 'Brei-Falle', text: 'Wickelt einen Gegner in pinken Brei ein. Der Gegner kann sich 10 Sekunden lang nicht mehr bewegen.',
       kind: 'wrap', range: 650, dur: 10, pspeed: 760, charge: 2000 } },
   { id: 'toasty', name: 'Toasty', rarity: 'mythisch', speed: 250,
-    desc: 'Toasty steckt seit dem Frühstück in einem Toaster fest und kommt einfach nicht mehr heraus. Deshalb hüpft er mit dem ganzen Toaster durch die Küche und schaut immer ganz verzweifelt. Wenn er sich zu sehr aufregt, fängt alles an zu qualmen.',
+    desc: 'Toasty ist der Assistent von Doktor Broth. Alle denken, dass er verrückt ist, weil sie glauben, dass Doktor Broth irgendetwas mit ihm angestellt hat.',
     attack: { name: 'Toaster-Sprung', text: 'Springt mit seinem Toaster auf einen Gegner zu und landet mit voller Wucht. Alle Gegner, wo er landet, bekommen Schaden. 3 Sprünge, dann muss er nachladen.',
       dmg: 900, speed: 0, range: 380, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.6, cd: 0.5, kind: 'toastjump', hop: true, radius: 95, flight: 0.38 },
     super: { name: 'Rauchwolke', text: 'Der Toaster qualmt so stark, dass alles um Toasty herum voller Rauch ist. Gegner im Rauch bekommen 7 Sekunden lang 350 Schaden pro Sekunde und werden langsamer.',
@@ -3571,7 +3571,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 139'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 140'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
