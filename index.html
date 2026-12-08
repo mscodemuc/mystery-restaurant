@@ -589,6 +589,12 @@ const CHARS = [
       dmg: 400, speed: 720, range: 620, r: 13, count: 1, spread: 0, ammo: 3, reload: 1.4, cd: 0.3, kind: 'goo' },
     super: { name: 'Brei-Falle', text: 'Wickelt einen Gegner in pinken Brei ein. Der Gegner kann sich 10 Sekunden lang nicht mehr bewegen.',
       kind: 'wrap', range: 650, dur: 10, pspeed: 760, charge: 2000 } },
+  { id: 'toasty', name: 'Toasty', rarity: 'mythisch', speed: 250,
+    desc: 'Toasty steckt seit dem Frühstück in einem Toaster fest und kommt einfach nicht mehr heraus. Deshalb hüpft er mit dem ganzen Toaster durch die Küche und schaut immer ganz verzweifelt. Wenn er sich zu sehr aufregt, fängt alles an zu qualmen.',
+    attack: { name: 'Toaster-Sprung', text: 'Springt mit seinem Toaster auf einen Gegner zu und landet mit voller Wucht. Alle Gegner, wo er landet, bekommen Schaden. 3 Sprünge, dann muss er nachladen.',
+      dmg: 900, speed: 0, range: 380, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.6, cd: 0.5, kind: 'toastjump', hop: true, radius: 95, flight: 0.38 },
+    super: { name: 'Rauchwolke', text: 'Der Toaster qualmt so stark, dass alles um Toasty herum voller Rauch ist. Gegner im Rauch bekommen 7 Sekunden lang 350 Schaden pro Sekunde und werden langsamer.',
+      kind: 'smoke', range: 260, radius: 260, dur: 7, dps: 350, slow: 0.75, charge: 2200 } },
   { id: 'pewe', name: 'Pewe', rarity: 'mythisch', speed: 260,
     desc: 'Pewe ist ein Teil von Powis Spezialeinheit und dazu noch Powis kleiner Bruder. Außerdem ist er der Technikexperte der Truppe.',
     attack: { name: 'Mayogranate', text: 'Wirft eine Mayogranate im Bogen über Hindernisse. Sie explodiert beim Aufprall und trifft alle Gegner in der Nähe. 3 Würfe, dann muss er nachladen.',
@@ -846,6 +852,10 @@ const Art = {
     } else if (id === 'broth') {
       // Rückseite: Kruste mit Einschnitten
       c.strokeStyle = 'rgba(122,74,26,.6)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-14, -4, 6]) { c.moveTo(-10, y + 4); c.lineTo(10, y - 2); } c.stroke();
+    } else if (id === 'toasty') {
+      // Rückseite: Toastkruste ohne Gesicht, Lüftungsschlitze am Toaster
+      c.strokeStyle = 'rgba(122,69,24,.5)'; c.lineWidth = 1.5; for (const [x, y] of [[-5, -28], [4, -20], [-3, -13]]) { c.beginPath(); c.arc(x, y, 1.3, 0, TAU); c.stroke(); }
+      c.strokeStyle = '#5a5f66'; c.lineWidth = 2; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(i * 7, 4); c.lineTo(i * 7, 16); } c.stroke();
     } else if (id === 'chessy') {
       // Rückseite: mehr Löcher statt Gesicht
       for (const [x, y, r] of [[-3, -6, 4], [9, -1, 2.6], [-10, 4, 2.4]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
@@ -917,6 +927,35 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, '#c98a3e', '#7a4a1a', 1.5);
+  },
+  toasty(c, t) {
+    // Toasty (Michi): ein Toast, der in einem Toaster feststeckt und ganz verzweifelt schaut
+    legs(c, t, '#7a8088', '#2b2b2b');
+    // Toastscheibe, die oben aus dem Schlitz schaut
+    const wob = Math.sin((t.walk || 0) * 2) * 1.2;
+    c.save(); c.translate(0, wob);
+    c.beginPath(); c.moveTo(-15, -4); c.lineTo(-15, -30); c.bezierCurveTo(-22, -36, -14, -46, -6, -42); c.quadraticCurveTo(0, -46, 6, -42); c.bezierCurveTo(14, -46, 22, -36, 15, -30); c.lineTo(15, -4); c.closePath();
+    c.fillStyle = '#c07a32'; c.fill(); c.strokeStyle = '#7a4518'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.beginPath(); c.moveTo(-11, -4); c.lineTo(-11, -29); c.bezierCurveTo(-16, -33, -11, -41, -5, -38); c.quadraticCurveTo(0, -41, 5, -38); c.bezierCurveTo(11, -41, 16, -33, 11, -29); c.lineTo(11, -4); c.closePath(); c.fillStyle = '#f2cf8a'; c.fill();
+    if (!ART_BACK) {
+      eyes(c, t, 5.5, -25, 3.6);
+      // verzweifelte Augenbrauen (innen hoch)
+      c.strokeStyle = '#4a2a10'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, -30); c.lineTo(-3, -33); c.moveTo(10, -30); c.lineTo(3, -33); c.stroke();
+      // offener, zittriger Mund nach unten
+      c.beginPath(); c.moveTo(-4, -14); c.quadraticCurveTo(0, -19, 4, -14); c.quadraticCurveTo(0, -12.5, -4, -14); c.fillStyle = '#5a1a10'; c.fill();
+      // Tränen
+      const tk = (Date.now() / 900) % 1; c.globalAlpha = 1 - tk; ell(c, -8, -20 + tk * 8, 1.6, 2.4, '#7ad0ff'); ell(c, 8, -20 + ((tk + 0.5) % 1) * 8, 1.6, 2.4, '#7ad0ff'); c.globalAlpha = 1;
+    }
+    c.restore();
+    // Hände halten sich am Schlitz fest
+    circ(c, -15, -6 + wob, 3.6, '#f2cf8a', '#7a4518', 1.4); circ(c, 15, -6 + wob, 3.6, '#f2cf8a', '#7a4518', 1.4);
+    // Toaster
+    { const g = c.createLinearGradient(-26, 0, 26, 0); g.addColorStop(0, '#8a9098'); g.addColorStop(0.35, '#eef1f5'); g.addColorStop(0.65, '#c4c9d0'); g.addColorStop(1, '#7a8088'); rr(c, -26, -6, 52, 30, 9, g, '#4a4f56', 2); }
+    rr(c, -18, -8, 36, 5, 2.5, '#2b2b30'); c.globalAlpha = 0.55; rr(c, -16, -7, 32, 2, 1, '#ff7a2a'); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-20, -1); c.lineTo(-20, 18); c.stroke();
+    if (!ART_BACK) { circ(c, 0, 12, 3, '#3a3f46'); c.fillStyle = '#ff5a3a'; c.fillRect(-1, 7, 2, 3); }
+    // Hebel an der Seite
+    rr(c, 25, 0, 4, 16, 2, '#3a3f46'); rr(c, 26, 3, 7, 4, 2, '#222');
   },
   chessy(c, t) {
     // Chessy (Michi): ein Stück Käse mit einer Axt aus Käse
@@ -1271,6 +1310,7 @@ function drawProjectile(c, p) {
     case 'sprinkle': c.rotate(Math.atan2(p.vy, p.vx)); c.fillStyle = p.color; c.fillRect(-7, -2.5, 14, 5); break;
     case 'staff': c.rotate(-0.8); c.strokeStyle = '#8a5a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.stroke(); break;
     case 'syringe': c.rotate(0.7); c.strokeStyle = '#9aa2ad'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -40); c.stroke(); rr(c, -7, -24, 14, 30, 4, '#eef6ff', '#6a7a8a', 2); rr(c, -5, -21, 10, 18, 3, '#6ae04a'); rr(c, -11, 6, 22, 4, 2, '#6a7a8a'); rr(c, -2, 8, 4, 12, 1, '#c8ccd4'); rr(c, -7, 19, 14, 4, 2, '#6a7a8a'); break;
+    case 'toastjump': { c.rotate(-0.3); c.beginPath(); c.moveTo(-14, 18); c.lineTo(-14, -8); c.bezierCurveTo(-22, -16, -12, -26, -4, -21); c.quadraticCurveTo(0, -25, 4, -21); c.bezierCurveTo(12, -26, 22, -16, 14, -8); c.lineTo(14, 18); c.closePath(); c.fillStyle = '#c07a32'; c.fill(); c.strokeStyle = '#7a4518'; c.lineWidth = 2; c.stroke(); rr(c, -10, -12, 20, 26, 5, '#f2cf8a'); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 24); c.lineTo(-18, 14); c.moveTo(-28, 12); c.lineTo(-21, 4); c.stroke(); break; }
     case 'axe': c.rotate(-0.6); rr(c, -3, -26, 6, 52, 3, '#e8b020', '#8a5a10', 1.5); c.beginPath(); c.moveTo(2, -24); c.lineTo(20, -32); c.quadraticCurveTo(27, -18, 20, -4); c.lineTo(2, -10); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.stroke(); circ(c, 11, -18, 3, '#e0aa10'); break;
     case 'glove': c.rotate(-0.5); rr(c, -26, -9, 14, 18, 4, '#fff'); circ(c, 0, 0, 22, '#d8261c', '#7a0c06', 4); circ(c, -7, -7, 7, 'rgba(255,255,255,.5)'); break;
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
@@ -1475,6 +1515,14 @@ function shoot(e, ang) {
   if (!e.alive || (e.ammo < 1 && !rapid) || e.cdT > 0 || e.dash || e.jump) return false;
   if (!rapid) e.ammo -= 1; e.cdT = rapid ? e.ch.super.rate : a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
   e.atkT = G.time; e.atkMelee = !!a.melee; e.atkAng = ang; // Angriffs-Bewegung (Michi)
+  if (a.hop) {
+    // Toaster-Sprung (Michi): springt auf den Gegner zu und macht beim Landen Schaden
+    let d = a.range * 0.65, best = null; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const od = dist(e, o); let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.5 && od <= a.range + o.rad && (!best || od < dist(e, best))) best = o; }
+    if (best) d = Math.min(a.range, Math.max(0, dist(e, best) - best.rad * 0.6));
+    const tx = clamp(e.x + Math.cos(ang) * d, e.rad, MAP_SIZE - e.rad), ty = clamp(e.y + Math.sin(ang) * d, e.rad, MAP_SIZE - e.rad);
+    e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: a.flight, def: { radius: a.radius, dmg: a.dmg, stun: 0, hop: true } }; e.dash = null;
+    return true;
+  }
   if (a.melee) {
     G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: a.range, arc: a.arc, t: 0.22, T: 0.22, col: a.kind === 'axe' ? '#ffe27a' : a.kind === 'syringe' ? '#9dff7a' : '#fff' });
     for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > a.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < a.arc || d < o.rad * 1.5) damage(o, a.dmg, e); }
@@ -1532,6 +1580,12 @@ function useSuper(e, ang, d, def) {
       const inside = new Set(G.fighters.filter(o => foe(e, o) && o.alive && Math.hypot(o.x - tx, o.y - ty) < def.radius));
       G.rings.push({ x: tx, y: ty, r: def.radius, t: 0, dur: def.dur, every: def.every, tick: 0, dmg: def.dmg, owner: e, inside });
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
+      break;
+    }
+    case 'smoke': {
+      // Rauchwolke (Michi): alles um Toasty herum voller Rauch, macht Schaden
+      G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: def.radius, t: 0, dur: def.dur, dps: def.dps, slow: def.slow, owner: e, look: 'smoke' });
+      for (let i = 0; i < 20; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.7, col: i % 2 ? '#8a8f96' : '#cfd3d8' });
       break;
     }
     case 'poison': {
@@ -1699,10 +1753,10 @@ function update(dt) {
     if (e.jump) {
       const j = e.jump; j.t += dt; const k = Math.min(1, j.t / j.T); e.x = j.sx + (j.tx - j.sx) * k; e.y = j.sy + (j.ty - j.sy) * k;
       if (k >= 1) { e.jump = null; collide(e); const def = j.def;
-        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: '#8a5a2a' });
-        for (let i = 0; i < 22; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: '#a87a4a' });
-        if (dist(e, G.player) < 700) G.shake = 0.45;
-        for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < def.radius + o.rad) { damage(o, def.dmg, e); o.stunT = def.stun; }
+        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.hop ? '#e0a050' : '#8a5a2a' });
+        for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
+        if (dist(e, G.player) < 700) G.shake = def.hop ? 0.15 : 0.45;
+        for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < def.radius + o.rad) { damage(o, def.dmg, e); if (def.stun) o.stunT = def.stun; }
       }
     }
     else if (e.wrapT > 0) e.wrapT -= dt;
@@ -2020,7 +2074,11 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
-    if (pd.look === 'poison') {
+    if (pd.look === 'smoke') {
+      ctx.globalAlpha = 0.3 * fade; circ(ctx, pd.x, pd.y, pd.r, '#4a4e55');
+      for (let i = 0; i < 16; i++) { const a = i * 2.39 + pd.t * (i % 2 ? 0.35 : -0.25), rr0 = pd.r * (0.2 + (i * 0.37 % 0.75)), k = (pd.t * 0.5 + i * 0.21) % 1;
+        ctx.globalAlpha = 0.45 * fade * (0.6 + 0.4 * Math.sin(k * Math.PI)); circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 24, pd.r * 0.2 + k * 14, i % 3 ? '#9a9fa6' : '#c8ccd2'); }
+    } else if (pd.look === 'poison') {
       ctx.globalAlpha = 0.55 * fade; circ(ctx, pd.x, pd.y, pd.r, '#2f9a2a'); ctx.globalAlpha = 0.35 * fade; circ(ctx, pd.x, pd.y, pd.r * 0.7, '#7ae04a');
       ctx.globalAlpha = 0.8 * fade; ctx.beginPath(); ctx.arc(pd.x, pd.y, pd.r, 0, TAU); ctx.strokeStyle = '#9dff7a'; ctx.lineWidth = 5; ctx.setLineDash([18, 12]); ctx.lineDashOffset = -pd.t * 30; ctx.stroke(); ctx.setLineDash([]);
       for (let i = 0; i < 10; i++) { const k = (pd.t * 0.7 + i * 0.37) % 1, a = i * 2.4, rr0 = pd.r * (0.15 + (i * 0.29 % 0.75)); ctx.globalAlpha = (1 - k) * 0.85 * fade; circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 30, 4 + k * 6, null, '#c8ff9a', 2); }
@@ -2084,7 +2142,7 @@ function render() {
     if (f.x < vx0 - 80 || f.x > vx1 + 80 || f.y < vy0 - 100 || f.y > vy1 + 80) continue;
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
-    const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * 110 : 0;
+    const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
     if (lift) ell(ctx, f.x, f.y + 34, 30 * (1 - lift / 220), 9, 'rgba(0,0,0,.3)');
     // Figuren bewegen sich beim Schießen (Michi): Rückstoß / Ausfallschritt, Neigen, Stauchen; bei der Superkraft ein Sprung
     const ak = f.atkT != null ? (G.time - f.atkT) / (f.atkMelee ? 0.3 : 0.26) : 9, ap = ak >= 0 && ak < 1 ? Math.sin(ak * Math.PI) : 0;
@@ -3513,7 +3571,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 138'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 139'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
