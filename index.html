@@ -779,7 +779,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0 },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0 },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -795,6 +795,7 @@ const Save = {
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
+        if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -2448,7 +2449,7 @@ function drawStarAvatar(cv, t) {
   const rg = c.createLinearGradient(0, 0, w, h); rg.addColorStop(0, '#ffe27a'); rg.addColorStop(0.5, '#ff7ad8'); rg.addColorStop(1, '#7ad8ff');
   c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = rg; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
-const masterCount = () => Object.values(Save.data.trophies).filter(n => n >= RANK_MAX).length;
+const masterCount = () => Math.max(Object.values(Save.data.trophies).filter(n => n >= RANK_MAX).length, Save.data.masterBonus || 0); // masterBonus: Geheimtrick für Michi
 // Meisterkoch-Abzeichen mit der Anzahl darauf (Michi)
 // Besondere Meisterkoch-Abzeichen (Michi): ab 5 türkis-pink, ab 20 gelb-rot, ab 50 lila-türkis-schwarz
 const MASTER_TIERS = [{ at: 50, cols: ['#9a3cff', '#1a0a2a', '#2ee0d0', '#111'], dark: '#000' }, { at: 20, cols: ['#ffe03a', '#ff9a1e', '#e8281e'], dark: '#7a0a06' }, { at: 5, cols: ['#2ee0d0', '#5ad0ff', '#ff4fd8', '#ff4fd8'], dark: '#3a1a6a' }];
@@ -2489,7 +2490,7 @@ function drawCard(cv, t) {
 function renderProfile() {
   const ro = Object.keys(RARITIES);
   const n = masterCount(); $('profTitle').textContent = 'Meisterkoch ' + n;
-  { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); $('profSub').textContent = (n ? `${n} ${n === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
+  { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); const rn = Object.values(Save.data.trophies).filter(x => x >= RANK_MAX).length; $('profSub').textContent = (rn ? `${rn} ${rn === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
   // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi); freigeschaltete kann man für die Kampfkarte auswählen
   const cb = cardBadge();
   $('badgeRow').innerHTML = [1, 5, 20, 50].map(a => `<div data-a="${a}" class="${n >= a ? '' : 'lock'}${a === cb ? ' on' : ''}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${n >= a ? 'ok' : ''}">${n >= a ? (a === cb ? '★ Auf deiner Karte' : '✓ Freigeschaltet') : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
@@ -3821,8 +3822,15 @@ requestAnimationFrame(frame);
     const msg = add.length ? '👹 Geheim! Alle Oni-Skins freigeschaltet!' : 'Alle Oni-Skins hast du schon!';
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
+// Dritter Geheimtrick für Michi: 7-mal auf die Kampfkarte im Profil tippen: alle Charaktere auf Meisterkoch (100 Trophäen) und alle Meisterkoch-Abzeichen bis 50
+{ let taps = [];
+  addEventListener('pointerdown', e => { const cv = document.getElementById('profCard'); if (!cv || screenOn !== 'profile') return; const b = cv.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
+    toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 152'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 153'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
