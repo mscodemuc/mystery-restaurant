@@ -261,7 +261,9 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .missionBtn .dot.on{display:block}
 #mission{padding:0}#mission.on{display:block}
 #missionCv{position:absolute;inset:0;width:100%;height:100%}
-#rankCv{position:absolute;inset:0;width:100%;height:100%}
+#rankCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.rankNav{position:absolute;left:50%;top:max(70px,15vh);transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:2}
+.rankPg{background:rgba(20,12,40,.82);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:6px 14px;font-weight:900;white-space:nowrap}
 .rankBox{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,12,40,.82);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:8px 18px;text-align:center;font-weight:800;max-width:min(92vw,560px)}
 .rankBox p{margin:2px 0}
 .rankBtn{min-height:44px;padding:8px 16px;font-size:16px;background:#ffc83a;box-shadow:0 5px 0 #b8861a,0 8px 16px rgba(0,0,0,.35);color:#3a2504}
@@ -524,6 +526,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="rank" class="screen">
   <canvas id="rankCv"></canvas>
   <div class="misTop"><button class="btn sec" id="rankBack">‹ Zurück</button><h2 id="rankTitle">Rang</h2><div class="coins" title="Trophäen">🏆 <b id="rankVal">0</b></div></div>
+  <div class="rankNav"><button class="roadArrow" id="rankPrev" aria-label="Vorherige Leiste">‹</button><div class="rankPg" id="rankPg">Leiste 1 von 10</div><button class="roadArrow" id="rankNext" aria-label="Nächste Leiste">›</button></div>
   <div class="rankBox"><p id="rankText"></p><p id="rankNote" style="font-weight:700;opacity:.8;font-size:14px"></p></div>
 </div>
 
@@ -2591,12 +2594,30 @@ function drawLobby(cvs, id, t) {
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
   Art.draw(c, id, w / 2, cy + Math.sin(t * 3) * 2, r, { skin: Save.skinOf(id), walk: t * 2.5, fx: Math.sin(t * 0.7) * .6, fy: .3 });
 }
-let rankChar = 'paolini';
+let rankChar = 'paolini', rankPage = 0, rankOff = 0, rankDrag = null;
+/* Meisterkoch-Leisten (Michi): Leiste 1 = 0-100 Trophäen, danach je eine Leiste bis Meisterkoch 2, 3 ... 10 (Farben Claude) */
+const MK_COLS = [null, ['#ffd23a', '#8a5a00'], ['#e8323a', '#7a0c12'], ['#ff8a1e', '#8a3a00'], ['#3fbf5a', '#145a22'], ['#2fa8e0', '#0c4a70'], ['#8a5ae8', '#3a1a7a'], ['#20c9b8', '#0a5a52'], ['#cfd6e4', '#5a6272'], ['#3a3a4a', '#0a0a12'], ['#ff5ab4', '#8a1050']];
+const RANK_PAGES = MK_MAX;
+function rankCurPage() { const n = Save.data.trophies[rankChar] || 0; return n < RANK_MAX ? 0 : Math.min(RANK_PAGES - 1, mkLevel(rankChar)); }
+function rankNav() { $('rankPg').textContent = rankPage === 0 ? 'Leiste 1 von ' + RANK_PAGES + ' · Meisterkoch' : `Leiste ${rankPage + 1} von ${RANK_PAGES} · Meisterkoch ${rankPage + 1}`; $('rankPrev').disabled = rankPage <= 0; $('rankNext').disabled = rankPage >= RANK_PAGES - 1; }
+function rankGo(p) { rankPage = Math.max(0, Math.min(RANK_PAGES - 1, p)); rankNav(); }
+function drawMkBadge(c, x, y, r, lv, got, t) {
+  const [col, dark] = MK_COLS[lv];
+  c.save(); c.translate(x, y);
+  if (got) { c.globalAlpha = 0.25 + 0.1 * Math.sin(t * 3); circ(c, 0, 0, r * 1.5, col); c.globalAlpha = 1; }
+  for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * r * 0.2, r * 0.5); c.lineTo(sx * r * 0.75, r * 1.55); c.lineTo(sx * r * 0.45, r * 1.35); c.lineTo(sx * r * 0.2, r * 1.6); c.closePath(); c.fillStyle = got ? dark : '#555'; c.fill(); }
+  circ(c, 0, 0, r, got ? col : '#6a6a72', got ? dark : '#3a3a40', 4); circ(c, 0, 0, r * 0.72, null, got ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.15)', 2);
+  ell(c, 0, -r * 0.42, r * 0.3, r * 0.2, got ? '#fff' : '#8a8a92'); circ(c, -r * 0.2, -r * 0.47, r * 0.15, got ? '#fff' : '#8a8a92'); circ(c, r * 0.2, -r * 0.47, r * 0.15, got ? '#fff' : '#8a8a92');
+  c.fillStyle = got ? (lv === 9 ? '#fff' : dark) : '#2a2a30'; c.font = `900 ${r * 0.85}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lv, 0, r * 0.2);
+  if (got && lv === 10) for (let i = 0; i < 5; i++) { const a = t * 1.5 + i * 1.26, k = 0.5 + 0.5 * Math.sin(t * 4 + i * 2); c.globalAlpha = k; circ(c, Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25, 2 + 2 * k, '#fff'); } c.globalAlpha = 1;
+  c.restore();
+}
 function renderRank() {
   const ch = CHAR[rankChar], n = Save.data.trophies[rankChar] || 0, b = badgeOf(n), next = BADGES.find(x => n < x.at);
   $('rankTitle').textContent = 'Rang · ' + ch.name; $('rankVal').textContent = n;
   const mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
   $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ` · Meisterkoch ${mk} von ${MK_MAX}` + (mk < MK_MAX ? ` · noch ${MK_STEP - mp % MK_STEP} Trophäen bis Meisterkoch ${mk + 1}` : ' · Pinker Meisterkoch-Skin freigeschaltet!'));
+  if (!renderRank.keep) { rankPage = rankCurPage(); rankOff = rankPage; } renderRank.keep = false; rankNav();
   $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Knockout: Sieg +10, Niederlage 0';
 }
 function drawBadge(c, x, y, r, b, got, t) {
@@ -2614,6 +2635,12 @@ function drawRankRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs), n = Save.data.trophies[rankChar] || 0;
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24154a'); g.addColorStop(1, '#0f0a22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.5), tw = 0.5 + 0.5 * Math.sin(t * 2 + i); c.globalAlpha = 0.2 + 0.5 * tw; c.fillRect(x, y, 2, 2); } c.globalAlpha = 1;
+  if (!rankDrag) rankOff += (rankPage - rankOff) * Math.min(1, 0.18);
+  const off = rankOff - (rankDrag ? rankDrag.dx / w : 0);
+  for (let p = Math.max(0, Math.floor(off)); p <= Math.min(RANK_PAGES - 1, Math.ceil(off)); p++) { c.save(); c.translate((p - off) * w, 0); if (p === 0) drawRankStrip0(c, w, h, n, t); else drawMkStrip(c, w, h, p, t); c.restore(); }
+  if (h > 500) for (let p = 0; p < RANK_PAGES; p++) circ(c, w / 2 + (p - (RANK_PAGES - 1) / 2) * 16, h * 0.8, p === rankPage ? 5 : 3.5, p === rankPage ? '#fff' : 'rgba(255,255,255,.35)');
+}
+function drawRankStrip0(c, w, h, n, t) {
   // langer Streifen
   const x0 = Math.max(40, w * 0.06), x1 = w - Math.max(80, w * 0.09), sy = h * 0.56, sh = Math.max(22, h * 0.07), X = v => x0 + (x1 - x0) * Math.min(v, RANK_MAX) / RANK_MAX;
   rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, '#3a2a6a', '#120a2a', 3);
@@ -2625,7 +2652,24 @@ function drawRankRoom(cvs, t) {
   for (const b of BADGES) { const x = X(b.at), got = n >= b.at; drawBadge(c, x, sy - sh / 2 - br * 2.2, br, b, got, t); c.fillStyle = got ? b.col : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText(b.name, x, sy - sh / 2 - br * 3.45); }
   // Charakter auf dem Streifen
   const px = X(n), pr = Math.min(h * 0.075, 34);
-  Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: null, walk: 0, fx: Math.sin(t) * .5, fy: .3 });
+  if (n < RANK_MAX) Art.draw(c, rankChar, px, sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: null, walk: 0, fx: Math.sin(t) * .5, fy: .3 });
+}
+function drawMkStrip(c, w, h, p, t) {
+  // Leiste p: von nichts bis Meisterkoch p+1 (je MK_STEP Trophäen)
+  const lv = p + 1, [col, dark] = MK_COLS[lv], n = Save.data.trophies[rankChar] || 0, mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
+  const v = n < RANK_MAX || mk < p ? 0 : mk > p ? MK_STEP : mp - (p - 1) * MK_STEP, open = n >= RANK_MAX && mk >= p;
+  const x0 = Math.max(40, w * 0.06), x1 = w - Math.max(80, w * 0.09), sy = h * 0.56, sh = Math.max(22, h * 0.07), X = q => x0 + (x1 - x0) * Math.min(q, MK_STEP) / MK_STEP;
+  rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, open ? dark : '#3a2a6a', '#120a2a', 3);
+  rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, '#1a1238');
+  if (v > 0) { const fg = c.createLinearGradient(x0, 0, X(v), 0); fg.addColorStop(0, dark); fg.addColorStop(1, col); rr(c, x0, sy - sh / 2, Math.max(sh, X(v) - x0), sh, sh / 2, fg); }
+  c.font = `800 ${Math.max(11, h * 0.03)}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (let q = 0; q <= MK_STEP; q += 5) { const x = X(q), big = q % 10 === 0; c.fillStyle = q <= v ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.25)'; c.fillRect(x - 1, sy - sh / 2 + (big ? 2 : sh * 0.3), 2, big ? sh - 4 : sh * 0.4); if (big) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('+' + q, x, sy + sh / 2 + 22); } }
+  const br = Math.min(h * 0.085, (x1 - x0) / 16), got = mk >= lv && n >= RANK_MAX;
+  drawMkBadge(c, X(MK_STEP), sy - sh / 2 - br * 2.2, br, lv, got, t);
+  c.fillStyle = got ? col : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText('Meisterkoch ' + lv, X(MK_STEP), sy - sh / 2 - br * 3.45);
+  if (lv === MK_MAX) { c.fillStyle = 'rgba(255,190,230,.9)'; c.font = `800 ${Math.max(11, h * 0.028)}px Nunito,sans-serif`; c.fillText('+ pinker Funkel-Skin', X(MK_STEP), sy + sh / 2 + 44); }
+  if (open && (mk === p || (p === RANK_PAGES - 1 && mk >= MK_MAX))) { const pr = Math.min(h * 0.075, 34); Art.draw(c, rankChar, X(v), sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: null, walk: 0, fx: Math.sin(t) * .5, fy: .3 }); }
+  if (!open) { c.fillStyle = 'rgba(255,255,255,.6)'; c.font = `800 ${Math.max(12, h * 0.032)}px Nunito,sans-serif`; c.fillText(n < RANK_MAX ? '🔒 Erst Meisterkoch (100 Trophäen) werden' : '🔒 Erst Meisterkoch ' + p + ' werden', (x0 + x1) / 2, sy - sh / 2 - 16); }
 }
 // Abschnitt 3: Süßigkeitenland (Michi)
 function drawNinja(c, x, y, k, t, ph) {
@@ -3512,6 +3556,12 @@ $('missionBack').onclick = () => show('menu');
 $('profBtn').onclick = () => show('profile');
 $('profBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
+$('rankPrev').onclick = () => rankGo(rankPage - 1); $('rankNext').onclick = () => rankGo(rankPage + 1);
+{ const cv = $('rankCv'); cv.addEventListener('pointerdown', e => { rankDrag = { x: e.clientX, dx: 0, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (rankDrag && rankDrag.id === e.pointerId) rankDrag.dx = e.clientX - rankDrag.x; });
+  const up = e => { if (!rankDrag || rankDrag.id !== e.pointerId) return; const d = rankDrag.dx, w = cv.clientWidth || 1; rankOff -= d / w; rankDrag = null; if (Math.abs(d) > Math.min(80, w * 0.12)) rankGo(rankPage + (d < 0 ? 1 : -1)); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  addEventListener('keydown', e => { if (screenOn !== 'rank') return; if (e.key === 'ArrowRight') rankGo(rankPage + 1); if (e.key === 'ArrowLeft') rankGo(rankPage - 1); }); }
 $('roadBtn').onclick = () => { const n = totalTrophies(), nx = ROAD.find(r => n < r.at || !Save.data.road.includes(r.at)); roadSec = nx ? (nx.sec || 1) : ROAD_SECS.length; show('road'); };
 $('roadPrev').onclick = () => { if (roadSec > 1) { roadSec--; renderRoad(true); } };
 $('roadNext').onclick = () => { if (roadSec < ROAD_SECS.length) { roadSec++; renderRoad(true); } };
@@ -3855,7 +3905,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 154'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 155'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
