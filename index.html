@@ -665,6 +665,10 @@ const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 const SKINS = [
   { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, currency: 'spice', pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
   { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 10, currency: 'spice', pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen und Dampf unter dem Hut. Nur in der Speisekammer.' },
+  { id: 'wuetendtoasty', char: 'toasty', name: 'Wütender Toasty', price: 10, currency: 'spice', pantry: true, desc: 'Toasty glühend rot vor Wut, mit bösem Blick und Dampf über dem Toaster. Nur in der Speisekammer.' },
+  { id: 'wuetendbroth', char: 'broth', name: 'Wütender Doktor Broth', price: 10, currency: 'spice', pantry: true, desc: 'Doktor Broth feuerrot vor Wut, mit finsteren Brauen und rauchendem Kopf. Nur in der Speisekammer.' },
+  { id: 'wuetendpomo', char: 'pomo', name: 'Wütender Pomo', price: 10, currency: 'spice', pantry: true, desc: 'Pomo noch grimmiger als sonst: ganz rot vor Wut und mit Dampf unter dem Helm. Nur in der Speisekammer.' },
+  { id: 'wuetendpewe', char: 'pewe', name: 'Wütender Pewe', price: 10, currency: 'spice', pantry: true, desc: 'Pewe feuerrot vor Wut, mit bösem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
@@ -965,10 +969,12 @@ const Art = {
     // Doktor Broth (Michi): ein Brot mit Spritze, Arzt für alles
     legs(c, t, '#7a4a1a', '#2b1a0e');
     const s = Math.cos(t.walk) * 5;
-    c.strokeStyle = '#c98a3e'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
+    c.strokeStyle = t.skin === 'wuetendbroth' ? '#c8341e' : '#c98a3e'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
     const loaf = k => { c.beginPath(); c.moveTo(-22 * k, 24 - (1 - k) * 4); c.lineTo(-22 * k, -10 * k); c.bezierCurveTo(-34 * k, -22 * k, -20 * k, -38 * k, 0, -34 * k); c.bezierCurveTo(20 * k, -38 * k, 34 * k, -22 * k, 22 * k, -10 * k); c.lineTo(22 * k, 24 - (1 - k) * 4); c.closePath(); };
-    loaf(1); c.fillStyle = '#c98a3e'; c.fill(); c.strokeStyle = '#7a4a1a'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
-    loaf(0.8); c.fillStyle = '#f4dca0'; c.fill();
+    const an = t.skin === 'wuetendbroth'; /* Wütender Broth (Michi) */
+    if (an) steam(c, 0, -34, 1);
+    loaf(1); c.fillStyle = an ? '#c8341e' : '#c98a3e'; c.fill(); c.strokeStyle = an ? '#7a120a' : '#7a4a1a'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    loaf(0.8); c.fillStyle = an ? '#ff7a5a' : '#f4dca0'; c.fill();
     for (const [x, y] of [[-10, 12], [8, 16], [12, -18], [-14, -16], [2, -24], [-4, 18]]) ell(c, x, y, 1.6, 1, 'rgba(160,110,40,.45)');
     eyes(c, t, 7, -8, 4.4);
     if (!ART_BACK) {
@@ -976,6 +982,7 @@ const Art = {
         c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 4, 11, 0); c.quadraticCurveTo(0, 15, -11, 0); c.closePath(); c.fillStyle = '#3a0a0a'; c.fill();
         c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-12, 0, 24, 4.2); c.strokeStyle = '#c8c0b0'; c.lineWidth = 0.8; c.beginPath(); for (let k = -8; k <= 8; k += 4) { c.moveTo(k, 0); c.lineTo(k, 4.2); } c.stroke(); c.restore();
         c.strokeStyle = '#5a1a10'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 15, 11, 0); c.moveTo(-13, -2); c.lineTo(-10.5, 0.5); c.moveTo(13, -2); c.lineTo(10.5, 0.5); c.stroke(); }
+      else if (an) { angryBrows(c, 2.5, 12, -11, -16, 3); frown(c, 0, 2, 4.5); }
       else mouth(c, 0, 3, 4.5);
       // Stirnspiegel
       c.strokeStyle = '#5a5a66'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-23, -21); c.quadraticCurveTo(0, -27, 23, -21); c.stroke();
@@ -983,7 +990,7 @@ const Art = {
       // Stethoskop
       c.strokeStyle = '#3a3a44'; c.lineWidth = 2; c.beginPath(); c.moveTo(-15, 8); c.quadraticCurveTo(-12, 20, 0, 20); c.quadraticCurveTo(12, 20, 15, 8); c.moveTo(0, 20); c.lineTo(4, 24); c.stroke(); circ(c, 5.5, 25.5, 3, '#c8ccd4', '#3a3a44', 1.4);
     } else { c.strokeStyle = '#5a5a66'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-23, -21); c.quadraticCurveTo(0, -27, 23, -21); c.stroke(); }
-    circ(c, -30, 14 + s, 4.5, '#c98a3e', '#7a4a1a', 1.5);
+    circ(c, -30, 14 + s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
     // Spritze in der Hand
     c.save(); c.translate(30, 8 - s); c.rotate(0.25);
     c.strokeStyle = '#9aa2ad'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -30); c.lineTo(0, -46); c.stroke();
@@ -992,18 +999,21 @@ const Art = {
     c.strokeStyle = 'rgba(40,80,40,.6)'; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 4; k++) { c.moveTo(-5, -24 + k * 5); c.lineTo(-2, -24 + k * 5); } c.stroke();
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
-    circ(c, 30, 8 - s, 4.5, '#c98a3e', '#7a4a1a', 1.5);
+    circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
   },
   toasty(c, t) {
     // Toasty (Michi): ein Toast, der in einem Toaster feststeckt und ganz verzweifelt schaut
     legs(c, t, '#7a8088', '#2b2b2b');
     // Toastscheibe, die oben aus dem Schlitz schaut
-    const wob = Math.sin((t.walk || 0) * 2) * 1.2;
+    const wob = Math.sin((t.walk || 0) * 2) * 1.2, an = t.skin === 'wuetendtoasty'; /* Wütender Toasty (Michi) */
+    if (an) steam(c, 0, -46 + wob, 0.9);
     c.save(); c.translate(0, wob);
     c.beginPath(); c.moveTo(-15, -4); c.lineTo(-15, -30); c.bezierCurveTo(-22, -36, -14, -46, -6, -42); c.quadraticCurveTo(0, -46, 6, -42); c.bezierCurveTo(14, -46, 22, -36, 15, -30); c.lineTo(15, -4); c.closePath();
-    c.fillStyle = '#c07a32'; c.fill(); c.strokeStyle = '#7a4518'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
-    c.beginPath(); c.moveTo(-11, -4); c.lineTo(-11, -29); c.bezierCurveTo(-16, -33, -11, -41, -5, -38); c.quadraticCurveTo(0, -41, 5, -38); c.bezierCurveTo(11, -41, 16, -33, 11, -29); c.lineTo(11, -4); c.closePath(); c.fillStyle = '#f2cf8a'; c.fill();
-    if (!ART_BACK) {
+    c.fillStyle = an ? '#b82a18' : '#c07a32'; c.fill(); c.strokeStyle = an ? '#6a0e06' : '#7a4518'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.beginPath(); c.moveTo(-11, -4); c.lineTo(-11, -29); c.bezierCurveTo(-16, -33, -11, -41, -5, -38); c.quadraticCurveTo(0, -41, 5, -38); c.bezierCurveTo(11, -41, 16, -33, 11, -29); c.lineTo(11, -4); c.closePath(); c.fillStyle = an ? '#ff6a4a' : '#f2cf8a'; c.fill();
+    if (!ART_BACK && an) { eyes(c, t, 5.5, -25, 3.6); angryBrows(c, 2, 10, -29, -33, 2.5);
+      c.beginPath(); c.moveTo(-5, -15); c.lineTo(5, -15); c.lineTo(4, -11.5); c.lineTo(-4, -11.5); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.moveTo(-5, -13.2); c.lineTo(5, -13.2); for (let k = -2.5; k <= 2.5; k += 2.5) { c.moveTo(k, -15); c.lineTo(k, -11.5); } c.lineWidth = 0.8; c.stroke(); }
+    else if (!ART_BACK) {
       eyes(c, t, 5.5, -25, 3.6);
       // verzweifelte Augenbrauen (innen hoch)
       c.strokeStyle = '#4a2a10'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, -30); c.lineTo(-3, -33); c.moveTo(10, -30); c.lineTo(3, -33); c.stroke();
@@ -1014,10 +1024,10 @@ const Art = {
     }
     c.restore();
     // Hände halten sich am Schlitz fest
-    circ(c, -15, -6 + wob, 3.6, '#f2cf8a', '#7a4518', 1.4); circ(c, 15, -6 + wob, 3.6, '#f2cf8a', '#7a4518', 1.4);
+    { const hf = an ? '#ff6a4a' : '#f2cf8a', hs = an ? '#6a0e06' : '#7a4518'; circ(c, -15, -6 + wob, 3.6, hf, hs, 1.4); circ(c, 15, -6 + wob, 3.6, hf, hs, 1.4); }
     // Toaster
     { const g = c.createLinearGradient(-26, 0, 26, 0); g.addColorStop(0, '#8a9098'); g.addColorStop(0.35, '#eef1f5'); g.addColorStop(0.65, '#c4c9d0'); g.addColorStop(1, '#7a8088'); rr(c, -26, -6, 52, 30, 9, g, '#4a4f56', 2); }
-    rr(c, -18, -8, 36, 5, 2.5, '#2b2b30'); c.globalAlpha = 0.55; rr(c, -16, -7, 32, 2, 1, '#ff7a2a'); c.globalAlpha = 1;
+    rr(c, -18, -8, 36, 5, 2.5, '#2b2b30'); c.globalAlpha = an ? 0.6 + 0.4 * Math.sin(Date.now() / 120) : 0.55; rr(c, -16, -7, 32, 2, 1, an ? '#ff2a10' : '#ff7a2a'); c.globalAlpha = 1;
     c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-20, -1); c.lineTo(-20, 18); c.stroke();
     if (!ART_BACK) { circ(c, 0, 12, 3, '#3a3f46'); c.fillStyle = '#ff5a3a'; c.fillRect(-1, 7, 2, 3); }
     // Hebel an der Seite
@@ -1198,14 +1208,14 @@ const Art = {
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#7a0a14'); circ(c, x, y, 8, '#14182c', '#000', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(160,20,40,.6)'); }
   },
   pewe(c, t) {
-    const bb = t.skin === 'blaubeer';
+    const bb = t.skin === 'blaubeer', an = t.skin === 'wuetendpewe'; /* Wütender Pewe (Michi) */
     c.save(); c.scale(0.88, 0.88); c.translate(0, 4);
     // Rucksack mit Antenne hinten
     rr(c, -15, -8, 30, 26, 5, '#3f4a22', '#232a12', 2); c.strokeStyle = '#555'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, -8); c.lineTo(16, -46); c.stroke();
     circ(c, 16, -47, 3, Math.sin((t.walk || 0) * 2 + Date.now() / 300) > 0 ? '#ff3b3b' : '#7a1010');
     legs(c, t, '#4b5a2a', '#0e0e10');
     const s = Math.cos(t.walk) * 5;
-    rr(c, -11, -24, 22, 44, 7, '#ffd24a', '#c8901c', 2);
+    rr(c, -11, -24, 22, 44, 7, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 2);
     rr(c, -14, 2, 28, 20, 6, '#5d6b33', '#33401a', 2);
     for (const [x, y, r] of [[-8, 7, 3.5], [5, 6, 3], [-2, 15, 3.5], [8, 15, 2.6]]) ell(c, x, y, r, r * .7, '#3f4a22');
     if (bb) for (const [x, y, r] of [[-4, 4, 3.2], [9, 9, 2.6], [-10, 13, 2.4], [3, 13, 2.2], [0, 9, 1.4], [-12, 5, 1.3]]) { ell(c, x, y, r, r * .8, '#4a2a9a'); circ(c, x + r * 0.9, y + r * 0.6, r * 0.35, '#4a2a9a'); }
@@ -1213,8 +1223,8 @@ const Art = {
     c.strokeStyle = '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-23, 14 + s); c.moveTo(13, 6); c.lineTo(23, 14 - s); c.stroke();
     drawMayonade(c, -25, 18 + s, 0.7, -0.3, bb); drawMayonade(c, 25, 18 - s, 0.7, 0.3, bb);
     if (bb) for (const [x, y] of [[-21, 8], [20, 9]]) circ(c, x, y + (x < 0 ? s : -s) * 0.5, 1.6, '#4a2a9a');
-    circ(c, -23, 14 + s, 4, '#ffd24a', '#c8901c', 1.5); circ(c, 23, 14 - s, 4, '#ffd24a', '#c8901c', 1.5);
-    eyes(c, t, 5, -10, 3.8); mouth(c, 0, -3, 3);
+    { const hf = an ? '#ff4a32' : '#ffd24a', hs = an ? '#7a120a' : '#c8901c'; circ(c, -23, 14 + s, 4, hf, hs, 1.5); circ(c, 23, 14 - s, 4, hf, hs, 1.5); }
+    eyes(c, t, 5, -10, 3.8); if (an) { angryBrows(c, 2, 9, -14, -18, 2.6); frown(c, 0, -4, 3); steam(c, 0, -30, 0.8); } else mouth(c, 0, -3, 3);
     if (bb) { // Blaubeeren auf dem Kopf
       for (const [x, y, r] of [[-7, -26, 5.5], [3, -27, 6], [-2, -34, 5.5], [8, -33, 4.5]]) { circ(c, x, y, r, '#3a4ab8', '#1e2470', 1.5); circ(c, x - r * 0.35, y - r * 0.35, r * 0.28, 'rgba(255,255,255,.5)'); c.fillStyle = '#1e2470'; c.fillRect(x + r * 0.2, y + r * 0.1, 2, 2); }
       ell(c, 1, -40, 4, 2, '#3fae3a', -0.4); c.restore(); return; }
@@ -1227,24 +1237,25 @@ const Art = {
     // großer, dicker Pommes in Militärkleidung mit Ketchup-Kanone (Michi)
     c.save(); c.scale(1.12, 1.12); c.translate(0, -2);
     legs(c, t, '#3f4a22', '#0e0e10');
-    const s = Math.cos(t.walk) * 4;
-    rr(c, -19, -28, 38, 50, 10, '#ffd24a', '#c8901c', 2.5);
-    c.strokeStyle = 'rgba(200,144,28,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -26); c.lineTo(-8, -6); c.moveTo(7, -26); c.lineTo(7, -8); c.stroke();
+    const s = Math.cos(t.walk) * 4, an = t.skin === 'wuetendpomo'; /* Wütender Pomo (Michi) */
+    if (an) steam(c, 0, -32, 1.1);
+    rr(c, -19, -28, 38, 50, 10, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 2.5);
+    c.strokeStyle = an ? 'rgba(120,10,5,.5)' : 'rgba(200,144,28,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -26); c.lineTo(-8, -6); c.moveTo(7, -26); c.lineTo(7, -8); c.stroke();
     // Uniform mit Tarnflecken, Gürtel, Abzeichen
     rr(c, -21, -2, 42, 25, 8, '#5d6b33', '#33401a', 2);
     for (const [x, y, r] of [[-12, 4, 4], [3, 6, 3.5], [13, 12, 3.5], [-4, 15, 4], [-15, 16, 2.6]]) ell(c, x, y, r, r * .7, '#3f4a22');
     c.fillStyle = '#2b2b20'; c.fillRect(-21, 15, 42, 4); rr(c, -3, 14, 6, 6, 1, '#c9a24a');
-    c.beginPath(); c.moveTo(-14, 2); c.lineTo(-11, 7); c.lineTo(-8, 2); c.closePath(); c.fillStyle = '#ffd24a'; c.fill();
+    c.beginPath(); c.moveTo(-14, 2); c.lineTo(-11, 7); c.lineTo(-8, 2); c.closePath(); c.fillStyle = an ? '#ff4a32' : '#ffd24a'; c.fill();
     // Helm
     c.beginPath(); c.ellipse(0, -27, 22, 12, 0, Math.PI, 0); c.fillStyle = '#4b5a2a'; c.fill(); c.strokeStyle = '#26300f'; c.lineWidth = 2; c.stroke(); rr(c, -24, -28, 48, 5, 2, '#3f4a22', '#26300f', 1.5);
     // grimmiges Gesicht mit Ketchup
-    eyes(c, t, 7, -14, 4); angryBrows(c, 3, 12, -18, -22, 3.5); frown(c, 0, -5, 4);
+    eyes(c, t, 7, -14, 4); angryBrows(c, 3, 12, an ? -17 : -18, an ? -24 : -22, an ? 4.2 : 3.5); frown(c, 0, -5, 4); if (an && !ART_BACK) { c.strokeStyle = '#7a0a05'; c.lineWidth = 1.8; c.beginPath(); for (const sx of [-1, 1]) { const x = sx * 13, y = -22; c.moveTo(x - 2, y - 2); c.lineTo(x + 2, y + 2); c.moveTo(x + 2, y - 2); c.lineTo(x - 2, y + 2); } c.stroke(); }
     if (!ART_BACK) { ell(c, 11, -8, 4, 2.6, '#d4291f', 0.3); circ(c, 13, -4, 1.6, '#d4291f'); ell(c, -12, -6, 3, 2, '#d4291f', -0.4); ell(c, -3, -1, 2.5, 1.6, '#d4291f'); }
     // Kanone dreht sich zum Ziel, die Figur bleibt gerade (Michi); Hände wandern mit
     const ph = -(t.aim || 0), pcx = -20, pcy = 10 - s * 0.5, pc = Math.cos(ph), ps = Math.sin(ph), at = (dx, dy) => [pcx + dx * pc - dy * ps, pcy + dx * ps + dy * pc];
     const [lhx, lhy] = at(-4, 5), [rhx, rhy] = at(14, 1);
     // linke Hand hinter der Kanone (Michi)
-    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(lhx + 1, lhy - 1); c.stroke(); circ(c, lhx, lhy, 4.5, '#ffd24a', '#c8901c', 1.5);
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(lhx + 1, lhy - 1); c.stroke(); circ(c, lhx, lhy, 4.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5);
     // riesige Ketchup-Kanone im linken Arm, zeigt nach links (Michi)
     c.save(); c.translate(pcx, pcy); c.rotate(ph); c.scale(-1, 1);
     rr(c, -8, -9, 18, 18, 5, '#d4291f', '#8a1410', 2); rr(c, -5, -15, 8, 7, 2, '#fff', '#999', 1); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; upText(c, 'K', 1, 3);
@@ -1253,7 +1264,7 @@ const Art = {
     c.restore();
     // beide Hände an der Kanone (Michi), linke Hand hinter der Kanone
     // rechter Arm: grün und dick (Michi), mit dunkler Kante damit er sich von der Uniform abhebt
-    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, '#ffd24a', '#c8901c', 1.5);
+    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5);
     c.restore();
   },
   medium(c, t) {
@@ -3918,7 +3929,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 159'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 160'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
