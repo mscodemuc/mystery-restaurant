@@ -185,6 +185,10 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .clubForm{display:none;flex-direction:column;gap:8px;background:rgba(0,0,0,.3);border-radius:14px;padding:10px 14px}.clubForm.on{display:flex}
 .clubForm input{font:800 17px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222;max-width:340px}
 .clubEm{display:flex;gap:6px;flex-wrap:wrap}.clubEm button{font-size:24px;width:44px;height:44px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.12);cursor:pointer}.clubEm button.on{border-color:#ffd23a;background:rgba(255,210,58,.3)}
+.clubChat{display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;min-height:160px;max-height:46vh;overflow-y:auto;flex:none}
+.clubChat .cm{align-self:flex-start;max-width:80%;background:rgba(255,255,255,.14);border-radius:12px 12px 12px 4px;padding:5px 10px;display:flex;flex-direction:column;font-weight:700}.clubChat .cm b{font-size:12px;color:#ffd23a}
+.clubChat .cm.me{align-self:flex-end;background:#2f9a5a;border-radius:12px 12px 4px 12px}.clubChat .cm.me b{color:#d8ffe8}
+.clubSend{display:flex;gap:8px;flex:none}.clubSend input{flex:1;min-width:0;font:800 16px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222}
 .clubRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;font:800 15px Nunito,sans-serif;flex:none}
 .clubRow.me{background:rgba(255,210,58,.25);border-color:#ffd23a}.clubRow canvas{width:36px;height:36px;flex:none}.clubRow .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clubRow .ce2{font-size:26px}
 .clubRow .btn{min-height:34px;padding:4px 12px;font-size:14px}
@@ -194,7 +198,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .worldList{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 64px);bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,720px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 6px 10px}
 .wRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;color:#fff;font:800 15px Nunito,sans-serif;flex:none}
 .wRow{cursor:pointer}.wRow:hover{background:rgba(255,255,255,.14)}
-.wProf{display:none;position:absolute;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:5}.wProf.on{display:flex}
+.wProf{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:60}.wProf.on{display:flex}
 .wpBox{position:relative;background:radial-gradient(circle at 50% 20%,#4a2a8a,#1a0f3a);border:3px solid #ffd23a;border-radius:22px;padding:16px 26px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;max-height:92vh;overflow:auto;min-width:240px}
 .wpBox h3{margin:2px 0;font:900 24px Nunito,sans-serif}.wpTr{margin:0;font-weight:900;font-size:18px}
 #wpClose{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px}
@@ -474,6 +478,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
 </div>
+<div class="wProf" id="wProf"><div class="wpBox"><button class="btn sec" id="wpClose">✕</button><canvas class="wpAv" id="wpAv"></canvas><h3 id="wpName"></h3><p class="wpTr" id="wpTr"></p><div class="wpMk"><canvas id="wpBadge"></canvas><b id="wpMk"></b></div><p class="wpFavT">Lieblingscharakter:</p><canvas class="wpFav" id="wpFav"></canvas><b id="wpFavN"></b></div></div>
 <div id="club" class="screen">
   <div class="misTop"><button class="btn sec" id="clubBack">‹ Zurück</button><h2>🛡️ Club</h2></div>
   <div class="clubBody" id="clubBody"></div>
@@ -481,7 +486,6 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="world" class="screen">
   <div class="misTop"><button class="btn sec" id="worldBack">‹ Zurück</button><h2>🌍 Weltrangliste</h2></div>
   <div class="worldList" id="worldList"></div>
-  <div class="wProf" id="wProf"><div class="wpBox"><button class="btn sec" id="wpClose">✕</button><canvas class="wpAv" id="wpAv"></canvas><h3 id="wpName"></h3><p class="wpTr" id="wpTr"></p><div class="wpMk"><canvas id="wpBadge"></canvas><b id="wpMk"></b></div><p class="wpFavT">Lieblingscharakter:</p><canvas class="wpFav" id="wpFav"></canvas><b id="wpFavN"></b></div></div>
 </div>
 <div id="docRoom" class="screen">
   <canvas id="docCv"></canvas>
@@ -839,23 +843,46 @@ const WORLD = (() => { const pre = ['Brezel','Käse','Nudel','Gurken','Waffel','
 const CLUBS = [['Bester Club ever', '🏆'], ['Die Pfannen-Profis', '🍳'], ['Schoko-Ninjas', '🥷'], ['Oni-Köche', '👹'], ['Pizza-Power', '🍕'], ['Geheime Gewürze', '🌶️']].map(([name, emoji], k) => ({ name, emoji, members: WORLD.filter(b => b.i % 6 === k) }));
 const CLUB_EMOJI = ['⭐', '🔥', '🍕', '🍔', '🍟', '🧁', '🍩', '🥷', '👹', '👑', '🌶️', '🦄'];
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-function myClub() { const c = Save.data.club || { id: 0 }; return c.own ? { name: c.name, emoji: c.emoji, members: [], own: true } : CLUBS[c.id] || CLUBS[0]; }
-function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c.name; $('clubBtnEm').textContent = c.emoji; }
+const CLUB_MAX = 10; /* höchstens 10 Spieler pro Club (Michi) */
+function myClub() { const c = Save.data.club; if (!c) return null; return c.own ? { name: c.name, emoji: c.emoji, members: (c.members || []).map(i => WORLD[i]).filter(Boolean), own: true } : CLUBS[c.id] || CLUBS[0]; }
+function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
+/* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
+const CLUB_SAY = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
+const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
+function clubChat() { const k = clubKey(); if (!k) return []; return Save.data.clubChat[k] || (Save.data.clubChat[k] = []); }
+function clubPost(n, t) { const a = clubChat(); a.push({ n, t }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
+let clubReplyT = 0;
+function clubBotReply(txt) {
+  const c = myClub(); if (!c || !c.members.length) return; clearTimeout(clubReplyT); const key = clubKey();
+  clubReplyT = setTimeout(() => { if (clubKey() !== key) return; const b = c.members[Math.floor(Math.random() * c.members.length)], hi = /\b(hallo|hi|hey|servus|moin)\b/i.test(txt);
+    clubPost(b.name, hi ? 'Hallo! 👋' : CLUB_SAY[Math.floor(Math.random() * CLUB_SAY.length)]); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 900 + Math.random() * 1400);
+}
 function renderClub() {
-  const c = myClub(), me = { name: 'Du', tr: totalTrophies(), me: true }, mem = c.members.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => b.tr - a.tr), sum = mem.reduce((a, m) => a + m.tr, 0);
-  let h = `<div class="clubHead"><span class="ce">${esc(c.emoji)}</span><div><h3>${esc(c.name)}</h3><p>${mem.length} Mitglied${mem.length > 1 ? 'er' : ''} · 🏆 ${sum.toLocaleString('de-DE')}${c.own ? ' · Dein eigener Club' : ''}</p></div></div>
-    <div class="clubActs"><button class="btn" id="clubNew">➕ Club gründen</button><button class="btn sec" id="clubList">🔎 Anderen Clubs beitreten</button></div>
+  const c = myClub(), me = { name: 'Du', tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
+  if (!c && clubView === 'home') clubView = 'list';
+  const fid = c && !c.own && c.members[0] ? c.members[0].i : null, isF = m => c && (c.own ? m.me : !m.me && m.i === fid); /* Gründer ganz oben (Michi) */
+  const mem = !c ? [] : c.members.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => isF(b) - isF(a) || b.tr - a.tr), sum = mem.reduce((a, m) => a + m.tr, 0);
+  let h = (c ? `<div class="clubHead"><span class="ce">${esc(c.emoji)}</span><div><h3>${esc(c.name)}</h3><p>👥 ${mem.length}/${CLUB_MAX} · 🏆 ${sum.toLocaleString('de-DE')}${c.own ? ' · Dein eigener Club' : ''}</p></div></div>` : `<div class="clubHead"><span class="ce">🛡️</span><div><h3>Du bist in keinem Club</h3><p>Tritt einem Club bei oder gründe deinen eigenen.</p></div></div>`) + `
+    <div class="clubActs"><button class="btn" id="clubNew">➕ Club gründen</button><button class="btn sec" id="clubList">🔎 ${c ? 'Anderen Clubs beitreten' : 'Clubs ansehen'}</button>${c ? '<button class="btn sec" id="clubChatBtn">💬 Chat</button>' : ''}${c && c.own ? '<button class="btn sec" id="clubInv">📨 Spieler einladen</button>' : ''}${c ? '<button class="btn sec" id="clubLeave">🚪 Club verlassen</button>' : ''}</div>`;
+  h += `
     <div class="clubForm${clubView === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${CLUB_EMOJI.map(e => `<button data-e="${e}" class="${e === clubEmoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
-  if (clubView === 'list') h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (!c.own && CLUBS[Save.data.club.id] === k ? 1 : 0)}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${!c.own && CLUBS[Save.data.club.id] === k ? '<b>Dein Club</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
-  else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? 'Du' + (c.own ? ' · Chef' : '') : esc(m.name)}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
-  h += `<p class="clubNote">${c.own ? 'Wenn das Spiel online ist, können andere Spieler deinem Club beitreten.' : 'Wenn das Spiel online ist, sind hier echte Spieler, und alle können eigene Clubs gründen.'}</p>`;
+  if (clubView === 'list') h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (inClub(k) ? 1 : 0)}/${CLUB_MAX}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${inClub(k) ? '<b>Dein Club</b>' : k.members.length >= CLUB_MAX ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
+  else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.n === 'Du' ? ' me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.t)}</span></div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn" id="clubSendBtn">Senden</button></div>`; }
+  else if (clubView === 'invite') { const ids = new Set(Save.data.club.members || []), full = ids.size + 1 >= CLUB_MAX; h += `<p class="clubNote">${full ? 'Dein Club ist voll (' + CLUB_MAX + ' Spieler).' : 'Wen möchtest du einladen?'}</p>` + WORLD.map(b => `<div class="clubRow"><span class="cn">${esc(b.name)}</span><span>🏆 ${b.tr.toLocaleString('de-DE')}</span>${ids.has(b.i) ? '<b>Im Club</b>' : full ? '' : `<button class="btn" data-inv="${b.i}">Einladen</button>`}</div>`).join(''); }
+  else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? 'Du' : esc(m.name)}${isF(m) ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
+  h += `<p class="clubNote">In einem Club können höchstens ${CLUB_MAX} Spieler sein. ${c && c.own ? 'Wenn das Spiel online ist, können andere Spieler deinem Club beitreten.' : 'Wenn das Spiel online ist, sind hier echte Spieler, und alle können eigene Clubs gründen.'}</p>`;
   $('clubBody').innerHTML = h;
-  if (clubView !== 'list') { const cv = $('clubBody').querySelectorAll('.clubRow canvas'); mem.forEach((m, k) => drawAvatar(cv[k], m.me ? Save.data.avatar : m.ch)); }
+  if (clubView === 'home') { const rows = $('clubBody').querySelectorAll('.clubRow'); mem.forEach((m, k) => { drawAvatar(rows[k].querySelector('canvas'), m.me ? Save.data.avatar : m.ch); rows[k].style.cursor = 'pointer'; rows[k].onclick = () => m.me ? show('profile') : openWorldProf(m); }); }
   $('clubNew').onclick = () => { clubView = clubView === 'new' ? 'home' : 'new'; renderClub(); if (clubView === 'new') $('clubName').focus(); };
-  $('clubList').onclick = () => { clubView = clubView === 'list' ? 'home' : 'list'; renderClub(); };
+  if ($('clubChatBtn')) $('clubChatBtn').onclick = () => { clubView = clubView === 'chat' ? 'home' : 'chat'; renderClub(); };
+  if ($('clubInv')) $('clubInv').onclick = () => { clubView = clubView === 'invite' ? 'home' : 'invite'; renderClub(); };
+  if (clubView === 'chat') { const log = $('clubChatLog'); log.scrollTop = log.scrollHeight; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost('Du', t); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
+  for (const b of $('clubBody').querySelectorAll('[data-inv]')) b.onclick = () => { const i = +b.dataset.inv, cl = Save.data.club; cl.members = cl.members || []; if (cl.members.length + 1 >= CLUB_MAX) return; cl.members.push(i); Save.save(); toast(WORLD[i].name + ' hat deine Einladung angenommen! 🎉'); clubPost(WORLD[i].name, 'Danke für die Einladung! 😊'); renderClub(); };
+  $('clubList').onclick = () => { clubView = clubView === 'list' && c ? 'home' : 'list'; renderClub(); };
+  if ($('clubLeave')) $('clubLeave').onclick = () => { const n = c.name; Save.data.club = null; Save.save(); clubView = 'list'; renderClub(); renderClubBtn(); toast('Du hast den Club „' + n + '“ verlassen.'); };
   for (const b of $('clubBody').querySelectorAll('.clubEm button')) b.onclick = () => { clubEmoji = b.dataset.e; for (const x of $('clubBody').querySelectorAll('.clubEm button')) x.classList.toggle('on', x === b); };
-  $('clubMake').onclick = () => { const n = $('clubName').value.trim().replace(/\s+/g, ' ').slice(0, 22); if (!n) { toast('Gib deinem Club zuerst einen Namen.'); return; } Save.data.club = { own: true, name: n, emoji: clubEmoji }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Club „' + n + '“ gegründet!'); };
+  $('clubMake').onclick = () => { const n = $('clubName').value.trim().replace(/\s+/g, ' ').slice(0, 22); if (!n) { toast('Gib deinem Club zuerst einen Namen.'); return; } Save.data.club = { own: true, name: n, emoji: clubEmoji, members: [] }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Club „' + n + '“ gegründet!'); };
   for (const b of $('clubBody').querySelectorAll('[data-join]')) b.onclick = () => { Save.data.club = { id: +b.dataset.join }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Du bist jetzt im Club „' + CLUBS[+b.dataset.join].name + '“.'); };
 }
 function renderWorld() {
@@ -880,7 +907,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 } },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {} },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -898,7 +925,8 @@ const Save = {
         if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
         if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
         if (d.mastery && typeof d.mastery === 'object') for (const [cid, n] of Object.entries(d.mastery)) if (CHAR[cid] && Number.isFinite(n)) this.data.mastery[cid] = Math.max(0, Math.floor(n));
-        if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐' }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
+        if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
+        if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140) }));
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -4067,7 +4095,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 172'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 175'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
