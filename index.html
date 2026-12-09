@@ -2405,7 +2405,7 @@ function drawAvatar(cv, id, t = 0) {
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
   const g = c.createRadialGradient(w / 2, h * 0.4, 2, w / 2, h / 2, r); g.addColorStop(0, '#fff8e8'); g.addColorStop(1, col);
   c.save(); c.beginPath(); c.arc(w / 2, h / 2, r - 1, 0, TAU); c.fillStyle = g; c.fill(); c.clip();
-  Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: null }); c.restore();
+  Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null }); c.restore(); // mit dem Skin, den er gerade anhat (Michi)
   c.beginPath(); c.arc(w / 2, h / 2, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = col; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
 // Extra-Profilbild Sternen-Muffin (Michi): schwebt in der Galaxie, überall Sterne, alles funkelt und glitzert
@@ -2482,7 +2482,7 @@ function drawCard(cv, t) {
   // Lieblingscharakter im Viereck
   { const fy = h * 0.8; c.globalAlpha = 0.35; ell(c, w / 2, fy + h * 0.02, w * 0.3, h * 0.045, '#000'); c.globalAlpha = 1;
     const g = c.createRadialGradient(w / 2, h * 0.58, 5, w / 2, h * 0.58, w * 0.45); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, top, w, h - top);
-    Art.draw(c, fav, w / 2, h * 0.62 + Math.sin(t * 2) * 2, Math.min(w * 0.27, h * 0.2), { walk: 0, fx: 0, fy: 0.15, shadow: false, skin: null }); }
+    Art.draw(c, fav, w / 2, h * 0.62 + Math.sin(t * 2) * 2, Math.min(w * 0.27, h * 0.2), { walk: 0, fx: 0, fy: 0.15, shadow: false, skin: Save.skinOf(fav) }); /* mit aktuellem Skin (Michi) */ }
   rr(c, w * 0.12, h * 0.86, w * 0.76, h * 0.1, 10, 'rgba(0,0,0,.5)'); c.fillStyle = '#fff'; c.font = `900 ${Math.max(12, w * 0.075)}px Nunito,sans-serif`; c.fillText(CHAR[fav].name, w / 2, h * 0.912);
   c.textBaseline = 'alphabetic';
 }
@@ -3822,7 +3822,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 151'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 152'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
