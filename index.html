@@ -197,6 +197,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .clubChat{display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;min-height:160px;max-height:46vh;overflow-y:auto;flex:none}
 .clubChat .cm{align-self:flex-start;max-width:80%;background:rgba(255,255,255,.14);border-radius:12px 12px 12px 4px;padding:5px 10px;display:flex;flex-direction:column;font-weight:700}.clubChat .cm b{font-size:12px;color:#ffd23a}
 .clubChat .cm.me{align-self:flex-end;background:#2f9a5a;border-radius:12px 12px 4px 12px}.clubChat .cm.me b{color:#d8ffe8}
+.clubChat .cm.stk{background:none;padding:0}.clubChat .cm.stk b{padding:0 6px}.stkCv{width:110px;height:110px}
+.stkPanel{display:none;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;background:rgba(0,0,0,.35);border-radius:14px;padding:8px;max-height:30vh;overflow-y:auto;flex:none}.stkPanel.on{display:grid}.stkPick{background:none;border:0;padding:0;cursor:pointer;border-radius:12px}.stkPick:hover{background:rgba(255,255,255,.12)}.stkPick canvas{width:100%;aspect-ratio:1;display:block}
 .clubSend{display:flex;gap:8px;flex:none}.clubSend input{flex:1;min-width:0;font:800 16px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222}
 .clubRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;font:800 15px Nunito,sans-serif;flex:none}
 .clubRow.me{background:rgba(255,210,58,.25);border-color:#ffd23a}.clubRow canvas{width:36px;height:36px;flex:none}.clubRow .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clubRow .ce2{font-size:26px}
@@ -897,7 +899,7 @@ const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab 
 const pName = () => (Save.data.name || '').trim() || 'Du';
 const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
 function clubChat() { const k = clubKey(); if (!k) return []; return Save.data.clubChat[k] || (Save.data.clubChat[k] = []); }
-function clubPost(n, t, me = false) { const a = clubChat(); a.push({ n, t, me }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
+function clubPost(n, t, me = false, st = null) { const a = clubChat(); a.push(st ? { n, t: '', me, s: st } : { n, t, me }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
 let clubReplyT = 0;
 /* Antworten passend zur Nachricht (Michi: sinnvoll, nicht irgendwas): einfache Regeln mit Wissen aus dem Spiel */
 function clubAnswer(txt, b) {
@@ -931,11 +933,19 @@ function clubAnswer(txt, b) {
   if (q) return pick(['Gute Frage! Das weiß ich leider nicht genau.', 'Hmm, da bin ich mir nicht sicher.']);
   return pick(['Ah, okay! 😊', 'Verstehe!', 'Okay, cool.']);
 }
-function clubBotReply(txt) {
+/* Sticker im Club-Chat (Michi). Auswahl und Sprüche von Claude. */
+const STICKERS = [['hallo', 'paolini', null, 'Hallo!'], ['grr', 'paolini', 'wuetend', 'Grrr!'], ['geheim', 'powi', null, 'Geheim!'], ['angriff', 'pomo', null, 'Angriff!'], ['mayo', 'pewe', null, 'Boom!'], ['hihi', 'donny', null, 'Hihihi!'], ['hilfe', 'medium', null, 'Hilfe!'], ['ehre', 'rey', null, 'Ehre!'], ['mystery', 'mystery', null, '???'], ['stark', 'defti', null, 'Stark!'], ['kaese', 'chessy', null, 'Käse!'], ['spritze', 'broth', null, 'Spritze?'], ['heiss', 'toasty', null, 'Heiß!'], ['gg', 'terrine', null, 'GG!'], ['lecker', 'salabam', null, 'Lecker!']].map(([id, ch, skin, txt]) => ({ id, ch, skin, txt })).filter(k => CHAR[k.ch]);
+const STK = Object.fromEntries(STICKERS.map(k => [k.id, k]));
+function drawSticker(cv, id) { const k = STK[id]; if (!k) return; const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h);
+  c.save(); c.translate(w / 2, h / 2); c.rotate(-0.06); rr(c, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, r * 0.18, '#fff', 'rgba(0,0,0,.25)', 2); c.restore();
+  Art.draw(c, k.ch, w / 2, h * 0.47, r * 0.3, { walk: 0, fx: 0.2, fy: 0.3, shadow: false, skin: k.skin });
+  c.font = `400 ${Math.round(r * 0.17)}px "Luckiest Guy",Nunito,sans-serif`; c.textAlign = 'center'; c.lineWidth = Math.max(3, r * 0.04); c.strokeStyle = '#2a0a40'; c.strokeText(k.txt, w / 2, h * 0.9); c.fillStyle = '#ffd23a'; c.fillText(k.txt, w / 2, h * 0.9); }
+function drawStickersIn(root) { root.querySelectorAll('canvas[data-stk]').forEach(cv => drawSticker(cv, cv.dataset.stk)); }
+function clubBotReply(txt, stk) {
   const c = myClub(); if (!c || !c.members.length) return; clearTimeout(clubReplyT); const key = clubKey();
   const low = txt.toLowerCase(), named = c.members.find(m => low.includes(m.name.toLowerCase()) || low.includes(m.name.split('-')[1].toLowerCase()));
   clubReplyT = setTimeout(() => { if (clubKey() !== key) return; const b = named || c.members[Math.floor(Math.random() * c.members.length)];
-    clubPost(b.name, clubAnswer(txt, b)); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 1000 + Math.random() * 1500);
+    if (stk && Math.random() < 0.6) clubPost(b.name, '', false, STICKERS[Math.floor(Math.random() * STICKERS.length)].id); else clubPost(b.name, stk ? ['Haha, cooler Sticker! 😂', 'Hahaha 😆', 'Der Sticker ist mega!', 'Genau so! 👍'][Math.floor(Math.random() * 4)] : clubAnswer(txt, b)); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 1000 + Math.random() * 1500);
 }
 function renderClub() {
   const c = myClub(), me = { name: pName(), tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
@@ -947,7 +957,7 @@ function renderClub() {
   h += `
     <div class="clubForm${clubView === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${CLUB_EMOJI.map(e => `<button data-e="${e}" class="${e === clubEmoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
   if (clubView === 'list') h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (inClub(k) ? 1 : 0)}/${CLUB_MAX}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${inClub(k) ? '<b>Dein Club</b>' : k.members.length >= CLUB_MAX ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
-  else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.me ? ' me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.t)}</span></div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn" id="clubSendBtn">Senden</button></div>`; }
+  else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.me ? ' me' : ''}${m.s ? ' stk' : ''}"><b>${esc(m.n)}</b>${m.s && STK[m.s] ? `<canvas class="stkCv" data-stk="${m.s}"></canvas>` : `<span>${esc(m.t)}</span>`}</div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn sec" id="clubStkBtn" title="Sticker">😀</button><button class="btn" id="clubSendBtn">Senden</button></div><div class="stkPanel" id="stkPanel">${STICKERS.map(k => `<button class="stkPick" data-pick="${k.id}" aria-label="Sticker ${esc(k.txt)}"><canvas data-stk="${k.id}"></canvas></button>`).join('')}</div>`; }
   else if (clubView === 'invite') { const ids = new Set(Save.data.club.members || []), full = ids.size + 1 >= CLUB_MAX; h += `<p class="clubNote">${full ? 'Dein Club ist voll (' + CLUB_MAX + ' Spieler).' : 'Wen möchtest du einladen?'}</p>` + WORLD.map(b => `<div class="clubRow"><span class="cn">${esc(b.name)}</span><span>🏆 ${b.tr.toLocaleString('de-DE')}</span>${ids.has(b.i) ? '<b>Im Club</b>' : full ? '' : `<button class="btn" data-inv="${b.i}">Einladen</button>`}</div>`).join(''); }
   else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : esc(m.name)}${isF(m) ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
   h += `<p class="clubNote">In einem Club können höchstens ${CLUB_MAX} Spieler sein. ${c && c.own ? 'Wenn das Spiel online ist, können andere Spieler deinem Club beitreten.' : 'Wenn das Spiel online ist, sind hier echte Spieler, und alle können eigene Clubs gründen.'}</p>`;
@@ -956,7 +966,9 @@ function renderClub() {
   $('clubNew').onclick = () => { clubView = clubView === 'new' ? 'home' : 'new'; renderClub(); if (clubView === 'new') $('clubName').focus(); };
   if ($('clubChatBtn')) $('clubChatBtn').onclick = () => { clubView = clubView === 'chat' ? 'home' : 'chat'; renderClub(); };
   if ($('clubInv')) $('clubInv').onclick = () => { clubView = clubView === 'invite' ? 'home' : 'invite'; renderClub(); };
-  if (clubView === 'chat') { const log = $('clubChatLog'); log.scrollTop = log.scrollHeight; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost(pName(), t, true); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
+  if (clubView === 'chat') { const log = $('clubChatLog'); requestAnimationFrame(() => { drawStickersIn($('club')); log.scrollTop = log.scrollHeight; }); log.scrollTop = log.scrollHeight;
+    $('clubStkBtn').onclick = () => { $('stkPanel').classList.toggle('on'); drawStickersIn($('stkPanel')); };
+    $('stkPanel').onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; clubPost(pName(), '', true, b.dataset.pick); renderClub(); clubBotReply('', true); }; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost(pName(), t, true); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   for (const b of $('clubBody').querySelectorAll('[data-inv]')) b.onclick = () => { const i = +b.dataset.inv, cl = Save.data.club; cl.members = cl.members || []; if (cl.members.length + 1 >= CLUB_MAX) return; cl.members.push(i); Save.save(); toast(WORLD[i].name + ' hat deine Einladung angenommen! 🎉'); clubPost(WORLD[i].name, 'Danke für die Einladung! 😊'); renderClub(); };
   $('clubList').onclick = () => { clubView = clubView === 'list' && c ? 'home' : 'list'; renderClub(); };
   if ($('clubLeave')) $('clubLeave').onclick = () => { const n = c.name; Save.data.club = null; Save.save(); clubView = 'list'; renderClub(); renderClubBtn(); toast('Du hast den Club „' + n + '“ verlassen.'); };
@@ -1010,7 +1022,7 @@ const Save = {
         if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
         if (d.mastery && typeof d.mastery === 'object') for (const [cid, n] of Object.entries(d.mastery)) if (CHAR[cid] && Number.isFinite(n)) this.data.mastery[cid] = Math.max(0, Math.floor(n));
         if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
-        if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du' }));
+        if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du', ...(typeof m.s === 'string' && /^[a-z]{1,12}$/.test(m.s) ? { s: m.s } : {}) }));
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
         if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (d.sdInv && Array.isArray(d.sdMates) && Array.isArray(d.sdMateNames)) { const ok = d.sdMates.map((id, k) => [id, d.sdMateNames[k]]).filter(([id, n]) => CHAR[id] && typeof n === 'string').slice(0, 2); this.data.sdMates = ok.map(a => a[0]); this.data.sdMateNames = ok.map(a => a[1].slice(0, 24)); } /* nur eingeladene Partner (Michi) */
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
@@ -4297,7 +4309,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 189'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 190'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
