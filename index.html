@@ -809,7 +809,7 @@ const WORLD = (() => { const pre = ['Brezel','Käse','Nudel','Gurken','Waffel','
   return out; })();
 function renderWorld() {
   const me = { name: 'Du', tr: totalTrophies(), mk: masterCount(), me: true };
-  const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => b.tr - a.tr || b.mk - a.mk || (a.me ? -1 : 1));
+  const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
   $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? 'Du' : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span><span class="wm"><canvas class="wb"></canvas><small>Meisterkoch</small> ${r.mk}</span></div>`).join('');
   const rows = $('worldList').children;
   list.forEach((r, k) => { const [a, b] = rows[k].querySelectorAll('canvas'); drawAvatar(a, r.me ? Save.data.avatar : r.ch); drawMasterBadge(b, r.mk); });
@@ -3960,7 +3960,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 165'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 166'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
