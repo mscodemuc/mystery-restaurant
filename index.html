@@ -677,8 +677,13 @@ const SKINS = [
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
   { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
+// Meisterkoch-Skins (Michi): bei Meisterkoch 10 bekommt jeder Charakter einen pinken, funkelnden Skin
+for (const ch of CHARS) SKINS.push({ id: 'mk10_' + ch.id, char: ch.id, name: 'Meisterkoch-' + ch.name, price: 0, master: true, desc: `${ch.name} ganz in Pink und funkelnd. Nur für Meisterkoch 10.` });
 SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
+// Meisterkoch-Stufen 1 bis 10 (Michi): nach 100 Trophäen zählen weitere Trophäen für die Stufe; alle 50 Trophäen eine Stufe höher (Zahl von Claude)
+const MK_STEP = 50, MK_MAX = 10;
+const mkLevel = cid => (Save.data.trophies[cid] || 0) < RANK_MAX ? 0 : Math.min(MK_MAX, 1 + Math.floor((Save.data.mastery[cid] || 0) / MK_STEP));
 // Trainingsplatz: riesiger wütender roter Paolini in einem heißen Kochtopf
 const BOSS = { id: 'paolini', name: 'Wütender Paolini', rarity: 'selten', speed: 190, hp: 7000,
   attack: { name: 'Riesen-Fleischbällchen', dmg: 380, speed: 640, range: 700, r: 20, count: 3, spread: 0.25, ammo: 3, reload: 1.7, cd: 0.45, kind: 'meatball' },
@@ -779,7 +784,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0 },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {} },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -796,6 +801,7 @@ const Save = {
         if (CHAR[d.selected]) this.data.selected = d.selected;
         if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
         if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
+        if (d.mastery && typeof d.mastery === 'object') for (const [cid, n] of Object.entries(d.mastery)) if (CHAR[cid] && Number.isFinite(n)) this.data.mastery[cid] = Math.max(0, Math.floor(n));
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -835,10 +841,25 @@ const Art = {
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
     const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0 }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
+    if (tt.skin && tt.skin.startsWith('mk10_')) { this.pinkDraw(c, id, fn, tt, s); ART_BACK = false; c.restore(); return; }
     fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
     ART_BACK = false;
     c.restore();
+  },
+  // Meisterkoch-10-Skin (Michi): der Charakter ganz pink und funkelnd; wird in eine Hilfsleinwand gezeichnet, pink eingefärbt und dann eingesetzt
+  pinkDraw(c, id, fn, tt, s) {
+    const m = c.getTransform(), k = Math.max(0.5, Math.hypot(m.a, m.b)), L = R * 5, P = Math.min(1024, Math.ceil(L * k));
+    const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P) { off.width = P; off.height = P; }
+    const o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(P / L, 0, 0, P / L, P / 2, P / 2 + R * 0.3);
+    const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2);
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,70,180,.5)'; o.fillRect(0, 0, P, P);
+    const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,200,240,.25)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over';
+    c.drawImage(off, 0, 0, P, P, -L / 2, -L / 2 - R * 0.3, L, L);
+    const tm = performance.now() / 1000;
+    for (let i = 0; i < 6; i++) { const q = (Math.sin(tm * 3 + i * 2.1) + 1) / 2, sx = Math.cos(i * 2.4 + tm * 0.5) * R * 0.95, sy = Math.sin(i * 1.9 + tm * 0.4) * R * 0.95 - 6, z = (1.5 + q * 3);
+      c.globalAlpha = 0.35 + 0.65 * q; c.fillStyle = i % 2 ? '#fff' : '#ffd0ef'; c.beginPath(); c.moveTo(sx, sy - z * 2); c.quadraticCurveTo(sx, sy, sx + z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + z * 2); c.quadraticCurveTo(sx, sy, sx - z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - z * 2); c.fill(); }
+    c.globalAlpha = 1;
   },
   // Rückenansicht (Michi): wenn die Figur nach oben läuft, sieht man ihren Rücken, nicht nur ein Gesicht ohne Augen
   backOver(c, id, t) {
@@ -1433,7 +1454,7 @@ function startMatch(opts) {
     obs = makeObstacles(); const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
     fighters = [makeFighter(Save.data.selected, 'Du', true, pts[0], Save.skinOf(Save.data.selected))];
-    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
+    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
   }
   G = { mode: opts.mode, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
@@ -1887,9 +1908,11 @@ function finishMatch() {
   const misDone = Mission.track({ mode: G.mode, kills: o.kills || 0, win: !!o.win, place: o.place, supers: G.player.supers || 0 });
   $('resMission').textContent = misDone ? 'Tagesmission erfüllt! Hol dir deine 10 Gewürze bei Powi ab.' : '';
   { const cid = G.player.ch.id, T = Save.data.trophies, before = T[cid] || 0, full = trophiesFor(G.mode, o), tr = Math.min(full, RANK_MAX - before), extra = G.mode === 'training' ? 0 : full - tr;
-    if (G.mode !== 'training') { T[cid] = before + tr; Save.data.extraTrophies = (Save.data.extraTrophies || 0) + extra; Save.save(); }
+    const mk0 = mkLevel(cid);
+    if (G.mode !== 'training') { T[cid] = before + tr; Save.data.extraTrophies = (Save.data.extraTrophies || 0) + extra; if (extra > 0) Save.data.mastery[cid] = (Save.data.mastery[cid] || 0) + extra; Save.save(); }
+    const mk1 = mkLevel(cid); if (mk1 >= MK_MAX && !Save.data.ownedSkins.includes('mk10_' + cid)) { Save.data.ownedSkins.push('mk10_' + cid); Save.save(); }
     const nb = badgeOf(T[cid] || 0), ob = badgeOf(before);
-    $('resTrophy').textContent = G.mode === 'training' ? '' : before >= RANK_MAX ? `🏆 ${G.player.ch.name} ist schon Meisterkoch` + (extra > 0 ? ` · +${extra} Trophäen zählen für den Trophäenpfad` : '') : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (extra > 0 ? ` · +${extra} zählen für den Trophäenpfad` : '') + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
+    $('resTrophy').textContent = G.mode === 'training' ? '' : before >= RANK_MAX ? `🏆 ${G.player.ch.name}: Meisterkoch ${mk1}` + (mk1 > mk0 ? (mk1 >= MK_MAX ? ' · NEU: pinker Meisterkoch-Skin!' : ' · Stufe aufgestiegen!') : '') + (extra > 0 ? ` · +${extra} Trophäen` : '') : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (extra > 0 ? ` · +${extra} zählen für den Trophäenpfad` : '') + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
   { const xp = xpFor(G.mode, o), L0 = passLevel(); if (xp) { Save.data.xp += xp; Save.save(); }
     $('resXp').textContent = xp ? `✦ +${xp} XP für den Mystery Pass` + (passLevel() > L0 ? ` · Stufe ${passLevel()} erreicht!` : '') : ''; }
   if (G.mode === 'training') {
@@ -2572,7 +2595,8 @@ let rankChar = 'paolini';
 function renderRank() {
   const ch = CHAR[rankChar], n = Save.data.trophies[rankChar] || 0, b = badgeOf(n), next = BADGES.find(x => n < x.at);
   $('rankTitle').textContent = 'Rang · ' + ch.name; $('rankVal').textContent = n;
-  $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ' · Du bist Meisterkoch!');
+  const mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
+  $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ` · Meisterkoch ${mk} von ${MK_MAX}` + (mk < MK_MAX ? ` · noch ${MK_STEP - mp % MK_STEP} Trophäen bis Meisterkoch ${mk + 1}` : ' · Pinker Meisterkoch-Skin freigeschaltet!'));
   $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Knockout: Sieg +10, Niederlage 0';
 }
 function drawBadge(c, x, y, r, b, got, t) {
@@ -3409,7 +3433,7 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !k.limited && !!k.pantry === (shopTab === 'pantry'));
+    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !!k.pantry === (shopTab === 'pantry'));
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
@@ -3441,7 +3465,7 @@ function renderShop() {
   else if (D.coins < c.price) btn = `<button class="btn" disabled>Dir fehlen ${c.price - D.coins} Münzen</button>`;
   else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + c.price + ' Münzen'}</button>`;
   $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span><h3>${c.name}</h3><p>${c.desc}</p>
-    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn favBtn${Save.data.fav === c.id && own ? ' on' : ''}" id="favBtn" aria-label="Als Lieblingscharakter markieren" title="${own ? (Save.data.fav === c.id ? 'Dein Lieblingscharakter (nochmal drücken zum Entlieben)' : 'Als Lieblingscharakter markieren') : 'Erst freischalten'}"${own ? '' : ' disabled'}><svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2 0 3.9 1 5.2 2.7 1.3-1.7 3.2-2.7 5.2-2.7C20.4 1.2 23 3.8 23 7.2 23 12 19 15.5 12 21z" fill="${Save.data.fav === c.id && own ? '#ff4fa3' : '#fff'}" stroke="#ff4fa3" stroke-width="2"/></svg></button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}</button></div>${skinPick ? skinPicker(c) : ''}
+    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn favBtn${Save.data.fav === c.id && own ? ' on' : ''}" id="favBtn" aria-label="Als Lieblingscharakter markieren" title="${own ? (Save.data.fav === c.id ? 'Dein Lieblingscharakter (nochmal drücken zum Entlieben)' : 'Als Lieblingscharakter markieren') : 'Erst freischalten'}"${own ? '' : ' disabled'}><svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2 0 3.9 1 5.2 2.7 1.3-1.7 3.2-2.7 5.2-2.7C20.4 1.2 23 3.8 23 7.2 23 12 19 15.5 12 21z" fill="${Save.data.fav === c.id && own ? '#ff4fa3' : '#fff'}" stroke="#ff4fa3" stroke-width="2"/></svg></button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}${mkLevel(c.id) ? ' · MK ' + mkLevel(c.id) : ''}</button></div>${skinPick ? skinPicker(c) : ''}
     <div class="atk"><b>Hauptattacke: ${a.name}</b><br>${a.text}<br>Schaden: ${a.dmg}${a.count > 1 ? ' × ' + a.count : ''} · Munition: ${a.ammo}</div>
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div><p style="opacity:.7">Leben: ${MAX_HP}${own ? '' : ' · Im Trainingsplatz kannst du ' + c.name + ' schon ausprobieren.'}</p>${btn}`;
   $('trainBtn').onclick = () => startMatch({ mode: 'training', char: c.id });
@@ -3450,6 +3474,7 @@ function renderShop() {
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
+    if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].master) { toast(`💗 Bring ${c.name} auf Meisterkoch 10, dann bekommst du diesen Skin!`); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].pass) { show('pass'); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].limited) { show('limited'); return; }
     if (sid && !D.ownedSkins.includes(sid)) { skinSel = sid; shopTab = SKIN[sid].pantry ? 'pantry' : 'skins'; skinPick = false; buyConfirm = false; renderShop(); return; }
@@ -3466,7 +3491,7 @@ function skinPicker(c) {
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
-    const st = !has ? (k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    const st = !has ? (k.master ? `Meisterkoch 10 (jetzt ${mkLevel(k.char) || '–'})` : k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
     return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
   }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
 }
@@ -3830,7 +3855,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 153'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 154'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
