@@ -933,6 +933,17 @@ function clubAnswer(txt, b) {
   if (q) return pick(['Gute Frage! Das weiß ich leider nicht genau.', 'Hmm, da bin ich mir nicht sicher.']);
   return pick(['Ah, okay! 😊', 'Verstehe!', 'Okay, cool.']);
 }
+/* Beleidigungen sind gesperrt (Michi): Chat, Namen, Clubnamen, Kommentare. Wortliste von Claude. */
+const BAD_WORDS = ['idiot', 'blod', 'bloed', 'doof', 'dumm', 'depp', 'trottel', 'arsch', 'scheis', 'scheiss', 'hurensohn', 'hure', 'wichs', 'fick', 'fuck', 'missgeburt', 'spast', 'behindert', 'opfer', 'lappen', 'penner', 'schlampe', 'bastard', 'mistkerl', 'mistst', 'kacke', 'kack', 'pisser', 'vollpfosten', 'honk', 'loser', 'looser', 'noob', 'hässlich', 'hasslich', 'haesslich', 'fett', 'shit', 'bitch', 'stupid', 'dummkopf', 'affe', 'schwein', 'sau', 'kuh', 'zicke', 'nutte', 'missgeburt', 'tot', 'stirb', 'halts maul', 'haltsmaul', 'fresse', 'maul'];
+const BAD_OK = ['marsch', 'barsch', 'harsch', 'sauber', 'sauer', 'sause', 'saus', 'sauce', 'kuhle', 'kuchen', 'affen', 'totem', 'total', 'fetter', 'fette', 'saurier', 'schweinebrat', 'schweinefleisch', 'schweinchen', 'meerschwein', 'blodsinn', 'dinosaur', 'tomate', 'tortell', 'tortill', 'potato', 'motor', 'botox', 'stotter'];
+function isRude(txt) { let t = String(txt).toLowerCase().replace(/[0@4]/g, m => ({ '0': 'o', '@': 'a', '4': 'a' })[m]).replace(/1/g, 'i').replace(/3/g, 'e').replace(/5|\$/g, 's').replace(/ß/g, 'ss').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ä/g, 'a');
+  const words = t.split(/[^a-z]+/).filter(Boolean), joined = words.join(' ');
+  if (/halts\s*maul/.test(joined)) return true;
+  const strict = ['tot', 'sau', 'kuh', 'affe', 'fett', 'maul', 'opfer', 'stirb', 'lappen', 'honk', 'noob', 'loser', 'looser'];
+  for (const w of words) { if (strict.includes(w)) return true; if (BAD_OK.some(o => w.includes(o))) continue;
+    for (const b of BAD_WORDS) { if (strict.includes(b) || b.includes(' ')) continue; if (w.includes(b)) return true; } }
+  return false; }
+const RUDE_MSG = '🚫 Beleidigungen sind gesperrt!';
 /* Sticker im Club-Chat (Michi). Auswahl und Sprüche von Claude. */
 const STICKERS = [['hallo', 'paolini', null, 'Hallo!'], ['grr', 'paolini', 'wuetend', 'Grrr!'], ['geheim', 'powi', null, 'Geheim!'], ['angriff', 'pomo', null, 'Angriff!'], ['mayo', 'pewe', null, 'Boom!'], ['hihi', 'donny', null, 'Hihihi!'], ['hilfe', 'medium', null, 'Hilfe!'], ['ehre', 'rey', null, 'Ehre!'], ['mystery', 'mystery', null, '???'], ['stark', 'defti', null, 'Stark!'], ['kaese', 'chessy', null, 'Käse!'], ['spritze', 'broth', null, 'Spritze?'], ['heiss', 'toasty', null, 'Heiß!'], ['gg', 'terrine', null, 'GG!'], ['lecker', 'salabam', null, 'Lecker!']].map(([id, ch, skin, txt]) => ({ id, ch, skin, txt })).filter(k => CHAR[k.ch]);
 const STK = Object.fromEntries(STICKERS.map(k => [k.id, k]));
@@ -968,12 +979,12 @@ function renderClub() {
   if ($('clubInv')) $('clubInv').onclick = () => { clubView = clubView === 'invite' ? 'home' : 'invite'; renderClub(); };
   if (clubView === 'chat') { const log = $('clubChatLog'); requestAnimationFrame(() => { drawStickersIn($('club')); log.scrollTop = log.scrollHeight; }); log.scrollTop = log.scrollHeight;
     $('clubStkBtn').onclick = () => { $('stkPanel').classList.toggle('on'); drawStickersIn($('stkPanel')); };
-    $('stkPanel').onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; clubPost(pName(), '', true, b.dataset.pick); renderClub(); clubBotReply('', true); }; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost(pName(), t, true); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
+    $('stkPanel').onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; clubPost(pName(), '', true, b.dataset.pick); renderClub(); clubBotReply('', true); }; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; if (isRude(t)) { toast(RUDE_MSG); return; } clubPost(pName(), t, true); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   for (const b of $('clubBody').querySelectorAll('[data-inv]')) b.onclick = () => { const i = +b.dataset.inv, cl = Save.data.club; cl.members = cl.members || []; if (cl.members.length + 1 >= CLUB_MAX) return; cl.members.push(i); Save.save(); toast(WORLD[i].name + ' hat deine Einladung angenommen! 🎉'); clubPost(WORLD[i].name, 'Danke für die Einladung! 😊'); renderClub(); };
   $('clubList').onclick = () => { clubView = clubView === 'list' && c ? 'home' : 'list'; renderClub(); };
   if ($('clubLeave')) $('clubLeave').onclick = () => { const n = c.name; Save.data.club = null; Save.save(); clubView = 'list'; renderClub(); renderClubBtn(); toast('Du hast den Club „' + n + '“ verlassen.'); };
   for (const b of $('clubBody').querySelectorAll('.clubEm button')) b.onclick = () => { clubEmoji = b.dataset.e; for (const x of $('clubBody').querySelectorAll('.clubEm button')) x.classList.toggle('on', x === b); };
-  $('clubMake').onclick = () => { const n = $('clubName').value.trim().replace(/\s+/g, ' ').slice(0, 22); if (!n) { toast('Gib deinem Club zuerst einen Namen.'); return; } Save.data.club = { own: true, name: n, emoji: clubEmoji, members: [] }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Club „' + n + '“ gegründet!'); };
+  $('clubMake').onclick = () => { const n = $('clubName').value.trim().replace(/\s+/g, ' ').slice(0, 22); if (!n) { toast('Gib deinem Club zuerst einen Namen.'); return; } if (isRude(n)) { toast(RUDE_MSG); return; } Save.data.club = { own: true, name: n, emoji: clubEmoji, members: [] }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Club „' + n + '“ gegründet!'); };
   for (const b of $('clubBody').querySelectorAll('[data-join]')) b.onclick = () => { Save.data.club = { id: +b.dataset.join }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Du bist jetzt im Club „' + CLUBS[+b.dataset.join].name + '“.'); };
 }
 function renderWorld() {
@@ -3900,11 +3911,11 @@ $('profBack').onclick = () => show('menu');
 /* Spieler suchen (Michi): findet nur echte Spieler; das geht erst, wenn das Spiel online ist */
 $('plusBtn').onclick = () => { $('fpRes').textContent = ''; $('fpName').value = ''; $('findP').classList.add('on'); setTimeout(() => $('fpName').focus(), 50); };
 $('fpClose').onclick = () => $('findP').classList.remove('on');
-$('fpGo').onclick = () => { const n = $('fpName').value.trim(); if (!n) { $('fpRes').textContent = 'Gib zuerst einen Namen ein.'; return; } $('fpRes').textContent = '🔎 Suche nach „' + n + '“ … Echte Spieler kann man erst finden, wenn das Spiel online ist. Bis dahin spielen Computer-Partner mit dir.'; };
+$('fpGo').onclick = () => { const n = $('fpName').value.trim(); if (!n) { $('fpRes').textContent = 'Gib zuerst einen Namen ein.'; return; } if (isRude(n)) { $('fpRes').textContent = RUDE_MSG; return; } $('fpRes').textContent = '🔎 Suche nach „' + n + '“ … Echte Spieler kann man erst finden, wenn das Spiel online ist. Bis dahin spielen Computer-Partner mit dir.'; };
 $('fpName').addEventListener('keydown', e => { if (e.key === 'Enter') $('fpGo').click(); });
 /* Name mit Haken festlegen: grüner Haken = Name fest, Ändern kostet nichts (Michi) */
 function nameUI(locked) { const box = $('profNameIn').closest('.profName'); box.classList.toggle('locked', locked); $('profNameIn').readOnly = locked; $('profNameOk').classList.toggle('done', locked); $('profNameHint').textContent = locked ? 'Dein Name ist fest. Ändern kostet nichts.' : 'Tippe deinen Namen ein und drück auf den Haken.'; }
-$('profNameOk').onclick = () => { if ($('profNameIn').readOnly) return; const v = $('profNameIn').value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!v) { toast('Gib zuerst einen Namen ein.'); return; } Save.data.name = v; Save.save(); $('profNameIn').value = v; nameUI(true); renderProfile(); toast('Dein Name ist jetzt „' + v + '“ ✓'); };
+$('profNameOk').onclick = () => { if ($('profNameIn').readOnly) return; const v = $('profNameIn').value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!v) { toast('Gib zuerst einen Namen ein.'); return; } if (isRude(v)) { toast(RUDE_MSG); return; } Save.data.name = v; Save.save(); $('profNameIn').value = v; nameUI(true); renderProfile(); toast('Dein Name ist jetzt „' + v + '“ ✓'); };
 $('profNameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('profNameOk').click(); });
 $('profNameIn').addEventListener('input', () => { if ($('profNameOk').classList.contains('done')) nameUI(false); });
 $('profNameEdit').onclick = () => { nameUI(false); $('profNameIn').focus(); $('profNameIn').select(); };
@@ -3915,7 +3926,7 @@ $('invNo').onclick = () => { $('invMsg').classList.remove('on'); invCur = null; 
 function renderFeedback() { const a = Save.data.comments; $('fbCount').textContent = $('fbText').value.length + ' / 500'; $('fbList').innerHTML = a.length ? a.slice().reverse().map(m => `<div class="fbItem"><small>${new Date(m.d).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</small>${esc(m.t)}</div>`).join('') : '<p class="fbNote">Noch keine Kommentare.</p>'; }
 $('fbBack').onclick = () => show('menu');
 $('fbText').addEventListener('input', () => $('fbCount').textContent = $('fbText').value.length + ' / 500');
-$('fbSend').onclick = () => { const t = $('fbText').value.trim(); if (!t) { toast('Schreib zuerst etwas rein.'); return; } Save.data.comments.push({ t: t.slice(0, 500), d: Date.now() }); Save.data.comments = Save.data.comments.slice(-50); Save.save(); $('fbText').value = ''; renderFeedback(); toast('Danke für deinen Kommentar!'); };
+$('fbSend').onclick = () => { const t = $('fbText').value.trim(); if (!t) { toast('Schreib zuerst etwas rein.'); return; } if (isRude(t)) { toast(RUDE_MSG); return; } Save.data.comments.push({ t: t.slice(0, 500), d: Date.now() }); Save.data.comments = Save.data.comments.slice(-50); Save.save(); $('fbText').value = ''; renderFeedback(); toast('Danke für deinen Kommentar!'); };
 $('worldBtn').onclick = () => show('world'); const wpShut = () => { $('wProf').classList.remove('on'); Music.setStyle('chill'); }; $('wpClose').onclick = wpShut; $('wProf').onclick = e => { if (e.target === $('wProf')) wpShut(); }; $('worldBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
 $('rankPrev').onclick = () => rankGo(rankPage - 1); $('rankNext').onclick = () => rankGo(rankPage + 1);
@@ -4309,7 +4320,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 190'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 191'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
