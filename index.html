@@ -77,6 +77,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .profHint{font-weight:900;font-size:17px;margin:0}
 .badgeRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.badgeRow div{display:flex;flex-direction:column;align-items:center;width:128px;padding:6px;border-radius:16px;background:rgba(255,255,255,.08);font:800 13px Nunito,sans-serif;text-align:center;line-height:1.15}
 .badgeRow canvas{width:58px;height:68px}.badgeRow b{font-weight:900;font-size:14px}.badgeRow small{color:#ffb0b0;font-weight:800}.badgeRow small.ok{color:#8dffb8}.badgeRow div.lock canvas{opacity:.45}
+.profName{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;margin:6px 0}.profName input{font:900 18px Nunito,sans-serif;padding:7px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222;max-width:240px}
 .profGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
 .profGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:16px;border:3px solid transparent;background:rgba(255,255,255,.08);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer;width:96px}
 .profGrid .avw{position:relative;display:block;line-height:0}.profGrid .avw i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;line-height:1}
@@ -474,7 +475,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="profile" class="screen">
   <div class="misTop"><button class="btn sec" id="profBack">‹ Zurück</button><h2>Profil</h2></div>
-  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
+  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><label class="profName">Dein Name im Spiel:<input id="profNameIn" maxlength="16" placeholder="Name eingeben" autocomplete="off"></label><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
   <p class="profHint">1. Abzeichen für deine Kampfkarte:</p><div class="badgeRow" id="badgeRow"></div>
   <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
@@ -850,9 +851,11 @@ function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c 
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
 const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
+/* eigener Spielername aus dem Profil (Michi) */
+const pName = () => (Save.data.name || '').trim() || 'Du';
 const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
 function clubChat() { const k = clubKey(); if (!k) return []; return Save.data.clubChat[k] || (Save.data.clubChat[k] = []); }
-function clubPost(n, t) { const a = clubChat(); a.push({ n, t }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
+function clubPost(n, t, me = false) { const a = clubChat(); a.push({ n, t, me }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
 let clubReplyT = 0;
 /* Antworten passend zur Nachricht (Michi: sinnvoll, nicht irgendwas): einfache Regeln mit Wissen aus dem Spiel */
 function clubAnswer(txt, b) {
@@ -893,7 +896,7 @@ function clubBotReply(txt) {
     clubPost(b.name, clubAnswer(txt, b)); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 1000 + Math.random() * 1500);
 }
 function renderClub() {
-  const c = myClub(), me = { name: 'Du', tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
+  const c = myClub(), me = { name: pName(), tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
   if (!c && clubView === 'home') clubView = 'list';
   const fid = c && !c.own && c.members[0] ? c.members[0].i : null, isF = m => c && (c.own ? m.me : !m.me && m.i === fid); /* Gründer ganz oben (Michi) */
   const mem = !c ? [] : c.members.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => isF(b) - isF(a) || b.tr - a.tr), sum = mem.reduce((a, m) => a + m.tr, 0);
@@ -902,16 +905,16 @@ function renderClub() {
   h += `
     <div class="clubForm${clubView === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${CLUB_EMOJI.map(e => `<button data-e="${e}" class="${e === clubEmoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
   if (clubView === 'list') h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (inClub(k) ? 1 : 0)}/${CLUB_MAX}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${inClub(k) ? '<b>Dein Club</b>' : k.members.length >= CLUB_MAX ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
-  else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.n === 'Du' ? ' me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.t)}</span></div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn" id="clubSendBtn">Senden</button></div>`; }
+  else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.me ? ' me' : ''}"><b>${esc(m.n)}</b><span>${esc(m.t)}</span></div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn" id="clubSendBtn">Senden</button></div>`; }
   else if (clubView === 'invite') { const ids = new Set(Save.data.club.members || []), full = ids.size + 1 >= CLUB_MAX; h += `<p class="clubNote">${full ? 'Dein Club ist voll (' + CLUB_MAX + ' Spieler).' : 'Wen möchtest du einladen?'}</p>` + WORLD.map(b => `<div class="clubRow"><span class="cn">${esc(b.name)}</span><span>🏆 ${b.tr.toLocaleString('de-DE')}</span>${ids.has(b.i) ? '<b>Im Club</b>' : full ? '' : `<button class="btn" data-inv="${b.i}">Einladen</button>`}</div>`).join(''); }
-  else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? 'Du' : esc(m.name)}${isF(m) ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
+  else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : esc(m.name)}${isF(m) ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
   h += `<p class="clubNote">In einem Club können höchstens ${CLUB_MAX} Spieler sein. ${c && c.own ? 'Wenn das Spiel online ist, können andere Spieler deinem Club beitreten.' : 'Wenn das Spiel online ist, sind hier echte Spieler, und alle können eigene Clubs gründen.'}</p>`;
   $('clubBody').innerHTML = h;
   if (clubView === 'home') { const rows = $('clubBody').querySelectorAll('.clubRow'); mem.forEach((m, k) => { drawAvatar(rows[k].querySelector('canvas'), m.me ? Save.data.avatar : m.ch); rows[k].style.cursor = 'pointer'; rows[k].onclick = () => m.me ? show('profile') : openWorldProf(m); }); }
   $('clubNew').onclick = () => { clubView = clubView === 'new' ? 'home' : 'new'; renderClub(); if (clubView === 'new') $('clubName').focus(); };
   if ($('clubChatBtn')) $('clubChatBtn').onclick = () => { clubView = clubView === 'chat' ? 'home' : 'chat'; renderClub(); };
   if ($('clubInv')) $('clubInv').onclick = () => { clubView = clubView === 'invite' ? 'home' : 'invite'; renderClub(); };
-  if (clubView === 'chat') { const log = $('clubChatLog'); log.scrollTop = log.scrollHeight; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost('Du', t); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
+  if (clubView === 'chat') { const log = $('clubChatLog'); log.scrollTop = log.scrollHeight; const send = () => { const t = $('clubMsg').value.trim().slice(0, 140); if (!t) return; clubPost(pName(), t, true); renderClub(); $('clubMsg').focus(); clubBotReply(t); }; $('clubSendBtn').onclick = send; $('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   for (const b of $('clubBody').querySelectorAll('[data-inv]')) b.onclick = () => { const i = +b.dataset.inv, cl = Save.data.club; cl.members = cl.members || []; if (cl.members.length + 1 >= CLUB_MAX) return; cl.members.push(i); Save.save(); toast(WORLD[i].name + ' hat deine Einladung angenommen! 🎉'); clubPost(WORLD[i].name, 'Danke für die Einladung! 😊'); renderClub(); };
   $('clubList').onclick = () => { clubView = clubView === 'list' && c ? 'home' : 'list'; renderClub(); };
   if ($('clubLeave')) $('clubLeave').onclick = () => { const n = c.name; Save.data.club = null; Save.save(); clubView = 'list'; renderClub(); renderClubBtn(); toast('Du hast den Club „' + n + '“ verlassen.'); };
@@ -920,9 +923,9 @@ function renderClub() {
   for (const b of $('clubBody').querySelectorAll('[data-join]')) b.onclick = () => { Save.data.club = { id: +b.dataset.join }; Save.save(); clubView = 'home'; renderClub(); renderClubBtn(); toast('Du bist jetzt im Club „' + CLUBS[+b.dataset.join].name + '“.'); };
 }
 function renderWorld() {
-  const me = { name: 'Du', tr: totalTrophies(), mk: masterCount(), me: true };
+  const me = { name: pName(), tr: totalTrophies(), mk: masterCount(), me: true };
   const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
-  $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? 'Du' : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span></div>`).join('');
+  $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span></div>`).join('');
   const rows = $('worldList').children;
   list.forEach((r, k) => { drawAvatar(rows[k].querySelector('canvas'), r.me ? Save.data.avatar : r.ch); rows[k].onclick = () => r.me ? show('profile') : openWorldProf(r); });
   $('wProf').classList.remove('on');
@@ -941,7 +944,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {} },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {}, name: '' },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -960,7 +963,8 @@ const Save = {
         if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
         if (d.mastery && typeof d.mastery === 'object') for (const [cid, n] of Object.entries(d.mastery)) if (CHAR[cid] && Number.isFinite(n)) this.data.mastery[cid] = Math.max(0, Math.floor(n));
         if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
-        if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140) }));
+        if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du' }));
+        if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -1616,21 +1620,21 @@ function startMatch(opts) {
     fighters = [];
     ['blue', 'red'].forEach(team => sp[team].forEach(([x, y], i) => {
       const isP = team === 'blue' && i === 1, cid = isP ? Save.data.selected : rc();
-      const f = makeFighter(cid, isP ? 'Du' : names.pop(), isP, { x, y }, isP ? Save.skinOf(cid) : null);
+      const f = makeFighter(cid, isP ? pName() : names.pop(), isP, { x, y }, isP ? Save.skinOf(cid) : null);
       f.team = team; f.spawn = { x, y }; f.carry = 0; if (isP) fighters.unshift(f); else fighters.push(f);
     }));
     start = fighters[0];
   } else if (opts.mode === 'training') {
     obs = [[-470, -40], [400, -60], [-90, 330], [120, -420]].map(([dx, dy]) => ({ x: POT.cx + dx - 45, y: POT.cy + dy - 45, w: 90, h: 90, type: 'potato' }));
     const own = Save.data.owned.includes(opts.char);
-    const pl = makeFighter(opts.char, 'Du', true, { x: POT.cx, y: POT.cy + 620 }, own ? Save.skinOf(opts.char) : null);
+    const pl = makeFighter(opts.char, pName(), true, { x: POT.cx, y: POT.cy + 620 }, own ? Save.skinOf(opts.char) : null);
     const boss = makeFighter('paolini', BOSS.name, false, { x: POT.cx, y: POT.cy - 520 }, 'angry');
     Object.assign(boss, { ch: BOSS, hp: BOSS.hp, maxHp: BOSS.hp, rad: R * 2, noRegen: true, ammo: BOSS.attack.ammo });
     fighters = [pl, boss]; start = pl;
   } else {
     obs = makeObstacles(); const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
-    fighters = [makeFighter(Save.data.selected, 'Du', true, pts[0], Save.skinOf(Save.data.selected))];
+    fighters = [makeFighter(Save.data.selected, pName(), true, pts[0], Save.skinOf(Save.data.selected))];
     for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
   }
@@ -2680,10 +2684,11 @@ function drawCard(cv, t) {
   const avS = top - 16; c.save(); c.translate(w - 16 - avS, 14); drawAvatar({ box: true, ctx: c, w: avS, h: avS }, Save.data.avatar, t); c.restore();
   c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; const mx = 12 + top * 0.82 + (w - 16 - avS - 12 - top * 0.82) / 2;
   c.font = `900 ${Math.max(10, w * 0.05)}px Nunito,sans-serif`; c.fillText('Meisterkoch', mx, 10 + (top - 6) * 0.36); c.font = `900 ${Math.max(14, w * 0.1)}px 'Luckiest Guy',Nunito,sans-serif`; c.fillText(String(a), mx, 10 + (top - 6) * 0.72);
+  if (Save.data.name) { c.fillStyle = '#fff'; c.font = `900 ${Math.max(11, w * 0.065)}px Nunito,sans-serif`; c.fillText(Save.data.name.trim(), w / 2, top + h * 0.045); } /* Spielername (Michi) */
   // Lieblingscharakter im Viereck
   { const fy = h * 0.8; c.globalAlpha = 0.35; ell(c, w / 2, fy + h * 0.02, w * 0.3, h * 0.045, '#000'); c.globalAlpha = 1;
     const g = c.createRadialGradient(w / 2, h * 0.58, 5, w / 2, h * 0.58, w * 0.45); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, top, w, h - top);
-    Art.draw(c, fav, w / 2, h * 0.62 + Math.sin(t * 2) * 2, Math.min(w * 0.27, h * 0.2), { walk: 0, fx: 0, fy: 0.15, shadow: false, skin: Save.skinOf(fav) }); /* mit aktuellem Skin (Michi) */ }
+    const nm = !!Save.data.name; Art.draw(c, fav, w / 2, h * (nm ? 0.65 : 0.62) + Math.sin(t * 2) * 2, Math.min(w * 0.27, h * 0.2) * (nm ? 0.86 : 1), { walk: 0, fx: 0, fy: 0.15, shadow: false, skin: Save.skinOf(fav) }); /* mit aktuellem Skin (Michi) */ }
   rr(c, w * 0.12, h * 0.86, w * 0.76, h * 0.1, 10, 'rgba(0,0,0,.5)'); c.fillStyle = '#fff'; c.font = `900 ${Math.max(12, w * 0.075)}px Nunito,sans-serif`; c.fillText(CHAR[fav].name, w / 2, h * 0.912);
   c.textBaseline = 'alphabetic';
 }
@@ -2691,7 +2696,7 @@ function drawCard(cv, t) {
 function profMusic(n = cardBadge()) { return n >= 50 ? 'mk50' : n >= 20 ? 'mk20' : n >= 5 ? 'mk5' : n >= 1 ? 'mk1' : 'chill'; }
 function renderProfile() {
   const ro = Object.keys(RARITIES);
-  const n = masterCount(); $('profTitle').textContent = 'Meisterkoch ' + n;
+  const n = masterCount(); $('profTitle').textContent = (Save.data.name ? Save.data.name + ' · ' : '') + 'Meisterkoch ' + n; if (document.activeElement !== $('profNameIn')) $('profNameIn').value = Save.data.name || '';
   { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); const rn = Object.values(Save.data.trophies).filter(x => x >= RANK_MAX).length; $('profSub').textContent = (rn ? `${rn} ${rn === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
   // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi); freigeschaltete kann man für die Kampfkarte auswählen
   const cb = cardBadge();
@@ -3739,6 +3744,8 @@ $('missionBtn').onclick = () => show('mission');
 $('missionBack').onclick = () => show('menu');
 $('profBtn').onclick = () => show('profile');
 $('profBack').onclick = () => show('menu');
+$('profNameIn').addEventListener('input', () => { Save.data.name = $('profNameIn').value.replace(/\s+/g, ' ').slice(0, 16); Save.save(); const n = masterCount(); $('profTitle').textContent = (Save.data.name.trim() ? Save.data.name.trim() + ' · ' : '') + 'Meisterkoch ' + n; });
+$('profNameIn').addEventListener('change', () => { Save.data.name = Save.data.name.trim(); Save.save(); $('profNameIn').value = Save.data.name; });
 $('clubBtn').onclick = () => show('club'); $('clubBack').onclick = () => show('menu');
 $('worldBtn').onclick = () => show('world'); const wpShut = () => { $('wProf').classList.remove('on'); Music.setStyle('chill'); }; $('wpClose').onclick = wpShut; $('wProf').onclick = e => { if (e.target === $('wProf')) wpShut(); }; $('worldBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
@@ -4129,7 +4136,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 177'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 179'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
