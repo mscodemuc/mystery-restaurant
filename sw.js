@@ -1,5 +1,5 @@
 // Offline-Cache für Mystery Restaurant. Bei jeder Spiel-Änderung VERSION erhöhen.
-const VERSION = 'mr-v140';
+const VERSION = 'mr-v141';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
