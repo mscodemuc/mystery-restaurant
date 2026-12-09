@@ -199,6 +199,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .clubRow .btn{min-height:34px;padding:4px 12px;font-size:14px}
 @media (max-width:520px){.clubBtn{display:none}}
 .roadBtn.worldBtn{background:linear-gradient(#1fb6c8,#0a5a8f);box-shadow:0 5px 0 #06304f,0 8px 16px rgba(0,0,0,.4)}
+#feedback{padding:0;background:radial-gradient(circle at 50% 20%,#5a3a1a,#1e1208)}#feedback.on{display:block}.fbWrap{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 64px);bottom:0;left:50%;transform:translateX(-50%);width:min(94vw,640px);padding:4px 6px 24px;color:#fff;display:flex;flex-direction:column;gap:8px;overflow-y:auto;box-sizing:border-box}#feedback .misTop h2{font-size:clamp(18px,5vw,30px);line-height:1.05}.fbHint{margin:0;font-weight:800;font-size:16px}#fbText{width:100%;box-sizing:border-box;min-height:130px;resize:vertical;font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius:14px;border:3px solid var(--gold);background:#fffaf0;color:#222}.fbRow{display:flex;justify-content:space-between;align-items:center}#fbCount{opacity:.75;font-weight:800}.fbNote{margin:0;font-size:13px;opacity:.75;font-weight:700}.fbH{margin:6px 0 0;font:900 18px Nunito,sans-serif}#fbList{display:flex;flex-direction:column;gap:6px}.fbItem{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;font-weight:700;white-space:pre-wrap;word-break:break-word}.fbItem small{display:block;opacity:.65;font-size:12px;margin-bottom:2px}#fbBtn{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(50% + 100px);width:92px;z-index:5;white-space:nowrap;overflow:hidden;font:900 12px Nunito,sans-serif;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+@media (max-height:500px){#menu #fbBtn{top:calc(50% + 40px);right:calc(max(18px,env(safe-area-inset-right)) + 100px);width:auto;padding:6px 8px;font-size:14px}#fbBtn .fbL{display:none}}
 #world{padding:0;background:radial-gradient(circle at 50% 20%,#1a4a8a,#0a1430)}#world.on{display:block}
 .worldList{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 64px);bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,720px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 6px 10px}
 .wRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;color:#fff;font:800 15px Nunito,sans-serif;flex:none}
@@ -499,6 +501,14 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="world" class="screen">
   <div class="misTop"><button class="btn sec" id="worldBack">‹ Zurück</button><h2>🌍 Weltrangliste</h2></div>
   <div class="worldList" id="worldList"></div>
+</div>
+<div id="feedback" class="screen">
+  <div class="misTop"><button class="btn sec" id="fbBack">‹ Zurück</button><h2>✍️ Lass einen Kommentar da</h2></div>
+  <div class="fbWrap"><p class="fbHint">Wie findest du das Spiel? Was ist dir aufgefallen, was soll geändert werden, welche Wünsche hast du?</p>
+  <textarea id="fbText" maxlength="500" placeholder="Schreib hier deinen Kommentar …"></textarea>
+  <div class="fbRow"><span id="fbCount">0 / 500</span><button class="btn" id="fbSend">Absenden</button></div>
+  <p class="fbNote">Hinweis: Solange das Spiel nicht online ist, werden Kommentare nur auf diesem Gerät gespeichert.</p>
+  <h3 class="fbH">Deine Kommentare</h3><div id="fbList"></div></div>
 </div>
 <div id="docRoom" class="screen">
   <canvas id="docCv"></canvas>
@@ -969,7 +979,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [] },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], comments: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -990,7 +1000,7 @@ const Save = {
         if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
         if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du' }));
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
-        if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.sdMates)) this.data.sdMates = d.sdMates.filter(id => CHAR[id]).slice(0, 2);
+        if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (Array.isArray(d.sdMates)) this.data.sdMates = d.sdMates.filter(id => CHAR[id]).slice(0, 2);
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -2637,7 +2647,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -3799,6 +3809,10 @@ $('clubBtn').onclick = () => show('club'); $('clubBack').onclick = () => show('m
 $('wpInvite').onclick = () => { if (!wpCur) return; const { r, fav } = wpCur; $('wpInvite').disabled = true; $('wpInvite').textContent = '📨 Eingeladen …'; setTimeout(() => { $('wpInvite').disabled = false; $('wpInvite').textContent = '📨 Einladen'; $('wProf').classList.remove('on'); if (screenOn !== 'menu') show('menu'); joinDuo(r.name, fav.id); }, 1200); };
 $('invOk').onclick = () => { $('invMsg').classList.remove('on'); if (!invCur) return; if (screenOn !== 'menu') show('menu'); joinDuo(invCur.r.name, invCur.fav.id); invCur = null; };
 $('invNo').onclick = () => { $('invMsg').classList.remove('on'); invCur = null; };
+function renderFeedback() { const a = Save.data.comments; $('fbCount').textContent = $('fbText').value.length + ' / 500'; $('fbList').innerHTML = a.length ? a.slice().reverse().map(m => `<div class="fbItem"><small>${new Date(m.d).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</small>${esc(m.t)}</div>`).join('') : '<p class="fbNote">Noch keine Kommentare.</p>'; }
+$('fbBack').onclick = () => show('menu');
+$('fbText').addEventListener('input', () => $('fbCount').textContent = $('fbText').value.length + ' / 500');
+$('fbSend').onclick = () => { const t = $('fbText').value.trim(); if (!t) { toast('Schreib zuerst etwas rein.'); return; } Save.data.comments.push({ t: t.slice(0, 500), d: Date.now() }); Save.data.comments = Save.data.comments.slice(-50); Save.save(); $('fbText').value = ''; renderFeedback(); toast('Danke für deinen Kommentar!'); };
 $('worldBtn').onclick = () => show('world'); const wpShut = () => { $('wProf').classList.remove('on'); Music.setStyle('chill'); }; $('wpClose').onclick = wpShut; $('wProf').onclick = e => { if (e.target === $('wProf')) wpShut(); }; $('worldBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
 $('rankPrev').onclick = () => rankGo(rankPage - 1); $('rankNext').onclick = () => rankGo(rankPage + 1);
@@ -4188,7 +4202,8 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 182'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 183'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
