@@ -849,15 +849,48 @@ function myClub() { const c = Save.data.club; if (!c) return null; return c.own 
 function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
-const CLUB_SAY = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
+const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
 const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
 function clubChat() { const k = clubKey(); if (!k) return []; return Save.data.clubChat[k] || (Save.data.clubChat[k] = []); }
 function clubPost(n, t) { const a = clubChat(); a.push({ n, t }); if (a.length > 40) a.splice(0, a.length - 40); Save.save(); }
 let clubReplyT = 0;
+/* Antworten passend zur Nachricht (Michi: sinnvoll, nicht irgendwas): einfache Regeln mit Wissen aus dem Spiel */
+function clubAnswer(txt, b) {
+  const t = ' ' + txt.toLowerCase().replace(/[!.,;:]/g, ' ') + ' ', has = (...w) => w.some(x => t.includes(x)), pick = a => a[Math.floor(Math.random() * a.length)];
+  const fav = CHARS[(b.i * 3 + 4) % CHARS.length].name, first = b.name.split('-')[1], q = txt.includes('?');
+  const modes = [['showdown', 'Showdown'], ['knockout', 'Knockout'], ['zutaten', 'Zutatenjagd'], ['pizza', 'Pizza-Austräger']], mode = modes.find(([k]) => t.includes(k));
+  if (has('tschüss', 'tschau', 'bye', 'ciao', 'bis später', 'bis morgen', 'gute nacht')) return pick(['Tschüss, bis später! 👋', 'Ciao! Bis zum nächsten Match!']);
+  if (has('danke')) return pick(['Gern geschehen! 😊', 'Kein Problem!']);
+  if (has('wie geht', 'wie gehts', 'wie läuft')) return pick(['Mir geht’s gut, danke! Und dir?', 'Super! Ich hab gerade ein Match gewonnen. Und dir?']);
+  if (has('wie heißt', 'wer bist', 'dein name')) return 'Ich bin ' + first + ', aber im Spiel heiße ich ' + b.name + '.';
+  if (has('wie alt')) return 'Das verrate ich nicht 😄 Aber ich spiele schon lange Mystery Restaurant!';
+  if (has('essen', 'hunger', 'lecker')) return pick(['Am liebsten esse ich Pizza 🍕, passt ja zu Paolini!', 'Ich liebe Pommes mit Ketchup, wie Pomo 😄']);
+  if (has('farbe')) return pick(['Meine Lieblingsfarbe ist Pink, wie der Meisterkoch-10-Skin ✨', 'Blau, wie die Oni-Skins!']);
+  if (has('skin')) return 'Mein Lieblings-Skin ist ' + pick(SKINS.filter(k => !k.master && !k.pass).map(k => k.name)) + '.';
+  if (has('modus')) return 'Mein Lieblingsmodus ist ' + pick(['Showdown', 'Knockout', 'Zutatenjagd', 'Pizza-Austräger']) + '. Und deiner?';
+  if (has('lieblings', 'welchen charakter', 'wen spielst', 'mit wem spielst', 'wer ist dein')) return 'Ich spiele am liebsten ' + fav + '. Und du?';
+  if (has('meisterkoch', 'abzeichen')) return b.mk > 0 ? 'Ich bin Meisterkoch ' + b.mk + '! Ich hab schon viele Charaktere auf 100 Pokale gebracht.' : 'Ich bin noch kein Meisterkoch, aber bald!';
+  if (has('pokal', 'trophä', 'trophae')) return 'Ich habe ' + b.tr.toLocaleString('de-DE') + ' Pokale. ' + (b.tr > totalTrophies() ? 'Du schaffst das auch!' : 'Du hast ja mehr als ich, krass!');
+  if (has('skin')) return 'Mein Lieblings-Skin ist ' + pick(SKINS.filter(k => !k.master && !k.pass).map(k => k.name)) + '.';
+  if (mode && has('spiel', 'zocken', 'lust', 'zusammen', 'mit mir')) return 'Klar, ' + mode[1] + ' spiele ich gern! Sobald das Spiel online ist, können wir zusammen spielen.';
+  if (has('spielen', 'zocken', 'zusammen', 'match', 'runde')) return 'Ja, gern! Sobald das Spiel online ist, spielen wir zusammen. Welchen Modus magst du am liebsten?';
+  if (mode) return mode[1] + ' finde ich ' + pick(['richtig cool!', 'super spannend!', 'toll!']);
+  if (has('tipp', 'hilfe', 'wie gewinn', 'wie werde ich', 'wie schaffe')) return pick(['Tipp: Deine Superkraft lädt sich auf, wenn du Gegner triffst. Spar sie dir für den richtigen Moment!', 'Tipp: Im Showdown lassen besiegte Gegner Extra-Powers fallen. Sammel sie ein!', 'Tipp: Versteck dich hinter Hindernissen und greif dann an!']);
+  if (has('club')) return pick(['Unser Club ist super! Schön, dass du dabei bist.', 'Ich finde unseren Club richtig gut!']);
+  if (has('cool', 'super', 'toll', 'mega', 'nice', 'krass')) return pick(['Finde ich auch! 😄', 'Ja, voll!']);
+  if (has(' gut ', ' gut', 'mir gehts', 'mir geht')) return 'Schön zu hören! 😊';
+  if (has('haha', 'hihi', 'lol', '😂')) return '😂';
+  if (has(' hallo', ' hi ', ' hey', 'servus', 'moin', 'guten tag', 'grüß')) return pick(['Hallo! 👋 Wie geht’s?', 'Hey! Schön, dass du da bist!']);
+  if (has(' ja ', ' jo ', ' okay ', ' ok ')) return 'Okay 👍';
+  if (has(' nein ', ' nö ')) return 'Okay, schade.';
+  if (q) return pick(['Gute Frage! Das weiß ich leider nicht genau.', 'Hmm, da bin ich mir nicht sicher.']);
+  return pick(['Ah, okay! 😊', 'Verstehe!', 'Okay, cool.']);
+}
 function clubBotReply(txt) {
   const c = myClub(); if (!c || !c.members.length) return; clearTimeout(clubReplyT); const key = clubKey();
-  clubReplyT = setTimeout(() => { if (clubKey() !== key) return; const b = c.members[Math.floor(Math.random() * c.members.length)], hi = /\b(hallo|hi|hey|servus|moin)\b/i.test(txt);
-    clubPost(b.name, hi ? 'Hallo! 👋' : CLUB_SAY[Math.floor(Math.random() * CLUB_SAY.length)]); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 900 + Math.random() * 1400);
+  const low = txt.toLowerCase(), named = c.members.find(m => low.includes(m.name.toLowerCase()) || low.includes(m.name.split('-')[1].toLowerCase()));
+  clubReplyT = setTimeout(() => { if (clubKey() !== key) return; const b = named || c.members[Math.floor(Math.random() * c.members.length)];
+    clubPost(b.name, clubAnswer(txt, b)); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 1000 + Math.random() * 1500);
 }
 function renderClub() {
   const c = myClub(), me = { name: 'Du', tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
@@ -4096,7 +4129,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 176'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 177'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
