@@ -280,6 +280,8 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .misNote{font-size:13px;opacity:.75}
 @media (max-height:430px){.misText{font-size:17px}.misBox{gap:5px;padding:10px 14px}.misTop h2{font-size:24px}}
 .modeList{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:640px}
+#modes .box{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+@media (max-height:500px){#modes .box{padding-top:10px;padding-bottom:10px}#modes h2{font-size:26px;margin:0 0 6px}#modes .modeList{gap:8px}#modes .modeOpt{padding:6px 10px;font-size:11.5px;gap:1px;line-height:1.25}#modes .modeOpt b{font-size:18px}}
 .modeOpt{flex:1 1 240px;text-align:left;border:3px solid var(--line);border-radius:16px;background:rgba(255,255,255,.07);color:var(--ink);font:700 14px Nunito,sans-serif;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .modeOpt b{font:400 24px "Luckiest Guy",Nunito,sans-serif;color:var(--gold)}
 .modeOpt.on{border-color:var(--gold);background:rgba(255,200,58,.15)}
@@ -531,6 +533,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="modeOpt" data-mode="showdown"><b>Showdown</b><span>10 Spieler, jeder gegen jeden auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt.</span></button>
       <button class="modeOpt" data-mode="knockout"><b>Knockout</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
       <button class="modeOpt" data-mode="hunt"><b>Zutatenjagd</b><span>3 gegen 3 im Süßigkeitenland. Aus dem pink leuchtenden Loch in der Mitte kommen Zutaten. Wer ausgeschaltet wird, verliert seine Zutaten. Das Team, das zuerst 10 Zutaten hat, gewinnt.</span></button>
+      <button class="modeOpt" data-mode="pizza"><b>Pizza-Austräger</b><span>3 gegen 3 in einem riesigen Pizzakarton. In der Mitte kommen Pizzen aus dem Ofen. Trag sie zu deinem Lieferroller. Wer ausgeschaltet wird, lässt seine Pizza fallen. Das Team, das zuerst 10 Pizzen ausgeliefert hat, gewinnt.</span></button>
     </div>
     <button class="btn sec" id="modeClose">Zurück</button>
   </div>
@@ -687,7 +690,10 @@ const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
 const HUNT = { x: 800, y: 800, w: 1400, h: 1400, goal: 10, every: 5, respawn: 3, winCoins: 100, loseCoins: 30,
   pads: [[900, 900], [2100, 900], [900, 2100], [2100, 2100], [1500, 880], [1500, 2120]] };
 const INGR = ['tomato', 'cheese', 'mushroom', 'carrot', 'egg', 'basil'];
-const arenaRect = () => G.mode === 'knockout' ? DRAWER : G.mode === 'hunt' ? HUNT : null;
+// Pizza-Austräger (Michi): 3 gegen 3 im Pizzakarton, Pizzen zum eigenen Lieferroller bringen, 10 ausgelieferte Pizzen gewinnen. Zahlen/Regeln im Detail von Claude.
+const PIZZA = { goal: 10, every: 3.5, maxItems: 5, doorR: 95, doors: { blue: [880, 1500], red: [2120, 1500] } };
+const isHunt = m => m === 'hunt' || m === 'pizza';
+const arenaRect = () => G.mode === 'knockout' ? DRAWER : isHunt(G.mode) ? HUNT : null;
 // Gewürze (zweite Währung für die Speisekammer)
 const SPICE = { showdown: [5, 3, 2, 1, 1], koWin: 3, koLoss: 1 };
 const CUR = { coin: { icon: 'coin', name: 'Münzen', key: 'coins' }, spice: { icon: 'spice', name: 'Gewürze', key: 'spices' } };
@@ -760,14 +766,14 @@ const roadSecDef = () => ROAD_SECS.find(x => x.n === roadSec);
 let roadSec = 1;
 // Mystery Pass (Michi: 60 Stufen, je 100 XP, XP für Siege). XP-Werte und Belohnungen von Claude gewählt.
 const PASS_TIERS = 60, PASS_STEP = 100;
-function xpFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || mode === 'hunt') return o.win ? 40 : 0; return o.place === 1 ? 50 : o.place <= 3 ? 20 : 0; }
+function xpFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || isHunt(mode)) return o.win ? 40 : 0; return o.place === 1 ? 50 : o.place <= 3 ? 20 : 0; }
 function passReward(i) { if (i === PASS_TIERS) return { skin: 'sternen' }; if (i % 10 === 0) return { coins: 250 + i * 5 }; if (i % 5 === 0) return { spices: 10 }; return i % 2 ? { coins: 50 } : { spices: 3 }; }
 function passLevel() { return Math.min(PASS_TIERS, Math.floor(Save.data.xp / PASS_STEP)); }
 function passClaimable() { const L = passLevel(); for (let i = 1; i <= L; i++) if (!Save.data.pass.includes(i)) return true; return false; }
 // Pfad zählt alle gewonnenen Trophäen, auch die nach Meisterkoch (Michi): die stehen in extraTrophies
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
 function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !Save.data.road.includes(r.at)); }
-function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || mode === 'hunt') return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
+function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || isHunt(mode)) return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
 function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
@@ -789,7 +795,7 @@ const Save = {
         if (CHAR[d.selected]) this.data.selected = d.selected;
         if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
-        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt') this.data.mode = d.mode;
+        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
       }
@@ -1402,9 +1408,9 @@ let lastOpts = null;
 function startMatch(opts) {
   opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts;
   let obs, fighters, start;
-  if (opts.mode === 'knockout' || opts.mode === 'hunt') {
-    const hunt = opts.mode === 'hunt';
-    obs = hunt ? makeHuntObstacles() : makeDrawerObstacles();
+  if (opts.mode === 'knockout' || isHunt(opts.mode)) {
+    const hunt = isHunt(opts.mode);
+    obs = opts.mode === 'pizza' ? makePizzaObstacles() : hunt ? makeHuntObstacles() : makeDrawerObstacles();
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5), rc = () => CHARS[Math.floor(Math.random() * CHARS.length)].id;
     const sp = hunt ? { blue: [[920, 1300], [880, 1500], [920, 1700]], red: [[2080, 1300], [2120, 1500], [2080, 1700]] } : { blue: [[760, 1250], [700, 1500], [760, 1750]], red: [[2240, 1250], [2300, 1500], [2240, 1750]] };
     fighters = [];
@@ -1428,9 +1434,10 @@ function startMatch(opts) {
     for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
   }
-  G = { mode: opts.mode, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: opts.mode === 'hunt' ? { items: [], spawnT: 2, msg: '' } : null };
+  G = { mode: opts.mode, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
   if (opts.mode === 'knockout') G.feed.push({ text: 'Knockout: Runde 1!', t: 3, hot: true });
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
+  if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
   if (opts.mode === 'training') G.feed.push({ text: 'Trainingsplatz: Besiege den wütenden Paolini!', t: 4, hot: true });
   Input.reset();
   show(null);
@@ -1456,7 +1463,7 @@ function kill(t, src) {
   for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: t.x, y: t.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.7, col: RARITIES[t.ch.rarity].color });
   if (src && src !== t) { src.kills++; G.feed.push({ text: src.isPlayer ? `Du hast ${t.name} ausgeschaltet` : t.isPlayer ? `${src.name} hat dich ausgeschaltet` : `${src.name} hat ${t.name} ausgeschaltet`, t: 4 }); }
   else G.feed.push({ text: t.isPlayer ? 'Die Ofenhitze hat dich erwischt' : `${t.name} wurde von der Ofenhitze erwischt`, t: 4 });
-  if (G.mode === 'hunt') { dropIngredients(t); t.respawnT = HUNT.respawn; t.ai && (t.ai.target = null); return; }
+  if (isHunt(G.mode)) { dropIngredients(t); t.respawnT = HUNT.respawn; t.ai && (t.ai.target = null); return; }
   if (G.mode === 'knockout') { const bl = G.fighters.some(f => f.alive && f.team === 'blue'), rd = G.fighters.some(f => f.alive && f.team === 'red'); if (!bl || !rd) roundOver(bl ? 'blue' : 'red'); return; }
   const left = alive().length;
   if (t.isPlayer && !G.over) G.over = { place: left + 1, kills: t.kills, win: false };
@@ -1497,6 +1504,14 @@ function makeDrawerObstacles() {
   for (const o of half) obs.push(o, { x: 3000 - o.x - o.w, y: 3000 - o.y - o.h, w: o.w, h: o.h, type: o.type, flip: true });
   return obs;
 }
+function makePizzaObstacles() {
+  // Pizzakarton (Michi): Pizzareste als Hindernisse (Rand-Stücke, Oliven, Dip-Becher)
+  const half = [{ x: 1060, y: 1010, w: 230, h: 56, type: 'crust' }, { x: 1060, y: 1934, w: 230, h: 56, type: 'crust' }, { x: 1260, y: 1190, w: 80, h: 80, type: 'olive' },
+    { x: 1405, y: 930, w: 90, h: 90, type: 'dip' }, { x: 1250, y: 1740, w: 80, h: 80, type: 'olive' }, { x: 1000, y: 1290, w: 70, h: 70, type: 'dip' }];
+  const obs = [];
+  for (const o of half) obs.push(o, { x: 3000 - o.x - o.w, y: 3000 - o.y - o.h, w: o.w, h: o.h, type: o.type, flip: true });
+  return obs;
+}
 function makeHuntObstacles() {
   const half = [{ x: 1080, y: 1000, w: 56, h: 230, type: 'cane' }, { x: 1080, y: 1770, w: 56, h: 230, type: 'cane' }, { x: 1250, y: 960, w: 90, h: 90, type: 'lolli' },
     { x: 1440, y: 1060, w: 120, h: 80, type: 'chocoblock' }, { x: 1230, y: 1440, w: 80, h: 120, type: 'gummy' }, { x: 940, y: 1440, w: 90, h: 90, type: 'lolli' }];
@@ -1508,20 +1523,25 @@ const teamCarry = team => G.fighters.reduce((n, f) => n + (f.team === team && f.
 function dropIngredients(t) {
   const n = t.carry || 0; t.carry = 0;
   for (let i = 0; i < n; i++) { const a = i / Math.max(1, n) * TAU + rand(-0.3, 0.3), d = rand(40, 110);
-    G.hunt.items.push({ x: t.x, y: t.y, tx: clamp(t.x + Math.cos(a) * d, HUNT.x + 30, HUNT.x + HUNT.w - 30), ty: clamp(t.y + Math.sin(a) * d, HUNT.y + 30, HUNT.y + HUNT.h - 30), t: 0, T: 0.45, kind: INGR[Math.floor(Math.random() * INGR.length)] }); }
-  if (n) G.feed.push({ text: (t.isPlayer ? 'Du hast' : t.name + ' hat') + ` ${n} Zutat${n > 1 ? 'en' : ''} verloren!`, t: 3 });
+    G.hunt.items.push({ x: t.x, y: t.y, tx: clamp(t.x + Math.cos(a) * d, HUNT.x + 30, HUNT.x + HUNT.w - 30), ty: clamp(t.y + Math.sin(a) * d, HUNT.y + 30, HUNT.y + HUNT.h - 30), t: 0, T: 0.45, kind: G.hunt.pizza ? 'pizza' : INGR[Math.floor(Math.random() * INGR.length)] }); }
+  if (n) G.feed.push({ text: (t.isPlayer ? 'Du hast' : t.name + ' hat') + (G.hunt.pizza ? ' die Pizza fallen lassen!' : ` ${n} Zutat${n > 1 ? 'en' : ''} verloren!`), t: 3 });
 }
 function freeHuntSpot(x, y) { for (let k = 0; k < 20; k++) { if (freeSpot(G.obs, x, y)) return [x, y]; x += rand(-40, 40); y += rand(-40, 40); } return [x, y]; }
 function updateHunt(dt) {
   const H2 = G.hunt;
   H2.spawnT -= dt;
-  if (H2.spawnT <= 0 && !G.over) { H2.spawnT = HUNT.every; const a = rand(0, TAU), d = rand(120, 280); const [tx, ty] = freeHuntSpot(1500 + Math.cos(a) * d, 1500 + Math.sin(a) * d);
-    H2.items.push({ x: 1500, y: 1500, tx, ty, t: 0, T: 0.8, kind: INGR[Math.floor(Math.random() * INGR.length)], hole: true });
-    for (let i = 0; i < 10; i++) G.fx.push({ type: 'crumb', x: 1500, y: 1500, vx: rand(-200, 200), vy: rand(-260, 60), t: 0.5, col: i % 2 ? '#ff5fbf' : '#ffd0ef' }); }
+  if (H2.spawnT <= 0 && !G.over) { H2.spawnT = H2.pizza ? PIZZA.every : HUNT.every; if (!H2.pizza || H2.items.length < PIZZA.maxItems) { const a = rand(0, TAU), d = rand(120, 280); const [tx, ty] = freeHuntSpot(1500 + Math.cos(a) * d, 1500 + Math.sin(a) * d);
+    H2.items.push({ x: 1500, y: 1500, tx, ty, t: 0, T: 0.8, kind: H2.pizza ? 'pizza' : INGR[Math.floor(Math.random() * INGR.length)], hole: true });
+    for (let i = 0; i < 10; i++) G.fx.push({ type: 'crumb', x: 1500, y: 1500, vx: rand(-200, 200), vy: rand(-260, 60), t: 0.5, col: H2.pizza ? (i % 2 ? '#ff8a1e' : '#ffd23a') : i % 2 ? '#ff5fbf' : '#ffd0ef' }); } }
   for (const it of H2.items) { if (it.t < it.T) { it.t += dt; const k = Math.min(1, it.t / it.T); it.cx = it.x + (it.tx - it.x) * k; it.cy = it.y + (it.ty - it.y) * k; continue; }
     it.cx = it.tx; it.cy = it.ty;
-    for (const f of G.fighters) if (f.alive && Math.hypot(f.x - it.cx, f.y - it.cy) < f.rad + 22) { it.taken = true; f.carry = (f.carry || 0) + 1;
-      G.floats.push({ x: f.x, y: f.y - 96, text: '+1 Zutat', t: 0.9, col: f.team === 'blue' ? '#9fd8ff' : '#ffb0a8' }); break; } }
+    for (const f of G.fighters) if (f.alive && !(H2.pizza && (f.carry || 0) >= 1) && Math.hypot(f.x - it.cx, f.y - it.cy) < f.rad + 22) { it.taken = true; f.carry = (f.carry || 0) + 1;
+      G.floats.push({ x: f.x, y: f.y - 96, text: H2.pizza ? 'Pizza! Ab zum Roller!' : '+1 Zutat', t: 0.9, col: f.team === 'blue' ? '#9fd8ff' : '#ffb0a8' }); break; } }
+  // Pizza-Austräger: Pizza am eigenen Lieferroller abgeben
+  if (H2.pizza && !G.over) for (const f of G.fighters) { if (!f.alive || !f.carry) continue; const [dx, dy] = PIZZA.doors[f.team]; if (Math.hypot(f.x - dx, f.y - dy) > PIZZA.doorR + f.rad * 0.5) continue;
+    H2.delivered[f.team] += f.carry; f.carry = 0; G.floats.push({ x: f.x, y: f.y - 96, text: 'Ausgeliefert!', t: 1.1, col: '#ffe27a' });
+    G.fx.push({ type: 'ring', x: dx, y: dy, r: 20, R: 120, t: 0.5, T: 0.5, col: f.team === 'blue' ? '#3fa7ff' : '#ff4b3e' });
+    G.feed.push({ text: (f.team === 'blue' ? 'Dein Team' : 'Das rote Team') + ` hat eine Pizza ausgeliefert! (${H2.delivered[f.team]} von ${PIZZA.goal})`, t: 3 }); }
   H2.items = H2.items.filter(it => !it.taken);
   for (const f of G.fighters) { if (f.alive || !(f.respawnT > 0)) continue; f.respawnT -= dt; if (f.respawnT > 0) continue;
     // Wiederbelebungspunkt (Michi): der Punkt, der am weitesten von den Gegnern weg ist
@@ -1529,11 +1549,16 @@ function updateHunt(dt) {
     Object.assign(f, { x: best[0], y: best[1], hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, glideT: 0, rapidT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0, carry: 0 });
     G.fx.push({ type: 'ring', x: f.x, y: f.y, r: 10, R: 90, t: 0.5, T: 0.5, col: '#ff5fbf' });
     if (f.isPlayer) { G.cam.x = f.x; G.cam.y = f.y; } }
+  if (H2.pizza) { if (!G.over) for (const tm of ['blue', 'red']) if (H2.delivered[tm] >= PIZZA.goal) { G.over = { win: tm === 'blue', kills: G.player.kills, score: { blue: H2.delivered.blue, red: H2.delivered.red } }; H2.msg = tm === 'blue' ? 'Dein Team hat 10 Pizzen ausgeliefert!' : 'Das rote Team hat 10 Pizzen ausgeliefert!'; break; } return; }
   if (!G.over) for (const tm of ['blue', 'red']) if (teamCarry(tm) >= HUNT.goal) { G.over = { win: tm === 'blue', kills: G.player.kills, score: { blue: teamCarry('blue'), red: teamCarry('red') } }; H2.msg = tm === 'blue' ? 'Dein Team hat 10 Zutaten!' : 'Das rote Team hat 10 Zutaten!'; break; }
 }
 function drawIngredient(c, kind, x, y, s) {
   c.save(); c.translate(x, y); c.scale(s, s);
   ell(c, 0, 16, 16, 5, 'rgba(0,0,0,.25)');
+  if (kind === 'pizza') { // Pizzakarton mit Pizza drauf
+    rr(c, -19, -15, 38, 30, 4, '#e0b070', '#8a5a2a', 2.5); c.strokeStyle = 'rgba(138,90,42,.5)'; c.lineWidth = 1.5; c.strokeRect(-15, -11, 30, 22);
+    circ(c, 0, -1, 11, '#f0b040', '#b8741f', 1.5); circ(c, 0, -1, 8.5, '#ffd86a'); for (const [px, py] of [[-4, -4], [4, -3], [0, 3], [-4, 2], [4.5, 3]]) circ(c, px, py - 1, 2, '#d8322a');
+    c.restore(); return; }
   if (kind === 'tomato') { circ(c, 0, 0, 16, '#e8322a', '#8a1410', 2.5); ell(c, -5, -6, 5, 3, 'rgba(255,255,255,.5)'); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ell(c, Math.cos(a) * 5, -14 + Math.sin(a) * 3, 5, 2, '#3f9a2f', a); } }
   else if (kind === 'cheese') { c.beginPath(); c.moveTo(-17, 10); c.lineTo(17, 10); c.lineTo(17, -4); c.lineTo(-17, -14); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2.5; c.stroke(); circ(c, -6, 0, 3.5, '#e0aa10'); circ(c, 7, 4, 2.5, '#e0aa10'); circ(c, 9, -2, 2, '#e0aa10'); }
   else if (kind === 'mushroom') { rr(c, -6, -2, 12, 16, 4, '#f4ead8', '#a89070', 2); c.beginPath(); c.arc(0, -2, 16, Math.PI, 0); c.closePath(); c.fillStyle = '#c8452a'; c.fill(); c.strokeStyle = '#7a2010'; c.lineWidth = 2.5; c.stroke(); circ(c, -7, -8, 3, '#fff'); circ(c, 5, -11, 2.5, '#fff'); circ(c, 9, -5, 2, '#fff'); }
@@ -1714,7 +1739,8 @@ function botThink(e, dt) {
     gx = ai.wx - e.x; gy = ai.wy - e.y;
     if (e.superCh >= e.ch.super.charge && e.ch.super.kind === 'heal' && e.hp < e.maxHp * 0.6) useSuper(e, 0, 0);
   }
-  if (G.hunt) {
+  if (G.hunt && G.hunt.pizza && e.carry) { const [dx, dy] = PIZZA.doors[e.team]; gx = dx - e.x; gy = dy - e.y; } // mit Pizza zum Lieferroller
+  else if (G.hunt) {
     // Zutaten einsammeln, mit vielen Zutaten und wenig Leben zurückziehen
     let it = null, bd = 1e9; for (const x of G.hunt.items) { if (x.t < x.T) continue; const d = Math.hypot(x.tx - e.x, x.ty - e.y); if (d < bd) { bd = d; it = x; } }
     const td = t ? dist(e, t) : 1e9;
@@ -1870,11 +1896,11 @@ function finishMatch() {
     $('resCoins').textContent = 'Training: keine Münzen'; $('resSpiceBox').style.display = 'none';
     G = null; show('result'); return;
   }
-  if (G.mode === 'hunt') {
+  if (isHunt(G.mode)) {
     const sc = o.score, coins = (o.win ? HUNT.winCoins : HUNT.loseCoins) + o.kills * KILL_BONUS, sp = o.win ? SPICE.koWin : SPICE.koLoss;
     Save.data.coins += coins; Save.data.spices += sp; showSpices(sp); Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
     $('resTitle').textContent = o.win ? 'Sieg!' : 'Niederlage';
-    $('resText').textContent = `Zutatenjagd ${sc.blue} : ${sc.red} Zutaten · Ausgeschaltet: ${o.kills}`;
+    $('resText').textContent = G.mode === 'pizza' ? `Pizza-Austräger ${sc.blue} : ${sc.red} Pizzen · Ausgeschaltet: ${o.kills}` : `Zutatenjagd ${sc.blue} : ${sc.red} Zutaten · Ausgeschaltet: ${o.kills}`;
     $('resCoins').textContent = '+' + coins;
     G = null; show('result'); return;
   }
@@ -2039,6 +2065,57 @@ function paintHunt(c) {
   // Loch in der Mitte
   circ(c, 1500, 1500, 92, '#3a1a10', '#ffb0de', 8); circ(c, 1500, 1500, 70, '#1a060c');
 }
+function paintPizza(c) {
+  // Riesiger Pizzakarton (Michi): Pappe mit Fettflecken, Pizzaresten und Krümeln; Ofen in der Mitte; Lieferroller der Teams
+  const D = HUNT, wall = 70;
+  c.fillStyle = '#5a3a22'; c.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
+  for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,170,.05)'; c.fillRect(D.x - 900, D.y - 900 + i * 80, D.w + 1800, 40); }
+  // Kartonwand mit Wellpappe
+  rr(c, D.x - wall, D.y - wall, D.w + wall * 2, D.h + wall * 2, 14, '#c8935a', '#7a5228', 8);
+  c.strokeStyle = 'rgba(122,82,40,.45)'; c.lineWidth = 3; for (let i = 0; i < D.w + wall * 2; i += 18) { c.beginPath(); c.moveTo(D.x - wall + i, D.y - wall + 6); c.lineTo(D.x - wall + i, D.y - 6); c.moveTo(D.x - wall + i, D.y + D.h + 6); c.lineTo(D.x - wall + i, D.y + D.h + wall - 6); c.stroke(); }
+  for (let i = 0; i < D.h; i += 18) { c.beginPath(); c.moveTo(D.x - wall + 6, D.y + i); c.lineTo(D.x - 6, D.y + i); c.moveTo(D.x + D.w + 6, D.y + i); c.lineTo(D.x + D.w + wall - 6, D.y + i); c.stroke(); }
+  c.fillStyle = '#c8202a'; c.font = '900 46px "Luckiest Guy",Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('PIZZA', 1500, D.y - wall - 30); c.fillText('PIZZA', 1500, D.y + D.h + wall + 70);
+  // Kartonboden
+  c.fillStyle = '#e2bf88'; c.fillRect(D.x, D.y, D.w, D.h);
+  c.strokeStyle = 'rgba(160,110,60,.18)'; c.lineWidth = 2; for (let x = D.x; x < D.x + D.w; x += 26) { c.beginPath(); c.moveTo(x, D.y); c.lineTo(x, D.y + D.h); c.stroke(); }
+  // Fettflecken
+  for (let i = 0; i < 26; i++) { const x = D.x + 80 + (i * 263 % (D.w - 160)), y = D.y + 80 + (i * 181 % (D.h - 160)), r = 30 + (i * 37 % 60); c.globalAlpha = 0.18; ell(c, x, y, r * 1.3, r, '#a8641e', i); c.globalAlpha = 0.12; ell(c, x + r * 0.3, y - r * 0.2, r * 0.6, r * 0.45, '#7a3a0a', i); } c.globalAlpha = 1;
+  // Krümel, Käsefäden, Peperoni, Basilikum
+  for (let i = 0; i < 80; i++) { const x = D.x + 40 + (i * 211 % (D.w - 80)), y = D.y + 40 + (i * 149 % (D.h - 80)); if (Math.hypot(x - 1500, y - 1500) < 200) continue;
+    if (i % 9 === 0) { circ(c, x, y, 16, '#c8322a', '#8a1a12', 2); circ(c, x - 4, y - 3, 3, '#e85a4a'); circ(c, x + 5, y + 4, 2.4, '#e85a4a'); }
+    else if (i % 9 === 4) { c.strokeStyle = '#ffe28a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 20, y - 18, x + 44, y + 4); c.stroke(); }
+    else if (i % 9 === 7) ell(c, x, y, 9, 5, '#3f9a2f', i);
+    else circ(c, x, y, 3 + (i % 3), '#c8924a'); }
+  // Teamseiten
+  c.globalAlpha = .12; c.fillStyle = '#3fa7ff'; c.fillRect(D.x, D.y, 260, D.h); c.fillStyle = '#ff4b3e'; c.fillRect(D.x + D.w - 260, D.y, 260, D.h); c.globalAlpha = 1;
+  for (const [x, y] of HUNT.pads) { circ(c, x, y, 62, 'rgba(255,255,255,.18)', '#fff3d0', 5); c.fillStyle = '#fff3d0'; c.font = '900 34px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('+', x, y + 12); }
+  // Ofen in der Mitte: Steinring
+  circ(c, 1500, 1500, 112, '#8a4a2a', '#4a2414', 8); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; c.save(); c.translate(1500 + Math.cos(a) * 92, 1500 + Math.sin(a) * 92); c.rotate(a); rr(c, -11, -16, 22, 32, 4, i % 2 ? '#b8603a' : '#a0502e', '#5a2a14', 2); c.restore(); }
+  circ(c, 1500, 1500, 72, '#2a0e06');
+}
+function drawPizzaField() {
+  const D = HUNT, pad = 260, s = Math.min(1, bgScale());
+  if (!BG.pizza || BG.pizza.s !== s) {
+    const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((D.w + pad * 2) * s); cv2.height = Math.ceil((D.h + pad * 2) * s);
+    const c2 = cv2.getContext('2d'); c2.setTransform(s, 0, 0, s, -(D.x - pad) * s, -(D.y - pad) * s); paintPizza(c2); BG.pizza = { cv: cv2, s };
+  }
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
+  ctx.drawImage(BG.pizza.cv, D.x - pad, D.y - pad, D.w + pad * 2, D.h + pad * 2);
+  // Ofenfeuer (flackert)
+  const t = G.time, pu = 0.5 + 0.5 * Math.sin(t * 7);
+  const g = ctx.createRadialGradient(1500, 1500, 5, 1500, 1500, 72); g.addColorStop(0, `rgba(255,230,120,${0.85 + pu * 0.15})`); g.addColorStop(0.5, 'rgba(255,120,30,.8)'); g.addColorStop(1, 'rgba(160,30,10,.3)'); circ(ctx, 1500, 1500, 70, g);
+  for (let i = 0; i < 8; i++) { const ph = (t * 0.9 + i / 8) % 1, a = i * 0.8 + t * 0.5; ctx.globalAlpha = 1 - ph; circ(ctx, 1500 + Math.cos(a) * 30 * ph, 1500 - ph * 110, 4 + ph * 3, i % 2 ? '#ffb02e' : '#ffe27a'); } ctx.globalAlpha = 1;
+  const sp = G.hunt.spawnT, warn = sp < 1 ? 1 - sp : 0; if (warn) { ctx.globalAlpha = warn; circ(ctx, 1500, 1500, 60 + warn * 40, null, '#fff', 6); ctx.globalAlpha = 1; }
+  // Lieferroller der Teams
+  for (const tm of ['blue', 'red']) { const [x, y] = PIZZA.doors[tm], col = tm === 'blue' ? '#3fa7ff' : '#ff4b3e', dk = tm === 'blue' ? '#1f5a9a' : '#9a1f18', fl = tm === 'red' ? -1 : 1;
+    ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 4); circ(ctx, x, y, PIZZA.doorR, col); ctx.globalAlpha = 1; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -t * 30; circ(ctx, x, y, PIZZA.doorR, null, col, 5); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(x, y); ctx.scale(fl, 1);
+    circ(ctx, -30, 26, 15, '#222', '#555', 4); circ(ctx, 32, 26, 15, '#222', '#555', 4);
+    rr(ctx, -40, -4, 80, 26, 12, col, dk, 3); rr(ctx, 22, -34, 10, 36, 4, dk); rr(ctx, 14, -40, 30, 8, 4, '#333');
+    rr(ctx, -46, -40, 44, 36, 6, '#e0b070', '#8a5a2a', 3); ctx.fillStyle = '#c8202a'; ctx.font = '900 13px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.save(); ctx.scale(fl, 1); ctx.fillText('PIZZA', -24 * fl, -17); ctx.restore();
+    ctx.restore();
+    ctx.font = '900 22px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const lb = tm === 'blue' ? 'Euer Lieferroller' : 'Roter Lieferroller'; ctx.strokeText(lb, x, y - PIZZA.doorR - 12); ctx.fillStyle = '#fff'; ctx.fillText(lb, x, y - PIZZA.doorR - 12); }
+}
 function drawHuntField() {
   const D = HUNT, pad = 260, s = Math.min(1, bgScale());
   if (!BG.hunt || BG.hunt.s !== s) {
@@ -2078,13 +2155,13 @@ function drawPot() {
 function zoom() { return Math.min(W / 1150, H / 640) * 1; }
 function render() {
   const z = zoom(), cam = G.cam, p = G.player;
-  const fol = p.alive ? p : G.mode === 'knockout' || G.mode === 'hunt' ? G.fighters.find(f => f.alive && f.team === 'blue') : null;
+  const fol = p.alive ? p : G.mode === 'knockout' || isHunt(G.mode) ? G.fighters.find(f => f.alive && f.team === 'blue') : null;
   if (fol) { cam.x += (fol.x - cam.x) * 0.15; cam.y += (fol.y - cam.y) * 0.15; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a120c'; ctx.fillRect(0, 0, W, H);
   let shx = 0, shy = 0; if (G.shake > 0) { G.shake -= 1 / 60; shx = rand(-1, 1) * G.shake * 30; shy = rand(-1, 1) * G.shake * 30; }
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - (cam.x + shx) * z), DPR * (H / 2 - (cam.y + shy) * z));
   const vx0 = cam.x - W / 2 / z, vy0 = cam.y - H / 2 / z, vx1 = cam.x + W / 2 / z, vy1 = cam.y + H / 2 / z;
-  if (G.mode === 'training') drawPot(); else if (G.mode === 'knockout') drawDrawer(); else if (G.mode === 'hunt') drawHuntField(); else {
+  if (G.mode === 'training') drawPot(); else if (G.mode === 'knockout') drawDrawer(); else if (G.mode === 'hunt') drawHuntField(); else if (G.mode === 'pizza') drawPizzaField(); else {
   // Riesiges Backblech
   const T = 100;
   ctx.fillStyle = '#7d858e'; ctx.fillRect(-60, -60, MAP_SIZE + 120, MAP_SIZE + 120);
@@ -2143,6 +2220,9 @@ function render() {
     else if (o.type === 'cane') { const hor = o.w > o.h; ctx.save(); ctx.beginPath(); rr(ctx, o.x, o.y, o.w, o.h, Math.min(o.w, o.h) / 2, '#fff', '#c8325a', 3); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
       ctx.strokeStyle = '#e8324a'; ctx.lineWidth = 14; ctx.beginPath(); const L = hor ? o.w : o.h; for (let i = -2; i < L / 34 + 2; i++) { if (hor) { ctx.moveTo(o.x + i * 34, o.y); ctx.lineTo(o.x + i * 34 + o.h, o.y + o.h); } else { ctx.moveTo(o.x, o.y + i * 34); ctx.lineTo(o.x + o.w, o.y + i * 34 + o.w); } } ctx.stroke(); ctx.restore(); }
     else if (o.type === 'lolli') { const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.w / 2; circ(ctx, cx, cy, r, o.flip ? '#5fc8ff' : '#ff5f9f', '#fff', 5); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 6; ctx.beginPath(); for (let a = 0; a < 12; a += 0.2) { const rd = r * a / 12; ctx.lineTo(cx + Math.cos(a) * rd, cy + Math.sin(a) * rd); } ctx.stroke(); }
+    else if (o.type === 'crust') { rr(ctx, o.x, o.y, o.w, o.h, o.h / 2, '#d8923a', '#8a5218', 3); rr(ctx, o.x + 8, o.y + 6, o.w - 16, o.h * 0.35, o.h * 0.2, 'rgba(255,220,150,.45)'); for (let i = 0; i < 7; i++) circ(ctx, o.x + 18 + i * (o.w - 36) / 6, o.y + o.h * (0.55 + (i % 2) * 0.15), 3, '#9a5a1e'); }
+    else if (o.type === 'olive') { const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.w / 2; circ(ctx, cx, cy, r, '#2a2a22', '#0a0a08', 4); circ(ctx, cx, cy, r * 0.42, '#e2bf88', '#0a0a08', 3); ell(ctx, cx - r * 0.45, cy - r * 0.5, r * 0.25, r * 0.12, 'rgba(255,255,255,.35)', -0.6); }
+    else if (o.type === 'dip') { const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.w / 2; circ(ctx, cx, cy, r, '#f4f4f0', '#9a9a92', 4); circ(ctx, cx, cy, r * 0.78, o.flip ? '#f4ecc8' : '#c8302a'); circ(ctx, cx - r * 0.25, cy - r * 0.25, r * 0.2, 'rgba(255,255,255,.4)'); }
     else if (o.type === 'chocoblock') { rr(ctx, o.x, o.y, o.w, o.h, 8, '#4a2414', '#24100a', 3); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) rr(ctx, o.x + 8 + i * (o.w - 16) / 3, o.y + 8 + j * (o.h - 16) / 2, (o.w - 16) / 3 - 6, (o.h - 16) / 2 - 6, 4, '#6a3620', 'rgba(255,200,160,.25)', 1.5); }
     else if (o.type === 'gummy') { const cx = o.x + o.w / 2, col = o.flip ? '#ffd23a' : '#8fe07a', ed = o.flip ? '#c89a10' : '#4a9a3a'; ctx.globalAlpha = .92; circ(ctx, cx, o.y + o.h * 0.28, o.w * 0.34, col, ed, 3); ell(ctx, cx, o.y + o.h * 0.66, o.w * 0.44, o.h * 0.34, col); circ(ctx, cx - o.w * 0.28, o.y + o.h * 0.08, 11, col, ed, 2); circ(ctx, cx + o.w * 0.28, o.y + o.h * 0.08, 11, col, ed, 2);
       circ(ctx, cx - o.w * 0.4, o.y + o.h * 0.9, 13, col, ed, 2); circ(ctx, cx + o.w * 0.4, o.y + o.h * 0.9, 13, col, ed, 2); ctx.globalAlpha = 1; circ(ctx, cx - 9, o.y + o.h * 0.26, 3.5, '#2a1a10'); circ(ctx, cx + 9, o.y + o.h * 0.26, 3.5, '#2a1a10'); ell(ctx, cx - 10, o.y + o.h * 0.55, 6, 10, 'rgba(255,255,255,.4)'); }
@@ -2206,7 +2286,7 @@ function render() {
     rr(ctx, f.x - bw / 2 - 2, by - 2, bw + 4, 13, 5, 'rgba(0,0,0,.6)');
     rr(ctx, f.x - bw / 2, by, Math.max(4, bw * f.hp / f.maxHp), 9, 4, f.isPlayer ? '#3fd35a' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e');
     ctx.font = '800 17px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-    if (f.carry) { const bx = f.x + bw / 2 + 18, byy = by - 10; circ(ctx, bx, byy, 17, f.team === 'blue' ? '#1f6fbf' : '#bf2a22', '#fff', 2.5); drawIngredient(ctx, 'tomato', bx - 3, byy - 2, 0.55); ctx.font = '900 15px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(f.carry, bx + 7, byy + 9); ctx.fillStyle = '#fff'; ctx.fillText(f.carry, bx + 7, byy + 9); ctx.font = '800 17px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; }
+    if (f.carry) { const bx = f.x + bw / 2 + 18, byy = by - 10; circ(ctx, bx, byy, 17, f.team === 'blue' ? '#1f6fbf' : '#bf2a22', '#fff', 2.5); drawIngredient(ctx, G.hunt && G.hunt.pizza ? 'pizza' : 'tomato', bx - 3, byy - 2, 0.55); ctx.font = '900 15px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(f.carry, bx + 7, byy + 9); ctx.fillStyle = '#fff'; ctx.fillText(f.carry, bx + 7, byy + 9); ctx.font = '800 17px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; }
     if (f.powers) { const bx = f.x - bw / 2 - 18, byy = by + 4; circ(ctx, bx, byy, 14, '#7a3cff', '#fff', 2.5); ctx.font = '900 14px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText('⚡' + f.powers, bx, byy + 5); ctx.fillStyle = '#ffe24a'; ctx.fillText('⚡' + f.powers, bx, byy + 5); ctx.font = '800 17px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; }
     const label = f.name + ' · ' + Math.ceil(f.hp); ctx.strokeText(label, f.x, by - 6); ctx.fillStyle = f.isPlayer ? '#b8ffbf' : f.team === 'blue' ? '#bfe3ff' : '#fff'; ctx.fillText(label, f.x, by - 6);
     if (f.isPlayer) for (let i = 0; i < f.ch.attack.ammo; i++) { const w = bw / 3 - 3, x = f.x - bw / 2 + i * (w + 4.5); rr(ctx, x, by + 13, w, 6, 2, 'rgba(0,0,0,.55)'); const fill = i < Math.floor(f.ammo) ? 1 : i === Math.floor(f.ammo) ? f.reloadT / f.ch.attack.reload : 0; if (fill > 0) rr(ctx, x, by + 13, w * fill, 6, 2, fill === 1 ? '#ffb02e' : '#a8742a'); }
@@ -2245,17 +2325,25 @@ function drawHUD() {
   const p = G.player, pb = UI.pause;
   circ(ctx, pb.x, pb.y, pb.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = '#fff'; ctx.fillRect(pb.x - 7, pb.y - 8, 5, 16); ctx.fillRect(pb.x + 2, pb.y - 8, 5, 16);
   ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  const txt = G.mode === 'hunt' ? 'Zutatenjagd' : G.mode === 'knockout' ? `Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
+  const txt = G.mode === 'hunt' ? 'Zutatenjagd' : G.mode === 'pizza' ? 'Pizza-Austräger' : G.mode === 'knockout' ? `Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
   { const m = UI.mute, on = Save.data.music; circ(ctx, m.x, m.y, m.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.45)'; ctx.font = '900 20px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', m.x, m.y + 7);
     if (!on) { ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m.x - 12, m.y + 12); ctx.lineTo(m.x + 12, m.y - 12); ctx.stroke(); } ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4; }
   // Minikarte
   const ms = Math.min(120, H * 0.26), mx = W - ms - 14, my = 14, k = ms / MAP_SIZE;
   rr(ctx, mx - 3, my - 3, ms + 6, ms + 6, 8, 'rgba(0,0,0,.55)'); ctx.fillStyle = 'rgba(214,60,20,.45)'; ctx.fillRect(mx, my, ms, ms);
-  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { ctx.fillStyle = '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#d9b07a'; ctx.fillRect(mx + DRAWER.x * k, my + DRAWER.y * k, DRAWER.w * k, DRAWER.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { ctx.fillStyle = '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#d9b07a'; ctx.fillRect(mx + DRAWER.x * k, my + DRAWER.y * k, DRAWER.w * k, DRAWER.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
   for (const o of G.obs) { ctx.fillStyle = 'rgba(80,45,25,.6)'; ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(2, o.w * k), Math.max(2, o.h * k)); }
   if (p.alive) circ(ctx, mx + p.x * k, my + p.y * k, 4, '#3fbf4f', '#fff', 1.5);
   // Zutaten-Leiste oben rechts (Michi): wie viele Zutaten jedes Team hat
-  if (G.hunt) { const bw = Math.max(ms, 150), bx = W - bw - 14; let by = my + ms + 12;
+  // Pizza-Leiste oben in der Mitte (Michi): "2 von 10 Pizzen ausgeliefert" für jedes Team
+  if (G.hunt && G.hunt.pizza) { const bw = Math.min(360, W - 2 * (ms + 140)), bx = W / 2 - bw / 2; let by = 10; const small = bw < 260;
+    rr(ctx, bx - 8, by - 4, bw + 16, 64, 12, 'rgba(0,0,0,.6)');
+    for (const tm of ['blue', 'red']) { const n = Math.min(PIZZA.goal, G.hunt.delivered[tm]), col = tm === 'blue' ? '#3fa7ff' : '#ff4b3e';
+      rr(ctx, bx, by, bw, 24, 10, 'rgba(255,255,255,.15)'); if (n) rr(ctx, bx, by, Math.max(20, bw * n / PIZZA.goal), 24, 10, col);
+      for (let i = 1; i < PIZZA.goal; i++) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(bx + bw * i / PIZZA.goal - 1, by + 3, 2, 18); }
+      ctx.font = `900 ${small ? 12 : 14}px Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; const tx = (tm === 'blue' ? (small ? 'Du: ' : 'Dein Team: ') : 'Rot: ') + `${n} von ${PIZZA.goal} Pizzen` + (small ? '' : ' ausgeliefert'); ctx.strokeText(tx, bx + bw / 2, by + 17); ctx.fillStyle = '#fff'; ctx.fillText(tx, bx + bw / 2, by + 17);
+      by += 29; } ctx.textAlign = 'left'; }
+  else if (G.hunt) { const bw = Math.max(ms, 150), bx = W - bw - 14; let by = my + ms + 12;
     rr(ctx, bx - 6, by - 6, bw + 12, 74, 10, 'rgba(0,0,0,.55)');
     for (const tm of ['blue', 'red']) { const n = Math.min(HUNT.goal, teamCarry(tm)), col = tm === 'blue' ? '#3fa7ff' : '#ff4b3e';
       drawIngredient(ctx, 'tomato', bx + 12, by + 14, 0.6);
@@ -2266,7 +2354,7 @@ function drawHUD() {
       by += 32; } ctx.textAlign = 'left'; }
   // Meldungen
   ctx.textAlign = 'center'; ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  G.feed.forEach((f, i) => { const y = 30 + i * 22; ctx.globalAlpha = Math.min(1, f.t); ctx.strokeText(f.text, W / 2, y); ctx.fillStyle = f.hot ? '#ffb27a' : '#fff'; ctx.fillText(f.text, W / 2, y); ctx.globalAlpha = 1; });
+  G.feed.forEach((f, i) => { const y = (G.hunt && G.hunt.pizza ? 92 : 30) + i * 22; ctx.globalAlpha = Math.min(1, f.t); ctx.strokeText(f.text, W / 2, y); ctx.fillStyle = f.hot ? '#ffb27a' : '#fff'; ctx.fillText(f.text, W / 2, y); ctx.globalAlpha = 1; });
   if (G.ko && G.ko.msg) { ctx.font = '400 40px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(G.ko.msg, W / 2, H * 0.42); ctx.fillStyle = '#ffc83a'; ctx.fillText(G.ko.msg, W / 2, H * 0.42); }
   if (G.hunt && G.hunt.msg) { ctx.font = '400 40px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(G.hunt.msg, W / 2, H * 0.42); ctx.fillStyle = '#ff9fd8'; ctx.fillText(G.hunt.msg, W / 2, H * 0.42); }
   if (G.hunt && !p.alive && !G.over) { ctx.font = '400 30px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tx = `Wiederbeleben in ${Math.max(1, Math.ceil(p.respawnT || 0))}…`; ctx.strokeText(tx, W / 2, H * 0.55); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H * 0.55); }
@@ -2304,7 +2392,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -3301,7 +3389,7 @@ function renderMenu() {
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
-  $('playSub').textContent = Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
+  $('playSub').textContent = Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : 'Showdown · 10 Spieler';
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function promoHtml() {
@@ -3473,7 +3561,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'spy' || this.style === 'alley' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'spy' || this.style === 'alley' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'pizza' ? 150 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -3567,6 +3655,18 @@ const Music = {
   },
   // Süßigkeitenland: hüpfende Spieluhr in C-Dur
   CANDY_ROOT: [48, 53, 55, 48], CANDY_MEL: [[0, 76], [1, 79], [2, 84], [3, 79], [4, 76], [6, 72], [7, 74]],
+  // Pizza-Musik (Michi) für Pizza-Austräger: flotte Tarantella in a-Moll mit Mandolinen-Tremolo und Tamburin (eigene Melodie, Claude)
+  PIZZA_PROG: [[45, [0, 3, 7]], [40, [0, 4, 7]], [45, [0, 3, 7]], [40, [0, 4, 7]], [38, [0, 3, 7]], [45, [0, 3, 7]], [40, [0, 4, 7]], [45, [0, 3, 7]]],
+  PIZZA_RUN: [[0, 1, 2, 3, 2, 1], [2, 1, 0, 1, 2, 3], [3, 2, 1, 2, 1, 0], [0, 2, 1, 3, 2, 0]],
+  playPizza(s, t) {
+    const e8 = 30 / this.bpm(), g = Math.floor(s / 6), b = s % 6, [root, ch] = this.PIZZA_PROG[g % 8];
+    if (b === 0) this.tone('triangle', this.hz(root), t, 0.2, 0.004, e8 * 1.8); if (b === 3) this.tone('triangle', this.hz(root + 7 - 12 + 12), t, 0.15, 0.004, e8 * 1.5);
+    if (b === 1 || b === 2 || b === 4 || b === 5) for (const m of ch) this.tone('square', this.hz(root + 24 + m), t, 0.009, 0.003, e8 * 0.35);
+    const notes = [...ch.map(m => root + 36 + m), root + 48], idx = this.PIZZA_RUN[Math.floor(g / 2) % 4][b], n = notes[idx] + (Math.floor(s / 96) % 2 && b === 0 ? 12 : 0);
+    if (Math.floor(s / 48) % 2 === 1 || b % 3 === 0) { this.tone('triangle', this.hz(n), t, 0.07, 0.002, e8 * 0.45, true); this.tone('triangle', this.hz(n), t + e8 * 0.5, 0.04, 0.002, e8 * 0.35); }
+    this.hit(t, 8000, 'highpass', b === 0 || b === 3 ? 0.05 : 0.02, 0.05);
+    if (b === 0) this.kick(t);
+  },
   playCandy(s, t) {
     const e8 = 30 / this.bpm(), bar = Math.floor(s / 8) % 4, b = s % 8, root = this.CANDY_ROOT[bar], up = bar === 1 ? 5 : bar === 2 ? 7 : 0;
     if (b === 0 || b === 4) this.tone('triangle', this.hz(root - (b === 4 ? 5 : 0)), t, 0.2, 0.004, e8 * 1.4);
@@ -3661,6 +3761,7 @@ const Music = {
     if (this.style === 'oni') return this.playOni(s, t);
     if (this.style === 'lager') return this.playLager(s, t);
     if (this.style === 'candy') return this.playCandy(s, t);
+    if (this.style === 'pizza') return this.playPizza(s, t);
     if (this.style === 'bake') return this.playBake(s, t);
     if (this.style === 'oven') return this.playOven(s, t);
     if (this.style === 'dark') return this.playDark(s, t);
@@ -3718,7 +3819,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 147'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 148'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
