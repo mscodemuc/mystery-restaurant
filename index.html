@@ -126,7 +126,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #res{padding:0}#res.on{display:block}
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
 #mykRoom{padding:0}#mykRoom.on{display:block}#mykCv{position:absolute;inset:0;width:100%;height:100%}#mykRoom h2{color:#fff;text-shadow:0 0 12px rgba(154,90,232,.9),0 3px 0 #000}
-#heroDesc{display:none} /* Michi: keine Charakterbeschreibung in der Lobby */
+#menu .board{display:none!important} /* Michi: weder Beschreibung noch Name in der Lobby */
 @media (max-width:600px) and (orientation:portrait){#menu .board{right:auto;min-width:170px}}
 #carRoom{padding:0}#carRoom.on{display:block}#carCv{position:absolute;inset:0;width:100%;height:100%}#carRoom h2{color:#fff;text-shadow:0 0 10px rgba(80,160,255,.7),0 3px 0 #000}
 #chocoRoom{padding:0}#chocoRoom.on{display:block}#chocoCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom{padding:0}#throneRoom.on{display:block}#throneCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom h2{color:#fff;text-shadow:0 0 12px rgba(255,90,180,.8),0 3px 0 #a01a68}
@@ -4297,7 +4297,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 188'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 189'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
