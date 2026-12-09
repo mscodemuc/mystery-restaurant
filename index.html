@@ -79,8 +79,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .profGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
 .profGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:16px;border:3px solid transparent;background:rgba(255,255,255,.08);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer;width:96px}
 .profGrid .avw{position:relative;display:block;line-height:0}.profGrid .avw i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;line-height:1}
-.profGrid button.lock{cursor:default;opacity:.75}.profGrid button.lock canvas{filter:grayscale(1) brightness(.55)}.profGrid button.lock.star{background:rgba(255,255,255,.08)}
-.profGrid button.star{background:linear-gradient(135deg,rgba(255,122,216,.25),rgba(122,216,255,.25))}.profGrid button.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.profGrid canvas{width:76px;height:76px;border-radius:50%}
+.profGrid button.lock{cursor:default;opacity:.75}.profGrid button.lock canvas{filter:grayscale(1) brightness(.55)}.profGrid button.lock.rage,.profGrid button.lock.star{background:rgba(255,255,255,.08)}
+.profGrid button.rage{background:linear-gradient(135deg,rgba(232,40,30,.35),rgba(255,140,40,.25))}.profGrid button.star{background:linear-gradient(135deg,rgba(255,122,216,.25),rgba(122,216,255,.25))}.profGrid button.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.profGrid canvas{width:76px;height:76px;border-radius:50%}
 @media (max-height:430px){#profBig{width:76px;height:76px}#profBadgeBig{width:56px;height:66px}.profGrid canvas{width:60px;height:60px}.profGrid button{width:78px}}
 .musicBtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,200,58,.6);background:rgba(0,0,0,.45);color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer;position:relative}
 .musicBtn.off{color:rgba(255,255,255,.45)}.musicBtn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#ff4b3e;transform:rotate(-45deg);border-radius:2px}
@@ -766,6 +766,7 @@ function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b
 function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !Save.data.road.includes(r.at)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || mode === 'hunt') return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= PLAYERS ? 0 : 5; }
 function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
+const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
   data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini' },
@@ -783,7 +784,7 @@ const Save = {
         if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
-        if (CHAR[d.avatar] || d.avatar === 'sternen') this.data.avatar = d.avatar;
+        if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
@@ -791,7 +792,7 @@ const Save = {
     } catch (e) {}
     if (!this.data.owned.includes('paolini')) this.data.owned.unshift('paolini');
     if (!this.data.owned.includes(this.data.selected)) this.data.selected = 'paolini';
-    if (this.data.avatar === 'sternen' ? !this.data.ownedSkins.includes('sternen') : !this.data.owned.includes(this.data.avatar)) this.data.avatar = 'paolini';
+    if (SPECIAL_AV[this.data.avatar] ? !this.data.ownedSkins.includes(SPECIAL_AV[this.data.avatar].skin) : !this.data.owned.includes(this.data.avatar)) this.data.avatar = 'paolini';
   },
   skinOf(cid) { return this.data.skins[cid] || null; },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {} }
@@ -2306,6 +2307,7 @@ function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = M
 // Profilbild (Michi): Charakter schaut in die Kamera
 function drawAvatar(cv, id, t = 0) {
   if (id === 'sternen') return drawStarAvatar(cv, t);
+  if (id === 'rage') return drawRageAvatar(cv, t);
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
   const g = c.createRadialGradient(w / 2, h * 0.4, 2, w / 2, h / 2, r); g.addColorStop(0, '#fff8e8'); g.addColorStop(1, col);
   c.save(); c.beginPath(); c.arc(w / 2, h / 2, r - 1, 0, TAU); c.fillStyle = g; c.fill(); c.clip();
@@ -2313,6 +2315,28 @@ function drawAvatar(cv, id, t = 0) {
   c.beginPath(); c.arc(w / 2, h / 2, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = col; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
 // Extra-Profilbild Sternen-Muffin (Michi): schwebt in der Galaxie, überall Sterne, alles funkelt und glitzert
+// Extra-Profilbilder (Michi): bekommt man mit dem passenden Skin
+// rotes Spieler-Icon (Michi): Wütender Paolini, richtig, richtig, richtig wütend
+function drawRageAvatar(cv, t) {
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+  c.save(); c.beginPath(); c.arc(cx, cy, r - 1, 0, TAU); c.clip();
+  { const g = c.createRadialGradient(cx, cy * 0.9, 2, cx, cy, r * 1.1); g.addColorStop(0, '#ff8a3a'); g.addColorStop(0.45, '#e8281e'); g.addColorStop(1, '#5a0404'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  // Wut-Strahlen
+  c.save(); c.translate(cx, cy); c.rotate(t * 0.8); c.fillStyle = 'rgba(255,220,120,.22)'; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * 1.5, i * TAU / 12, i * TAU / 12 + TAU / 30); c.closePath(); c.fill(); } c.restore();
+  // Flammen unten
+  for (let i = 0; i < 9; i++) { const fx = cx - r + (i + 0.5) * (2 * r / 9), fh = r * (0.35 + 0.18 * Math.sin(t * 9 + i * 1.7)); c.fillStyle = i % 2 ? '#ffb02e' : '#ff5a1e'; c.beginPath(); c.moveTo(fx - r * 0.14, h); c.quadraticCurveTo(fx - r * 0.1, h - fh * 0.6, fx, h - fh); c.quadraticCurveTo(fx + r * 0.1, h - fh * 0.6, fx + r * 0.14, h); c.closePath(); c.fill(); }
+  // zitternder, richtig wütender Paolini
+  const sh = Math.sin(t * 47) * r * 0.025, sv = Math.cos(t * 39) * r * 0.02;
+  Art.draw(c, 'paolini', cx + sh, cy + r * 0.5 + sv, r * 0.98, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: 'wuetend' });
+  // Dampf aus den Ohren
+  for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const q = (t * 1.6 + k / 3) % 1; c.globalAlpha = 0.85 * (1 - q); circ(c, cx + sd * r * (0.52 + q * 0.3), cy - r * (0.05 + q * 0.45), r * (0.07 + q * 0.1), '#fff'); } c.globalAlpha = 1;
+  // Wut-Zeichen
+  { const ax = cx + r * 0.5, ay = cy - r * 0.55, z = r * (0.16 + 0.03 * Math.sin(t * 10)); c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, r * 0.07); c.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(ax + Math.cos(a) * z * 1.15, ay + Math.sin(a) * z * 1.15, z * 0.55, a + Math.PI * 0.65, a + Math.PI * 1.35); c.stroke(); } }
+  c.restore();
+  c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = '#ffd23a'; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
+  c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = '#c8101a'; c.lineWidth = Math.max(1, r * 0.035); c.stroke();
+}
 function drawStarAvatar(cv, t) {
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
   c.save(); c.beginPath(); c.arc(cx, cy, r - 1, 0, TAU); c.clip();
@@ -2354,9 +2378,9 @@ function renderProfile() {
   $('badgeRow').innerHTML = [1, 5, 20, 50].map(a => `<div class="${n >= a ? '' : 'lock'}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${n >= a ? 'ok' : ''}">${n >= a ? '✓ Freigeschaltet' : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
   for (const cv of $('badgeRow').querySelectorAll('canvas')) drawMasterBadge(cv, +cv.dataset.a);
   // alle Profilbilder zeigen; nicht freigeschaltete sind grau mit Schloss (Michi)
-  const ro = Object.keys(RARITIES), ids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id); ids.push('sternen');
-  const has = id => id === 'sternen' ? Save.data.ownedSkins.includes('sternen') : Save.data.owned.includes(id);
-  $('profGrid').innerHTML = ids.map(id => `<button data-av="${id}" class="${id === Save.data.avatar ? 'on' : ''}${id === 'sternen' ? ' star' : ''}${has(id) ? '' : ' lock'}"${has(id) ? '' : ' disabled'}><span class="avw"><canvas></canvas>${has(id) ? '' : '<i>🔒</i>'}</span>${id === 'sternen' ? '✨ Sternen-Muffin' : CHAR[id].name}</button>`).join('');
+  const ro = Object.keys(RARITIES), ids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id); ids.push(...Object.keys(SPECIAL_AV));
+  const has = id => SPECIAL_AV[id] ? Save.data.ownedSkins.includes(SPECIAL_AV[id].skin) : Save.data.owned.includes(id);
+  $('profGrid').innerHTML = ids.map(id => `<button data-av="${id}" class="${id === Save.data.avatar ? 'on' : ''}${SPECIAL_AV[id] ? ' ' + SPECIAL_AV[id].cls : ''}${has(id) ? '' : ' lock'}"${has(id) ? '' : ' disabled'}><span class="avw"><canvas></canvas>${has(id) ? '' : '<i>🔒</i>'}</span>${SPECIAL_AV[id] ? SPECIAL_AV[id].name : CHAR[id].name}</button>`).join('');
   for (const bt of $('profGrid').querySelectorAll('button')) { drawAvatar(bt.querySelector('canvas'), bt.dataset.av); if (!bt.disabled) bt.onclick = () => { Save.data.avatar = bt.dataset.av; Save.save(); renderProfile(); }; }
 }
 function rarityTag(el, rid) { el.textContent = RARITIES[rid].name; el.style.setProperty('--rc', RARITIES[rid].color); }
@@ -3399,7 +3423,8 @@ function frame(now) {
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
-  if (Save.data.avatar === 'sternen') { if (screenOn === 'menu') drawAvatar($('profAv'), 'sternen', t); else if (screenOn === 'profile') { drawAvatar($('profBig'), 'sternen', t); const sb = document.querySelector('#profGrid .star canvas'); if (sb) drawAvatar(sb, 'sternen', t); } } // funkelt (Michi)
+  { const av = Save.data.avatar; if (SPECIAL_AV[av]) { if (screenOn === 'menu') drawAvatar($('profAv'), av, t); else if (screenOn === 'profile') drawAvatar($('profBig'), av, t); } }
+  if (screenOn === 'profile') for (const k of Object.keys(SPECIAL_AV)) { const sb = document.querySelector(`#profGrid button[data-av="${k}"]:not(.lock) canvas`); if (sb) drawAvatar(sb, k, t); } // funkelt (Michi)
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
@@ -3659,7 +3684,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 145'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 146'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
