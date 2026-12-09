@@ -71,7 +71,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #profile{padding:0;background:radial-gradient(circle at 50% 30%,#4a2a8a,#1a0f3a)}#profile.on{display:block}
 .profBody{position:absolute;inset:0;top:calc(max(12px,env(safe-area-inset-top)) + 62px);overflow:auto;padding:0 max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
 .profHead{display:flex;align-items:center;gap:18px;background:rgba(0,0,0,.3);border:2px solid rgba(176,107,255,.6);border-radius:20px;padding:10px 20px}
-#profBig{width:110px;height:110px;border-radius:50%}#profBadgeBig{width:76px;height:90px}
+#profCard{width:230px;height:290px;flex:none}.profInfo{max-width:340px}.profHelp{display:block;margin-top:8px;color:#fff;font-weight:700;font-size:14px;opacity:.85}
+.badgeRow div{cursor:pointer;border:3px solid transparent}.badgeRow div.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.badgeRow div.lock{cursor:default}
 .profInfo b{display:block;font-size:24px}.profInfo span{color:#d9b8ff;font-weight:800;font-size:15px}
 .profHint{font-weight:900;font-size:17px;margin:0}
 .badgeRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.badgeRow div{display:flex;flex-direction:column;align-items:center;width:128px;padding:6px;border-radius:16px;background:rgba(255,255,255,.08);font:800 13px Nunito,sans-serif;text-align:center;line-height:1.15}
@@ -81,7 +82,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .profGrid .avw{position:relative;display:block;line-height:0}.profGrid .avw i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;line-height:1}
 .profGrid button.lock{cursor:default;opacity:.75}.profGrid button.lock canvas{filter:grayscale(1) brightness(.55)}.profGrid button.lock.rage,.profGrid button.lock.star{background:rgba(255,255,255,.08)}
 .profGrid button.rage{background:linear-gradient(135deg,rgba(232,40,30,.35),rgba(255,140,40,.25))}.profGrid button.star{background:linear-gradient(135deg,rgba(255,122,216,.25),rgba(122,216,255,.25))}.profGrid button.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.profGrid canvas{width:76px;height:76px;border-radius:50%}
-@media (max-height:430px){#profBig{width:76px;height:76px}#profBadgeBig{width:56px;height:66px}.profGrid canvas{width:60px;height:60px}.profGrid button{width:78px}}
+@media (max-width:560px){.profHead{flex-direction:column;text-align:center}}
+@media (max-height:430px){.profGrid canvas{width:60px;height:60px}.profGrid button{width:78px}}
 .musicBtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,200,58,.6);background:rgba(0,0,0,.45);color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer;position:relative}
 .musicBtn.off{color:rgba(255,255,255,.45)}.musicBtn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#ff4b3e;transform:rotate(-45deg);border-radius:2px}
 .musicBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -427,9 +429,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="profile" class="screen">
   <div class="misTop"><button class="btn sec" id="profBack">‹ Zurück</button><h2>Profil</h2></div>
-  <div class="profBody"><div class="profHead"><canvas id="profBig"></canvas><canvas id="profBadgeBig"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span></div></div>
-  <p class="profHint">Meisterkoch-Abzeichen:</p><div class="badgeRow" id="badgeRow"></div>
-  <p class="profHint">Wähle dein Profilbild:</p><div class="profGrid" id="profGrid"></div></div>
+  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
+  <p class="profHint">1. Abzeichen für deine Kampfkarte:</p><div class="badgeRow" id="badgeRow"></div>
+  <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
+  <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
 </div>
 <div id="docRoom" class="screen">
   <canvas id="docCv"></canvas>
@@ -769,7 +772,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini' },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0 },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -785,6 +788,7 @@ const Save = {
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
         if (CHAR[d.avatar] || SPECIAL_AV[d.avatar]) this.data.avatar = d.avatar;
+        if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
@@ -2302,13 +2306,14 @@ function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
 function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
-function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
+function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
+  const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
 // Profilbild (Michi): Charakter schaut in die Kamera
 function drawAvatar(cv, id, t = 0) {
   if (id === 'sternen') return drawStarAvatar(cv, t);
   if (id === 'rage') return drawRageAvatar(cv, t);
-  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
   const g = c.createRadialGradient(w / 2, h * 0.4, 2, w / 2, h / 2, r); g.addColorStop(0, '#fff8e8'); g.addColorStop(1, col);
   c.save(); c.beginPath(); c.arc(w / 2, h / 2, r - 1, 0, TAU); c.fillStyle = g; c.fill(); c.clip();
   Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: null }); c.restore();
@@ -2318,7 +2323,7 @@ function drawAvatar(cv, id, t = 0) {
 // Extra-Profilbilder (Michi): bekommt man mit dem passenden Skin
 // rotes Spieler-Icon (Michi): Wütender Paolini, richtig, richtig, richtig wütend
 function drawRageAvatar(cv, t) {
-  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
   c.save(); c.beginPath(); c.arc(cx, cy, r - 1, 0, TAU); c.clip();
   { const g = c.createRadialGradient(cx, cy * 0.9, 2, cx, cy, r * 1.1); g.addColorStop(0, '#ff8a3a'); g.addColorStop(0.45, '#e8281e'); g.addColorStop(1, '#5a0404'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   // Wut-Strahlen
@@ -2338,7 +2343,7 @@ function drawRageAvatar(cv, t) {
   c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = '#c8101a'; c.lineWidth = Math.max(1, r * 0.035); c.stroke();
 }
 function drawStarAvatar(cv, t) {
-  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
   c.save(); c.beginPath(); c.arc(cx, cy, r - 1, 0, TAU); c.clip();
   { const g = c.createRadialGradient(cx * 0.8, cy * 0.7, 2, cx, cy, r * 1.2); g.addColorStop(0, '#3a2a8a'); g.addColorStop(0.55, '#170f4a'); g.addColorStop(1, '#05031a'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   // Galaxie-Nebel
@@ -2360,7 +2365,7 @@ const masterCount = () => Object.values(Save.data.trophies).filter(n => n >= RAN
 const MASTER_TIERS = [{ at: 50, cols: ['#9a3cff', '#1a0a2a', '#2ee0d0', '#111'], dark: '#000' }, { at: 20, cols: ['#ffe03a', '#ff9a1e', '#e8281e'], dark: '#7a0a06' }, { at: 5, cols: ['#2ee0d0', '#5ad0ff', '#ff4fd8', '#ff4fd8'], dark: '#3a1a6a' }];
 const masterTier = n => MASTER_TIERS.find(x => n >= x.at) || null;
 function drawMasterBadge(cv, n) {
-  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w * 0.32, h * 0.27), cy = h * 0.4, b = BADGES.find(x => x.id === 'master');
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w * 0.32, h * 0.27), cy = h * 0.4, b = BADGES.find(x => x.id === 'master');
   const tier = masterTier(n), bb = tier ? Object.assign({}, b, { col: tier.cols[0], dark: tier.dark }) : b;
   drawBadge(c, w / 2, cy, r, bb, n > 0, 0);
   if (tier) { // besondere Meisterkoch-Abzeichen (Michi)
@@ -2370,15 +2375,44 @@ function drawMasterBadge(cv, n) {
   } else circ(c, w / 2, cy, r * 0.68, n > 0 ? b.col : '#6a6a72'); // Kochmütze weg, damit die Zahl gut lesbar ist
   c.save(); c.font = `900 ${r * 1.05}px 'Luckiest Guy',Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, r * 0.22); c.strokeStyle = n > 0 ? bb.dark : '#2a2a30'; c.strokeText(String(n), w / 2, cy + r * 0.12); c.fillStyle = '#fff'; c.fillText(String(n), w / 2, cy + r * 0.12); c.restore();
 }
+const cardBadge = () => { const n = masterCount(), a = Save.data.cardBadge; if (a && n >= a) return a; return [50, 20, 5, 1].find(x => n >= x) || 0; };
+const favChar = () => Save.data.owned.includes(Save.data.fav) ? Save.data.fav : Save.data.selected;
+// Kampfkarte (Michi): Viereck, oben das ausgewählte Meisterkoch-Abzeichen und dein Spieler-Icon, darin dein Lieblingscharakter
+function drawCard(cv, t) {
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; const a = cardBadge(), tier = masterTier(a), fav = favChar();
+  const cols = tier ? tier.cols : a ? ['#b06bff', '#6a2ad0'] : ['#6a6a7a', '#3a3a48'], dark = tier ? tier.dark : a ? '#4e1f8f' : '#22222a';
+  { const g = c.createLinearGradient(0, 0, w, h); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); rr(c, 2, 2, w - 4, h - 4, 18, g, dark, 4); }
+  // Glitzer
+  for (let i = 0; i < 10; i++) { const k = (Math.sin(t * 2.5 + i * 1.9) + 1) / 2; c.globalAlpha = 0.25 + 0.6 * k; c.fillStyle = '#fff'; const sx = 14 + ((i * 0.618) % 1) * (w - 28), sy = h * 0.28 + ((i * 0.37) % 1) * h * 0.55, z = 1.5 + k * 2.5; c.fillRect(sx - z / 2, sy - z / 2, z, z); } c.globalAlpha = 1;
+  // oben: Leiste mit Abzeichen, Titel und Spieler-Icon
+  const top = h * 0.24; rr(c, 10, 10, w - 20, top - 6, 12, 'rgba(0,0,0,.45)');
+  c.save(); c.translate(12, 8); drawMasterBadge({ box: true, ctx: c, w: top * 0.82, h: top * 0.98 }, a); c.restore();
+  const avS = top - 16; c.save(); c.translate(w - 16 - avS, 14); drawAvatar({ box: true, ctx: c, w: avS, h: avS }, Save.data.avatar, t); c.restore();
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; const mx = 12 + top * 0.82 + (w - 16 - avS - 12 - top * 0.82) / 2;
+  c.font = `900 ${Math.max(10, w * 0.05)}px Nunito,sans-serif`; c.fillText('Meisterkoch', mx, 10 + (top - 6) * 0.36); c.font = `900 ${Math.max(14, w * 0.1)}px 'Luckiest Guy',Nunito,sans-serif`; c.fillText(String(a), mx, 10 + (top - 6) * 0.72);
+  // Lieblingscharakter im Viereck
+  { const fy = h * 0.8; c.globalAlpha = 0.35; ell(c, w / 2, fy + h * 0.02, w * 0.3, h * 0.045, '#000'); c.globalAlpha = 1;
+    const g = c.createRadialGradient(w / 2, h * 0.58, 5, w / 2, h * 0.58, w * 0.45); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, top, w, h - top);
+    Art.draw(c, fav, w / 2, h * 0.62 + Math.sin(t * 2) * 2, Math.min(w * 0.27, h * 0.2), { walk: 0, fx: 0, fy: 0.15, shadow: false, skin: null }); }
+  rr(c, w * 0.12, h * 0.86, w * 0.76, h * 0.1, 10, 'rgba(0,0,0,.5)'); c.fillStyle = '#fff'; c.font = `900 ${Math.max(12, w * 0.075)}px Nunito,sans-serif`; c.fillText(CHAR[fav].name, w / 2, h * 0.912);
+  c.textBaseline = 'alphabetic';
+}
 function renderProfile() {
+  const ro = Object.keys(RARITIES);
   const n = masterCount(); $('profTitle').textContent = 'Meisterkoch ' + n;
   { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); $('profSub').textContent = (n ? `${n} ${n === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
-  drawAvatar($('profBig'), Save.data.avatar); drawMasterBadge($('profBadgeBig'), n);
-  // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi)
-  $('badgeRow').innerHTML = [1, 5, 20, 50].map(a => `<div class="${n >= a ? '' : 'lock'}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${n >= a ? 'ok' : ''}">${n >= a ? '✓ Freigeschaltet' : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
+  // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi); freigeschaltete kann man für die Kampfkarte auswählen
+  const cb = cardBadge();
+  $('badgeRow').innerHTML = [1, 5, 20, 50].map(a => `<div data-a="${a}" class="${n >= a ? '' : 'lock'}${a === cb ? ' on' : ''}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${n >= a ? 'ok' : ''}">${n >= a ? (a === cb ? '★ Auf deiner Karte' : '✓ Freigeschaltet') : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
   for (const cv of $('badgeRow').querySelectorAll('canvas')) drawMasterBadge(cv, +cv.dataset.a);
+  for (const d of $('badgeRow').querySelectorAll('div')) if (n >= +d.dataset.a) d.onclick = () => { Save.data.cardBadge = +d.dataset.a; Save.save(); renderProfile(); };
+  // Lieblingscharakter für die Kampfkarte (Michi)
+  const fav = favChar(), cids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id);
+  $('favGrid').innerHTML = cids.map(id => { const ok = Save.data.owned.includes(id); return `<button data-fav="${id}" class="${id === fav ? 'on' : ''}${ok ? '' : ' lock'}"${ok ? '' : ' disabled'}><span class="avw"><canvas></canvas>${ok ? '' : '<i>🔒</i>'}</span>${CHAR[id].name}</button>`; }).join('');
+  for (const bt of $('favGrid').querySelectorAll('button')) { drawAvatar(bt.querySelector('canvas'), bt.dataset.fav); if (!bt.disabled) bt.onclick = () => { Save.data.fav = bt.dataset.fav; Save.save(); renderProfile(); }; }
+  drawCard($('profCard'), 0);
   // alle Profilbilder zeigen; nicht freigeschaltete sind grau mit Schloss (Michi)
-  const ro = Object.keys(RARITIES), ids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id); ids.push(...Object.keys(SPECIAL_AV));
+  const ids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id); ids.push(...Object.keys(SPECIAL_AV));
   const has = id => SPECIAL_AV[id] ? Save.data.ownedSkins.includes(SPECIAL_AV[id].skin) : Save.data.owned.includes(id);
   $('profGrid').innerHTML = ids.map(id => `<button data-av="${id}" class="${id === Save.data.avatar ? 'on' : ''}${SPECIAL_AV[id] ? ' ' + SPECIAL_AV[id].cls : ''}${has(id) ? '' : ' lock'}"${has(id) ? '' : ' disabled'}><span class="avw"><canvas></canvas>${has(id) ? '' : '<i>🔒</i>'}</span>${SPECIAL_AV[id] ? SPECIAL_AV[id].name : CHAR[id].name}</button>`).join('');
   for (const bt of $('profGrid').querySelectorAll('button')) { drawAvatar(bt.querySelector('canvas'), bt.dataset.av); if (!bt.disabled) bt.onclick = () => { Save.data.avatar = bt.dataset.av; Save.save(); renderProfile(); }; }
@@ -3423,7 +3457,7 @@ function frame(now) {
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
-  { const av = Save.data.avatar; if (SPECIAL_AV[av]) { if (screenOn === 'menu') drawAvatar($('profAv'), av, t); else if (screenOn === 'profile') drawAvatar($('profBig'), av, t); } }
+  { const av = Save.data.avatar; if (SPECIAL_AV[av] && screenOn === 'menu') drawAvatar($('profAv'), av, t); if (screenOn === 'profile') drawCard($('profCard'), t); }
   if (screenOn === 'profile') for (const k of Object.keys(SPECIAL_AV)) { const sb = document.querySelector(`#profGrid button[data-av="${k}"]:not(.lock) canvas`); if (sb) drawAvatar(sb, k, t); } // funkelt (Michi)
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
@@ -3684,7 +3718,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 146'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 147'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
