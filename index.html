@@ -975,7 +975,7 @@ function renderWorld() {
 }
 /* Einladen (Michi): im Profil "Einladen", beim Eingeladenen kommt eine Nachricht mit grünem Annehmen und rotem Ignorieren. Online später echte Spieler; bis dahin Computer-Köche. */
 let wpCur = null, invCur = null;
-function joinDuo(name, cid) { const m = Save.data.sdMates; m[0] = cid; if (m[1] === cid) m.length = 1; sdMatesFill(); if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
+function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
 function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Showdown spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
 function maybeInvite() { if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
@@ -991,7 +991,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], comments: [] },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], sdMateNames: [], sdInv: 1, comments: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1012,7 +1012,7 @@ const Save = {
         if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
         if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du' }));
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
-        if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (Array.isArray(d.sdMates)) this.data.sdMates = d.sdMates.filter(id => CHAR[id]).slice(0, 2);
+        if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (d.sdInv && Array.isArray(d.sdMates) && Array.isArray(d.sdMateNames)) { const ok = d.sdMates.map((id, k) => [id, d.sdMateNames[k]]).filter(([id, n]) => CHAR[id] && typeof n === 'string').slice(0, 2); this.data.sdMates = ok.map(a => a[0]); this.data.sdMateNames = ok.map(a => a[1].slice(0, 24)); } /* nur eingeladene Partner (Michi) */
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
@@ -1658,7 +1658,8 @@ function makeFighter(charId, name, isPlayer, p, skin) {
 
 let lastOpts = null;
 /* Duo-/Trio-Showdown (Michi): bis das Spiel online ist, sind deine Partner Computer-Köche (sie stehen auch in der Lobby) */
-function sdMatesFill() { const m = Save.data.sdMates; while (m.length < 2) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } Save.save(); }
+/* Eingeladene Partner zuerst, freie Plätze bekommen zufällige Computer-Partner nur für die Runde (stehen nicht in der Lobby, Michi) */
+function sdTeamMates(sz) { const m = Save.data.sdMates.slice(0, sz - 1); while (m.length < sz - 1) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } return m; }
 function startMatch(opts) {
   opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts;
   let obs, fighters, start;
@@ -1683,10 +1684,10 @@ function startMatch(opts) {
     fighters = [pl, boss]; start = pl;
   } else {
     obs = makeObstacles(); const sz = Save.data.sdSize || 1;
-    if (sz > 1) { sdMatesFill(); const nt = sz === 2 ? 5 : 4, pts = spawnPoints(obs, nt), names = BOT_NAMES.concat(WORLD.map(b => b.name)).sort(() => Math.random() - .5); fighters = [];
-      for (let ti = 0; ti < nt; ti++) for (let k = 0; k < sz; k++) { const isP = ti === 0 && k === 0, cid = isP ? Save.data.selected : ti === 0 ? Save.data.sdMates[k - 1] : CHARS[Math.floor(Math.random() * CHARS.length)].id;
+    if (sz > 1) { const mates = sdTeamMates(sz); const nt = sz === 2 ? 5 : 4, pts = spawnPoints(obs, nt), names = BOT_NAMES.concat(WORLD.map(b => b.name)).sort(() => Math.random() - .5); fighters = [];
+      for (let ti = 0; ti < nt; ti++) for (let k = 0; k < sz; k++) { const isP = ti === 0 && k === 0, cid = isP ? Save.data.selected : ti === 0 ? mates[k - 1] : CHARS[Math.floor(Math.random() * CHARS.length)].id;
         let p = { x: pts[ti].x + (k === 1 ? 90 : k === 2 ? -90 : 0), y: pts[ti].y + (k ? 60 : 0) }; if (!freeSpot(obs, p.x, p.y)) p = { x: pts[ti].x, y: pts[ti].y + k * 70 };
-        const f = makeFighter(cid, isP ? pName() : names.pop(), isP, p, isP ? Save.skinOf(cid) : null); f.team = ti === 0 ? 'blue' : 't' + ti; fighters.push(f); }
+        const f = makeFighter(cid, isP ? pName() : (ti === 0 && Save.data.sdMateNames[k - 1]) || names.pop(), isP, p, isP ? Save.skinOf(cid) : null); f.team = ti === 0 ? 'blue' : 't' + ti; fighters.push(f); }
       start = fighters[0];
     } else {
     const pts = spawnPoints(obs);
@@ -2834,7 +2835,7 @@ function drawLobby(cvs, id, t) {
   // Held in der Mitte
   const r = Math.min(h * 0.16, w * 0.12), feet = fy + (h - fy) * 0.45, cy = feet - 34 * r / R;
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
-  if (Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length >= 2) { const pr = r * 0.72; Save.data.sdMates.slice(0, Save.data.sdSize - 1).forEach((mid, k) => { const sx = w / 2 + (k ? 1 : -1) * r * 2.5; c.globalAlpha = 0.35; ell(c, sx, feet, pr * 1.3, pr * 0.3, '#000'); c.globalAlpha = 1; Art.draw(c, mid, sx, feet - 34 * pr / R + Math.sin(t * 3 + k + 1) * 2, pr, { skin: null, walk: t * 2.5 + k, fx: (k ? -1 : 1) * 0.4, fy: .3 }); c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, sx - 44, feet + 8, 88, 20, 10, 'rgba(0,0,0,.55)'); c.fillStyle = '#fff'; c.font = '800 12px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Partner', sx, feet + 22); }); } /* Duo/Trio-Partner in der Lobby (Michi) */
+  if (Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length) { const pr = r * 0.72; Save.data.sdMates.slice(0, Save.data.sdSize - 1).forEach((mid, k) => { const sx = w / 2 + (k ? 1 : -1) * r * 2.5; c.globalAlpha = 0.35; ell(c, sx, feet, pr * 1.3, pr * 0.3, '#000'); c.globalAlpha = 1; Art.draw(c, mid, sx, feet - 34 * pr / R + Math.sin(t * 3 + k + 1) * 2, pr, { skin: null, walk: t * 2.5 + k, fx: (k ? -1 : 1) * 0.4, fy: .3 }); c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, sx - 44, feet + 8, 88, 20, 10, 'rgba(0,0,0,.55)'); c.fillStyle = '#fff'; c.font = '800 12px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText(Save.data.sdMateNames[k] || 'Partner', sx, feet + 22, 84); }); } /* Duo/Trio-Partner in der Lobby (Michi) */
   Art.draw(c, id, w / 2, cy + Math.sin(t * 3) * 2, r, { skin: Save.skinOf(id), walk: t * 2.5, fx: Math.sin(t * 0.7) * .6, fy: .3 });
 }
 let rankChar = 'paolini', rankPage = 0, rankOff = 0, rankDrag = null;
@@ -3877,7 +3878,7 @@ $('playBtn').onclick = () => startMatch({ mode: Save.data.mode });
 function openModes() { document.querySelectorAll('.modeOpt').forEach(b => b.classList.toggle('on', b.dataset.mode === Save.data.mode)); document.querySelectorAll('.sdSizes i').forEach(i => i.classList.toggle('on', +i.dataset.sd === (Save.data.sdSize || 1))); $('modes').classList.add('on'); }
 $('modeSide').onclick = openModes;
 $('modeClose').onclick = () => $('modes').classList.remove('on');
-document.querySelectorAll('.modeOpt').forEach(b => b.onclick = e => { const sd = e.target.closest('[data-sd]'); if (sd) { Save.data.sdSize = +sd.dataset.sd; sdMatesFill(); } Save.data.mode = b.dataset.mode; Save.save(); $('modes').classList.remove('on'); renderMenu(); });
+document.querySelectorAll('.modeOpt').forEach(b => b.onclick = e => { const sd = e.target.closest('[data-sd]'); if (sd) { Save.data.sdSize = +sd.dataset.sd; if (Save.data.sdSize === 1) { Save.data.sdMates = []; Save.data.sdMateNames = []; } } Save.data.mode = b.dataset.mode; Save.save(); $('modes').classList.remove('on'); renderMenu(); });
 $('shopBtn').onclick = () => openShop('chars', 'Charaktere');
 $('shopBack').onclick = () => { const to = shopFrom || 'menu'; shopFrom = null; show(to); };
 $('missionBtn').onclick = () => show('mission');
@@ -4296,7 +4297,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 187'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 188'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
