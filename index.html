@@ -76,7 +76,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .profHint{font-weight:900;font-size:17px;margin:0}
 .profGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
 .profGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:16px;border:3px solid transparent;background:rgba(255,255,255,.08);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer;width:96px}
-.profGrid button.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.profGrid canvas{width:76px;height:76px;border-radius:50%}
+.profGrid button.star{background:linear-gradient(135deg,rgba(255,122,216,.25),rgba(122,216,255,.25))}.profGrid button.on{border-color:#ffe08a;background:rgba(255,224,138,.18)}.profGrid canvas{width:76px;height:76px;border-radius:50%}
 @media (max-height:430px){#profBig{width:76px;height:76px}#profBadgeBig{width:56px;height:66px}.profGrid canvas{width:60px;height:60px}.profGrid button{width:78px}}
 .musicBtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,200,58,.6);background:rgba(0,0,0,.45);color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer;position:relative}
 .musicBtn.off{color:rgba(255,255,255,.45)}.musicBtn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:3px;background:#ff4b3e;transform:rotate(-45deg);border-radius:2px}
@@ -778,7 +778,7 @@ const Save = {
         if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
         if (Array.isArray(d.owned)) this.data.owned = d.owned.filter(id => CHAR[id]);
         if (CHAR[d.selected]) this.data.selected = d.selected;
-        if (CHAR[d.avatar]) this.data.avatar = d.avatar;
+        if (CHAR[d.avatar] || d.avatar === 'sternen') this.data.avatar = d.avatar;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt') this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
@@ -786,7 +786,7 @@ const Save = {
     } catch (e) {}
     if (!this.data.owned.includes('paolini')) this.data.owned.unshift('paolini');
     if (!this.data.owned.includes(this.data.selected)) this.data.selected = 'paolini';
-    if (!this.data.owned.includes(this.data.avatar)) this.data.avatar = 'paolini';
+    if (this.data.avatar === 'sternen' ? !this.data.ownedSkins.includes('sternen') : !this.data.owned.includes(this.data.avatar)) this.data.avatar = 'paolini';
   },
   skinOf(cid) { return this.data.skins[cid] || null; },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {} }
@@ -2299,18 +2299,38 @@ function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset();
 function fitCanvas(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
 function preview(c, id, t, skin) { const { x, w, h } = fitCanvas(c); const r = Math.min(h / 3.1, w / 2.6); Art.draw(x, id, w / 2, h * 0.56 + Math.sin(t * 3) * 2, r, { skin, walk: t * 4, fx: Math.sin(t) * .6, fy: .3 }); }
 // Profilbild (Michi): Charakter schaut in die Kamera
-function drawAvatar(cv, id) {
+function drawAvatar(cv, id, t = 0) {
+  if (id === 'sternen') return drawStarAvatar(cv, t);
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
   const g = c.createRadialGradient(w / 2, h * 0.4, 2, w / 2, h / 2, r); g.addColorStop(0, '#fff8e8'); g.addColorStop(1, col);
   c.save(); c.beginPath(); c.arc(w / 2, h / 2, r - 1, 0, TAU); c.fillStyle = g; c.fill(); c.clip();
   Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: null }); c.restore();
   c.beginPath(); c.arc(w / 2, h / 2, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = col; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
+// Extra-Profilbild Sternen-Muffin (Michi): schwebt in der Galaxie, überall Sterne, alles funkelt und glitzert
+function drawStarAvatar(cv, t) {
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
+  c.save(); c.beginPath(); c.arc(cx, cy, r - 1, 0, TAU); c.clip();
+  { const g = c.createRadialGradient(cx * 0.8, cy * 0.7, 2, cx, cy, r * 1.2); g.addColorStop(0, '#3a2a8a'); g.addColorStop(0.55, '#170f4a'); g.addColorStop(1, '#05031a'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  // Galaxie-Nebel
+  c.globalAlpha = 0.45; for (const [dx, dy, rr0, col] of [[-0.35, 0.3, 0.55, '#ff4fd8'], [0.4, -0.3, 0.5, '#3fb8ff'], [0.1, 0.45, 0.4, '#8a5aff']]) { const g = c.createRadialGradient(cx + dx * r, cy + dy * r, 1, cx + dx * r, cy + dy * r, rr0 * r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } c.globalAlpha = 1;
+  // kleine Sterne
+  for (let i = 0; i < 40; i++) { const sx = cx + (((i * 0.618) % 1) * 2 - 1) * r, sy = cy + (((i * 0.377 + 0.13) % 1) * 2 - 1) * r, a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + i * 1.7)); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(sx, sy, Math.max(1, r * 0.025), Math.max(1, r * 0.025)); } c.globalAlpha = 1;
+  // schwebender Sternen-Muffin
+  Art.draw(c, 'mystery', cx, cy + r * 0.18 + Math.sin(t * 1.6) * r * 0.05, r * 0.58, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: 'sternen' });
+  // funkelnde Glitzer-Sterne
+  for (let i = 0; i < 7; i++) { const k = (Math.sin(t * 3 + i * 2.1) + 1) / 2, sx = cx + Math.cos(i * 2.4) * r * (0.45 + (i % 3) * 0.15), sy = cy + Math.sin(i * 2.4) * r * (0.45 + (i % 2) * 0.2), sz = r * (0.05 + (i % 3) * 0.025) * (0.3 + k * 0.9);
+    c.globalAlpha = 0.4 + 0.6 * k; c.fillStyle = i % 3 ? '#fff6b0' : '#fff'; c.beginPath(); c.moveTo(sx, sy - sz * 2); c.quadraticCurveTo(sx, sy, sx + sz * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + sz * 2); c.quadraticCurveTo(sx, sy, sx - sz * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - sz * 2); c.fill(); }
+  c.globalAlpha = 1; c.restore();
+  const rg = c.createLinearGradient(0, 0, w, h); rg.addColorStop(0, '#ffe27a'); rg.addColorStop(0.5, '#ff7ad8'); rg.addColorStop(1, '#7ad8ff');
+  c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = rg; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
+}
 const masterCount = () => Object.values(Save.data.trophies).filter(n => n >= RANK_MAX).length;
 // Meisterkoch-Abzeichen mit der Anzahl darauf (Michi)
 function drawMasterBadge(cv, n) {
-  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w * 0.4, h * 0.3), cy = h * 0.4, b = BADGES.find(x => x.id === 'master');
+  const { x: c, w, h } = fitCanvas(cv); if (!w) return; c.clearRect(0, 0, w, h); const r = Math.min(w * 0.32, h * 0.27), cy = h * 0.4, b = BADGES.find(x => x.id === 'master');
   drawBadge(c, w / 2, cy, r, b, n > 0, 0);
+  circ(c, w / 2, cy, r * 0.68, n > 0 ? b.col : '#6a6a72'); // Kochmütze weg, damit die Zahl gut lesbar ist
   c.save(); c.font = `900 ${r * 1.05}px 'Luckiest Guy',Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, r * 0.22); c.strokeStyle = n > 0 ? b.dark : '#2a2a30'; c.strokeText(String(n), w / 2, cy + r * 0.12); c.fillStyle = '#fff'; c.fillText(String(n), w / 2, cy + r * 0.12); c.restore();
 }
 function renderProfile() {
@@ -2318,7 +2338,8 @@ function renderProfile() {
   $('profSub').textContent = n ? `${n} ${n === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!';
   drawAvatar($('profBig'), Save.data.avatar); drawMasterBadge($('profBadgeBig'), n);
   const ro = Object.keys(RARITIES), ids = CHARS.filter(ch => Save.data.owned.includes(ch.id)).sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id);
-  $('profGrid').innerHTML = ids.map(id => `<button data-av="${id}" class="${id === Save.data.avatar ? 'on' : ''}"><canvas></canvas>${CHAR[id].name}</button>`).join('');
+  if (Save.data.ownedSkins.includes('sternen')) ids.push('sternen'); // Extra-Profilbild (Michi)
+  $('profGrid').innerHTML = ids.map(id => `<button data-av="${id}" class="${id === Save.data.avatar ? 'on' : ''}${id === 'sternen' ? ' star' : ''}"><canvas></canvas>${id === 'sternen' ? '✨ Sternen-Muffin' : CHAR[id].name}</button>`).join('');
   for (const bt of $('profGrid').querySelectorAll('button')) { drawAvatar(bt.querySelector('canvas'), bt.dataset.av); bt.onclick = () => { Save.data.avatar = bt.dataset.av; Save.save(); renderProfile(); }; }
 }
 function rarityTag(el, rid) { el.textContent = RARITIES[rid].name; el.style.setProperty('--rc', RARITIES[rid].color); }
@@ -3361,6 +3382,7 @@ function frame(now) {
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
+  if (Save.data.avatar === 'sternen') { if (screenOn === 'menu') drawAvatar($('profAv'), 'sternen', t); else if (screenOn === 'profile') { drawAvatar($('profBig'), 'sternen', t); const sb = document.querySelector('#profGrid .star canvas'); if (sb) drawAvatar(sb, 'sternen', t); } } // funkelt (Michi)
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
@@ -3620,7 +3642,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 141'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 142'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
