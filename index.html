@@ -77,7 +77,10 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .profHint{font-weight:900;font-size:17px;margin:0}
 .badgeRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.badgeRow div{display:flex;flex-direction:column;align-items:center;width:128px;padding:6px;border-radius:16px;background:rgba(255,255,255,.08);font:800 13px Nunito,sans-serif;text-align:center;line-height:1.15}
 .badgeRow canvas{width:58px;height:68px}.badgeRow b{font-weight:900;font-size:14px}.badgeRow small{color:#ffb0b0;font-weight:800}.badgeRow small.ok{color:#8dffb8}.badgeRow div.lock canvas{opacity:.45}
-.profName{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;margin:6px 0}.profName input{font:900 18px Nunito,sans-serif;padding:7px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222;max-width:240px}
+.profName{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;margin:6px 0}.pnRow{display:flex;gap:8px;align-items:center}.profName small{opacity:.75;font-size:12px}
+.pnOk{width:42px;height:42px;flex:none;border-radius:12px;border:3px solid #9aa0aa;background:#fff;color:#9aa0aa;font:900 24px/1 Nunito,sans-serif;cursor:pointer}.pnOk.done{background:#2fbf5a;border-color:#1a7a34;color:#fff}
+.pnEdit{display:none;min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap;flex:none}.profName.locked .pnEdit{display:inline-flex}.profName.locked input{background:#e8ffe8;border-color:#2fbf5a}
+.profName input{font:900 18px Nunito,sans-serif;padding:7px 12px;border-radius:12px;border:2px solid #ffd23a;background:#fff;color:#222;max-width:240px}
 .profGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
 .profGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:16px;border:3px solid transparent;background:rgba(255,255,255,.08);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer;width:96px}
 .profGrid .avw{position:relative;display:block;line-height:0}.profGrid .avw i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;line-height:1}
@@ -475,7 +478,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="profile" class="screen">
   <div class="misTop"><button class="btn sec" id="profBack">‹ Zurück</button><h2>Profil</h2></div>
-  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><label class="profName">Dein Name im Spiel:<input id="profNameIn" maxlength="16" placeholder="Name eingeben" autocomplete="off"></label><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
+  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><div class="profName"><label for="profNameIn">Dein Name im Spiel:</label><div class="pnRow"><input id="profNameIn" maxlength="16" placeholder="Name eingeben" autocomplete="off"><button class="pnOk" id="profNameOk" aria-label="Name festlegen">✓</button><button class="btn sec pnEdit" id="profNameEdit">✏️ Ändern</button></div><small id="profNameHint"></small></div><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
   <p class="profHint">1. Abzeichen für deine Kampfkarte:</p><div class="badgeRow" id="badgeRow"></div>
   <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
@@ -2696,7 +2699,7 @@ function drawCard(cv, t) {
 function profMusic(n = cardBadge()) { return n >= 50 ? 'mk50' : n >= 20 ? 'mk20' : n >= 5 ? 'mk5' : n >= 1 ? 'mk1' : 'chill'; }
 function renderProfile() {
   const ro = Object.keys(RARITIES);
-  const n = masterCount(); $('profTitle').textContent = (Save.data.name ? Save.data.name + ' · ' : '') + 'Meisterkoch ' + n; if (document.activeElement !== $('profNameIn')) $('profNameIn').value = Save.data.name || '';
+  const n = masterCount(); $('profTitle').textContent = (Save.data.name ? Save.data.name + ' · ' : '') + 'Meisterkoch ' + n; if (document.activeElement !== $('profNameIn')) { $('profNameIn').value = Save.data.name || ''; nameUI(!!Save.data.name); }
   { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); const rn = Object.values(Save.data.trophies).filter(x => x >= RANK_MAX).length; $('profSub').textContent = (rn ? `${rn} ${rn === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
   // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi); freigeschaltete kann man für die Kampfkarte auswählen
   const cb = cardBadge();
@@ -3744,8 +3747,12 @@ $('missionBtn').onclick = () => show('mission');
 $('missionBack').onclick = () => show('menu');
 $('profBtn').onclick = () => show('profile');
 $('profBack').onclick = () => show('menu');
-$('profNameIn').addEventListener('input', () => { Save.data.name = $('profNameIn').value.replace(/\s+/g, ' ').slice(0, 16); Save.save(); const n = masterCount(); $('profTitle').textContent = (Save.data.name.trim() ? Save.data.name.trim() + ' · ' : '') + 'Meisterkoch ' + n; });
-$('profNameIn').addEventListener('change', () => { Save.data.name = Save.data.name.trim(); Save.save(); $('profNameIn').value = Save.data.name; });
+/* Name mit Haken festlegen: grüner Haken = Name fest, Ändern kostet nichts (Michi) */
+function nameUI(locked) { const box = $('profNameIn').closest('.profName'); box.classList.toggle('locked', locked); $('profNameIn').readOnly = locked; $('profNameOk').classList.toggle('done', locked); $('profNameHint').textContent = locked ? 'Dein Name ist fest. Ändern kostet nichts.' : 'Tippe deinen Namen ein und drück auf den Haken.'; }
+$('profNameOk').onclick = () => { if ($('profNameIn').readOnly) return; const v = $('profNameIn').value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!v) { toast('Gib zuerst einen Namen ein.'); return; } Save.data.name = v; Save.save(); $('profNameIn').value = v; nameUI(true); renderProfile(); toast('Dein Name ist jetzt „' + v + '“ ✓'); };
+$('profNameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('profNameOk').click(); });
+$('profNameIn').addEventListener('input', () => { if ($('profNameOk').classList.contains('done')) nameUI(false); });
+$('profNameEdit').onclick = () => { nameUI(false); $('profNameIn').focus(); $('profNameIn').select(); };
 $('clubBtn').onclick = () => show('club'); $('clubBack').onclick = () => show('menu');
 $('worldBtn').onclick = () => show('world'); const wpShut = () => { $('wProf').classList.remove('on'); Music.setStyle('chill'); }; $('wpClose').onclick = wpShut; $('wProf').onclick = e => { if (e.target === $('wProf')) wpShut(); }; $('worldBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
@@ -4136,7 +4143,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 179'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 180'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
