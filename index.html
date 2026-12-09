@@ -295,7 +295,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .skinBtn,.trainBtn{min-height:44px;padding:8px 16px;font-size:16px}
 .trainBtn{background:#5fd36a;box-shadow:0 5px 0 #2e8a38,0 8px 16px rgba(0,0,0,.35);color:#0f3a14}
 .trainBtn:active{box-shadow:0 2px 0 #2e8a38}
-.favBtn{min-height:44px;min-width:48px;padding:6px 10px;font-size:22px;line-height:1;background:#fff0f4;box-shadow:0 5px 0 #d07890,0 8px 16px rgba(0,0,0,.35)}.favBtn.on{background:#ffd0dc;box-shadow:0 5px 0 #c8305a,0 0 14px rgba(255,80,120,.7)}.favBtn:disabled{opacity:.45;cursor:default}
+.favBtn{min-height:44px;min-width:48px;padding:6px 10px;font-size:22px;line-height:0;display:inline-flex;align-items:center;justify-content:center;background:#fff0f4;box-shadow:0 5px 0 #d07890,0 8px 16px rgba(0,0,0,.35)}.favBtn.on{background:#ffd0dc;box-shadow:0 5px 0 #c8305a,0 0 14px rgba(255,80,120,.7)}.favBtn:disabled{opacity:.45;cursor:default}
 .skinList{display:flex;flex-direction:column;gap:6px}
 .skinOpt{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;background:rgba(255,255,255,.07);color:var(--ink);font:800 14px Nunito,sans-serif;padding:4px 10px 4px 4px;cursor:pointer;text-align:left;min-height:48px}
 .skinOpt.on{border-color:var(--gold);background:rgba(255,200,58,.15)}
@@ -3440,11 +3440,11 @@ function renderShop() {
   else if (D.coins < c.price) btn = `<button class="btn" disabled>Dir fehlen ${c.price - D.coins} Münzen</button>`;
   else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + c.price + ' Münzen'}</button>`;
   $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span><h3>${c.name}</h3><p>${c.desc}</p>
-    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn favBtn${favChar() === c.id && own ? ' on' : ''}" id="favBtn" aria-label="Als Lieblingscharakter markieren" title="${own ? (favChar() === c.id ? 'Dein Lieblingscharakter' : 'Als Lieblingscharakter markieren') : 'Erst freischalten'}"${own ? '' : ' disabled'}>${favChar() === c.id && own ? '❤️' : '🤍'}</button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}</button></div>${skinPick ? skinPicker(c) : ''}
+    <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn favBtn${favChar() === c.id && own ? ' on' : ''}" id="favBtn" aria-label="Als Lieblingscharakter markieren" title="${own ? (favChar() === c.id ? 'Dein Lieblingscharakter' : 'Als Lieblingscharakter markieren') : 'Erst freischalten'}"${own ? '' : ' disabled'}><svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2 0 3.9 1 5.2 2.7 1.3-1.7 3.2-2.7 5.2-2.7C20.4 1.2 23 3.8 23 7.2 23 12 19 15.5 12 21z" fill="${favChar() === c.id && own ? '#ff4fa3' : '#fff'}" stroke="#ff4fa3" stroke-width="2"/></svg></button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}</button></div>${skinPick ? skinPicker(c) : ''}
     <div class="atk"><b>Hauptattacke: ${a.name}</b><br>${a.text}<br>Schaden: ${a.dmg}${a.count > 1 ? ' × ' + a.count : ''} · Munition: ${a.ammo}</div>
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div><p style="opacity:.7">Leben: ${MAX_HP}${own ? '' : ' · Im Trainingsplatz kannst du ' + c.name + ' schon ausprobieren.'}</p>${btn}`;
   $('trainBtn').onclick = () => startMatch({ mode: 'training', char: c.id });
-  $('favBtn').onclick = () => { Save.data.fav = c.id; Save.save(); renderShop(); toast(`❤️ ${c.name} ist jetzt dein Lieblingscharakter und auf deiner Kampfkarte!`); }; // Herz (Michi)
+  $('favBtn').onclick = () => { Save.data.fav = c.id; Save.save(); renderShop(); toast(`💗 ${c.name} ist jetzt dein Lieblingscharakter und auf deiner Kampfkarte!`); }; // Herz (Michi)
   $('rankBtn').onclick = () => { rankChar = c.id; show('rank'); };
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
@@ -3822,7 +3822,7 @@ requestAnimationFrame(frame);
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
     document.body.appendChild(tst); setTimeout(() => tst.remove(), 2600); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 149'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 150'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
