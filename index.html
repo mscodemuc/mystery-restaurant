@@ -708,6 +708,7 @@ const SKINS = [
   { id: 'blaubeer', euro: '6,00', char: 'pewe', name: 'Blaubeeren Pommes', price: 450, desc: 'Pewe mit Blaubeeren statt Mayo auf dem Kopf, blauen Granaten und einer Uniform voller Blaubeerflecken.' },
   { id: 'psycho', euro: '3,99', char: 'donny', name: 'Psycho Donut', price: 100, desc: 'Donny mit gruseligen, leuchtenden Augen wie in der Schoko-Höhle und einem irren Grinsen.' },
   { id: 'bayern', euro: '5,99', char: 'medium', name: 'Bayerisches Steak', price: 200, desc: 'Medium, nur noch saftiger und etwas dunkler, mit einer blau-weiß karierten Kräuterbutterdose in der Hand.' },
+  { id: 'physik', euro: '4,99', char: 'broth', name: 'Physiklehrer Dr. Broth', price: 250, desc: 'Doktor Broth als Physiklehrer, mit weißem Kittel und wuscheligen, elektrisch aufgeladenen Haaren.' },
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
   { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
 ];
@@ -1015,13 +1016,20 @@ const Art = {
     // Doktor Broth (Michi): ein Brot mit Spritze, Arzt für alles
     legs(c, t, '#7a4a1a', '#2b1a0e');
     const s = Math.cos(t.walk) * 5;
-    c.strokeStyle = t.skin === 'wuetendbroth' ? '#c8341e' : '#c98a3e'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
+    c.strokeStyle = t.skin === 'wuetendbroth' ? '#c8341e' : t.skin === 'physik' ? '#fbfbff' : '#c98a3e'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
     const loaf = k => { c.beginPath(); c.moveTo(-22 * k, 24 - (1 - k) * 4); c.lineTo(-22 * k, -10 * k); c.bezierCurveTo(-34 * k, -22 * k, -20 * k, -38 * k, 0, -34 * k); c.bezierCurveTo(20 * k, -38 * k, 34 * k, -22 * k, 22 * k, -10 * k); c.lineTo(22 * k, 24 - (1 - k) * 4); c.closePath(); };
     const an = t.skin === 'wuetendbroth'; /* Wütender Broth (Michi) */
     if (an) steam(c, 0, -34, 1);
+    const ph = t.skin === 'physik'; /* Physiklehrer Dr. Broth (Michi): Kittel + aufgeladene Wuschelhaare */
+    if (ph) { const z = Date.now() / 90; for (let i = 0; i < 11; i++) { const a = Math.PI * (1.05 + i * 0.09), rr0 = 31 + Math.sin(z * 0.3 + i * 2.1) * 1.5; circ(c, Math.cos(a) * rr0 * 1.05, -14 + Math.sin(a) * rr0, 8.5, '#e8e8ee', '#9a9aaa', 1.4); }
+      c.strokeStyle = '#ffe23a'; c.lineWidth = 1.8; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const k = Math.floor(z / 3 + i * 7) % 9, a = Math.PI * (1.12 + k * 0.095), x = Math.cos(a) * 44, y = -14 + Math.sin(a) * 42; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3, y - 4); c.lineTo(x - 1, y - 6); c.lineTo(x + 2, y - 11); c.stroke(); } }
     loaf(1); c.fillStyle = an ? '#c8341e' : '#c98a3e'; c.fill(); c.strokeStyle = an ? '#7a120a' : '#7a4a1a'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
     loaf(0.8); c.fillStyle = an ? '#ff7a5a' : '#f4dca0'; c.fill();
     for (const [x, y] of [[-10, 12], [8, 16], [12, -18], [-14, -16], [2, -24], [-4, 18]]) ell(c, x, y, 1.6, 1, 'rgba(160,110,40,.45)');
+    if (ph) { // weißer Kittel unten
+      c.beginPath(); c.moveTo(-23, 4); c.lineTo(-6, 4); c.lineTo(0, 14); c.lineTo(6, 4); c.lineTo(23, 4); c.lineTo(24, 25); c.lineTo(-24, 25); c.closePath(); c.fillStyle = '#fbfbff'; c.fill(); c.strokeStyle = '#9aa2b4'; c.lineWidth = 1.6; c.stroke();
+      c.beginPath(); c.moveTo(0, 14); c.lineTo(0, 25); c.stroke(); circ(c, -3, 18, 1.2, '#9aa2b4'); circ(c, -3, 22.5, 1.2, '#9aa2b4');
+      rr(c, 9, 15, 9, 6, 1, null, '#9aa2b4', 1.2); c.strokeStyle = '#3a6ad0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11, 15); c.lineTo(11, 11.5); c.stroke(); }
     eyes(c, t, 7, -8, 4.4);
     if (!ART_BACK) {
       if (ART_EVIL) { angryBrows(c, 2.5, 12, -11, -16, 3);
@@ -4016,7 +4024,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 170'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 171'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
