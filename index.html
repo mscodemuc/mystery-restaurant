@@ -2666,9 +2666,10 @@ function drawMkStrip(c, w, h, p, t) {
   const lv = p + 1, [col, dark] = MK_COLS[lv], n = Save.data.trophies[rankChar] || 0, mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
   const v = n < RANK_MAX || mk < p ? 0 : mk > p ? MK_STEP : mp - (p - 1) * MK_STEP, open = n >= RANK_MAX && mk >= p;
   const x0 = Math.max(40, w * 0.06), x1 = w - Math.max(80, w * 0.09), sy = h * 0.56, sh = Math.max(22, h * 0.07), X = q => x0 + (x1 - x0) * Math.min(q, MK_STEP) / MK_STEP;
-  rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, open ? dark : '#3a2a6a', '#120a2a', 3);
-  rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, '#1a1238');
-  if (v > 0) { const fg = c.createLinearGradient(x0, 0, X(v), 0); fg.addColorStop(0, dark); fg.addColorStop(1, col); rr(c, x0, sy - sh / 2, Math.max(sh, X(v) - x0), sh, sh / 2, fg); }
+  /* ganze Leiste in der Abzeichen-Farbe (Michi) */
+  rr(c, x0 - 8, sy - sh / 2 - 8, x1 - x0 + 16, sh + 16, sh / 2 + 8, col, dark, 3);
+  rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, dark); c.globalAlpha = 0.35; rr(c, x0, sy - sh / 2, x1 - x0, sh, sh / 2, col); c.globalAlpha = 1;
+  if (v > 0) { const fg = c.createLinearGradient(0, sy - sh / 2, 0, sy + sh / 2); fg.addColorStop(0, '#fff'); fg.addColorStop(0.3, col); fg.addColorStop(1, col); rr(c, x0, sy - sh / 2, Math.max(sh, X(v) - x0), sh, sh / 2, fg); }
   c.font = `800 ${Math.max(11, h * 0.03)}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   for (let q = 0; q <= MK_STEP; q += 5) { const x = X(q), big = q % 10 === 0; c.fillStyle = q <= v ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.25)'; c.fillRect(x - 1, sy - sh / 2 + (big ? 2 : sh * 0.3), 2, big ? sh - 4 : sh * 0.4); if (big) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('+' + q, x, sy + sh / 2 + 22); } }
   const br = Math.min(h * 0.085, (x1 - x0) / 16), got = mk >= lv && n >= RANK_MAX;
@@ -3912,7 +3913,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 157'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 158'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
