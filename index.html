@@ -630,6 +630,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="modeList">
       <button class="modeOpt" data-mode="showdown"><b>Showdown</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
       <button class="modeOpt" data-mode="knockout"><b>Knockout</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Knockout, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
       <button class="modeOpt" data-mode="hunt"><b>Zutatenjagd</b><span>3 gegen 3 im Süßigkeitenland. Aus dem pink leuchtenden Loch in der Mitte kommen Zutaten. Wer ausgeschaltet wird, verliert seine Zutaten. Das Team, das zuerst 10 Zutaten hat, gewinnt.</span></button>
       <button class="modeOpt" data-mode="pizza"><b>Pizza-Austräger</b><span>3 gegen 3 in einem riesigen Pizzakarton. In der Mitte kommen Pizzen aus dem Ofen. Trag sie zu deinem Lieferroller. Wer ausgeschaltet wird, lässt seine Pizza fallen. Das Team, das zuerst 10 Pizzen ausgeliefert hat, gewinnt.</span></button>
     </div>
@@ -794,6 +795,7 @@ const BOSS = { id: 'paolini', name: 'Wütender Paolini', rarity: 'selten', speed
 const POT = { cx: 1500, cy: 1500, r: 950 };
 // Knockout: 3 gegen 3 in einer Küchenschublade
 const DRAWER = { x: 550, y: 900, w: 1900, h: 1200 };
+const CHAOS = { x: 300, y: 820, w: 2400, h: 1360 }; /* Chaos ohne Ende (Michi): 5 gegen 5 in der Mystery-Küche */
 const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
 // Zutatenjagd (Michi): 3 gegen 3 im Süßigkeitenland, Zutaten aus dem pinken Loch, 10 Zutaten gewinnen. Zahlen von Claude gewählt.
 const HUNT = { x: 800, y: 800, w: 1400, h: 1400, goal: 10, every: 5, respawn: 3, winCoins: 100, loseCoins: 30,
@@ -802,7 +804,7 @@ const INGR = ['tomato', 'cheese', 'mushroom', 'carrot', 'egg', 'basil'];
 // Pizza-Austräger (Michi): 3 gegen 3 im Pizzakarton, Pizzen zum eigenen Lieferroller bringen, 10 ausgelieferte Pizzen gewinnen. Zahlen/Regeln im Detail von Claude.
 const PIZZA = { goal: 10, every: 3.5, maxItems: 5, doorR: 95, doors: { blue: [880, 1500], red: [2120, 1500] } };
 const isHunt = m => m === 'hunt' || m === 'pizza';
-const arenaRect = () => G.mode === 'knockout' ? DRAWER : isHunt(G.mode) ? HUNT : null;
+const arenaRect = () => G.mode === 'knockout' ? (G.chaos ? CHAOS : DRAWER) : isHunt(G.mode) ? HUNT : null;
 // Gewürze (zweite Währung für die Speisekammer)
 const SPICE = { showdown: [5, 3, 2, 1, 1], koWin: 3, koLoss: 1 };
 const CUR = { coin: { icon: 'coin', name: 'Münzen', key: 'coins' }, spice: { icon: 'spice', name: 'Gewürze', key: 'spices' } };
@@ -1037,7 +1039,7 @@ const Save = {
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
         if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (d.sdInv && Array.isArray(d.sdMates) && Array.isArray(d.sdMateNames)) { const ok = d.sdMates.map((id, k) => [id, d.sdMateNames[k]]).filter(([id, n]) => CHAR[id] && typeof n === 'string').slice(0, 2); this.data.sdMates = ok.map(a => a[0]); this.data.sdMateNames = ok.map(a => a[1].slice(0, 24)); } /* nur eingeladene Partner (Michi) */
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
-        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (d.mode === 'knockout' || d.mode === 'hunt' || d.mode === 'pizza') this.data.mode = d.mode;
+        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (['knockout', 'hunt', 'pizza', 'chaos'].includes(d.mode)) this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
       }
@@ -1684,16 +1686,16 @@ let lastOpts = null;
 /* Eingeladene Partner zuerst, freie Plätze bekommen zufällige Computer-Partner nur für die Runde (stehen nicht in der Lobby, Michi) */
 function sdTeamMates(sz) { const m = Save.data.sdMates.slice(0, sz - 1); while (m.length < sz - 1) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } return m; }
 function startMatch(opts) {
-  opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts;
+  opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts; if (opts.mode === 'chaos') opts = { ...opts, mode: 'knockout', chaos: true };
   let obs, fighters, start;
   if (opts.mode === 'knockout' || isHunt(opts.mode)) {
     const hunt = isHunt(opts.mode);
-    obs = opts.mode === 'pizza' ? makePizzaObstacles() : hunt ? makeHuntObstacles() : makeDrawerObstacles();
+    obs = opts.mode === 'pizza' ? makePizzaObstacles() : hunt ? makeHuntObstacles() : opts.chaos ? makeChaosObstacles() : makeDrawerObstacles();
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5), rc = () => CHARS[Math.floor(Math.random() * CHARS.length)].id;
-    const sp = hunt ? { blue: [[920, 1300], [880, 1500], [920, 1700]], red: [[2080, 1300], [2120, 1500], [2080, 1700]] } : { blue: [[760, 1250], [700, 1500], [760, 1750]], red: [[2240, 1250], [2300, 1500], [2240, 1750]] };
+    const sp = opts.chaos ? { blue: [1000, 1250, 1500, 1750, 2000].map(y => [460 + Math.abs(y - 1500) * 0.12, y]), red: [1000, 1250, 1500, 1750, 2000].map(y => [2540 - Math.abs(y - 1500) * 0.12, y]) } : hunt ? { blue: [[920, 1300], [880, 1500], [920, 1700]], red: [[2080, 1300], [2120, 1500], [2080, 1700]] } : { blue: [[760, 1250], [700, 1500], [760, 1750]], red: [[2240, 1250], [2300, 1500], [2240, 1750]] };
     fighters = [];
     ['blue', 'red'].forEach(team => sp[team].forEach(([x, y], i) => {
-      const isP = team === 'blue' && i === 1, cid = isP ? Save.data.selected : rc();
+      const isP = team === 'blue' && i === (opts.chaos ? 2 : 1), cid = isP ? Save.data.selected : rc();
       const f = makeFighter(cid, isP ? pName() : names.pop(), isP, { x, y }, isP ? Save.skinOf(cid) : null);
       f.team = team; f.spawn = { x, y }; f.carry = 0; if (isP) fighters.unshift(f); else fighters.push(f);
     }));
@@ -1721,7 +1723,7 @@ function startMatch(opts) {
     }
   }
   G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
-  if (opts.mode === 'knockout') G.feed.push({ text: 'Knockout: Runde 1!', t: 3, hot: true });
+  G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Knockout') + ': Runde 1!', t: 3, hot: true });
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
   if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
   if (opts.mode === 'training') G.feed.push({ text: 'Trainingsplatz: Besiege den wütenden Paolini!', t: 4, hot: true });
@@ -1790,6 +1792,13 @@ function nextRound() {
 function makeDrawerObstacles() {
   const half = [{ x: 1040, y: 1120, w: 40, h: 280, type: 'divider' }, { x: 1040, y: 1600, w: 40, h: 280, type: 'divider' }, { x: 1180, y: 1000, w: 240, h: 54, type: 'fork' }, { x: 1180, y: 1920, w: 250, h: 44, type: 'knife' }, { x: 1250, y: 1330, w: 60, h: 60, type: 'cork' }];
   const obs = [{ x: 1380, y: 1470, w: 240, h: 64, type: 'spoon' }];
+  for (const o of half) obs.push(o, { x: 3000 - o.x - o.w, y: 3000 - o.y - o.h, w: o.w, h: o.h, type: o.type, flip: true });
+  return obs;
+}
+function makeChaosObstacles() {
+  /* graue Mystery-Küche: Schränke, Herde und in der Mitte der lila Mystery-Topf (Anordnung Claude) */
+  const half = [{ x: 820, y: 960, w: 220, h: 80, type: 'gcab' }, { x: 820, y: 1960, w: 220, h: 80, type: 'gcab' }, { x: 760, y: 1360, w: 80, h: 280, type: 'gcabv' }, { x: 1120, y: 1220, w: 120, h: 120, type: 'gstove' }, { x: 1120, y: 1660, w: 120, h: 120, type: 'gstove' }, { x: 1300, y: 900, w: 70, h: 70, type: 'gbin' }, { x: 1300, y: 2030, w: 70, h: 70, type: 'gbin' }];
+  const obs = [{ x: 1440, y: 1440, w: 120, h: 120, type: 'gpot' }];
   for (const o of half) obs.push(o, { x: 3000 - o.x - o.w, y: 3000 - o.y - o.h, w: o.w, h: o.h, type: o.type, flip: true });
   return obs;
 }
@@ -2325,6 +2334,22 @@ function paintDrawer(ctx) {
 }
 const BG = {};
 function bgScale() { return Math.max(0.5, Math.min(1.5, Math.ceil(zoom() * DPR * 4) / 4)); }
+function paintChaos(ctx) {
+  const D = CHAOS, wall = 70;
+  ctx.fillStyle = '#0b0b10'; ctx.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
+  rr(ctx, D.x - wall, D.y - wall, D.w + wall * 2, D.h + wall * 2, 18, '#5a5d66', '#2c2e34', 6);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(D.x - wall, D.y - wall, D.w + wall * 2, wall); ctx.fillRect(D.x - wall, D.y - wall, wall, D.h + wall * 2);
+  const ts = 100; for (let y = D.y, r = 0; y < D.y + D.h; y += ts, r++) for (let x = D.x, k = 0; x < D.x + D.w; x += ts, k++) { ctx.fillStyle = (k + r) % 2 ? '#2a2a32' : '#35353f'; ctx.fillRect(x, y, Math.min(ts, D.x + D.w - x), Math.min(ts, D.y + D.h - y)); }
+  const g = ctx.createRadialGradient(1500, 1500, 50, 1500, 1500, 900); g.addColorStop(0, 'rgba(154,90,232,.28)'); g.addColorStop(1, 'rgba(154,90,232,0)'); ctx.fillStyle = g; ctx.fillRect(D.x, D.y, D.w, D.h);
+  ctx.globalAlpha = .1; ctx.fillStyle = '#3fa7ff'; ctx.fillRect(D.x, D.y, 360, D.h); ctx.fillStyle = '#ff4b3e'; ctx.fillRect(D.x + D.w - 360, D.y, 360, D.h); ctx.globalAlpha = 1;
+  ctx.font = '400 90px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,170,255,.08)'; for (const [x, y] of [[900, 1150], [2100, 1850], [1200, 1900], [1800, 1100], [600, 1500], [2400, 1500]]) ctx.fillText('?', x, y);
+}
+function drawChaos() {
+  const D = CHAOS, pad = 90, s = bgScale();
+  if (!BG.chaos || BG.chaos.s !== s) { const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((D.w + pad * 2) * s); cv2.height = Math.ceil((D.h + pad * 2) * s); const c2 = cv2.getContext('2d'); c2.setTransform(s, 0, 0, s, -(D.x - pad) * s, -(D.y - pad) * s); paintChaos(c2); BG.chaos = { cv: cv2, s }; }
+  ctx.fillStyle = '#0b0b10'; ctx.fillRect(D.x - 900, D.y - 900, D.w + 1800, D.h + 1800);
+  ctx.drawImage(BG.chaos.cv, D.x - pad, D.y - pad, D.w + pad * 2, D.h + pad * 2);
+}
 function drawDrawer() {
   const D = DRAWER, pad = 90, s = bgScale();
   if (!BG.drawer || BG.drawer.s !== s) {
@@ -2452,7 +2477,7 @@ function render() {
   let shx = 0, shy = 0; if (G.shake > 0) { G.shake -= 1 / 60; shx = rand(-1, 1) * G.shake * 30; shy = rand(-1, 1) * G.shake * 30; }
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - (cam.x + shx) * z), DPR * (H / 2 - (cam.y + shy) * z));
   const vx0 = cam.x - W / 2 / z, vy0 = cam.y - H / 2 / z, vx1 = cam.x + W / 2 / z, vy1 = cam.y + H / 2 / z;
-  if (G.mode === 'training') drawPot(); else if (G.mode === 'knockout') drawDrawer(); else if (G.mode === 'hunt') drawHuntField(); else if (G.mode === 'pizza') drawPizzaField(); else {
+  if (G.mode === 'training') drawPot(); else if (G.mode === 'knockout') { if (G.chaos) drawChaos(); else drawDrawer(); } else if (G.mode === 'hunt') drawHuntField(); else if (G.mode === 'pizza') drawPizzaField(); else {
   // Riesiges Backblech
   const T = 100;
   ctx.fillStyle = '#7d858e'; ctx.fillRect(-60, -60, MAP_SIZE + 120, MAP_SIZE + 120);
@@ -2498,6 +2523,10 @@ function render() {
       for (let i = 1; i <= n; i++) { if (hor) { const x = o.x + o.w * i / (n + 1); ctx.moveTo(x - 12, o.y + o.h * .3); ctx.lineTo(x + 12, o.y + o.h * .7); } else { const y = o.y + o.h * i / (n + 1); ctx.moveTo(o.x + o.w * .3, y - 12); ctx.lineTo(o.x + o.w * .7, y + 12); } } ctx.stroke(); }
     else if (o.type === 'brownie') { rr(ctx, o.x, o.y, o.w, o.h, 8, '#5a3220', '#2e180c', 3); rr(ctx, o.x + 6, o.y + 6, o.w - 12, o.h - 12, 6, '#6e3f28');
       ctx.strokeStyle = '#3d2214'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o.x + 18, o.y + 30); ctx.lineTo(o.x + 40, o.y + 42); ctx.lineTo(o.x + 52, o.y + 26); ctx.moveTo(o.x + 30, o.y + 66); ctx.lineTo(o.x + 60, o.y + 60); ctx.stroke(); circ(ctx, o.x + o.w * .7, o.y + o.h * .7, 5, '#f4efe6'); circ(ctx, o.x + o.w * .3, o.y + o.h * .75, 4, '#f4efe6'); }
+    else if (o.type === 'gcab' || o.type === 'gcabv') { rr(ctx, o.x, o.y, o.w, o.h, 8, '#6a6e78', '#2c2e34', 3); rr(ctx, o.x + 6, o.y + 6, o.w - 12, o.h - 12, 6, '#7c808a', '#3a3d45', 2); const v = o.type === 'gcabv'; for (let i = 1; i < 3; i++) { ctx.fillStyle = '#b8bcc4'; if (v) ctx.fillRect(o.x + o.w / 2 - 3, o.y + o.h * i / 3 - 14, 6, 28); else ctx.fillRect(o.x + o.w * i / 3 - 14, o.y + o.h / 2 - 3, 28, 6); } }
+    else if (o.type === 'gstove') { rr(ctx, o.x, o.y, o.w, o.h, 10, '#4a4d55', '#22242a', 3); for (const [dx, dy] of [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) { circ(ctx, o.x + o.w * dx, o.y + o.h * dy, o.w * 0.15, '#2a2c32', '#16171b', 2); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 3 + dx * 7 + dy * 3); circ(ctx, o.x + o.w * dx, o.y + o.h * dy, o.w * 0.08, '#9a5ae8'); ctx.globalAlpha = 1; } }
+    else if (o.type === 'gbin') { circ(ctx, o.x + o.w / 2, o.y + o.h / 2, o.w / 2, '#5a5d66', '#2c2e34', 3); circ(ctx, o.x + o.w / 2, o.y + o.h / 2, o.w * 0.3, '#3a3d45'); }
+    else if (o.type === 'gpot') { const cx = o.x + o.w / 2, cy = o.y + o.h / 2; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(G.time * 2); circ(ctx, cx, cy, o.w * 0.95, '#9a5ae8'); ctx.globalAlpha = 1; circ(ctx, cx, cy, o.w / 2, '#7a7e88', '#2c2e34', 4); circ(ctx, cx, cy, o.w * 0.4, '#5a2a9a'); for (let i = 0; i < 4; i++) { const a = G.time * 1.5 + i * 1.6; circ(ctx, cx + Math.cos(a) * o.w * 0.2, cy + Math.sin(a * 1.3) * o.w * 0.18, 6 + (i % 2) * 4, '#c8a4ff'); } ctx.fillStyle = '#ffd23a'; ctx.font = '400 40px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', cx, cy + 14); }
     else if (o.type === 'divider') { rr(ctx, o.x, o.y, o.w, o.h, 8, '#b07a48', '#5a3a22', 3); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(o.x + 6, o.y + 6, 6, o.h - 12); }
     else if (o.type === 'spoon' || o.type === 'fork' || o.type === 'knife') {
       const hor = o.w > o.h, L = hor ? o.w : o.h, Th = hor ? o.h : o.w; ctx.save(); ctx.translate(o.x + o.w / 2, o.y + o.h / 2); if (!hor) ctx.rotate(Math.PI / 2); if (o.flip) ctx.rotate(Math.PI);
@@ -2616,13 +2645,13 @@ function drawHUD() {
   const p = G.player, pb = UI.pause;
   circ(ctx, pb.x, pb.y, pb.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = '#fff'; ctx.fillRect(pb.x - 7, pb.y - 8, 5, 16); ctx.fillRect(pb.x + 2, pb.y - 8, 5, 16);
   ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  const txt = G.mode === 'hunt' ? 'Zutatenjagd' : G.mode === 'pizza' ? 'Pizza-Austräger' : G.mode === 'knockout' ? `Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
+  const txt = G.mode === 'hunt' ? 'Zutatenjagd' : G.mode === 'pizza' ? 'Pizza-Austräger' : G.mode === 'knockout' ? `${G.chaos ? 'Chaos · ' : ''}Runde ${G.ko.round}   Blau ${G.ko.score.blue} : ${G.ko.score.red} Rot` : G.mode === 'training' ? 'Trainingsplatz' : `Übrig: ${alive().length}   Ausgeschaltet: ${p.kills}`; ctx.strokeText(txt, 118, 40); ctx.fillStyle = '#fff'; ctx.fillText(txt, 118, 40);
   { const m = UI.mute, on = Save.data.music; circ(ctx, m.x, m.y, m.r, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.5)', 2); ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.45)'; ctx.font = '900 20px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', m.x, m.y + 7);
     if (!on) { ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m.x - 12, m.y + 12); ctx.lineTo(m.x + 12, m.y - 12); ctx.stroke(); } ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4; }
   // Minikarte
   const ms = Math.min(120, H * 0.26), mx = W - ms - 14, my = 14, k = ms / MAP_SIZE;
   rr(ctx, mx - 3, my - 3, ms + 6, ms + 6, 8, 'rgba(0,0,0,.55)'); ctx.fillStyle = 'rgba(214,60,20,.45)'; ctx.fillRect(mx, my, ms, ms);
-  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { ctx.fillStyle = '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#d9b07a'; ctx.fillRect(mx + DRAWER.x * k, my + DRAWER.y * k, DRAWER.w * k, DRAWER.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { const A = arenaRect(); ctx.fillStyle = G.chaos ? '#0b0b10' : '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = G.chaos ? '#4a4a56' : '#d9b07a'; ctx.fillRect(mx + A.x * k, my + A.y * k, A.w * k, A.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
   for (const o of G.obs) { ctx.fillStyle = 'rgba(80,45,25,.6)'; ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(2, o.w * k), Math.max(2, o.h * k)); }
   if (p.alive) circ(ctx, mx + p.x * k, my + p.y * k, 4, '#3fbf4f', '#fff', 1.5);
   // Zutaten-Leiste oben rechts (Michi): wie viele Zutaten jedes Team hat
@@ -2683,7 +2712,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -3813,7 +3842,7 @@ function renderMenu() { renderClubBtn();
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
-  $('playSub').textContent = Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
+  $('playSub').textContent = Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function promoHtml() {
@@ -4320,7 +4349,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 191'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 192'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
