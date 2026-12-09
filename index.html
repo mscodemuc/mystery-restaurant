@@ -3506,7 +3506,7 @@ function renderShop() {
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
-      return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:#2ee6d6"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
+      return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
     }).join('');
     const k = SKIN[skinSel], ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id, hasChar = D.owned.includes(k.char);
     let btn;
@@ -3514,7 +3514,7 @@ function renderShop() {
     else if (!hasChar) btn = `<button class="btn" disabled>Zuerst ${ch.name} freischalten</button>`;
     else if (D[curOf(k).key] < k.price) btn = `<button class="btn" disabled>Dir fehlen ${k.price - D[curOf(k).key]} ${curOf(k).name}</button>`;
     else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + k.price + ' ' + curOf(k).name}</button>`;
-    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:#2ee6d6">Skin für ${ch.name}</span><h3>${k.name.includes(ch.name) ? k.name : ch.name + ' ' + k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
+    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}">Skin für ${ch.name}</span><h3>${k.name.includes(ch.name) ? k.name : ch.name + ' ' + k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
     if (!own && k.euro) { $('detail').insertAdjacentHTML('beforeend', `<button class="btn euroBtn" id="euroBtn">💶 Oder für ${k.euro} €</button><p id="euroNote" style="display:none;margin:0;color:#ffd75a;font-weight:800">Kaufen mit Euro kommt bald!</p>`); $('euroBtn').onclick = () => { const n = $('euroNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; }; }
     const act = $('actBtn');
     if (act) act.onclick = own ? () => { if (on) delete D.skins[k.char]; else { D.skins[k.char] = k.id; D.selected = k.char; } Save.save(); renderShop(); }
@@ -3929,7 +3929,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 162'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 163'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
