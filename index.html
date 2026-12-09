@@ -3138,11 +3138,11 @@ function drawMyKRoom(cvs, t) {
   /* schwebende Fragezeichen */
   c.textAlign = 'center'; for (let i = 0; i < 9; i++) { const a = t * 0.4 + i * 0.7, x = w * ((i * 0.137 + 0.08) % 1), y = h * 0.15 + ((t * 18 + i * 61) % (h * 0.5)); c.globalAlpha = 0.25 + 0.25 * Math.sin(a * 2); c.fillStyle = i % 2 ? '#9a5ae8' : '#ffd23a'; c.font = `900 ${Math.round(m * (0.04 + (i % 3) * 0.015))}px "Luckiest Guy",Nunito,sans-serif`; c.fillText('?', x, h - y); } c.globalAlpha = 1;
   /* Glückwunsch-Schild */
-  const msg1 = 'Glückwunsch!', msg2 = 'Du hast die geheime Mystery-Küche gefunden!';
-  const f2 = Math.max(14, Math.min(m * 0.045, w * 0.042)); c.font = `900 ${f2}px Nunito,sans-serif`; const bw = Math.min(w * 0.94, c.measureText(msg2).width + 40), bh = f2 * 3.6, bx = w / 2 - bw / 2, by = h * 0.17;
+  const msg1 = 'Glückwunsch!', msg2 = 'Du hast die geheime Mystery-Küche gefunden!', msg3 = 'Belohnung: Mystery-Muffin gratis! 🎁';
+  const f2 = Math.max(14, Math.min(m * 0.045, w * 0.042)); c.font = `900 ${f2}px Nunito,sans-serif`; const bw = Math.min(w * 0.94, c.measureText(msg2).width + 40), bh = f2 * 4.9, bx = w / 2 - bw / 2, by = h * 0.17;
   c.globalAlpha = 0.9; rr(c, bx, by, bw, bh, 18, '#1a0f3a', '#ffd23a', 3); c.globalAlpha = 1;
   c.fillStyle = '#ffd23a'; c.font = `400 ${f2 * 1.35}px "Luckiest Guy",Nunito,sans-serif`; c.fillText(msg1, w / 2, by + f2 * 1.55);
-  c.fillStyle = '#fff'; c.font = `900 ${f2}px Nunito,sans-serif`; c.fillText(msg2, w / 2, by + f2 * 2.95, bw - 20);
+  c.fillStyle = '#fff'; c.font = `900 ${f2}px Nunito,sans-serif`; c.fillText(msg2, w / 2, by + f2 * 2.95, bw - 20); c.fillStyle = '#ffd23a'; c.fillText(msg3, w / 2, by + f2 * 4.25, bw - 20);
   for (let i = 0; i < 6; i++) { const a = t * 2 + i, px = bx + (i % 3 + 0.5) / 3 * bw + Math.sin(a) * 20, py = by + (i < 3 ? -6 : bh + 6); c.globalAlpha = 0.5 + 0.5 * Math.sin(a * 3); circ(c, px, py, 3, '#ffe27a'); } c.globalAlpha = 1;
 }
 function drawCarRoom(cvs, t) {
@@ -3930,7 +3930,7 @@ $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.
   else if (roadSec === 3 && inHot(TERR_HOT, x, y)) show('throneRoom');
   else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
   else if (roadSec === 2 && CAR_HOT.some(r => inHot(r, x, y))) show('carRoom');
-  else if (roadSec === 4 && inHot(MYK_HOT, x, y)) show('mykRoom');
+  else if (roadSec === 4 && inHot(MYK_HOT, x, y)) { show('mykRoom'); if (!Save.data.owned.includes('mystery')) { Save.data.owned.push('mystery'); Save.save(); setTimeout(() => toast('🎁 Mystery-Muffin gratis freigeschaltet!'), 700); } }
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(MYK_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && (inHot(MUF_HOT, x, y) || CAR_HOT.some(r => inHot(r, x, y)))) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
@@ -4294,7 +4294,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 184'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 185'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
