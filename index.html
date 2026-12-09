@@ -2595,8 +2595,8 @@ function drawLobby(cvs, id, t) {
   Art.draw(c, id, w / 2, cy + Math.sin(t * 3) * 2, r, { skin: Save.skinOf(id), walk: t * 2.5, fx: Math.sin(t * 0.7) * .6, fy: .3 });
 }
 let rankChar = 'paolini', rankPage = 0, rankOff = 0, rankDrag = null;
-/* Meisterkoch-Leisten (Michi): Leiste 1 = 0-100 Trophäen, danach je eine Leiste bis Meisterkoch 2, 3 ... 10 (Farben Claude) */
-const MK_COLS = [null, ['#ffd23a', '#8a5a00'], ['#e8323a', '#7a0c12'], ['#ff8a1e', '#8a3a00'], ['#3fbf5a', '#145a22'], ['#2fa8e0', '#0c4a70'], ['#8a5ae8', '#3a1a7a'], ['#20c9b8', '#0a5a52'], ['#cfd6e4', '#5a6272'], ['#3a3a4a', '#0a0a12'], ['#ff5ab4', '#8a1050']];
+/* Meisterkoch-Leisten (Michi): Leiste 1 = 0-100 Trophäen, danach je eine Leiste bis Meisterkoch 2, 3 ... 10 (Farben Michi: 2 rot, 3 lila, 4 türkis, 5 gelb, 6 grün, 7 rosa, 8 dunkelblau, 9 orange, 10 pink) */
+const MK_COLS = [null, ['#ffd23a', '#8a5a00'], ['#e8323a', '#7a0c12'], ['#9a5ae8', '#3a1a7a'], ['#20c9c0', '#0a5a56'], ['#ffd23a', '#8a6a00'], ['#3fbf5a', '#145a22'], ['#ffa8d2', '#b0407a'], ['#2a46b8', '#0a1450'], ['#ff8a1e', '#8a3a00'], ['#ff5ab4', '#8a1050']];
 const RANK_PAGES = MK_MAX;
 function rankCurPage() { const n = Save.data.trophies[rankChar] || 0; return n < RANK_MAX ? 0 : Math.min(RANK_PAGES - 1, mkLevel(rankChar)); }
 function rankNav() { $('rankPg').textContent = rankPage === 0 ? 'Leiste 1 von ' + RANK_PAGES + ' · Meisterkoch' : `Leiste ${rankPage + 1} von ${RANK_PAGES} · Meisterkoch ${rankPage + 1}`; $('rankPrev').disabled = rankPage <= 0; $('rankNext').disabled = rankPage >= RANK_PAGES - 1; }
@@ -2608,7 +2608,7 @@ function drawMkBadge(c, x, y, r, lv, got, t) {
   for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * r * 0.2, r * 0.5); c.lineTo(sx * r * 0.75, r * 1.55); c.lineTo(sx * r * 0.45, r * 1.35); c.lineTo(sx * r * 0.2, r * 1.6); c.closePath(); c.fillStyle = got ? dark : '#555'; c.fill(); }
   circ(c, 0, 0, r, got ? col : '#6a6a72', got ? dark : '#3a3a40', 4); circ(c, 0, 0, r * 0.72, null, got ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.15)', 2);
   ell(c, 0, -r * 0.42, r * 0.3, r * 0.2, got ? '#fff' : '#8a8a92'); circ(c, -r * 0.2, -r * 0.47, r * 0.15, got ? '#fff' : '#8a8a92'); circ(c, r * 0.2, -r * 0.47, r * 0.15, got ? '#fff' : '#8a8a92');
-  c.fillStyle = got ? (lv === 9 ? '#fff' : dark) : '#2a2a30'; c.font = `900 ${r * 0.85}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lv, 0, r * 0.2);
+  c.fillStyle = got ? (lv === 8 ? '#fff' : dark) : '#2a2a30'; c.font = `900 ${r * 0.85}px Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lv, 0, r * 0.2);
   if (got && lv === 10) { /* Meisterkoch 10: pink mit Glitzer (Michi) */
     const g = c.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r); g.addColorStop(0, '#ffd6ee'); g.addColorStop(0.5, '#ff6ac0'); g.addColorStop(1, '#e0208a'); c.save(); c.beginPath(); c.arc(0, 0, r - 2, 0, TAU); c.clip(); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2);
     const sx = ((t * 0.6) % 1.6 - 0.3) * r * 2.4 - r; c.globalAlpha = 0.55; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx, -r); c.lineTo(sx + r * 0.35, -r); c.lineTo(sx - r * 0.25, r); c.lineTo(sx - r * 0.6, r); c.closePath(); c.fill(); c.globalAlpha = 1;
@@ -2673,7 +2673,7 @@ function drawMkStrip(c, w, h, p, t) {
   for (let q = 0; q <= MK_STEP; q += 5) { const x = X(q), big = q % 10 === 0; c.fillStyle = q <= v ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.25)'; c.fillRect(x - 1, sy - sh / 2 + (big ? 2 : sh * 0.3), 2, big ? sh - 4 : sh * 0.4); if (big) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('+' + q, x, sy + sh / 2 + 22); } }
   const br = Math.min(h * 0.085, (x1 - x0) / 16), got = mk >= lv && n >= RANK_MAX;
   drawMkBadge(c, X(MK_STEP), sy - sh / 2 - br * 2.2, br, lv, got, t);
-  c.fillStyle = got ? col : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText('Meisterkoch ' + lv, X(MK_STEP), sy - sh / 2 - br * 3.45);
+  c.fillStyle = got ? (lv === 8 ? '#7a96ff' : col) : 'rgba(255,255,255,.55)'; c.font = `900 ${Math.max(12, h * 0.034)}px Nunito,sans-serif`; c.fillText('Meisterkoch ' + lv, X(MK_STEP), sy - sh / 2 - br * 3.45);
   if (lv === MK_MAX) { c.fillStyle = 'rgba(255,190,230,.9)'; c.font = `800 ${Math.max(11, h * 0.028)}px Nunito,sans-serif`; c.fillText('+ pinker Funkel-Skin', X(MK_STEP), sy + sh / 2 + 44); }
   if (open && (mk === p || (p === RANK_PAGES - 1 && mk >= MK_MAX))) { const pr = Math.min(h * 0.075, 34); Art.draw(c, rankChar, X(v), sy - pr * 1.15 + Math.sin(t * 4) * 1.5, pr, { skin: null, walk: 0, fx: Math.sin(t) * .5, fy: .3 }); }
   if (!open) { c.fillStyle = 'rgba(255,255,255,.6)'; c.font = `800 ${Math.max(12, h * 0.032)}px Nunito,sans-serif`; c.fillText(n < RANK_MAX ? '🔒 Erst Meisterkoch (100 Trophäen) werden' : '🔒 Erst Meisterkoch ' + p + ' werden', (x0 + x1) / 2, sy - sh / 2 - 16); }
@@ -3912,7 +3912,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile();
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 156'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 157'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
