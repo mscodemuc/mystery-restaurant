@@ -125,6 +125,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .resBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res{padding:0}#res.on{display:block}
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
+#mykRoom{padding:0}#mykRoom.on{display:block}#mykCv{position:absolute;inset:0;width:100%;height:100%}#mykRoom h2{color:#fff;text-shadow:0 0 12px rgba(154,90,232,.9),0 3px 0 #000}
+#carRoom{padding:0}#carRoom.on{display:block}#carCv{position:absolute;inset:0;width:100%;height:100%}#carRoom h2{color:#fff;text-shadow:0 0 10px rgba(80,160,255,.7),0 3px 0 #000}
 #chocoRoom{padding:0}#chocoRoom.on{display:block}#chocoCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom{padding:0}#throneRoom.on{display:block}#throneCv{position:absolute;inset:0;width:100%;height:100%}#throneRoom h2{color:#fff;text-shadow:0 0 12px rgba(255,90,180,.8),0 3px 0 #a01a68}
 #potRoom{padding:0}#potRoom.on{display:block}#potCv{position:absolute;inset:0;width:100%;height:100%}#potRoom h2{color:#fff;text-shadow:0 0 10px rgba(255,170,0,.9),0 3px 0 #b86a00}
 #docRoom{padding:0}#docRoom.on{display:block}#docCv{position:absolute;inset:0;width:100%;height:100%}#docRoom h2{color:#fff;text-shadow:0 0 10px rgba(80,200,120,.8),0 3px 0 #1f5a3a}
@@ -515,6 +517,14 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="misTop"><button class="btn sec" id="docBack">‹ Zurück</button><h2>Praxis Dr. Broth</h2></div>
 </div>
 
+<div id="mykRoom" class="screen">
+  <canvas id="mykCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="mykBack">‹ Zurück</button><h2>Geheime Mystery-Küche</h2></div>
+</div>
+<div id="carRoom" class="screen">
+  <canvas id="carCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="carBack">‹ Zurück</button><h2>Im schwarzen Auto</h2></div>
+</div>
 <div id="chocoRoom" class="screen">
   <canvas id="chocoCv"></canvas>
   <div class="misTop"><button class="btn sec" id="chocoBack">‹ Zurück</button><h2>Schoko-Höhle</h2></div>
@@ -2647,7 +2657,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? 'dark' : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -3074,13 +3084,14 @@ function drawDocRoom(cvs, t) {
     c.save(); c.beginPath(); c.rect(mx + 6, my + 6, mw - 12, mh - 12); c.clip(); c.strokeStyle = '#4aff6a'; c.lineWidth = 2; c.beginPath();
     for (let x = 0; x <= mw - 12; x += 3) { const p = (x / 40 - t * 2.2) % 1, q = p < 0 ? p + 1 : p, crazy = Math.sin(t * 7) > 0.3; let y = 0; if (q > 0.4 && q < 0.48) y = -(mh * 0.3) * Math.sin((q - 0.4) / 0.08 * Math.PI) * (crazy ? 1.4 : 1); else if (q > 0.5 && q < 0.55) y = mh * 0.12; if (crazy) y += Math.sin(x * 0.9 + t * 30) * 3; c.lineTo(mx + 6 + x, my + mh * 0.5 + y); }
     c.stroke(); c.restore(); c.fillStyle = Math.sin(t * 8) > 0 ? '#ff4a4a' : '#4aff6a'; c.font = `900 ${Math.max(9, mw * 0.1)}px Nunito,sans-serif`; c.textAlign = 'right'; c.fillText(Math.sin(t * 7) > 0.3 ? '???' : '180', mx + mw - 10, my + 18); }
-  // Patient (Paolini) sitzt im Bett, krank und psycho
+  // Patient (Defti, Michi; vorher Paolini) sitzt im Bett, krank und psycho
   { const pr = Math.min(h * 0.11, 52), pcx = bx0 + L * 0.3, tw = Math.sin(t * 1.3) > 0.55 ? Math.sin(t * 40) * 1.6 : 0, pcy = mt - pr * 0.8;
     ell(c, bx0 + L * 0.12, mt - pr * 0.5, pr * 0.5, pr * 0.75, '#fff', '#c8ccd4', 2); // Kissen
-    Art.draw(c, 'paolini', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null });
+    Art.draw(c, 'defti', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null });
     c.save(); c.translate(pcx + tw, pcy); c.scale(pr / R, pr / R);
-    c.globalAlpha = 0.3; ell(c, 0, -1, 17, 13, '#5ad04a'); c.globalAlpha = 1; // kränklich grün
-    for (const sx of [-7, 7]) { circ(c, sx, -6, 5.6, '#fff', '#2a1a12', 1.4); c.strokeStyle = '#2a1a12'; c.lineWidth = 1.1; c.beginPath(); for (let a2 = 0; a2 < 12; a2 += 0.3) { const rr2 = a2 * 0.4, aa = a2 + t * 6 * (sx > 0 ? 1 : -1); c.lineTo(sx + Math.cos(aa) * rr2, -6 + Math.sin(aa) * rr2); } c.stroke(); }
+    c.globalAlpha = 0.3; ell(c, 0, -10, 24, 16, '#5ad04a'); c.globalAlpha = 1; // kränklich grün
+    for (const sx of [-8, 8]) { circ(c, sx, -16, 5.6, '#fff', '#2a1a12', 1.4); c.strokeStyle = '#2a1a12'; c.lineWidth = 1.1; c.beginPath(); for (let a2 = 0; a2 < 12; a2 += 0.3) { const rr2 = a2 * 0.4, aa = a2 + t * 6 * (sx > 0 ? 1 : -1); c.lineTo(sx + Math.cos(aa) * rr2, -16 + Math.sin(aa) * rr2); } c.stroke(); }
+    c.translate(0, -16);
     c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(-2, 16, 10, 8); c.quadraticCurveTo(2, 11, -9, 7); c.closePath(); c.fillStyle = '#3a0818'; c.fill();
     c.fillStyle = '#fff'; for (const x of [-5, -1, 3, 7]) { c.beginPath(); c.moveTo(x - 1.4, 8.5); c.lineTo(x + 1.4, 8.6); c.lineTo(x, 11); c.closePath(); c.fill(); }
     c.restore();
@@ -3099,6 +3110,81 @@ function drawDocRoom(cvs, t) {
     const sbx = dx, sby = dy - dr * 1.75 + Math.sin(t * 2.5) * 2; rr(c, sbx - 74, sby - 16, 148, 26, 9, '#fff', '#2a6a9a', 2); c.fillStyle = '#2a6a9a'; c.font = '900 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Der Nächste, bitte!', sbx, sby + 2); }
   // flackerndes Licht
   if (Math.sin(t * 13) > 0.93) { c.fillStyle = 'rgba(0,20,10,.25)'; c.fillRect(0, 0, w, h); }
+}
+function drawMyKRoom(cvs, t) {
+  /* Geheime Mystery-Küche (Michi): dunkler Raum mit grauer Küche, Glückwunsch-Text. Deko (Fragezeichen, Lichtkegel) von Claude. */
+  const { x: c, w, h } = fitCanvas(cvs), m = Math.min(w, h), fy = h * 0.74;
+  c.fillStyle = '#0b0b10'; c.fillRect(0, 0, w, h);
+  /* Wandfliesen, kaum sichtbar */
+  c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; const ts = Math.max(28, m * 0.07);
+  for (let y = 0; y < fy; y += ts) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let x = 0; x < w; x += ts) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy); c.stroke(); }
+  /* Boden */
+  for (let y = fy, r = 0; y < h; y += ts * 0.7, r++) for (let x = 0, k = 0; x < w; x += ts * 0.7, k++) { c.fillStyle = (k + r) % 2 ? '#1a1a20' : '#24242c'; c.fillRect(x, y, ts * 0.7, ts * 0.7); }
+  /* graue Küchenzeile */
+  const kx0 = w * 0.06, kx1 = w * 0.94, ky = fy - Math.min(h * 0.22, 170), kw = kx1 - kx0;
+  rr(c, kx0, ky, kw, fy - ky, 6, '#5a5d66', '#2c2e34', 3); rr(c, kx0 - 8, ky - 12, kw + 16, 16, 4, '#8c9098', '#4a4d55', 2);
+  const n = Math.max(4, Math.round(kw / 140)); for (let i = 0; i < n; i++) { const x = kx0 + i * kw / n + 6, dw = kw / n - 12; rr(c, x, ky + 10, dw, fy - ky - 18, 5, '#6a6e78', '#3a3d45', 2); rr(c, x + dw * 0.35, ky + 22, dw * 0.3, 6, 3, '#b8bcc4'); }
+  /* grauer Herd mit Topf in der Mitte */
+  const sx = w * 0.5, sw = Math.min(kw * 0.28, 260); rr(c, sx - sw / 2, ky - 4, sw, 10, 3, '#33363d');
+  for (const d of [-0.25, 0.25]) { c.strokeStyle = '#2a2c32'; c.lineWidth = 3; c.beginPath(); c.ellipse(sx + d * sw, ky - 2, sw * 0.16, 5, 0, 0, TAU); c.stroke(); }
+  rr(c, sx - sw * 0.38, ky + 26, sw * 0.76, (fy - ky) * 0.5, 6, '#3c3f47', '#25272c', 2); c.globalAlpha = 0.35 + Math.sin(t * 2) * 0.15; rr(c, sx - sw * 0.32, ky + 34, sw * 0.64, (fy - ky) * 0.5 - 16, 4, '#9a5ae8'); c.globalAlpha = 1;
+  const pw = sw * 0.32; rr(c, sx + sw * 0.25 - pw / 2, ky - pw * 0.7, pw, pw * 0.7, 6, '#7a7e88', '#3a3d45', 2);
+  for (let i = 0; i < 5; i++) { const k = (t * 0.3 + i / 5) % 1; c.globalAlpha = 0.35 * (1 - k); circ(c, sx + sw * 0.25 + Math.sin(i * 2 + t) * 10, ky - pw * 0.7 - k * h * 0.2, 8 + k * 20, '#c8b4ff'); } c.globalAlpha = 1;
+  /* Dunstabzug, Hängeschränke, Kühlschrank (alles grau) */
+  c.fillStyle = '#4a4d55'; c.beginPath(); c.moveTo(sx - sw * 0.45, ky - h * 0.2); c.lineTo(sx + sw * 0.45, ky - h * 0.2); c.lineTo(sx + sw * 0.2, ky - h * 0.32); c.lineTo(sx - sw * 0.2, ky - h * 0.32); c.closePath(); c.fill(); c.fillRect(sx - sw * 0.12, 0, sw * 0.24, ky - h * 0.32);
+  for (const x of [kx0 + kw * 0.04, kx1 - kw * 0.26]) rr(c, x, ky - h * 0.36, kw * 0.22, h * 0.14, 5, '#5a5d66', '#2c2e34', 2);
+  /* Lichtkegel von oben */
+  const g = c.createRadialGradient(sx, ky, 10, sx, ky, m * 0.6); g.addColorStop(0, 'rgba(160,120,255,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  /* schwebende Fragezeichen */
+  c.textAlign = 'center'; for (let i = 0; i < 9; i++) { const a = t * 0.4 + i * 0.7, x = w * ((i * 0.137 + 0.08) % 1), y = h * 0.15 + ((t * 18 + i * 61) % (h * 0.5)); c.globalAlpha = 0.25 + 0.25 * Math.sin(a * 2); c.fillStyle = i % 2 ? '#9a5ae8' : '#ffd23a'; c.font = `900 ${Math.round(m * (0.04 + (i % 3) * 0.015))}px "Luckiest Guy",Nunito,sans-serif`; c.fillText('?', x, h - y); } c.globalAlpha = 1;
+  /* Glückwunsch-Schild */
+  const msg1 = 'Glückwunsch!', msg2 = 'Du hast die geheime Mystery-Küche gefunden!';
+  const f2 = Math.max(14, Math.min(m * 0.045, w * 0.042)); c.font = `900 ${f2}px Nunito,sans-serif`; const bw = Math.min(w * 0.94, c.measureText(msg2).width + 40), bh = f2 * 3.6, bx = w / 2 - bw / 2, by = h * 0.17;
+  c.globalAlpha = 0.9; rr(c, bx, by, bw, bh, 18, '#1a0f3a', '#ffd23a', 3); c.globalAlpha = 1;
+  c.fillStyle = '#ffd23a'; c.font = `400 ${f2 * 1.35}px "Luckiest Guy",Nunito,sans-serif`; c.fillText(msg1, w / 2, by + f2 * 1.55);
+  c.fillStyle = '#fff'; c.font = `900 ${f2}px Nunito,sans-serif`; c.fillText(msg2, w / 2, by + f2 * 2.95, bw - 20);
+  for (let i = 0; i < 6; i++) { const a = t * 2 + i, px = bx + (i % 3 + 0.5) / 3 * bw + Math.sin(a) * 20, py = by + (i < 3 ? -6 : bh + 6); c.globalAlpha = 0.5 + 0.5 * Math.sin(a * 3); circ(c, px, py, 3, '#ffe27a'); } c.globalAlpha = 1;
+}
+function drawCarRoom(cvs, t) {
+  /* Im schwarzen Auto (Michi): Blick von der Kofferraumseite. Vorne fährt Pomo, daneben Pewe, beide schauen nach hinten; hinten sitzt Powi, nur von hinten zu sehen. Wer fährt: Claude. */
+  const { x: c, w, h } = fitCanvas(cvs), m = Math.min(w, h);
+  c.fillStyle = '#07080c'; c.fillRect(0, 0, w, h);
+  /* Windschutzscheibe mit nächtlicher Straße */
+  const wx0 = w * 0.16, wx1 = w * 0.84, wy0 = h * 0.12, wy1 = h * 0.44;
+  c.save(); c.beginPath(); c.moveTo(wx0 + w * 0.06, wy0); c.lineTo(wx1 - w * 0.06, wy0); c.quadraticCurveTo(wx1, wy0, wx1 + w * 0.02, wy1); c.lineTo(wx0 - w * 0.02, wy1); c.quadraticCurveTo(wx0, wy0, wx0 + w * 0.06, wy0); c.closePath(); c.clip();
+  const g = c.createLinearGradient(0, wy0, 0, wy1); g.addColorStop(0, '#0a1030'); g.addColorStop(1, '#1d1a3a'); c.fillStyle = g; c.fillRect(0, wy0, w, wy1 - wy0);
+  const hor = wy0 + (wy1 - wy0) * 0.55; c.fillStyle = '#0d0f18'; c.beginPath(); c.moveTo(w * 0.5 - w * 0.02, hor); c.lineTo(w * 0.5 + w * 0.02, hor); c.lineTo(wx1 + w * 0.1, wy1); c.lineTo(wx0 - w * 0.1, wy1); c.closePath(); c.fill();
+  for (let i = 0; i < 6; i++) { const k = ((t * 0.5 + i / 6) % 1), y = hor + (wy1 - hor) * k * k, lw = 2 + k * 8; c.fillStyle = '#e8d060'; c.globalAlpha = 0.8; c.fillRect(w * 0.5 - lw / 2, y, lw, 2 + k * 10); }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 8; i++) { const k = ((t * 0.35 + i / 8) % 1), sd = i % 2 ? 1 : -1, x = w * 0.5 + sd * (w * 0.02 + k * k * w * 0.42), y = hor - (k * k) * (wy1 - wy0) * 0.5;
+    c.strokeStyle = '#2a2d3a'; c.lineWidth = 1 + k * 4; c.beginPath(); c.moveTo(x, hor + (wy1 - hor) * k * k * 0.6); c.lineTo(x, y); c.stroke(); c.globalAlpha = 0.25 + k * 0.4; circ(c, x, y, 3 + k * 16, '#ffd27a'); c.globalAlpha = 1; circ(c, x, y, 1 + k * 4, '#fff4c8'); }
+  for (let i = 0; i < 4; i++) { const k = ((t * 0.22 + i / 4 + 0.13) % 1), sd = i % 2 ? -1 : 1, x = w * 0.5 + sd * (w * 0.05 + k * k * w * 0.5), y = hor - (wy1 - wy0) * (0.1 + k * 0.3);
+    c.globalAlpha = Math.min(1, k * 2); rr(c, x - k * 40, y - k * 14, k * 80, k * 24, 4, i % 2 ? '#ff3b8a' : '#3affc8'); c.globalAlpha = 1; }
+  c.restore();
+  /* Armaturenbrett, Rückspiegel, Lenkrad */
+  rr(c, w * 0.04, wy1 - 4, w * 0.92, h * 0.1, 18, '#12141b', '#000', 2);
+  for (let i = 0; i < 5; i++) { c.globalAlpha = 0.6 + Math.sin(t * 3 + i) * 0.3; circ(c, w * 0.2 + i * w * 0.025, wy1 + h * 0.035, Math.max(2, m * 0.007), i % 2 ? '#3a8aff' : '#3affc8'); } c.globalAlpha = 1;
+  rr(c, w * 0.5 - w * 0.06, wy0 + 6, w * 0.12, h * 0.035, 6, '#1a1c24', '#000', 2); rr(c, w * 0.5 - w * 0.05, wy0 + 9, w * 0.1, h * 0.022, 4, '#2c3448');
+  /* Vordersitze: Figuren zuerst, die Lehnen verdecken ihren Bauch */
+  const sy = h * 0.5, sr = m * 0.12, sx = [w * 0.34, w * 0.66], bob = Math.sin(t * 2.2) * 2;
+  c.save(); c.lineWidth = m * 0.018; c.strokeStyle = '#05060a'; c.beginPath(); c.ellipse(sx[0] - w * 0.04, wy1 + h * 0.06, m * 0.11, m * 0.05, 0.15, 0, Math.PI * 2); c.stroke(); c.restore();
+  Art.draw(c, 'pomo', sx[0], sy + bob, sr * 1.1, { walk: 0, fx: 0.15, fy: 0.45, shadow: false, skin: null });
+  Art.draw(c, 'pewe', sx[1], sy - sr * 0.25 - bob, sr * 1.35, { walk: 0, fx: -0.25, fy: 0.45, shadow: false, skin: null });
+  const seatH = Math.min(h * 0.3, sr * 2.3); for (const x of sx) { rr(c, x - sr * 1.25, sy + sr * 0.15, sr * 2.5, seatH, sr * 0.45, '#1b1d26', '#000', 3); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x - sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.lineTo(x + sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.stroke(); } }
+  /* Sprechblase: Pomo redet mit Powi */
+  const lines = ['Powi, hast du die Geheimakte?', 'Niemand darf uns folgen!', 'Pewe, schau mal nach hinten!'], line = lines[Math.floor(t / 3.5) % lines.length];
+  c.font = `900 ${Math.max(12, m * 0.032)}px Nunito,sans-serif`; const tw = c.measureText(line).width + 22, bx = Math.max(8, Math.min(w - tw - 8, sx[0] - tw * 0.3)), by = sy - sr * 2.4;
+  rr(c, bx, by, tw, m * 0.06, 12, '#fff', '#000', 2); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx[0] - 6, by + m * 0.06 - 1); c.lineTo(sx[0] + 8, by + m * 0.06 - 1); c.lineTo(sx[0], by + m * 0.06 + 12); c.fill();
+  c.fillStyle = '#111'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(line, bx + 11, by + m * 0.03); c.textBaseline = 'alphabetic';
+  /* Rückbank mit Powi von hinten */
+  const by2 = h * 0.86, pr = m * 0.17;
+  Art.draw(c, 'powi', w * 0.5, by2 - pr * 0.35 + Math.sin(t * 2.2 + 1) * 2, pr, { walk: 0, fx: 0, fy: -1, back: true, shadow: false, skin: null });
+  rr(c, w * 0.12, by2, w * 0.76, h * 0.22, 26, '#14161e', '#000', 3);
+  for (const x of [w * 0.3, w * 0.7]) rr(c, x - w * 0.07, by2 - h * 0.05, w * 0.14, h * 0.07, 10, '#1b1d26', '#000', 2);
+  /* Heckscheiben-Rahmen und Kofferraumkante */
+  c.fillStyle = '#020204'; c.beginPath(); c.rect(0, 0, w, h); c.moveTo(w * 0.05 + 40, h * 0.04); c.lineTo(w * 0.95 - 40, h * 0.04); c.quadraticCurveTo(w * 0.95, h * 0.04, w * 0.97, h * 0.2); c.lineTo(w * 0.99, h * 0.97); c.lineTo(w * 0.01, h * 0.97); c.lineTo(w * 0.03, h * 0.2); c.quadraticCurveTo(w * 0.05, h * 0.04, w * 0.05 + 40, h * 0.04); c.closePath(); c.fill('evenodd');
+  rr(c, -10, h * 0.955, w + 20, h * 0.1, 8, '#0b0c10', '#2a2d36', 2);
+  rr(c, w * 0.78, h * 0.9, w * 0.14, h * 0.07, 6, '#3a2414', '#1a0e06', 2); c.fillStyle = '#ff3b3b'; c.font = `900 ${Math.max(9, m * 0.02)}px Nunito,sans-serif`; c.textAlign = 'center'; c.fillText('TOP SECRET', w * 0.85, h * 0.945);
 }
 function drawChocoRoom(cvs, t) {
   // Schoko-Höhle unter dem Süßigkeitenland (Michi): dunkel und voller Schokolade
@@ -3225,6 +3311,7 @@ function drawKitchenRoom(cvs, t) {
   { const cw = Math.max(70, Math.min(w * 0.12, 170)), cx0 = 0, ct = Math.max(h * 0.5, fy - Math.min(h * 0.26, 200)), ch = fy - ct;
     rr(c, cx0 - 10, ct, cw + 10, ch, 6, '#c98a4e', '#7a4a22', 3); rr(c, cx0 - 14, ct - 10, cw + 22, 14, 4, '#e6e1d8', '#9a948a', 2);
     rr(c, cx0 + 8, ct + ch * 0.62, cw - 18, ch * 0.3, 5, '#b87a40', '#7a4a22', 2); rr(c, cx0 + cw * 0.4, ct + ch * 0.74, cw * 0.2, 6, 3, '#9aa2ad');
+    MYK_HOT = { x: cx0, y: ct + ch * 0.58, w: cw, h: ch * 0.4 }; /* untere Schublade: geheime Mystery-Küche (Michi) */
     // offene Schublade, ein Stück herausgezogen
     const dy = ct + ch * 0.12, dh = ch * 0.38, out = cw * 0.18, sh = Math.sin(t * 25) * 1.2;
     rr(c, cx0 + 6, dy, cw - 10 + out, dh, 5, '#3a2210', '#7a4a22', 2);
@@ -3462,7 +3549,8 @@ function drawAlleyRoom(cvs, t) {
       ell(c, cw * 0.47, ch * 0.02, 3, 4, police ? '#fff7c0' : '#d8e4ff'); ell(c, -cw * 0.48, ch * 0.02, 2.5, 4, '#e0251a');
       for (const wx of [-cw * 0.3, cw * 0.3]) { circ(c, wx, ch * 0.4, ch * 0.2, '#111', '#000', 1); circ(c, wx, ch * 0.4, ch * 0.09, police ? '#aab' : '#444'); }
       c.restore(); };
-    car(w * 0.2, true, false); car(w * 0.38, false, true); car(w * 0.58, false, false); car(w * 0.78, true, true); }
+    car(w * 0.2, true, false); car(w * 0.38, false, true); car(w * 0.58, false, false); car(w * 0.78, true, true);
+    CAR_HOT = [w * 0.38, w * 0.58].map(x => { const hw = Math.max(cw * 0.55, 26), hh = Math.max(ch * 0.7, 24); return { x: x - hw, y: cy + ch * 0.1 - hh, w: hw * 2, h: hh * 2 }; }); /* antippen: ins schwarze Auto (Michi) */ }
   // Pewe, Powi und Pomo (Michi) schleichen unten durch die Gasse
   ['pewe', 'powi', 'pomo'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, x = ((t * (34 + i * 6) + i * 70 + (i === 2 ? span * 0.5 : 0)) % span) - 60;
     Art.draw(c, id, x, h - 26 + Math.sin(t * 6 + i) * 1, 14, { walk: t * 6 + i, fx: 0.8, fy: 0.2 }); });
@@ -3832,7 +3920,7 @@ $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
-let POT_HOT = null, DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
+let MYK_HOT = null, CAR_HOT = [], POT_HOT = null, DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
 const inHot = (H, x, y) => H && x >= H.x && x <= H.x + H.w && y >= H.y && y <= H.y + H.h;
 $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (roadSec === 4 && inHot(MED_HOT, x, y)) show('medRoom');
@@ -3841,11 +3929,13 @@ $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.
   else if (roadSec === 3 && inHot(POWI_HOT, x, y)) show('chocoRoom');
   else if (roadSec === 3 && inHot(TERR_HOT, x, y)) show('throneRoom');
   else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
+  else if (roadSec === 2 && CAR_HOT.some(r => inHot(r, x, y))) show('carRoom');
+  else if (roadSec === 4 && inHot(MYK_HOT, x, y)) show('mykRoom');
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && inHot(MUF_HOT, x, y)) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
+  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(MYK_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && (inHot(MUF_HOT, x, y) || CAR_HOT.some(r => inHot(r, x, y)))) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
 $('medBack').onclick = () => show('road');
-$('chocoBack').onclick = () => show('road');
+$('chocoBack').onclick = () => show('road'); $('carBack').onclick = () => show('road'); $('mykBack').onclick = () => show('road');
 $('docBack').onclick = () => show('road');
 $('potBack').onclick = () => show('road');
 $('throneBack').onclick = () => show('road');
@@ -3881,6 +3971,8 @@ function frame(now) {
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
   if (screenOn === 'medRoom') drawMedRoom($('medCv'), t);
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
+  if (screenOn === 'carRoom') drawCarRoom($('carCv'), t);
+  if (screenOn === 'mykRoom') drawMyKRoom($('mykCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
   { const av = Save.data.avatar; if (SPECIAL_AV[av] && screenOn === 'menu') drawAvatar($('profAv'), av, t); if (screenOn === 'profile') drawCard($('profCard'), t); }
@@ -4202,7 +4294,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 183'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 184'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
