@@ -205,6 +205,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .wRow{cursor:pointer}.wRow:hover{background:rgba(255,255,255,.14)}
 .wProf{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:60}.wProf.on{display:flex}
 .wpBox{position:relative;background:radial-gradient(circle at 50% 20%,#4a2a8a,#1a0f3a);border:3px solid #ffd23a;border-radius:22px;padding:16px 26px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;max-height:92vh;overflow:auto;min-width:240px}
+#wpInvite{margin-top:8px;background:linear-gradient(#5ee86a,#22a83a);color:#fff;border-color:#147a26}
+#invMsg{display:none;position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:70;align-items:center;gap:12px;background:radial-gradient(circle at 20% 30%,#4a2a8a,#1a0f3a);border:3px solid #ffd23a;border-radius:18px;padding:10px 14px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5);width:min(560px,94vw);box-sizing:border-box;animation:invIn .35s ease-out}#invMsg.on{display:flex}@keyframes invIn{from{transform:translate(-50%,-120%)}to{transform:translate(-50%,0)}}#invAv{width:54px;height:54px;flex:none}.invTx{flex:1;min-width:0;font:800 16px Nunito,sans-serif;line-height:1.2}.invTx small{display:block;font-size:13px;opacity:.85;margin-top:2px}.invBtns{display:flex;flex-direction:column;gap:6px;flex:none}.invBtns .btn{font-size:15px;padding:6px 12px;white-space:nowrap}.invOk{background:linear-gradient(#5ee86a,#22a83a)!important;color:#fff!important;border-color:#147a26!important}.invNo{background:linear-gradient(#ff6b6b,#d02a2a)!important;color:#fff!important;border-color:#8a1414!important}
 .wpBox h3{margin:2px 0;font:900 24px Nunito,sans-serif}.wpTr{margin:0;font-weight:900;font-size:18px}
 #wpClose{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px}
 .wpAv{width:84px;height:84px}.wpMk{display:flex;align-items:center;gap:8px;font-weight:900}.wpMk canvas{width:44px;height:44px}
@@ -488,7 +490,8 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
 </div>
-<div class="wProf" id="wProf"><div class="wpBox"><button class="btn sec" id="wpClose">✕</button><canvas class="wpAv" id="wpAv"></canvas><h3 id="wpName"></h3><p class="wpTr" id="wpTr"></p><div class="wpMk"><canvas id="wpBadge"></canvas><b id="wpMk"></b></div><p class="wpFavT">Lieblingscharakter:</p><canvas class="wpFav" id="wpFav"></canvas><b id="wpFavN"></b></div></div>
+<div class="wProf" id="wProf"><div class="wpBox"><button class="btn sec" id="wpClose">✕</button><canvas class="wpAv" id="wpAv"></canvas><h3 id="wpName"></h3><p class="wpTr" id="wpTr"></p><div class="wpMk"><canvas id="wpBadge"></canvas><b id="wpMk"></b></div><p class="wpFavT">Lieblingscharakter:</p><canvas class="wpFav" id="wpFav"></canvas><b id="wpFavN"></b><button class="btn" id="wpInvite">📨 Einladen</button></div></div>
+<div id="invMsg"><canvas id="invAv"></canvas><div class="invTx"><b id="invName"></b> hat dich eingeladen!<small id="invSub"></small></div><div class="invBtns"><button class="btn invOk" id="invOk">✓ Annehmen</button><button class="btn invNo" id="invNo">✕ Ignorieren</button></div></div>
 <div id="club" class="screen">
   <div class="misTop"><button class="btn sec" id="clubBack">‹ Zurück</button><h2>🛡️ Club</h2></div>
   <div class="clubBody" id="clubBody"></div>
@@ -948,10 +951,15 @@ function renderWorld() {
   $('wProf').classList.remove('on');
   const mine = $('worldList').querySelector('.me'); if (mine) requestAnimationFrame(() => mine.scrollIntoView({ block: 'center' }));
 }
+/* Einladen (Michi): im Profil "Einladen", beim Eingeladenen kommt eine Nachricht mit grünem Annehmen und rotem Ignorieren. Online später echte Spieler; bis dahin Computer-Köche. */
+let wpCur = null, invCur = null;
+function joinDuo(name, cid) { const m = Save.data.sdMates; m[0] = cid; if (m[1] === cid) m.length = 1; sdMatesFill(); if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
+function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Showdown spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
+function maybeInvite() { if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
   $('wpName').textContent = r.name; $('wpTr').textContent = '🏆 ' + r.tr.toLocaleString('de-DE') + ' Trophäen'; $('wpMk').textContent = 'Meisterkoch ' + r.mk;
-  const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk));
+  const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk)); wpCur = { r, fav };
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
@@ -3788,6 +3796,9 @@ $('profNameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pro
 $('profNameIn').addEventListener('input', () => { if ($('profNameOk').classList.contains('done')) nameUI(false); });
 $('profNameEdit').onclick = () => { nameUI(false); $('profNameIn').focus(); $('profNameIn').select(); };
 $('clubBtn').onclick = () => show('club'); $('clubBack').onclick = () => show('menu');
+$('wpInvite').onclick = () => { if (!wpCur) return; const { r, fav } = wpCur; $('wpInvite').disabled = true; $('wpInvite').textContent = '📨 Eingeladen …'; setTimeout(() => { $('wpInvite').disabled = false; $('wpInvite').textContent = '📨 Einladen'; $('wProf').classList.remove('on'); if (screenOn !== 'menu') show('menu'); joinDuo(r.name, fav.id); }, 1200); };
+$('invOk').onclick = () => { $('invMsg').classList.remove('on'); if (!invCur) return; if (screenOn !== 'menu') show('menu'); joinDuo(invCur.r.name, invCur.fav.id); invCur = null; };
+$('invNo').onclick = () => { $('invMsg').classList.remove('on'); invCur = null; };
 $('worldBtn').onclick = () => show('world'); const wpShut = () => { $('wProf').classList.remove('on'); Music.setStyle('chill'); }; $('wpClose').onclick = wpShut; $('wProf').onclick = e => { if (e.target === $('wProf')) wpShut(); }; $('worldBack').onclick = () => show('menu');
 $('rankBack').onclick = () => show('shop');
 $('rankPrev').onclick = () => rankGo(rankPage - 1); $('rankNext').onclick = () => rankGo(rankPage + 1);
@@ -3836,7 +3847,7 @@ $('passBack').onclick = () => show('menu');
 $('passAll').onclick = () => { for (let i = 1; i <= passLevel(); i++) claimPass(i); Save.save(); renderPass(false); };
 $('misClaim').onclick = () => { if (Mission.claim()) { renderMission(); $('misNote').textContent = '+10 Gewürze! Gut gemacht, Agent. Morgen wartet eine neue Mission.'; } };
 $('againBtn').onclick = () => startMatch(lastOpts);
-$('menuBtn').onclick = () => show('menu');
+$('menuBtn').onclick = () => { show('menu'); setTimeout(maybeInvite, 1500); };
 $('resumeBtn').onclick = () => pauseGame(false);
 $('quitBtn').onclick = () => { G = null; show('menu'); };
 
@@ -4177,7 +4188,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 181'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 182'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
