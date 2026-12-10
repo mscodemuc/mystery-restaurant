@@ -738,7 +738,7 @@ const CHARS = [
     super: { name: 'Rauchwolke', text: 'Der Toaster qualmt so stark, dass alles um Toasty herum voller Rauch ist. Gegner im Rauch bekommen 7 Sekunden lang 350 Schaden pro Sekunde und werden langsamer.',
       kind: 'smoke', range: 260, radius: 260, dur: 7, dps: 350, slow: 0.75, charge: 2200 } },
   { id: 'chili', name: 'Ciao Chili', rarity: 'mythisch', speed: 255,
-    desc: 'Ciao Chili ist eine scharfe Chilischote und kocht ständig vor Wut. Mit seinem Pfefferstreuer pfeffert er jedem Gegner eine.',
+    desc: 'Ciao Chili ist eine scharfe Chilischote und kocht ständig vor Wut. Er ist der Chef der Gewürzabteilung und würzt jedes Gericht nach, egal ob es schon gewürzt ist. Mit seinem Pfefferstreuer pfeffert er jedem Gegner eine.',
     attack: { name: 'Pfefferstreuer', text: 'Streut eine Ladung winziger Pfefferkörner auf die Gegner. Jedes Korn macht Schaden. 3 Ladungen, dann muss er nachladen.',
       dmg: 120, speed: 820, range: 440, r: 4, count: 7, spread: 0.13, ammo: 3, reload: 1.4, cd: 0.35, kind: 'pepper' },
     super: { name: 'Pfefferrauch', text: 'Macht einen riesigen Kreis aus Pfefferrauch um sich. Gegner im Rauch bekommen 10 Sekunden lang Schaden, und Ciao Chili ist im Rauch unsichtbar.',
@@ -4476,7 +4476,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 204'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 205'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
