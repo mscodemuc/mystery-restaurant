@@ -1133,7 +1133,8 @@ const Art = {
       const ws = sk === 'weise', mo = sk === 'onimonster', oni = sk === 'oni' || mo, an = sk === 'wuetendrey', cy = sk === 'cyber';
       ell(c, 0, 3, 26, 22, cy ? '#eef0f4' : ws ? '#a8a8b0' : mo ? '#2a46c4' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
       for (const [x, y] of [[-14, 10], [12, 14], [-6, 18], [16, 2], [-18, 0]]) ell(c, x, y, 2.4, 1.4, ws ? '#c0c0c8' : oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
-      rr(c, -7, 0, 14, 24, 3, '#1f3a22', '#0e1a10', 1.5);
+      if (cy) { for (const [x, y, w, h] of [[-20, -2, 11, 12], [10, -1, 12, 11], [-18, 12, 10, 9], [9, 13, 12, 9]]) { rr(c, x, y, w, h, 2, '#a8b0bc', '#3a404a', 1.2); circ(c, x + 2, y + 2, 0.9, '#3a404a'); circ(c, x + w - 2, y + h - 2, 0.9, '#3a404a'); } c.strokeStyle = '#3ad8ff'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-14, 22); c.lineTo(-4, 22); c.moveTo(4, 9); c.lineTo(9, 9); c.stroke(); }
+      rr(c, -7, 0, 14, 24, 3, cy ? '#5a606a' : '#1f3a22', cy ? '#2c3038' : '#0e1a10', 1.5);
       ell(c, 0, -9, 28, 11, ws ? '#7c7c86' : mo ? '#1a2a8a' : oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = ws ? '#4e4e56' : oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
       c.strokeStyle = oni ? 'rgba(110,140,255,.5)' : 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x + 7, -2); c.lineTo(x, -16); } c.stroke();
       c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = cy ? '#9aa2ae' : mo ? '#c8141c' : oni ? '#1b1b20' : sk === 'weise' ? '#f0d68a' : '#e2c27a'; c.fill(); c.strokeStyle = cy ? '#3a404a' : oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
@@ -1329,14 +1330,20 @@ const Art = {
   reyCyber(c, t) {
     /* Cyber-Rey (Michi): Sushi mit Elektronikteilen, Metallhut, ein Metallauge mit roter Pupille, schwarzer Metallstab mit hellblauer Hologramm-Klinge */
     const tm = Date.now() / 1000;
-    legs(c, t, '#4a4e58', '#1a1c22'); arms(c, t, '#c8ccd4', 24, 6);
+    legs(c, t, '#5a606a', '#1a1c22'); arms(c, t, '#9aa2ae', 24, 6);
     ell(c, 0, 3, 26, 22, '#eef0f4'); c.strokeStyle = '#9aa0ac'; c.lineWidth = 2; c.stroke();
+    /* viele Metallteile auf dem Reis (Michi: mehr Metall, Sushi noch erkennbar) */
+    const plate = (x, y, w, h, rot) => { c.save(); c.translate(x, y); c.rotate(rot); const pg = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); pg.addColorStop(0, '#d8dde4'); pg.addColorStop(1, '#7a828e'); rr(c, -w / 2, -h / 2, w, h, 2, pg, '#3a404a', 1.2); for (const [px, py] of [[-w / 2 + 2, -h / 2 + 2], [w / 2 - 2, -h / 2 + 2], [-w / 2 + 2, h / 2 - 2], [w / 2 - 2, h / 2 - 2]]) circ(c, px, py, 0.9, '#3a404a'); c.restore(); };
+    plate(-17, 6, 12, 14, -0.25); plate(17, 3, 11, 12, 0.3); plate(-6, 20, 14, 8, 0.05); plate(8, 21, 10, 7, -0.1); plate(-22, 16, 7, 8, -0.5); plate(22, 14, 7, 9, 0.5);
+    c.strokeStyle = '#6a707c'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 3, 26, 22, 0, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    for (const sd of [-1, 1]) { c.save(); c.translate(sd * 27, 0); rr(c, -4, -6, 8, 12, 3, '#8a929e', '#3a404a', 1.2); circ(c, 0, 0, 1.4, '#3ad8ff'); c.restore(); }
     /* Leiterbahnen auf dem Reis */
     c.strokeStyle = '#3ad8ff'; c.lineWidth = 1.3; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(-22, 10); c.lineTo(-14, 10); c.lineTo(-10, 16); c.lineTo(-2, 16); c.moveTo(22, 8); c.lineTo(15, 8); c.lineTo(12, 13); c.moveTo(-18, 20); c.lineTo(-8, 22); c.stroke(); c.globalAlpha = 1;
     for (const [x, y] of [[-2, 16], [12, 13], [-8, 22], [-22, 10]]) circ(c, x, y, 1.6, '#3ad8ff');
     rr(c, 14, 15, 8, 6, 1.5, '#1a2a1a', '#0a120a', 1); c.fillStyle = '#ffd23a'; for (let k = 0; k < 3; k++) c.fillRect(15 + k * 2.5, 21, 1, 2);
     ell(c, 0, -9, 28, 11, '#ff8a5c'); c.strokeStyle = '#c95a32'; c.lineWidth = 2; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x, -2); c.lineTo(x + 7, -16); } c.stroke();
+    c.strokeStyle = '#b8c0ca'; c.lineWidth = 3; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x, -2); c.lineTo(x + 7, -16); } c.stroke(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x + 0.8, -3); c.lineTo(x + 7.8, -17); } c.stroke();
+    c.strokeStyle = '#7a828e'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -9, 28, 11, 0, 0, TAU); c.stroke(); for (const a of [0.2, 1.2, 2.2, 3.4, 4.4, 5.5]) circ(c, Math.cos(a) * 27, -9 + Math.sin(a) * 10.5, 1.2, '#3a404a');
     /* Metallplatte mit Schrauben auf dem Lachs */
     rr(c, 10, -14, 14, 8, 2, '#a8aeb8', '#5a606a', 1.2); circ(c, 12.5, -10, 1, '#5a606a'); circ(c, 21.5, -10, 1, '#5a606a');
     /* Metallhut */
@@ -4410,7 +4417,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 199'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 200'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
