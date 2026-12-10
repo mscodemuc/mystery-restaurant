@@ -781,6 +781,8 @@ const SKINS = [
   { id: 'mutant', char: 'defti', name: 'Mutierender Burger', price: 0, limited: true, desc: 'Defti in Schwarz-Blau, mit roten Augen und dunkelroten Ranken um den Körper. Schaut richtig fies. Nur für kurze Zeit.' },
   { id: 'onimonster', char: 'rey', name: 'Oni Monster Rey', price: 0, limited: true, desc: 'Master Rey in Blau, mit leuchtend roten, bösen Augen, roten Schulterplatten, rotem Hut, schwarzem Bart und einem schwarzen Stock mit roter Klinge. Nur für kurze Zeit.' },
   { id: 'onipowi', char: 'powi', name: 'Oni Powi', price: 0, limited: true, desc: 'Powi in Dunkelblau, mit schwarzer Mütze, rotem Stern und roten Augen. Nur für kurze Zeit.' },
+  { id: 'wuetendmedium', char: 'medium', name: 'Wütender Medium', price: 20, currency: 'spice', pantry: true, desc: 'Medium knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf. Nur in der Speisekammer.' },
+  { id: 'wuetendchessy', char: 'chessy', name: 'Wütender Chessy', price: 10, currency: 'spice', pantry: true, desc: 'Chessy feuerrot vor Wut, mit bösem Blick und rauchendem Käse. Nur in der Speisekammer.' },
   { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
@@ -1120,7 +1122,7 @@ const Art = {
       c.beginPath(); c.moveTo(-27, -13); c.lineTo(27, -13); c.lineTo(0, 30); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = ed; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
       for (const [x, y] of [[-12, -6], [9, -4], [0, 8], [-4, 18], [6, 14]]) ell(c, x, y, 2.6, 1.6, 'rgba(120,60,10,.35)'); for (const [x, y] of [[-6, -2], [12, -8], [2, 2]]) circ(c, x, y, 1.1, 'rgba(255,255,255,.6)');
     } else if (id === 'medium') {
-      c.beginPath(); c.moveTo(-22, -17); c.bezierCurveTo(-8, -28, 16, -27, 24, -14); c.bezierCurveTo(29, 0, 22, 20, 5, 21); c.bezierCurveTo(-12, 23, -27, 15, -25, 0); c.closePath(); c.fillStyle = sk === 'bayern' ? '#5e1a10' : '#7e2c1a'; c.fill(); c.strokeStyle = '#4a120a'; c.lineWidth = 1.5; c.stroke();
+      c.beginPath(); c.moveTo(-22, -17); c.bezierCurveTo(-8, -28, 16, -27, 24, -14); c.bezierCurveTo(29, 0, 22, 20, 5, 21); c.bezierCurveTo(-12, 23, -27, 15, -25, 0); c.closePath(); c.fillStyle = sk === 'wuetendmedium' ? '#c8201a' : sk === 'bayern' ? '#5e1a10' : '#7e2c1a'; c.fill(); c.strokeStyle = '#4a120a'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = 'rgba(255,235,215,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-16, -8); c.quadraticCurveTo(-4, -14, 8, -6); c.moveTo(-10, 6); c.quadraticCurveTo(2, 2, 16, 8); c.moveTo(-4, 14); c.lineTo(6, 16); c.stroke();
     } else if (id === 'defti') {
       const mu = sk === 'mutant', an = sk === 'wuetenddefti';
@@ -1172,7 +1174,7 @@ const Art = {
       c.strokeStyle = '#5a5f66'; c.lineWidth = 2; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(i * 7, 4); c.lineTo(i * 7, 16); } c.stroke();
     } else if (id === 'chessy') {
       // Rückseite: mehr Löcher statt Gesicht
-      for (const [x, y, r] of [[-3, -6, 4], [9, -1, 2.6], [-10, 4, 2.4]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
+      const an = sk === 'wuetendchessy'; for (const [x, y, r] of [[-3, -6, 4], [9, -1, 2.6], [-10, 4, 2.4]]) { circ(c, x, y, r, an ? '#c8261a' : '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, an ? '#9a1a0a' : '#c8920a'); }
     } else if (id === 'terrine') {
       ell(c, -16, 15, 4, 2.5, '#ffe3ec'); ell(c, 16, 15, 4, 2.5, '#ffe3ec');
       c.fillStyle = '#ff6fa8'; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, 12); c.lineTo(sd * 10, 7); c.lineTo(sd * 10, 17); c.closePath(); c.fill(); } circ(c, 0, 12, 3, '#e0407a');
@@ -1286,16 +1288,18 @@ const Art = {
   },
   chessy(c, t) {
     // Chessy (Michi): ein Stück Käse mit einer Axt aus Käse
+    const an = t.skin === 'wuetendchessy'; /* Wütender Chessy (Michi) */
     legs(c, t, '#e0a818', '#8a5a10');
     const s = Math.cos(t.walk) * 5;
-    c.strokeStyle = '#f2c23a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
+    c.strokeStyle = an ? '#ff6a3a' : '#f2c23a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
     // Käsestück: schräge Oberseite, helle Rinde, Löcher
-    c.beginPath(); c.moveTo(-25, 22); c.lineTo(25, 22); c.lineTo(25, -10); c.lineTo(-25, -30); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
-    c.strokeStyle = '#ffe98a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-23, -27); c.lineTo(23, -8.5); c.stroke();
-    for (const [x, y, r] of [[-17, 13, 4.5], [15, 14, 4], [18, -2, 3], [-19, -15, 3.2], [3, 18, 2.5], [-8, -20, 2.2]]) { circ(c, x, y, r, '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, '#c8920a'); }
+    c.beginPath(); c.moveTo(-25, 22); c.lineTo(25, 22); c.lineTo(25, -10); c.lineTo(-25, -30); c.closePath(); c.fillStyle = an ? '#ff4a2a' : '#ffd23a'; c.fill(); c.strokeStyle = an ? '#7a120a' : '#b88a10'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = an ? '#ffb09a' : '#ffe98a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-23, -27); c.lineTo(23, -8.5); c.stroke();
+    for (const [x, y, r] of [[-17, 13, 4.5], [15, 14, 4], [18, -2, 3], [-19, -15, 3.2], [3, 18, 2.5], [-8, -20, 2.2]]) { circ(c, x, y, r, an ? '#c8261a' : '#e0aa10'); circ(c, x + r * 0.25, y + r * 0.25, r * 0.55, an ? '#9a1a0a' : '#c8920a'); }
     eyes(c, t, 7, -6, 4.4);
-    if (!ART_BACK) { mouth(c, 0, 3, 4.5); ell(c, -13, 3, 3, 2, 'rgba(255,140,60,.35)'); ell(c, 13, 3, 3, 2, 'rgba(255,140,60,.35)'); }
-    circ(c, -30, 14 + s, 4.5, '#f2c23a', '#b88a10', 1.5);
+    if (!ART_BACK && an) { angryBrows(c, 13, 3, -15, -10); frown(c, 0, 4, 4.5); } else if (!ART_BACK) { mouth(c, 0, 3, 4.5); ell(c, -13, 3, 3, 2, 'rgba(255,140,60,.35)'); ell(c, 13, 3, 3, 2, 'rgba(255,140,60,.35)'); }
+    if (an) steam(c, -4, -36, 0.9);
+    circ(c, -30, 14 + s, 4.5, an ? '#ff6a3a' : '#f2c23a', an ? '#7a120a' : '#b88a10', 1.5);
     // Axt aus Käse in der Hand
     c.save(); c.translate(30, 8 - s); c.rotate(-0.15);
     rr(c, -2.8, -40, 5.6, 54, 2.5, '#e8b020', '#8a5a10', 1.5);
@@ -1303,7 +1307,7 @@ const Art = {
     c.strokeStyle = '#fff3b0'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, -46); c.quadraticCurveTo(23, -36, 18, -24); c.stroke();
     circ(c, 9, -37, 2.6, '#e0aa10'); circ(c, 13, -30, 1.8, '#e0aa10');
     c.restore();
-    circ(c, 30, 8 - s, 4.5, '#f2c23a', '#b88a10', 1.5);
+    circ(c, 30, 8 - s, 4.5, an ? '#ff6a3a' : '#f2c23a', an ? '#7a120a' : '#b88a10', 1.5);
   },
   rey(c, t) {
     if (t.skin === 'onimonster') return this.reyMonster(c, t);
@@ -1562,21 +1566,24 @@ const Art = {
   },
   medium(c, t) {
     // Medium (Michi): saftiges Steak mit einer Dose Kräuterbutter
+    const an = t.skin === 'wuetendmedium'; /* Wütender Medium (Michi) */
     legs(c, t, '#7a2a1a', '#3a1a10');
     const s = Math.cos(t.walk) * 5;
-    c.strokeStyle = '#8a3020'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(-33, 13 + s); c.moveTo(24, 4); c.lineTo(32, 12 - s); c.stroke();
+    c.strokeStyle = an ? '#c8301e' : '#8a3020'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(-33, 13 + s); c.moveTo(24, 4); c.lineTo(32, 12 - s); c.stroke();
     circ(c, -33, 14 + s, 4.5, '#fff', '#333', 1.5);
     // Steak mit Fettrand
     c.beginPath(); c.moveTo(-26, -20); c.bezierCurveTo(-10, -34, 18, -32, 28, -16); c.bezierCurveTo(34, 0, 26, 24, 6, 26); c.bezierCurveTo(-14, 28, -32, 18, -30, 0); c.closePath();
-    c.fillStyle = '#f4e2c8'; c.fill(); c.strokeStyle = '#b8946a'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = an ? '#ff9a8a' : '#f4e2c8'; c.fill(); c.strokeStyle = an ? '#7a120a' : '#b8946a'; c.lineWidth = 2; c.stroke();
     c.beginPath(); c.moveTo(-22, -17); c.bezierCurveTo(-8, -28, 16, -27, 24, -14); c.bezierCurveTo(29, 0, 22, 20, 5, 21); c.bezierCurveTo(-12, 23, -27, 15, -25, 0); c.closePath();
     const by = t.skin === 'bayern'; /* Bayerisches Steak (Michi): dunkler, saftiger, blau-weiße Dose */
-    c.fillStyle = by ? '#6e2014' : '#9a3a24'; c.fill(); c.strokeStyle = by ? '#360a04' : '#5a1a10'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = an ? '#e0261a' : by ? '#6e2014' : '#9a3a24'; c.fill(); c.strokeStyle = by ? '#360a04' : '#5a1a10'; c.lineWidth = 1.5; c.stroke();
     // saftiger Glanz und Grillstreifen
     ell(c, -8, -14, 9, 3.5, 'rgba(255,190,160,.45)', -0.3);
     if (by) { ell(c, 12, 6, 6, 2.5, 'rgba(255,170,140,.5)', 0.4); ell(c, -14, 8, 4, 2, 'rgba(255,170,140,.4)', -0.2); for (const [x, y, k] of [[-18, 14, 0], [16, 16, 1.3], [2, 21, 2.6]]) { const d = (t.walk * 0.5 + k) % 3; ell(c, x, y + d, 2.2, 3, 'rgba(190,40,30,.75)'); circ(c, x - 0.6, y + d - 1, 0.8, 'rgba(255,220,210,.8)'); } }
     c.strokeStyle = '#4a160c'; c.lineWidth = 3; c.beginPath(); for (const k of [-14, -2, 10]) { c.moveTo(k - 6, -20); c.lineTo(k + 10, 16); } c.stroke();
-    if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); }
+    if (!ART_BACK && an) { eyes(c, t, 8, -4, 4.6); angryBrows(c, 14, 3, -13, -8); rr(c, -6, 6, 12, 5, 2, '#fff', '#2a0804', 1.6); c.strokeStyle = '#2a0804'; c.lineWidth = 1; c.beginPath(); c.moveTo(-6, 8.5); c.lineTo(6, 8.5); c.moveTo(-2, 6); c.lineTo(-2, 11); c.moveTo(2, 6); c.lineTo(2, 11); c.stroke(); }
+    else if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); }
+    if (an) steam(c, 0, -30, 1);
     // Dose Kräuterbutter in der Hand
     c.save(); c.translate(32, 13 - s); c.rotate(t.aim || 0);
     if (by) { rr(c, -2, -10, 16, 15, 3, '#fff', '#1a4a9a', 1.5); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) c.fillStyle = '#2f7ae0', c.fillRect(-1 + i * 3.6, -9 + j * 3.4, 3.6, 3.4);
@@ -4417,7 +4424,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 200'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 201'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
