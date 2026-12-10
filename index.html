@@ -367,6 +367,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .skinOpt canvas{width:52px;height:52px;flex:none}
 .skinOpt span{display:flex;flex-direction:column}.skinOpt small{display:flex;align-items:center;gap:4px;font-size:12px;opacity:.85}.skinOpt .coin{width:14px;height:14px}
 .skinNote{opacity:.75}
+#pantryChef{display:none;width:150px;flex:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}#shop.pantry #pantryChef{display:flex}#pcCv{width:100%;height:170px;display:block}.pcBub{position:relative;background:#fff7ec;color:#3a1a0a;border:3px solid #a8321a;border-radius:16px;padding:8px 10px;font-weight:800;font-size:15px;line-height:1.2;text-align:center}.pcBub::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-9px;border:9px solid transparent;border-top-color:#a8321a;border-bottom:0}@media (max-height:430px){#pantryChef{width:120px}#pcCv{height:110px}.pcBub{font-size:13px;padding:6px 8px}}@media (max-width:600px) and (orientation:portrait){#pantryChef{width:100%;flex-direction:row;justify-content:center}#pcCv{width:110px;height:100px}.pcBub::after{display:none}}
 .pantryNote{grid-column:1/-1;margin:0;background:rgba(0,0,0,.45);border-radius:12px;padding:8px 12px;font-size:14px}
 #detail .atk{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;font-size:14px}
 #detail .atk b{color:var(--gold)}
@@ -436,6 +437,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="shopBody">
     <aside id="detail"></aside>
     <div class="grid" id="grid"></div>
+    <aside id="pantryChef"><div class="pcBub">Willkommen in der Speisekammer! Hast du Gewürze?</div><canvas id="pcCv"></canvas></aside>
   </div>
 </div>
 
@@ -4163,6 +4165,7 @@ function frame(now) {
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
+  if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) preview(pc, 'chili', t, null); /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); /* in der Charakter-Ansicht sieht man den Skin, den man anhat (Michi) */ } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
 }
@@ -4476,7 +4479,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 205'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 206'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
