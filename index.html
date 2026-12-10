@@ -1324,7 +1324,7 @@ const Art = {
   chessy(c, t) {
     // Chessy (Michi): ein Stück Käse mit einer Axt aus Käse
     const an = t.skin === 'wuetendchessy'; /* Wütender Chessy (Michi) */
-    legs(c, t, '#e0a818', '#8a5a10');
+    legs(c, t, an ? '#c8261a' : '#e0a818', an ? '#5a0a04' : '#8a5a10');
     const s = Math.cos(t.walk) * 5;
     c.strokeStyle = an ? '#ff6a3a' : '#f2c23a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, 4); c.lineTo(-30, 14 + s); c.moveTo(20, 2); c.lineTo(30, 8 - s); c.stroke();
     // Käsestück: schräge Oberseite, helle Rinde, Löcher
@@ -1337,10 +1337,10 @@ const Art = {
     circ(c, -30, 14 + s, 4.5, an ? '#ff6a3a' : '#f2c23a', an ? '#7a120a' : '#b88a10', 1.5);
     // Axt aus Käse in der Hand
     c.save(); c.translate(30, 8 - s); c.rotate(-0.15);
-    rr(c, -2.8, -40, 5.6, 54, 2.5, '#e8b020', '#8a5a10', 1.5);
-    c.beginPath(); c.moveTo(1, -40); c.lineTo(18, -48); c.quadraticCurveTo(24, -36, 18, -22); c.lineTo(1, -28); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 1.8; c.stroke();
-    c.strokeStyle = '#fff3b0'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, -46); c.quadraticCurveTo(23, -36, 18, -24); c.stroke();
-    circ(c, 9, -37, 2.6, '#e0aa10'); circ(c, 13, -30, 1.8, '#e0aa10');
+    rr(c, -2.8, -40, 5.6, 54, 2.5, an ? '#6a0a06' : '#e8b020', an ? '#2a0402' : '#8a5a10', 1.5);
+    c.beginPath(); c.moveTo(1, -40); c.lineTo(18, -48); c.quadraticCurveTo(24, -36, 18, -22); c.lineTo(1, -28); c.closePath(); c.fillStyle = an ? '#8a0e0a' : '#ffd23a'; c.fill(); c.strokeStyle = an ? '#3a0402' : '#b88a10'; c.lineWidth = 1.8; c.stroke();
+    c.strokeStyle = an ? '#c8302a' : '#fff3b0'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, -46); c.quadraticCurveTo(23, -36, 18, -24); c.stroke();
+    circ(c, 9, -37, 2.6, an ? '#5a0806' : '#e0aa10'); circ(c, 13, -30, 1.8, an ? '#5a0806' : '#e0aa10');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#ff6a3a' : '#f2c23a', an ? '#7a120a' : '#b88a10', 1.5);
   },
@@ -4475,7 +4475,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 202'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 203'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
