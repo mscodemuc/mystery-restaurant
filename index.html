@@ -343,6 +343,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sdSizes{display:flex;gap:6px;margin-top:4px}.sdSizes i{font-style:normal;font-weight:900;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.25)}.sdSizes i.on{background:var(--gold);color:#3a2504;border-color:var(--gold)}
 .plusBtn{position:absolute;left:calc(50% + min(19vw,26vh));bottom:max(110px,24vh);width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:linear-gradient(#3fd35a,#1f8a34);color:#fff;font:900 36px/1 Nunito,sans-serif;box-shadow:0 5px 0 #0f4a1a,0 8px 16px rgba(0,0,0,.4);cursor:pointer;padding:0 0 4px;z-index:3}
 .plusBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0f4a1a}
+#saveP .box{max-width:520px;display:flex;flex-direction:column;gap:10px}.spTxt{margin:0;font-weight:700;font-size:14px;line-height:1.35}.spRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#spCode{width:100%;box-sizing:border-box;font:700 12px ui-monospace,monospace;border-radius:12px;border:2px solid var(--gold);padding:8px;background:#fff;color:#222;resize:vertical;word-break:break-all}#spRes{min-height:1.2em;color:#ffd23a}.saveBtn{margin-top:8px;font-size:15px;padding:6px 12px;align-self:flex-start}
 #findP .box{max-width:460px}.fpRow{display:flex;gap:8px}.fpRow input{flex:1;min-width:0;font:800 17px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--gold);background:#fff;color:#222}#fpRes{font-weight:800;min-height:1.4em}
 .modeOpt.on{border-color:var(--gold);background:rgba(255,200,58,.15)}
 .modeOpt:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -493,7 +494,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="profile" class="screen">
   <div class="misTop"><button class="btn sec" id="profBack">‹ Zurück</button><h2>Profil</h2></div>
-  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><div class="profName"><label for="profNameIn">Dein Name im Spiel:</label><div class="pnRow"><input id="profNameIn" maxlength="16" placeholder="Name eingeben" autocomplete="off"><button class="pnOk" id="profNameOk" aria-label="Name festlegen">✓</button><button class="btn sec pnEdit" id="profNameEdit">✏️ Ändern</button></div><small id="profNameHint"></small></div><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span></div></div>
+  <div class="profBody"><div class="profHead"><canvas id="profCard"></canvas><div class="profInfo"><b id="profTitle">Meisterkoch 0</b><span id="profSub"></span><div class="profName"><label for="profNameIn">Dein Name im Spiel:</label><div class="pnRow"><input id="profNameIn" maxlength="16" placeholder="Name eingeben" autocomplete="off"><button class="pnOk" id="profNameOk" aria-label="Name festlegen">✓</button><button class="btn sec pnEdit" id="profNameEdit">✏️ Ändern</button></div><small id="profNameHint"></small></div><span class="profHelp">Das ist deine Kampfkarte. Unten suchst du aus, was darauf ist.</span><button class="btn saveBtn" id="saveCodeBtn">💾 Fortschritt sichern</button></div></div>
   <p class="profHint">1. Abzeichen für deine Kampfkarte:</p><div class="badgeRow" id="badgeRow"></div>
   <p class="profHint">2. Dein Spieler-Icon:</p><div class="profGrid" id="profGrid"></div>
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
@@ -615,6 +616,12 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="rankBox"><p id="rankText"></p><p id="rankNote" style="font-weight:700;opacity:.8;font-size:14px"></p></div>
 </div>
 
+<div id="saveP" class="screen overlay"><div class="box"><h2>💾 Fortschritt sichern</h2>
+  <p class="spTxt">Mit deinem Speicher-Code holst du alles zurück: Charaktere, Skins, Speisekammer, Münzen, Gewürze, Trophäen und Meisterkoch. Kopier den Code und heb ihn gut auf, zum Beispiel in deinen Notizen. Nach dem Löschen und neu Installieren: hier „Code eingeben“.</p>
+  <div class="spRow"><button class="btn" id="spCopy">📋 Code kopieren</button><button class="btn sec" id="spEnter">⌨️ Code eingeben</button></div>
+  <textarea id="spCode" rows="4" spellcheck="false" autocomplete="off"></textarea>
+  <div class="spRow"><button class="btn" id="spLoad" style="display:none">Fortschritt laden</button></div><p id="spRes" class="spTxt"></p>
+  <button class="btn sec" id="spClose">Zurück</button></div></div>
 <div id="findP" class="screen overlay">
   <div class="box">
     <h2>Spieler suchen</h2>
@@ -1049,7 +1056,10 @@ const Save = {
     if (SPECIAL_AV[this.data.avatar] ? !this.data.ownedSkins.includes(SPECIAL_AV[this.data.avatar].skin) : !this.data.owned.includes(this.data.avatar)) this.data.avatar = 'paolini';
   },
   skinOf(cid) { return this.data.skins[cid] || null; },
-  save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {} }
+  save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {} },
+  /* Speicher-Code (Michi: Fortschritt soll nach Löschen der App bleiben). Ohne Chat und Kommentare, damit er kürzer ist. */
+  code() { const d = { ...this.data, clubChat: {}, comments: [] }; return 'MR1-' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))); },
+  fromCode(txt) { const t = String(txt).replace(/\s+/g, ''); if (!t.startsWith('MR1-')) return null; try { const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); return d && typeof d === 'object' && Array.isArray(d.owned) ? d : null; } catch (e) { return null; } }
 };
 
 /* =====================================================================
@@ -3947,6 +3957,15 @@ function nameUI(locked) { const box = $('profNameIn').closest('.profName'); box.
 $('profNameOk').onclick = () => { if ($('profNameIn').readOnly) return; const v = $('profNameIn').value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!v) { toast('Gib zuerst einen Namen ein.'); return; } if (isRude(v)) { toast(RUDE_MSG); return; } Save.data.name = v; Save.save(); $('profNameIn').value = v; nameUI(true); renderProfile(); toast('Dein Name ist jetzt „' + v + '“ ✓'); };
 $('profNameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('profNameOk').click(); });
 $('profNameIn').addEventListener('input', () => { if ($('profNameOk').classList.contains('done')) nameUI(false); });
+$('saveCodeBtn').onclick = () => { $('spCode').value = ''; $('spRes').textContent = ''; $('spLoad').style.display = 'none'; $('spLoad').dataset.sure = ''; $('saveP').classList.add('on'); };
+$('spClose').onclick = () => $('saveP').classList.remove('on');
+$('spCopy').onclick = () => { const c = Save.code(); $('spCode').value = c; $('spCode').readOnly = true; $('spLoad').style.display = 'none'; const ok = () => $('spRes').textContent = '✓ Code kopiert! Heb ihn gut auf.';
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, () => { $('spCode').select(); $('spRes').textContent = 'Markier den Code und kopier ihn.'; }); else { $('spCode').select(); $('spRes').textContent = 'Markier den Code und kopier ihn.'; } };
+$('spEnter').onclick = () => { $('spCode').value = ''; $('spCode').readOnly = false; $('spCode').placeholder = 'Code hier einfügen (fängt mit MR1- an)'; $('spLoad').style.display = ''; $('spLoad').textContent = 'Fortschritt laden'; $('spLoad').dataset.sure = ''; $('spRes').textContent = ''; $('spCode').focus(); };
+$('spLoad').onclick = () => { const d = Save.fromCode($('spCode').value); if (!d) { $('spRes').textContent = 'Der Code stimmt nicht. Prüf, ob du ihn ganz kopiert hast.'; return; }
+  if (!$('spLoad').dataset.sure) { $('spLoad').dataset.sure = '1'; $('spLoad').textContent = 'Ja, wirklich laden'; $('spRes').textContent = 'Achtung: Dein jetziger Fortschritt auf diesem Gerät wird ersetzt. Nochmal drücken zum Laden.'; return; }
+  const keep = Save.data; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...d, clubChat: keep.clubChat, comments: keep.comments })); } catch (e) {} location.reload(); };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 $('profNameEdit').onclick = () => { nameUI(false); $('profNameIn').focus(); $('profNameIn').select(); };
 $('clubBtn').onclick = () => show('club'); $('clubBack').onclick = () => show('menu');
 $('wpInvite').onclick = () => { if (!wpCur) return; const { r, fav } = wpCur; $('wpInvite').disabled = true; $('wpInvite').textContent = '📨 Eingeladen …'; setTimeout(() => { $('wpInvite').disabled = false; $('wpInvite').textContent = '📨 Einladen'; $('wProf').classList.remove('on'); if (screenOn !== 'menu') show('menu'); joinDuo(r.name, fav.id); }, 1200); };
@@ -4349,7 +4368,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 192'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 193'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 { const fb = document.createElement('button'); fb.id = 'fbBtn'; fb.innerHTML = '📝<span class="fbL"> Transkript</span>'; fb.title = 'Transkript'; fb.onclick = () => { show('feedback'); renderFeedback(); }; const m = document.getElementById('menu'); if (m) m.appendChild(fb); }
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
