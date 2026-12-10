@@ -790,7 +790,8 @@ const SKINS = [
   { id: 'bayern', euro: '5,99', char: 'medium', name: 'Bayerisches Steak', price: 200, desc: 'Medium, nur noch saftiger und etwas dunkler, mit einer blau-weiß karierten Kräuterbutterdose in der Hand.' },
   { id: 'physik', euro: '4,99', char: 'broth', name: 'Physiklehrer Dr. Broth', price: 250, desc: 'Doktor Broth als Physiklehrer, mit weißem Kittel und wuscheligen, elektrisch aufgeladenen Haaren.' },
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
-  { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' }
+  { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' },
+  { id: 'cyber', euro: '8,99', char: 'rey', name: 'Cyber-Rey', price: 1000, desc: 'Master Rey mit Elektronikteilen, Metallhut und einem Metallauge mit roter Pupille. Sein schwarzer Metallstab hat eine hellblau leuchtende Hologramm-Klinge.' }
 ];
 // Meisterkoch-Skins (Michi): bei Meisterkoch 10 bekommt jeder Charakter einen pinken, funkelnden Skin
 for (const ch of CHARS) SKINS.push({ id: 'mk10_' + ch.id, char: ch.id, name: 'Meisterkoch-' + ch.name, price: 0, master: true, desc: `${ch.name} ganz in Pink und funkelnd. Nur für Meisterkoch 10.` });
@@ -1129,13 +1130,13 @@ const Art = {
       c.beginPath(); c.moveTo(-28, -1); c.quadraticCurveTo(-28, -33, 0, -33); c.quadraticCurveTo(28, -33, 28, -1); c.closePath(); c.fillStyle = mu ? '#1a2340' : an ? '#ff4a32' : '#f0b25a'; c.fill(); c.strokeStyle = mu ? '#05070f' : an ? '#7a120a' : '#9a6224'; c.lineWidth = 2; c.stroke();
       for (const [x, y, a] of [[-14, -22, .3], [12, -24, -.3], [-2, -27, .1], [4, -16, -.2], [-20, -10, .7], [20, -9, -.7], [-6, -12, .2]]) ell(c, x, y, 2.6, 1.4, mu ? '#4a5a8a' : an ? '#ffd0c4' : '#fff8e1', a);
     } else if (id === 'rey') {
-      const ws = sk === 'weise', mo = sk === 'onimonster', oni = sk === 'oni' || mo, an = sk === 'wuetendrey';
-      ell(c, 0, 3, 26, 22, ws ? '#a8a8b0' : mo ? '#2a46c4' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
+      const ws = sk === 'weise', mo = sk === 'onimonster', oni = sk === 'oni' || mo, an = sk === 'wuetendrey', cy = sk === 'cyber';
+      ell(c, 0, 3, 26, 22, cy ? '#eef0f4' : ws ? '#a8a8b0' : mo ? '#2a46c4' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
       for (const [x, y] of [[-14, 10], [12, 14], [-6, 18], [16, 2], [-18, 0]]) ell(c, x, y, 2.4, 1.4, ws ? '#c0c0c8' : oni ? '#33408a' : an ? '#ff8a7a' : '#e9e4d6');
       rr(c, -7, 0, 14, 24, 3, '#1f3a22', '#0e1a10', 1.5);
       ell(c, 0, -9, 28, 11, ws ? '#7c7c86' : mo ? '#1a2a8a' : oni ? '#1a2350' : an ? '#9e1a0c' : '#ff8a5c'); c.strokeStyle = ws ? '#4e4e56' : oni ? '#0c1230' : an ? '#4a0804' : '#c95a32'; c.lineWidth = 2; c.stroke();
       c.strokeStyle = oni ? 'rgba(110,140,255,.5)' : 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x + 7, -2); c.lineTo(x, -16); } c.stroke();
-      c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = mo ? '#c8141c' : oni ? '#1b1b20' : sk === 'weise' ? '#f0d68a' : '#e2c27a'; c.fill(); c.strokeStyle = oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+      c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); c.fillStyle = cy ? '#9aa2ae' : mo ? '#c8141c' : oni ? '#1b1b20' : sk === 'weise' ? '#f0d68a' : '#e2c27a'; c.fill(); c.strokeStyle = cy ? '#3a404a' : oni ? '#000' : '#a8853e'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
       c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
       if (mo) for (const sd of [-1, 1]) { c.save(); c.translate(sd * 27, -1); c.rotate(sd * 0.45); rr(c, -8, -5, 16, 10, 4, '#d01e24', '#5a0608', 2); c.restore(); }
     } else if (id === 'salabam') {
@@ -1305,6 +1306,7 @@ const Art = {
   },
   rey(c, t) {
     if (t.skin === 'onimonster') return this.reyMonster(c, t);
+    if (t.skin === 'cyber') return this.reyCyber(c, t);
     const oni = t.skin === 'oni', an = t.skin === 'wuetendrey', ws = t.skin === 'weise';
     legs(c, t, ws ? '#55555c' : oni ? '#1a2350' : an ? '#5a1008' : '#6b6b6b', '#2b2b2b'); arms(c, t, ws ? '#9a9aa2' : oni ? '#24306e' : an ? '#c8301e' : '#f4f1ea', 24, 6);
     ell(c, 0, 3, 26, 22, ws ? '#a8a8b0' : oni ? '#24306e' : an ? '#ff4a32' : '#fbfaf5'); c.strokeStyle = ws ? '#6e6e78' : oni ? '#121a40' : an ? '#7a120a' : '#d8d2c4'; c.lineWidth = 2; c.stroke();
@@ -1323,6 +1325,41 @@ const Art = {
     } else if (an) steam(c, 0, -30, 1.1);
     const s = Math.cos(t.walk) * 5; c.strokeStyle = ws ? '#7fb03a' : '#8a5a2a'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(38, -40 - s); c.lineTo(34, 36 - s); c.stroke();
     if (ws) { c.strokeStyle = '#4a7a1a'; c.lineWidth = 6; c.lineCap = 'butt'; c.beginPath(); for (let k = 0; k < 5; k++) { const f = k / 4.6 + 0.08, x = 38 - 4 * f, y = -40 - s + 76 * f; c.moveTo(x - 0.1, y - 1); c.lineTo(x + 0.1, y + 1); } c.stroke(); c.lineCap = 'round'; c.strokeStyle = 'rgba(220,255,170,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(37, -36 - s); c.lineTo(33.6, 32 - s); c.stroke(); ell(c, 40, -38 - s, 5, 2, '#6aa02a', -0.6); } circ(c, 35, 15 - s, 4.5, '#fff', '#333', 1.5);
+  },
+  reyCyber(c, t) {
+    /* Cyber-Rey (Michi): Sushi mit Elektronikteilen, Metallhut, ein Metallauge mit roter Pupille, schwarzer Metallstab mit hellblauer Hologramm-Klinge */
+    const tm = Date.now() / 1000;
+    legs(c, t, '#4a4e58', '#1a1c22'); arms(c, t, '#c8ccd4', 24, 6);
+    ell(c, 0, 3, 26, 22, '#eef0f4'); c.strokeStyle = '#9aa0ac'; c.lineWidth = 2; c.stroke();
+    /* Leiterbahnen auf dem Reis */
+    c.strokeStyle = '#3ad8ff'; c.lineWidth = 1.3; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(-22, 10); c.lineTo(-14, 10); c.lineTo(-10, 16); c.lineTo(-2, 16); c.moveTo(22, 8); c.lineTo(15, 8); c.lineTo(12, 13); c.moveTo(-18, 20); c.lineTo(-8, 22); c.stroke(); c.globalAlpha = 1;
+    for (const [x, y] of [[-2, 16], [12, 13], [-8, 22], [-22, 10]]) circ(c, x, y, 1.6, '#3ad8ff');
+    rr(c, 14, 15, 8, 6, 1.5, '#1a2a1a', '#0a120a', 1); c.fillStyle = '#ffd23a'; for (let k = 0; k < 3; k++) c.fillRect(15 + k * 2.5, 21, 1, 2);
+    ell(c, 0, -9, 28, 11, '#ff8a5c'); c.strokeStyle = '#c95a32'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); for (const x of [-16, -6, 4, 14]) { c.moveTo(x, -2); c.lineTo(x + 7, -16); } c.stroke();
+    /* Metallplatte mit Schrauben auf dem Lachs */
+    rr(c, 10, -14, 14, 8, 2, '#a8aeb8', '#5a606a', 1.2); circ(c, 12.5, -10, 1, '#5a606a'); circ(c, 21.5, -10, 1, '#5a606a');
+    /* Metallhut */
+    c.beginPath(); c.moveTo(-36, -16); c.lineTo(36, -16); c.lineTo(0, -44); c.closePath(); const g = c.createLinearGradient(-36, -44, 36, -16); g.addColorStop(0, '#e8ecf2'); g.addColorStop(0.5, '#9aa2ae'); g.addColorStop(1, '#5a626e'); c.fillStyle = g; c.fill(); c.strokeStyle = '#3a404a'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-4, -40); c.lineTo(-24, -19); c.stroke();
+    for (const x of [-26, -13, 13, 26]) circ(c, x, -18.5, 1.3, '#3a404a');
+    c.globalAlpha = 0.6 + 0.4 * Math.sin(tm * 4); circ(c, 0, -44, 2.4, '#3ad8ff'); c.globalAlpha = 1;
+    if (!ART_BACK) {
+      c.strokeStyle = '#9a9aa3'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, 0); c.lineTo(4, 1); c.stroke();
+      /* normales Auge rechts, Metallauge links */
+      circ(c, 8, 5, 3.8, '#fff', '#2a1a12', 1.5); circ(c, 8 + t.fx * 1.5, 5 + t.fy * 1.5, 1.9, '#1d120c');
+      circ(c, -8, 5, 5.4, '#7a828e', '#2c3038', 1.6); circ(c, -8, 5, 3.6, '#1a1c22'); c.globalAlpha = 0.35 + 0.2 * Math.sin(tm * 5); circ(c, -8, 5, 5, '#ff2020'); c.globalAlpha = 1; circ(c, -8 + t.fx * 1.2, 5 + t.fy * 1.2, 1.7, '#ff2a2a'); circ(c, -9, 3.6, 0.8, '#fff');
+      c.strokeStyle = '#5a606a'; c.lineWidth = 1; c.beginPath(); c.moveTo(-13.4, 5); c.lineTo(-17, 5); c.moveTo(-8, -0.4); c.lineTo(-9, -3); c.stroke();
+      c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = '#c9c9cf'; c.fill(); c.strokeStyle = '#8d8d96'; c.lineWidth = 1.5; c.stroke();
+      ell(c, -5, 12, 6, 2.4, '#b4b4bc', 0.2); ell(c, 5, 12, 6, 2.4, '#b4b4bc', -0.2);
+      c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill();
+    }
+    /* schwarzer Metallstab mit Hologramm-Klinge */
+    const s = Math.cos(t.walk) * 5; c.strokeStyle = '#121418'; c.lineWidth = 5; c.beginPath(); c.moveTo(38, -38 - s); c.lineTo(34, 36 - s); c.stroke();
+    c.strokeStyle = '#5a606a'; c.lineWidth = 1.2; c.beginPath(); for (const f of [0.15, 0.5, 0.85]) { const x = 38 - 4 * f, y = -38 - s + 74 * f; c.moveTo(x - 3, y); c.lineTo(x + 3, y); } c.stroke();
+    const fl = 0.75 + 0.25 * Math.sin(tm * 9); c.globalAlpha = 0.3 * fl; c.beginPath(); c.moveTo(33, -38 - s); c.lineTo(44, -38 - s); c.lineTo(41, -72 - s); c.closePath(); c.fillStyle = '#7ae8ff'; c.fill();
+    c.globalAlpha = 0.85 * fl; c.beginPath(); c.moveTo(35.5, -38 - s); c.lineTo(41.5, -38 - s); c.lineTo(40, -66 - s); c.quadraticCurveTo(36, -54 - s, 35.5, -38 - s); c.closePath(); c.fillStyle = '#9ef2ff'; c.fill(); c.strokeStyle = '#3ad8ff'; c.lineWidth = 1.2; c.stroke();
+    c.globalAlpha = 0.5; c.strokeStyle = '#fff'; c.lineWidth = 0.8; c.beginPath(); for (let k = 0; k < 4; k++) { const y = -42 - s - k * 6 - (tm * 20 % 6); c.moveTo(36.5, y); c.lineTo(40.5, y); } c.stroke(); c.globalAlpha = 1;
   },
   reyMonster(c, t) {
     // Oni Monster Rey (Michi): blau, leuchtend rote böse Augen, rote Schulterplatten, roter Hut, schwarzer Bart, schwarzer Stock mit roter Klinge
@@ -4373,7 +4410,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 198'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 199'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
