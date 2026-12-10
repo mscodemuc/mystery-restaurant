@@ -737,6 +737,12 @@ const CHARS = [
       dmg: 900, speed: 0, range: 380, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.6, cd: 0.5, kind: 'toastjump', hop: true, radius: 95, flight: 0.38 },
     super: { name: 'Rauchwolke', text: 'Der Toaster qualmt so stark, dass alles um Toasty herum voller Rauch ist. Gegner im Rauch bekommen 7 Sekunden lang 350 Schaden pro Sekunde und werden langsamer.',
       kind: 'smoke', range: 260, radius: 260, dur: 7, dps: 350, slow: 0.75, charge: 2200 } },
+  { id: 'chili', name: 'Ciao Chili', rarity: 'mythisch', speed: 255,
+    desc: 'Ciao Chili ist eine scharfe Chilischote und kocht ständig vor Wut. Mit seinem Pfefferstreuer pfeffert er jedem Gegner eine.',
+    attack: { name: 'Pfefferstreuer', text: 'Streut eine Ladung winziger Pfefferkörner auf die Gegner. Jedes Korn macht Schaden. 3 Ladungen, dann muss er nachladen.',
+      dmg: 120, speed: 820, range: 440, r: 4, count: 7, spread: 0.13, ammo: 3, reload: 1.4, cd: 0.35, kind: 'pepper' },
+    super: { name: 'Pfefferrauch', text: 'Macht einen riesigen Kreis aus Pfefferrauch um sich. Gegner im Rauch bekommen 10 Sekunden lang Schaden, und Ciao Chili ist im Rauch unsichtbar.',
+      kind: 'pepsmoke', range: 300, radius: 300, dur: 10, dps: 200, slow: 1, charge: 2200 } },
   { id: 'pewe', name: 'Pewe', rarity: 'mythisch', speed: 260,
     desc: 'Pewe ist ein Teil von Powis Spezialeinheit und dazu noch Powis kleiner Bruder. Außerdem ist er der Technikexperte der Truppe.',
     attack: { name: 'Mayogranate', text: 'Wirft eine Mayogranate im Bogen über Hindernisse. Sie explodiert beim Aufprall und trifft alle Gegner in der Nähe. 3 Würfe, dann muss er nachladen.',
@@ -1168,6 +1174,8 @@ const Art = {
     } else if (id === 'broth') {
       // Rückseite: Kruste mit Einschnitten
       c.strokeStyle = 'rgba(122,74,26,.6)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-14, -4, 6]) { c.moveTo(-10, y + 4); c.lineTo(10, y - 2); } c.stroke();
+    } else if (id === 'chili') {
+      c.strokeStyle = 'rgba(100,0,0,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -18); c.quadraticCurveTo(-12, 4, -2, 22); c.moveTo(8, -16); c.quadraticCurveTo(10, 4, 6, 20); c.stroke();
     } else if (id === 'toasty') {
       // Rückseite: Toastkruste ohne Gesicht, Lüftungsschlitze am Toaster
       c.strokeStyle = 'rgba(122,69,24,.5)'; c.lineWidth = 1.5; for (const [x, y] of [[-5, -28], [4, -20], [-3, -13]]) { c.beginPath(); c.arc(x, y, 1.3, 0, TAU); c.stroke(); }
@@ -1253,6 +1261,33 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  chili(c, t) {
+    /* Ciao Chili (Michi): Chilischote, kochend vor Wut, mit Pfefferstreuer */
+    legs(c, t, '#2f7a22', '#173d12');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#c8261a'; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-18, 2); c.lineTo(-30, 12 + s); c.moveTo(18, 0); c.lineTo(30, 8 - s); c.stroke();
+    circ(c, -30, 13 + s, 4.5, '#fff', '#333', 1.5);
+    /* Schote: oben dick, unten gebogen spitz */
+    c.beginPath(); c.moveTo(-20, -24); c.bezierCurveTo(-26, -6, -24, 14, -10, 26); c.bezierCurveTo(-2, 32, 10, 34, 18, 30); c.bezierCurveTo(10, 24, 18, 6, 20, -24); c.quadraticCurveTo(0, -34, -20, -24); c.closePath();
+    const g = c.createLinearGradient(-22, -30, 20, 30); g.addColorStop(0, '#ff4a2a'); g.addColorStop(1, '#b8140c'); c.fillStyle = g; c.fill(); c.strokeStyle = '#6a0a04'; c.lineWidth = 2; c.stroke();
+    ell(c, -11, -14, 3.5, 9, 'rgba(255,200,180,.55)', 0.15);
+    /* grüner Stiel mit Kappe */
+    c.beginPath(); c.moveTo(-18, -25); c.quadraticCurveTo(-10, -34, 0, -30); c.quadraticCurveTo(10, -34, 18, -25); c.quadraticCurveTo(0, -22, -18, -25); c.fillStyle = '#3f9a2f'; c.fill(); c.strokeStyle = '#1f5a14'; c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = '#2f7a22'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -30); c.quadraticCurveTo(2, -40, 9, -44); c.stroke();
+    if (!ART_BACK) {
+      eyes(c, t, 7, -10, 4.4); angryBrows(c, 14, 3, -19, -14, 3.5);
+      rr(c, -7, 2, 14, 6, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-7, 5); c.lineTo(7, 5); c.moveTo(-2.4, 2); c.lineTo(-2.4, 8); c.moveTo(2.4, 2); c.lineTo(2.4, 8); c.stroke();
+      ell(c, -13, 0, 3, 2, 'rgba(120,0,0,.4)'); ell(c, 13, 0, 3, 2, 'rgba(120,0,0,.4)');
+      c.strokeStyle = '#6a0a04'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-17, -22); c.lineTo(-13, -19); c.moveTo(-16, -19); c.lineTo(-12, -22); c.stroke();
+    }
+    steam(c, 0, -34, 0.95);
+    /* Pfefferstreuer in der Hand */
+    c.save(); c.translate(31, 8 - s); c.rotate(t.aim || 0);
+    rr(c, -1, -14, 12, 18, 3, 'rgba(235,240,245,.92)', '#7a828e', 1.4); c.fillStyle = '#2a2420'; c.fillRect(1, -4, 8, 6); for (let i = 0; i < 6; i++) circ(c, 2 + (i * 3.1) % 7, -6 + (i % 3) * 1.4, 0.8, '#1a1410');
+    rr(c, -2, -20, 14, 7, 3, '#b8c0ca', '#5a606a', 1.4); for (const x of [2, 5, 8]) circ(c, x, -17, 0.9, '#3a404a');
+    c.restore();
+    circ(c, 30, 8 - s, 4.5, '#fff', '#333', 1.5);
   },
   toasty(c, t) {
     // Toasty (Michi): ein Toast, der in einem Toaster feststeckt und ganz verzweifelt schaut
@@ -1678,6 +1713,7 @@ function drawProjectile(c, p) {
     case 'ketchup': case 'ketchupmega': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       if (p.kind === 'ketchupmega') { c.globalAlpha = 0.35; for (let i = 1; i <= 3; i++) circ(c, -r * 0.9 * i, Math.sin(p.age * 20 + i) * r * 0.15, r * (1 - i * 0.2), '#d4291f'); c.globalAlpha = 1; }
       ell(c, 0, 0, r * 1.15, r, '#d4291f'); c.strokeStyle = '#8a1410'; c.lineWidth = Math.max(1.5, r * 0.12); c.stroke(); ell(c, r * 0.25, -r * 0.35, r * 0.35, r * 0.2, 'rgba(255,200,190,.7)'); circ(c, -r * 0.5, r * 0.4, r * 0.18, '#a81a12'); break; }
+    case 'pepper': { circ(c, 0, 0, p.r, '#1e1814', '#000', 1); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.35, '#6a5a50'); break; }
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = '#ffb0d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.45, 0.5, 4.5); c.stroke(); circ(c, r * 0.6, -r * 0.3, 1.6, '#ff5f9f'); circ(c, -r * 0.4, r * 0.25, 1.4, '#5fc8ff'); break; }
@@ -1798,7 +1834,9 @@ function startMatch(opts) {
 }
 
 const alive = () => G.fighters.filter(f => f.alive);
-function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
+/* Ciao Chili ist in seinem eigenen Pfefferrauch unsichtbar (Michi) */
+function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
+function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive || inPepper(o)) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
 
 function damage(t, amount, src, label) {
   if (!t.alive || amount <= 0 || t.jump) return;
@@ -2001,6 +2039,12 @@ function useSuper(e, ang, d, def) {
       const inside = new Set(G.fighters.filter(o => foe(e, o) && o.alive && Math.hypot(o.x - tx, o.y - ty) < def.radius));
       G.rings.push({ x: tx, y: ty, r: def.radius, t: 0, dur: def.dur, every: def.every, tick: 0, dmg: def.dmg, owner: e, inside });
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
+      break;
+    }
+    case 'pepsmoke': {
+      /* Pfefferrauch (Michi): riesiger Kreis aus Pfefferrauch, Ciao Chili ist darin unsichtbar */
+      G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: def.radius, t: 0, dur: def.dur, dps: def.dps, slow: def.slow, owner: e, look: 'pepper' });
+      for (let i = 0; i < 26; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-340, 340), vy: rand(-340, 340), t: 0.8, col: i % 2 ? '#2a2420' : '#8a5a3a' });
       break;
     }
     case 'smoke': {
@@ -2565,7 +2609,12 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
-    if (pd.look === 'smoke') {
+    if (pd.look === 'pepper') {
+      ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x, pd.y, pd.r, '#5a3a2a');
+      for (let i = 0; i < 22; i++) { const a = i * 2.39 + pd.t * (i % 2 ? 0.3 : -0.22), rr0 = pd.r * (0.15 + (i * 0.37 % 0.8)), k = (pd.t * 0.45 + i * 0.19) % 1;
+        ctx.globalAlpha = 0.55 * fade * (0.6 + 0.4 * Math.sin(k * Math.PI)); circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 26, pd.r * 0.2 + k * 16, i % 3 ? '#8a6a52' : '#b8957a'); }
+      ctx.globalAlpha = 0.8 * fade; for (let i = 0; i < 40; i++) { const a = i * 1.7 + pd.t * 0.8, rr0 = pd.r * ((i * 0.53) % 0.95); circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.85, 2.2, '#1a1410'); }
+    } else if (pd.look === 'smoke') {
       ctx.globalAlpha = 0.3 * fade; circ(ctx, pd.x, pd.y, pd.r, '#4a4e55');
       for (let i = 0; i < 16; i++) { const a = i * 2.39 + pd.t * (i % 2 ? 0.35 : -0.25), rr0 = pd.r * (0.2 + (i * 0.37 % 0.75)), k = (pd.t * 0.5 + i * 0.21) % 1;
         ctx.globalAlpha = 0.45 * fade * (0.6 + 0.4 * Math.sin(k * Math.PI)); circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 24, pd.r * 0.2 + k * 14, i % 3 ? '#9a9fa6' : '#c8ccd2'); }
@@ -2638,6 +2687,7 @@ function render() {
   const list = G.fighters.filter(f => f.alive).sort((a, b) => a.y - b.y);
   for (const f of list) {
     if (f.x < vx0 - 80 || f.x > vx1 + 80 || f.y < vy0 - 100 || f.y > vy1 + 80) continue;
+    const hidP = inPepper(f); if (hidP && G.player && foe(G.player, f)) continue;
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
     const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
@@ -2656,8 +2706,9 @@ function render() {
     const lie = f.glideT > 0 ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
     ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45); ctx.scale(sqx * mir, sqy);
+    if (hidP) ctx.globalAlpha = 0.4;
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA });
-    ctx.restore();
+    ctx.restore(); ctx.globalAlpha = 1;
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.rapidT > 0) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 10); ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 40, 13, 0, 0, TAU); ctx.strokeStyle = '#ff8fc0'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
       ctx.font = '900 15px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = 'Sahne-Welle ' + Math.ceil(f.rapidT) + 's'; ctx.strokeText(tx, f.x, f.y + 62); ctx.fillStyle = '#ffd0e4'; ctx.fillText(tx, f.x, f.y + 62); }
@@ -3924,7 +3975,7 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !!k.pantry === (shopTab === 'pantry'));
+    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
@@ -4424,7 +4475,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ CHARS.map(c => c.id).sort((a, b) => D.owned.includes(b) - D.owned.includes(a)).slice(0, 5).forEach(id => { D.mastery[id] = Math.max(D.mastery[id] || 0, 450); }); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 201'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 202'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
