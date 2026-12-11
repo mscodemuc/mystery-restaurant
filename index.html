@@ -644,6 +644,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button class="modeOpt" data-mode="showdown"><b>Showdown</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
       <button class="modeOpt" data-mode="knockout"><b>Knockout</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
       <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Knockout, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="maze"><b>Essenslabyrinth</b><span>Wie Showdown, aber in einem riesigen Labyrinth aus Essen. 10 Spieler, jeder gegen jeden. Von den Seiten kriecht Schimmel herein und macht Schaden. Wer als Letzter übrig ist, gewinnt.</span></button>
       <button class="modeOpt" data-mode="hunt"><b>Zutatenjagd</b><span>3 gegen 3 im Süßigkeitenland. Aus dem pink leuchtenden Loch in der Mitte kommen Zutaten. Wer ausgeschaltet wird, verliert seine Zutaten. Das Team, das zuerst 10 Zutaten hat, gewinnt.</span></button>
       <button class="modeOpt" data-mode="pizza"><b>Pizza-Austräger</b><span>3 gegen 3 in einem riesigen Pizzakarton. In der Mitte kommen Pizzen aus dem Ofen. Trag sie zu deinem Lieferroller. Wer ausgeschaltet wird, lässt seine Pizza fallen. Das Team, das zuerst 10 Pizzen ausgeliefert hat, gewinnt.</span></button>
     </div>
@@ -1062,7 +1063,7 @@ const Save = {
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
         if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (d.sdInv && Array.isArray(d.sdMates) && Array.isArray(d.sdMateNames)) { const ok = d.sdMates.map((id, k) => [id, d.sdMateNames[k]]).filter(([id, n]) => CHAR[id] && typeof n === 'string').slice(0, 2); this.data.sdMates = ok.map(a => a[0]); this.data.sdMateNames = ok.map(a => a[1].slice(0, 24)); } /* nur eingeladene Partner (Michi) */
         if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
-        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (['knockout', 'hunt', 'pizza', 'chaos'].includes(d.mode)) this.data.mode = d.mode;
+        this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (['knockout', 'hunt', 'pizza', 'chaos', 'maze'].includes(d.mode)) this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
       }
@@ -1764,6 +1765,30 @@ function makeObstacles() {
   }
   return obs;
 }
+/* Essenslabyrinth (Michi): Showdown in einem Labyrinth, von den Seiten kommt Schimmel */
+const MAZE_N = 8, MAZE_TH = 54, MZK = 0.68; let MAZE_DATA = null;
+function makeMazeObstacles() {
+  const n = MAZE_N, cs = MAP_SIZE / n, th = MAZE_TH, id = (x, y) => y * n + x, east = new Set(), south = new Set(), seen = new Set(), st = [[Math.floor(Math.random() * n), Math.floor(Math.random() * n)]]; seen.add(id(...st[0]));
+  while (st.length) { const [x, y] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy, dx, dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && !seen.has(id(a, b)));
+    if (!nb.length) { st.pop(); continue; } const [a, b, dx, dy] = nb[Math.floor(Math.random() * nb.length)];
+    if (dx) east.add(id(Math.min(x, a), y)); else south.add(id(x, Math.min(y, b))); seen.add(id(a, b)); st.push([a, b]); }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (x < n - 1 && Math.random() < 0.15) east.add(id(x, y)); if (y < n - 1 && Math.random() < 0.15) south.add(id(x, y)); } /* ein paar Extra-Wege, damit man sich trifft */
+  const obs = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (x < n - 1 && !east.has(id(x, y))) obs.push({ x: (x + 1) * cs - th / 2, y: Math.max(0, y * cs - th / 2), w: th, h: cs + th - (y === 0 ? th / 2 : 0) - (y === n - 1 ? th / 2 : 0), type: 'mwall', v: (x * 7 + y * 3) % 4 });
+    if (y < n - 1 && !south.has(id(x, y))) obs.push({ x: Math.max(0, x * cs - th / 2), y: (y + 1) * cs - th / 2, w: cs + th - (x === 0 ? th / 2 : 0) - (x === n - 1 ? th / 2 : 0), h: th, type: 'mwall', v: (x * 5 + y * 2) % 4 }); }
+  const nbs = c => { const x = c % n, y = Math.floor(c / n), r = []; if (x < n - 1 && east.has(c)) r.push(c + 1); if (x > 0 && east.has(c - 1)) r.push(c - 1); if (y < n - 1 && south.has(c)) r.push(c + n); if (y > 0 && south.has(c - n)) r.push(c - n); return r; };
+  const next = []; /* next[ziel][von] = nächstes Feld auf dem Weg */
+  for (let t = 0; t < n * n; t++) { const nx = new Array(n * n).fill(-1), q = [t]; nx[t] = t; while (q.length) { const c = q.shift(); for (const m of nbs(c)) if (nx[m] < 0) { nx[m] = c; q.push(m); } } next.push(nx); }
+  MAZE_DATA = { n, cs, next }; return obs;
+}
+const zoneOut = (x, y, m = 0) => G.maze ? Math.max(Math.abs(x - MAP_SIZE / 2), Math.abs(y - MAP_SIZE / 2)) > (G.zoneR - m) * MZK : Math.hypot(x - MAP_SIZE / 2, y - MAP_SIZE / 2) > G.zoneR - m;
+function mazeSteer(e, gx, gy) { const M = G.maze, cell = (x, y) => clamp(Math.floor(y / M.cs), 0, M.n - 1) * M.n + clamp(Math.floor(x / M.cs), 0, M.n - 1);
+  const a = cell(e.x, e.y), b = cell(clamp(e.x + gx, 1, MAP_SIZE - 1), clamp(e.y + gy, 1, MAP_SIZE - 1)); if (a === b) return [gx, gy];
+  const nx = M.next[b][a]; if (nx < 0 || nx === a) return [gx, gy];
+  const ccx = (a % M.n + 0.5) * M.cs, ccy = (Math.floor(a / M.n) + 0.5) * M.cs, ncx = (nx % M.n + 0.5) * M.cs, ncy = (Math.floor(nx / M.n) + 0.5) * M.cs;
+  if (ncy === ccy && Math.abs(e.y - ccy) > 70) return [0, ccy - e.y]; if (ncx === ccx && Math.abs(e.x - ccx) > 70) return [ccx - e.x, 0];
+  return [ncx - e.x, ncy - e.y]; }
 function freeSpot(obs, x, y) { return obs.every(o => x < o.x - R - 20 || x > o.x + o.w + R + 20 || y < o.y - R - 20 || y > o.y + o.h + R + 20); }
 function spawnPoints(obs, n = PLAYERS) {
   let minD = 850;
@@ -1790,7 +1815,7 @@ let lastOpts = null;
 /* Eingeladene Partner zuerst, freie Plätze bekommen zufällige Computer-Partner nur für die Runde (stehen nicht in der Lobby, Michi) */
 function sdTeamMates(sz) { const m = Save.data.sdMates.slice(0, sz - 1); while (m.length < sz - 1) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } return m; }
 function startMatch(opts) {
-  opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts; if (opts.mode === 'chaos') opts = { ...opts, mode: 'knockout', chaos: true };
+  opts = opts && opts.mode ? opts : { mode: 'showdown' }; lastOpts = opts; if (opts.mode === 'maze') opts = { ...opts, mode: 'showdown', maze: true }; if (opts.mode === 'chaos') opts = { ...opts, mode: 'knockout', chaos: true };
   let obs, fighters, start;
   if (opts.mode === 'knockout' || isHunt(opts.mode)) {
     const hunt = isHunt(opts.mode);
@@ -1812,7 +1837,7 @@ function startMatch(opts) {
     Object.assign(boss, { ch: BOSS, hp: BOSS.hp, maxHp: BOSS.hp, rad: R * 2, noRegen: true, ammo: BOSS.attack.ammo });
     fighters = [pl, boss]; start = pl;
   } else {
-    obs = makeObstacles(); const sz = Save.data.sdSize || 1;
+    obs = opts.maze ? makeMazeObstacles() : makeObstacles(); const sz = opts.maze ? 1 : Save.data.sdSize || 1;
     if (sz > 1) { const mates = sdTeamMates(sz); const nt = sz === 2 ? 5 : 4, pts = spawnPoints(obs, nt), names = BOT_NAMES.concat(WORLD.map(b => b.name)).sort(() => Math.random() - .5); fighters = [];
       for (let ti = 0; ti < nt; ti++) for (let k = 0; k < sz; k++) { const isP = ti === 0 && k === 0, cid = isP ? Save.data.selected : ti === 0 ? mates[k - 1] : CHARS[Math.floor(Math.random() * CHARS.length)].id;
         let p = { x: pts[ti].x + (k === 1 ? 90 : k === 2 ? -90 : 0), y: pts[ti].y + (k ? 60 : 0) }; if (!freeSpot(obs, p.x, p.y)) p = { x: pts[ti].x, y: pts[ti].y + k * 70 };
@@ -1826,7 +1851,8 @@ function startMatch(opts) {
     start = fighters[0];
     }
   }
-  G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
+  G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
+  G.maze = opts.maze ? MAZE_DATA : null; if (G.maze) G.feed.push({ text: 'Essenslabyrinth! Finde die anderen Köche!', t: 3, hot: true });
   G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Knockout') + ': Runde 1!', t: 3, hot: true });
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
   if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
@@ -2125,7 +2151,7 @@ function botThink(e, dt) {
   if (ai.retarget <= 0 || (ai.target && !ai.target.alive)) { ai.target = nearestEnemy(e, G.mode !== 'showdown' ? 1e9 : 950); ai.retarget = rand(.4, .8);
     // Zutatenjagd: Gegner mit vielen Zutaten zuerst jagen
     if (G.hunt) { let bs = -1e9; for (const o of G.fighters) { if (!o.alive || !foe(e, o)) continue; const sc = (o.carry || 0) * 350 - dist(e, o); if (sc > bs) { bs = sc; ai.target = o; } } } }
-  const t = ai.target, outside = Math.hypot(e.x - cx, e.y - cy) > G.zoneR - 120;
+  const t = ai.target, outside = zoneOut(e.x, e.y, 120);
   if (outside) { gx = cx - e.x; gy = cy - e.y; }
   else if (t) {
     const dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy) || 1, want = a.range * 0.7;
@@ -2143,7 +2169,7 @@ function botThink(e, dt) {
       if ((k === 'heal' && e.hp < e.maxHp * 0.5) || (k !== 'heal' && d < superRange(e))) useSuper(e, Math.atan2(dy, dx), d);
     }
   } else {
-    if (Math.hypot(ai.wx - e.x, ai.wy - e.y) < 60 || Math.hypot(ai.wx - cx, ai.wy - cy) > G.zoneR - 200) {
+    if (Math.hypot(ai.wx - e.x, ai.wy - e.y) < 60 || zoneOut(ai.wx, ai.wy, 200)) {
       const ang = rand(0, TAU), rad = rand(0, Math.max(100, G.zoneR - 250)); ai.wx = clamp(cx + Math.cos(ang) * rad, 100, MAP_SIZE - 100); ai.wy = clamp(cy + Math.sin(ang) * rad, 100, MAP_SIZE - 100);
     }
     gx = ai.wx - e.x; gy = ai.wy - e.y;
@@ -2159,6 +2185,7 @@ function botThink(e, dt) {
     else if (!it && (!t || td > a.range * 1.2)) { gx = 1500 - e.x; gy = 1500 - e.y; if (Math.hypot(gx, gy) < 200) { const q = gx; gx = -gy; gy = q; } }
   }
   if (G.mode === 'showdown' && G.powers.length && (e.powers || 0) < POWER.max && !outside) { let pb = null, pd = 380; for (const pw of G.powers) { const d = Math.hypot(pw.x - e.x, pw.y - e.y); if (d < pd) { pd = d; pb = pw; } } if (pb) { gx = pb.x - e.x; gy = pb.y - e.y; } }
+  if (G.maze && !(ai.detourT > 0)) [gx, gy] = mazeSteer(e, gx, gy); /* im Labyrinth den Weg suchen */
   if (ai.detourT > 0) { ai.detourT -= dt; [gx, gy] = ai.detour; }
   const m = snap4(gx, gy, ai.prev); ai.prev = m; e.mx = m[0]; e.my = m[1];
 }
@@ -2175,7 +2202,7 @@ function update(dt) {
     const z = clamp((G.time - ZONE.start) / (ZONE.end - ZONE.start), 0, 1);
     G.zoneR = MAP_SIZE * 0.75 - (MAP_SIZE * 0.75 - ZONE.minR) * z;
   }
-  if (G.mode === 'showdown' && G.time > ZONE.start && !G.warned) { G.warned = true; G.feed.push({ text: 'Die Ofenhitze kommt näher!', t: 4, hot: true }); }
+  if (G.mode === 'showdown' && G.time > ZONE.start && !G.warned) { G.warned = true; G.feed.push({ text: G.maze ? 'Der Schimmel kriecht von den Seiten herein!' : 'Die Ofenhitze kommt näher!', t: 4, hot: true }); }
 
   const p = G.player;
   if (p.alive) { const m = Input.move(); p.mx = m[0]; p.my = m[1]; Input.autoFire(); }
@@ -2257,7 +2284,7 @@ function update(dt) {
     e.cdT -= dt; e.boostT -= dt; e.flashT -= dt;
     if (e.ammo < e.ch.attack.ammo) { e.reloadT += dt; if (e.reloadT >= e.ch.attack.reload) { e.reloadT = 0; e.ammo++; } } else e.reloadT = 0;
     if (G.time - e.lastHit > 3 && G.time - e.lastShot > 3 && !e.noRegen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 400 * dt);
-    if (Math.hypot(e.x - MAP_SIZE / 2, e.y - MAP_SIZE / 2) > G.zoneR) { e.zoneAcc = (e.zoneAcc || 0) + ZONE.dps * dt; if (e.zoneAcc >= 150) { e.zoneAcc -= 150; damage(e, 150, null); } }
+    if (zoneOut(e.x, e.y)) { e.zoneAcc = (e.zoneAcc || 0) + ZONE.dps * dt; if (e.zoneAcc >= 150) { e.zoneAcc -= 150; damage(e, 150, null); } }
   }
 
   for (const rg of G.rings) {
@@ -2635,7 +2662,10 @@ function render() {
   for (const o of G.obs) {
     if (o.x > vx1 || o.x + o.w < vx0 || o.y > vy1 || o.y + o.h < vy0) continue;
     rr(ctx, o.x + 6, o.y + 10, o.w, o.h, 10, 'rgba(0,0,0,.2)');
-    if (o.type === 'bread') { rr(ctx, o.x, o.y, o.w, o.h, 34, '#c98a3e', '#7a4a1a', 3); rr(ctx, o.x + 8, o.y + 6, o.w - 16, o.h * 0.45, 26, 'rgba(255,220,150,.35)');
+    if (o.type === 'mwall') { const hor = o.w > o.h, cols = [['#c98a3e', '#7a4a1a'], ['#5a3220', '#2e180c'], ['#e8c27a', '#9a7034'], ['#d06a8a', '#8a2a4a']][o.v || 0]; rr(ctx, o.x, o.y, o.w, o.h, 16, cols[0], cols[1], 3);
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; if (hor) ctx.fillRect(o.x + 10, o.y + 7, o.w - 20, 7); else ctx.fillRect(o.x + 7, o.y + 10, 7, o.h - 20);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; const L = hor ? o.w : o.h; for (let d = 40; d < L - 20; d += 60) { if (hor) ctx.fillRect(o.x + d, o.y + 10, 5, o.h - 20); else ctx.fillRect(o.x + 10, o.y + d, o.w - 20, 5); } }
+    else if (o.type === 'bread') { rr(ctx, o.x, o.y, o.w, o.h, 34, '#c98a3e', '#7a4a1a', 3); rr(ctx, o.x + 8, o.y + 6, o.w - 16, o.h * 0.45, 26, 'rgba(255,220,150,.35)');
       ctx.strokeStyle = '#f2d39a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); const hor = o.w > o.h, n = 4;
       for (let i = 1; i <= n; i++) { if (hor) { const x = o.x + o.w * i / (n + 1); ctx.moveTo(x - 12, o.y + o.h * .3); ctx.lineTo(x + 12, o.y + o.h * .7); } else { const y = o.y + o.h * i / (n + 1); ctx.moveTo(o.x + o.w * .3, y - 12); ctx.lineTo(o.x + o.w * .7, y + 12); } } ctx.stroke(); }
     else if (o.type === 'brownie') { rr(ctx, o.x, o.y, o.w, o.h, 8, '#5a3220', '#2e180c', 3); rr(ctx, o.x + 6, o.y + 6, o.w - 12, o.h - 12, 6, '#6e3f28');
@@ -2750,7 +2780,12 @@ function render() {
   // Zone nur zeichnen, wenn ihr Rand wirklich im Bild ist (ein riesiger, gestrichelter Kreis kostet sonst sehr viel Zeit)
   const zc = MAP_SIZE / 2, zFar = Math.hypot(Math.max(Math.abs(vx0 - zc), Math.abs(vx1 - zc)), Math.max(Math.abs(vy0 - zc), Math.abs(vy1 - zc)));
   const zNear = Math.hypot(Math.max(0, vx0 - zc, zc - vx1), Math.max(0, vy0 - zc, zc - vy1));
-  if (G.mode !== 'training' && zFar > G.zoneR && zNear > G.zoneR) { ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fillRect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); }
+  if (G.maze) { const hf = G.zoneR * MZK, a0 = zc - hf, a1 = zc + hf; if (hf < MAP_SIZE / 2 + 40) {
+    ctx.beginPath(); ctx.rect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); ctx.rect(a0, a0, a1 - a0, a1 - a0); ctx.fillStyle = 'rgba(70,150,50,.42)'; ctx.fill('evenodd');
+    const fuzz = (x, y, k) => { const s = Math.sin(k * 12.9898) * 43758.5453, f = s - Math.floor(s), rr2 = 16 + f * 22 + Math.sin(G.time * 2 + k) * 3; circ(ctx, x, y, rr2, f < 0.3 ? '#3e7a2a' : f < 0.65 ? '#6ab04a' : '#9ad66a'); if (f > 0.55) circ(ctx, x + rr2 * 0.3, y - rr2 * 0.3, rr2 * 0.3, '#d8f0b0'); };
+    for (const [side, fixed, lo, hi] of [['h', a0, vx0, vx1], ['h', a1, vx0, vx1], ['v', a0, vy0, vy1], ['v', a1, vy0, vy1]]) { if (side === 'h' ? (fixed < vy0 - 60 || fixed > vy1 + 60) : (fixed < vx0 - 60 || fixed > vx1 + 60)) continue;
+      for (let d = Math.max(a0, Math.floor(lo / 46) * 46); d <= Math.min(a1, hi + 46); d += 46) { const k = d * 0.37 + fixed * 0.11; if (side === 'h') fuzz(d, fixed, k); else fuzz(fixed, d, k); } } } }
+  else if (G.mode !== 'training' && zFar > G.zoneR && zNear > G.zoneR) { ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fillRect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); }
   else if (G.mode !== 'training' && zFar > G.zoneR) {
   ctx.beginPath(); ctx.rect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU, true);
   ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fill();
@@ -2770,7 +2805,7 @@ function drawHUD() {
   // Minikarte
   const ms = Math.min(120, H * 0.26), mx = W - ms - 14, my = 14, k = ms / MAP_SIZE;
   rr(ctx, mx - 3, my - 3, ms + 6, ms + 6, 8, 'rgba(0,0,0,.55)'); ctx.fillStyle = 'rgba(214,60,20,.45)'; ctx.fillRect(mx, my, ms, ms);
-  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { const A = arenaRect(); ctx.fillStyle = G.chaos ? '#0b0b10' : '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = G.chaos ? '#4a4a56' : '#d9b07a'; ctx.fillRect(mx + A.x * k, my + A.y * k, A.w * k, A.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { const A = arenaRect(); ctx.fillStyle = G.chaos ? '#0b0b10' : '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = G.chaos ? '#4a4a56' : '#d9b07a'; ctx.fillRect(mx + A.x * k, my + A.y * k, A.w * k, A.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.maze) { ctx.fillStyle = '#4a8a32'; ctx.fillRect(mx, my, ms, ms); const hf = Math.min(MAP_SIZE / 2, G.zoneR * MZK) * k; ctx.fillStyle = '#c2c8cf'; ctx.fillRect(mx + ms / 2 - hf, my + ms / 2 - hf, hf * 2, hf * 2); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
   for (const o of G.obs) { ctx.fillStyle = 'rgba(80,45,25,.6)'; ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(2, o.w * k), Math.max(2, o.h * k)); }
   if (p.alive) circ(ctx, mx + p.x * k, my + p.y * k, 4, '#3fbf4f', '#fff', 1.5);
   // Zutaten-Leiste oben rechts (Michi): wie viele Zutaten jedes Team hat
@@ -3961,7 +3996,7 @@ function renderMenu() { renderClubBtn(); $('leaveTeam').classList.toggle('on', S
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
-  $('playSub').textContent = Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
+  $('playSub').textContent = Save.data.mode === 'maze' ? 'Essenslabyrinth · 10 Spieler' : Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function promoHtml() {
@@ -4484,7 +4519,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 209'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 210'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
