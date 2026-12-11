@@ -140,7 +140,7 @@
   const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // ohne 0/O, 1/I/L
   const newCode = () => { const a = new Uint32Array(12); crypto.getRandomValues(a); return [...a].map(n => ABC[n % ABC.length]).join(''); };
   const pretty = c => 'KOCH-' + c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
-  const clean = txt => { let t = String(txt).toUpperCase().replace(/[^0-9A-Z]/g, ''); if (t.startsWith('KOCH') && t.length === 16) t = t.slice(4); return t.replace(/O/g, '0').replace(/[IL]/g, '1'); };
+  const clean = txt => { let t = String(txt).toUpperCase().replace(/[^0-9A-Z]/g, ''); if (t.startsWith('KOCH') && t.length === 16) t = t.slice(4); return t; };
   const mailOf = c => c.slice(0, 6).toLowerCase() + '@' + MAIL_DOM;
   async function authPut(body) {
     const t = await token();
