@@ -20,6 +20,13 @@ create table if not exists public.saves (
   updated_at  timestamptz not null default now()
 );
 
+-- Neue Tabellen sind bei Supabase nicht mehr automatisch über die Data API erreichbar
+-- (Änderung 2026). Deshalb hier ausdrücklich freigeben. Spieler mit automatischem
+-- Konto (Anonymous Sign-In) haben die Rolle "authenticated", nicht "anon".
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
+grant all on public.profiles, public.saves to service_role;
+
 alter table public.profiles enable row level security;
 alter table public.saves    enable row level security;
 
