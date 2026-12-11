@@ -1864,6 +1864,31 @@ function startMatch(opts) {
 
 const alive = () => G.fighters.filter(f => f.alive);
 /* Ciao Chili ist in seinem eigenen Pfefferrauch unsichtbar (Michi) */
+/* Sprüche im Match (Michi): Sprechblase + eigene Quatsch-Stimme pro Charakter (keine Computerstimme) */
+const VOICE = {
+  paolini: { p: 185, w: 'square', l: ['Extra Käse für alle!', 'Wollt ihr noch Salami drauf?', 'Ab in den Ofen mit euch!', 'Ich bin hier der Küchenchef!'] },
+  chessy: { p: 250, w: 'square', l: ['Käse macht alles besser!', 'Ist schon Mittagspause?', 'Chef, ich helfe dir!', 'Schön geschmolzen!'] },
+  rey: { p: 115, w: 'triangle', l: ['Unterschätze nie einen alten Mann.', 'Hohoho, das war erst der Anfang!', 'Meine Kräfte sind geheim.', 'Geduld, junger Koch.'] },
+  defti: { p: 90, w: 'sawtooth', l: ['Schau dir diese Muskeln an!', 'Zu schwer? Nicht für mich!', 'Powi, guck mal, wie stark ich bin!', 'Ab in den Ofen damit!'] },
+  broth: { p: 155, w: 'square', l: ['Der Nächste, bitte!', 'Mund auf und Ahhh sagen!', 'Tut gar nicht weh... vielleicht.', 'Zeit für eine Untersuchung!'] },
+  medium: { p: 205, w: 'triangle', l: ['Hört auf, mich zu jagen!', 'Ich bin nicht euer Abendessen!', 'Schnell zurück in die Schublade!', 'Ich bin einfach zu lecker!'] },
+  salabam: { p: 170, w: 'triangle', l: ['Esst mehr Gemüse!', 'Salabam-Salabim!', 'Frischer Salat, frische Kraft!', 'Gesund ist lecker!'] },
+  pomo: { p: 78, w: 'sawtooth', l: ['Hm.', '...', 'Pomo kommt.', 'Hmpf.'] },
+  powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
+  toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
+  chili: { p: 225, w: 'sawtooth', l: ['Hier fehlt noch Pfeffer!', 'Ich bin so WÜTEND!', 'Zu scharf? Gibt es nicht!', 'Hast du Gewürze?'] },
+  pewe: { p: 345, w: 'square', l: ['Technik läuft!', 'Hab ich schon gehackt!', 'Großer Bruder, warte auf mich!', 'Piep piep, erwischt!'] },
+  donny: { p: 430, w: 'triangle', l: ['Ab in die Schokohöhlen!', 'Terrine merkt das eh nicht!', 'Zuckerschock!', 'Hihi, fang mich doch!'] },
+  terrine: { p: 330, w: 'triangle', l: ['Verneigt euch vor der Königin!', 'Alles für das Süßigkeitenland!', 'Donny, komm sofort zurück!', 'Wie köstlich!'] },
+  mystery: { p: 260, w: 'sine', l: ['???', 'Niemand kennt mein Rezept...', 'Mystery!', 'Hihihi...'] }
+};
+let voiceT = 0;
+function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f.ch === BOSS) return; if (!force && G.time - (f.sayAt || -99) < 7) return; const p = G.player, near = f === p || Math.hypot(f.x - p.x, f.y - p.y) < 900; if (!near) return;
+  let i = Math.floor(Math.random() * v.l.length); if (i === f.sayI) i = (i + 1) % v.l.length; f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
+  if (!Save.data.music || !Music.ac || performance.now() - voiceT < 900 || (foe(f, p) && inPepper(f))) return; voiceT = performance.now();
+  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); out.gain.value = f === p ? 0.11 : 0.07; out.connect(a.destination);
+  for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } }
 function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
 function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive || inPepper(o)) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
 
@@ -1881,6 +1906,7 @@ function kill(t, src) {
   t.alive = false; t.hp = 0;
   if (G.mode === 'showdown') G.powers.push({ x: t.x, y: t.y, t: 0 }); // besiegte Gegner lassen eine Extra-Power fallen (Michi)
   for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: t.x, y: t.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.7, col: RARITIES[t.ch.rarity].color });
+  if (src && src !== t && src.alive) say(src, true);
   if (src && src !== t) { src.kills++; G.feed.push({ text: src.isPlayer ? `Du hast ${t.name} ausgeschaltet` : t.isPlayer ? `${src.name} hat dich ausgeschaltet` : `${src.name} hat ${t.name} ausgeschaltet`, t: 4 }); }
   else G.feed.push({ text: t.isPlayer ? 'Die Ofenhitze hat dich erwischt' : `${t.name} wurde von der Ofenhitze erwischt`, t: 4 });
   if (isHunt(G.mode)) { dropIngredients(t); t.respawnT = HUNT.respawn; t.ai && (t.ai.target = null); return; }
@@ -2034,7 +2060,7 @@ function shoot(e, ang) {
 function useSuper(e, ang, d, def) {
   def = def || e.ch.super;
   if (!e.alive) return false;
-  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; }
+  if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; say(e, true); }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
     case 'bigboom': {
@@ -2193,6 +2219,9 @@ function botThink(e, dt) {
 /* ---------- Update ---------- */
 function update(dt) {
   G.time += dt;
+  for (const f of G.fighters) { if (f.say) { f.say.t -= dt; if (f.say.t <= 0) f.say = null; } }
+  if (G.mode !== 'training' && G.time > 1.2 && !G.saidHi) { G.saidHi = true; say(G.player, true); }
+  if (G.mode !== 'training' && Math.random() < dt * 0.12) { const live = G.fighters.filter(f => f.alive); if (live.length) say(live[Math.floor(Math.random() * live.length)]); }
   if (G.ko && G.ko.inter > 0) { G.ko.inter -= dt; if (G.ko.inter <= 0) nextRound(); }
   if (G.hunt) updateHunt(dt);
   if (G.powers && G.powers.length) updatePowers(dt);
@@ -2790,6 +2819,9 @@ function render() {
   ctx.beginPath(); ctx.rect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU, true);
   ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fill();
   ctx.beginPath(); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU); ctx.strokeStyle = 'rgba(255,120,40,.85)'; ctx.lineWidth = 8; ctx.setLineDash([30, 20]); ctx.stroke(); ctx.setLineDash([]); }
+  for (const f of G.fighters) { if (!f.say || !f.alive || (foe(f, G.player) && inPepper(f))) continue; const tx = f.say.text; ctx.font = '900 20px Nunito,sans-serif'; const tw = ctx.measureText(tx).width, bw = tw + 24, bh = 34, bx = f.x - bw / 2, by = f.y - 150;
+    ctx.globalAlpha = Math.min(1, f.say.t * 3); rr(ctx, bx, by, bw, bh, 14, '#fff', '#2a1a10', 3); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x - 9, by + bh - 2); ctx.lineTo(f.x + 9, by + bh - 2); ctx.lineTo(f.x, by + bh + 12); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 9, by + bh); ctx.lineTo(f.x, by + bh + 12); ctx.lineTo(f.x + 9, by + bh); ctx.stroke();
+    ctx.fillStyle = '#2a1a10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tx, f.x, by + bh / 2 + 1); ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; }
   for (const f of G.floats) { ctx.globalAlpha = Math.min(1, f.t * 2); ctx.font = '900 24px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1; }
   drawHUD();
 }
@@ -4519,7 +4551,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 210'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 211'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
