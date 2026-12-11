@@ -1866,7 +1866,7 @@ const alive = () => G.fighters.filter(f => f.alive);
 /* Ciao Chili ist in seinem eigenen Pfefferrauch unsichtbar (Michi) */
 /* Sprüche im Match (Michi): Sprechblase + eigene Quatsch-Stimme pro Charakter (keine Computerstimme) */
 const VOICE = {
-  paolini: { p: 185, w: 'square', l: ['Extra Käse für alle!', 'Wollt ihr noch Salami drauf?', 'Ab in den Ofen mit euch!', 'Ich bin hier der Küchenchef!'] },
+  paolini: { p: 185, w: 'square', l: ['Extra Käse!', 'Wer will noch, wer hat noch nicht?', 'Nimm das!', 'Hau ab, du leckeres Gericht!'] },
   chessy: { p: 250, w: 'square', l: ['Käse macht alles besser!', 'Ist schon Mittagspause?', 'Chef, ich helfe dir!', 'Schön geschmolzen!'] },
   rey: { p: 115, w: 'triangle', l: ['Unterschätze nie einen alten Mann.', 'Hohoho, das war erst der Anfang!', 'Meine Kräfte sind geheim.', 'Geduld, junger Koch.'] },
   defti: { p: 90, w: 'sawtooth', l: ['Schau dir diese Muskeln an!', 'Zu schwer? Nicht für mich!', 'Powi, guck mal, wie stark ich bin!', 'Ab in den Ofen damit!'] },
@@ -4549,7 +4549,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 212'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 213'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
