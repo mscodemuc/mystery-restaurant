@@ -746,6 +746,12 @@ const CHARS = [
       dmg: 120, speed: 820, range: 440, r: 4, count: 7, spread: 0.13, ammo: 3, reload: 1.4, cd: 0.35, kind: 'pepper' },
     super: { name: 'Pfefferrauch', text: 'Macht einen riesigen Kreis aus Pfefferrauch um sich. Gegner im Rauch bekommen 10 Sekunden lang Schaden, und Ciao Chili ist im Rauch unsichtbar.',
       kind: 'pepsmoke', range: 300, radius: 300, dur: 10, dps: 200, slow: 1, charge: 2200 } },
+  { id: 'onion', name: 'Lieferzwiebel', rarity: 'episch', speed: 265,
+    desc: 'Die Lieferzwiebel bringt das Essen vom Mystery Restaurant zu den Leuten. Mit roter Mystery-Restaurant-Cappy, rotem Anzug und Lieferrucksack ist sie immer unterwegs. Wer ihr in die Quere kommt, bekommt eine Ladung Zwiebelspray ab, und dann kommen die Tränen.',
+    attack: { name: 'Zwiebelspray', text: 'Sprüht eine Wolke aus scharfem Zwiebelspray nach vorne. Jeder Tropfen macht Schaden. 3 Ladungen, dann muss sie nachladen.',
+      dmg: 170, speed: 700, range: 380, r: 6, count: 6, spread: 0.2, ammo: 3, reload: 1.4, cd: 0.4, kind: 'spray' },
+    super: { name: 'Tränenspray', text: 'Sprüht einem Gegner eine dicke Ladung Zwiebelspray ins Gesicht. Er hat so Tränen in den Augen, dass er die Lieferzwiebel 6 Sekunden lang nicht mehr sehen kann. Alle anderen sieht er weiter.',
+      kind: 'blind', range: 620, pspeed: 760, dur: 6, dmg: 400, charge: 2000 } },
   { id: 'pewe', name: 'Pewe', rarity: 'mythisch', speed: 260,
     desc: 'Pewe ist ein Teil von Powis Spezialeinheit und dazu noch Powis kleiner Bruder. Außerdem ist er der Technikexperte der Truppe.',
     attack: { name: 'Mayogranate', text: 'Wirft eine Mayogranate im Bogen über Hindernisse. Sie explodiert beim Aufprall und trifft alle Gegner in der Nähe. 3 Würfe, dann muss er nachladen.',
@@ -774,7 +780,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1178,6 +1184,10 @@ const Art = {
     } else if (id === 'broth') {
       // Rückseite: Kruste mit Einschnitten
       c.strokeStyle = 'rgba(122,74,26,.6)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-14, -4, 6]) { c.moveTo(-10, y + 4); c.lineTo(10, y - 2); } c.stroke();
+    } else if (id === 'onion') {
+      /* Rückseite: großer Lieferrucksack mit Mystery Restaurant (Michi) */
+      rr(c, -20, -24, 40, 40, 6, '#d02a20', '#6a0a04', 2.5); rr(c, -16, -20, 32, 32, 4, null, 'rgba(255,255,255,.35)', 1.5);
+      c.fillStyle = '#ffd54a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 7px Nunito,sans-serif'; c.fillText('MYSTERY', 0, -8, 30); c.fillText('RESTAURANT', 0, 0, 32); circ(c, 0, 9, 4, '#ffd54a'); c.fillStyle = '#d02a20'; c.font = '900 6px Nunito,sans-serif'; c.fillText('?', 0, 9.5); c.textBaseline = 'alphabetic';
     } else if (id === 'chili') {
       c.strokeStyle = 'rgba(100,0,0,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -18); c.quadraticCurveTo(-12, 4, -2, 22); c.moveTo(8, -16); c.quadraticCurveTo(10, 4, 6, 20); c.stroke();
     } else if (id === 'toasty') {
@@ -1265,6 +1275,35 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  onion(c, t) {
+    /* Lieferzwiebel (Michi): Zwiebel mit roter Mystery-Restaurant-Cappy, rotem Anzug mit Logo, Lieferrucksack und Spray */
+    const s = Math.cos(t.walk) * 5;
+    if (!ART_BACK) { rr(c, -26, -20, 52, 34, 6, '#b8221a', '#5a0804', 2); c.strokeStyle = '#3a3a3a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-15, -20); c.lineTo(-13, 4); c.moveTo(15, -20); c.lineTo(13, 4); c.stroke(); }
+    legs(c, t, '#d02a20', '#2a2a2a');
+    c.strokeStyle = '#d02a20'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-17, 6); c.lineTo(-30, 14 + s); c.moveTo(17, 4); c.lineTo(30, 8 - s); c.stroke();
+    circ(c, -30, 15 + s, 4.5, '#fff', '#333', 1.5);
+    /* Zwiebel */
+    const bulb = () => { c.beginPath(); c.moveTo(0, -30); c.bezierCurveTo(6, -22, 24, -12, 23, 8); c.bezierCurveTo(22, 24, 10, 30, 0, 30); c.bezierCurveTo(-10, 30, -22, 24, -23, 8); c.bezierCurveTo(-24, -12, -6, -22, 0, -30); c.closePath(); };
+    bulb(); const g = c.createLinearGradient(-20, -26, 20, 28); g.addColorStop(0, '#f6dfa8'); g.addColorStop(1, '#c8944a'); c.fillStyle = g; c.fill(); c.strokeStyle = '#7a5420'; c.lineWidth = 2; c.stroke();
+    c.save(); bulb(); c.clip();
+    c.strokeStyle = 'rgba(122,84,32,.4)'; c.lineWidth = 1.4; c.beginPath(); for (const k of [-14, -6, 6, 14]) { c.moveTo(0, -30); c.quadraticCurveTo(k * 1.4, 0, k * 0.5, 30); } c.stroke();
+    /* roter Anzug mit Logo */
+    c.fillStyle = '#d02a20'; c.fillRect(-30, 11, 60, 30); c.strokeStyle = '#6a0a04'; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, 11); c.lineTo(30, 11); c.stroke();
+    if (!ART_BACK) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-6, 11); c.lineTo(0, 17); c.lineTo(6, 11); c.closePath(); c.fill(); circ(c, 9, 20, 5, '#ffd54a', '#a87a10', 1.2); c.fillStyle = '#d02a20'; c.font = '900 7px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 9, 20.5); c.textBaseline = 'alphabetic'; }
+    c.restore();
+    if (!ART_BACK) { eyes(c, t, 7, -4, 4.2); c.strokeStyle = '#4a2a10'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.arc(0, 2, 4, 0.2, Math.PI - 0.2); c.stroke(); ell(c, -13, 1, 3, 2, 'rgba(230,120,80,.35)'); ell(c, 13, 1, 3, 2, 'rgba(230,120,80,.35)'); }
+    /* rote Cappy mit Mystery Restaurant */
+    c.beginPath(); c.moveTo(-15, -15); c.bezierCurveTo(-15, -34, 15, -34, 15, -15); c.closePath(); c.fillStyle = '#d02a20'; c.fill(); c.strokeStyle = '#6a0a04'; c.lineWidth = 1.8; c.stroke();
+    if (!ART_BACK) { ell(c, 13, -15, 13, 3.4, '#b8221a'); c.strokeStyle = '#6a0a04'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(13, -15, 13, 3.4, 0, 0, TAU); c.stroke();
+      c.fillStyle = '#fff'; c.font = '900 4.6px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('MYSTERY', 0, -24.5, 17); c.fillText('RESTAURANT', 0, -19.8, 24); c.textBaseline = 'alphabetic'; }
+    c.strokeStyle = '#a87a3a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -30); c.quadraticCurveTo(1, -38, 6, -41); c.stroke(); c.strokeStyle = '#7a5420'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(5, -41); c.lineTo(8, -43); c.moveTo(5, -41); c.lineTo(8, -39.5); c.stroke(); /* Zwiebelspitze schaut oben aus der Cappy */
+    /* Spraydose in der Hand */
+    c.save(); c.translate(31, 8 - s); c.rotate(t.aim || 0);
+    rr(c, -1, -16, 10, 20, 3, '#9a5ae8', '#4a1e8a', 1.4); rr(c, 0, -10, 8, 8, 1.5, '#fff'); c.fillStyle = '#9a5ae8'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Z', 4, -5.5); c.textBaseline = 'alphabetic';
+    rr(c, 1, -21, 6, 5, 1.5, '#c8ccd4', '#5a606a', 1.2); rr(c, 5, -21, 5, 2.5, 1, '#2a2a2a');
+    c.restore();
+    circ(c, 30, 8 - s, 4.5, '#fff', '#333', 1.5);
   },
   chili(c, t) {
     /* Ciao Chili (Michi): Chilischote, kochend vor Wut, mit Pfefferstreuer */
@@ -1726,6 +1765,8 @@ function drawProjectile(c, p) {
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
     case 'pickle': circ(c, 0, 0, p.r, '#6dbb3c', '#3d7a1c', 2); circ(c, 0, 0, p.r * .55, '#b7e07a'); break;
     case 'stick': c.rotate(Math.atan2(p.vy, p.vx)); c.strokeStyle = '#c9a46a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -2); c.lineTo(16, -2); c.moveTo(-16, 3); c.lineTo(16, 3); c.stroke(); break;
+    case 'spray': c.globalAlpha = 0.75; circ(c, 0, 0, p.r, '#d8b8ff', 'rgba(154,90,232,.6)', 1.2); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.35, '#fff'); c.globalAlpha = 1; break;
+    case 'spraybig': for (let i = 0; i < 7; i++) { const a = i * 0.9 + (p.age || 0) * 5; c.globalAlpha = 0.7; circ(c, Math.cos(a) * p.r * 0.55, Math.sin(a) * p.r * 0.55, p.r * 0.55, i % 2 ? '#c8a0ff' : '#e6d4ff'); } c.globalAlpha = 1; circ(c, 0, 0, p.r * 0.5, '#9a5ae8'); break;
     case 'chili': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.4, p.r * .6, '#e8322a'); ell(c, -p.r * 1.3, 0, 3, 2, '#3f9b2f'); break;
     case 'jalapeno': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.5, p.r * .7, '#3f9b2f'); circ(c, p.r, 0, 2, '#bff0a0'); break;
     case 'sprinkle': c.rotate(Math.atan2(p.vy, p.vx)); c.fillStyle = p.color; c.fillRect(-7, -2.5, 14, 5); break;
@@ -1876,6 +1917,7 @@ const VOICE = {
   pomo: { p: 78, w: 'sawtooth', l: ['Hm.', '...', 'Pomo kommt.', 'Hmpf.'] },
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
+  onion: { p: 200, w: 'square', l: ['Lieferung!', 'Mystery Restaurant, bitte sehr!', 'Nicht weinen!', 'Achtung, Zwiebelspray!'] },
   chili: { p: 225, w: 'sawtooth', l: ['Hier fehlt noch Pfeffer!', 'Ich bin so WÜTEND!', 'Zu scharf? Gibt es nicht!', 'Hast du Gewürze?'] },
   pewe: { p: 345, w: 'square', l: ['Technik läuft!', 'Hab ich schon gehackt!', 'Großer Bruder, warte auf mich!', 'Piep piep, erwischt!'] },
   donny: { p: 430, w: 'triangle', l: ['Ab in die Schokohöhlen!', 'Terrine merkt das eh nicht!', 'Zuckerschock!', 'Hihi, fang mich doch!'] },
@@ -1890,7 +1932,7 @@ function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f
   for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } }
 function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
-function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive || inPepper(o)) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
+function nearestEnemy(e, maxD) { let best = null, bd = maxD; for (const o of G.fighters) { if (!foe(e, o) || !o.alive || inPepper(o) || (e.blindT > 0 && e.blindBy === o)) continue; const d = dist(e, o); if (d < bd) { bd = d; best = o; } } return best; }
 
 function damage(t, amount, src, label) {
   if (!t.alive || amount <= 0 || t.jump) return;
@@ -2135,6 +2177,8 @@ function useSuper(e, ang, d, def) {
     case 'megashot':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'ketchupmega', age: 0, pierce: new Set() });
       G.shake = Math.max(G.shake, 0.3); for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * R * 1.5, y: e.y + sa * R * 1.5, vx: ca * 300 + rand(-200, 200), vy: sa * 300 + rand(-200, 200), t: 0.4, col: '#d4291f' }); break;
+    case 'blind': /* Tränenspray (Michi): der Getroffene sieht die Lieferzwiebel eine Zeit lang nicht */
+      G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, blind: def.dur, r: 24, range: def.range, trav: 0, owner: e, kind: 'spraybig', age: 0 }); break;
     case 'wrap':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: 0, wrap: def.dur, look: def.look || 'goo', r: def.look === 'leaf' ? 28 : 22, range: def.range, trav: 0, owner: e, kind: def.look === 'leaf' ? 'leafbig' : 'goobig', age: 0 }); break;
     case 'chaos': {
@@ -2220,7 +2264,7 @@ function botThink(e, dt) {
 /* ---------- Update ---------- */
 function update(dt) {
   G.time += dt;
-  for (const f of G.fighters) { if (f.say) { f.say.t -= dt; if (f.say.t <= 0) f.say = null; } }
+  for (const f of G.fighters) { if (f.blindT > 0) f.blindT -= dt; if (f.say) { f.say.t -= dt; if (f.say.t <= 0) f.say = null; } }
   if (G.mode !== 'training' && G.time > 1.2 && !G.saidHi) { G.saidHi = true; say(G.player, true); }
   if (G.mode !== 'training' && Math.random() < dt * 0.12) { const live = G.fighters.filter(f => f.alive); if (live.length) say(live[Math.floor(Math.random() * live.length)]); }
   if (G.ko && G.ko.inter > 0) { G.ko.inter -= dt; if (G.ko.inter <= 0) nextRound(); }
@@ -2339,7 +2383,7 @@ function update(dt) {
     if (!pr.pierce) for (const o of G.obs) if (pr.x > o.x - pr.r && pr.x < o.x + o.w + pr.r && pr.y > o.y - pr.r && pr.y < o.y + o.h + pr.r) { pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
     if (pr.dead) continue;
     if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
-    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
   for (const f of G.fx) { f.t -= dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
@@ -2756,7 +2800,7 @@ function render() {
   const list = G.fighters.filter(f => f.alive).sort((a, b) => a.y - b.y);
   for (const f of list) {
     if (f.x < vx0 - 80 || f.x > vx1 + 80 || f.y < vy0 - 100 || f.y > vy1 + 80) continue;
-    const hidP = inPepper(f); if (hidP && G.player && foe(G.player, f)) continue;
+    const hidP = inPepper(f); if (hidP && G.player && foe(G.player, f)) continue; if (G.player && G.player.blindT > 0 && G.player.blindBy === f && f !== G.player) continue; /* geblendet: Lieferzwiebel unsichtbar (Michi) */
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
     const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
@@ -2827,6 +2871,7 @@ function render() {
   ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fill();
   ctx.beginPath(); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU); ctx.strokeStyle = 'rgba(255,120,40,.85)'; ctx.lineWidth = 8; ctx.setLineDash([30, 20]); ctx.stroke(); ctx.setLineDash([]); }
   /* keine Sprechblasen, nur Stimme (Michi) */
+  for (const f of G.fighters) { if (!f.alive || !(f.blindT > 0)) continue; ctx.globalAlpha = Math.min(1, f.blindT * 2) * 0.85; for (let i = 0; i < 5; i++) { const a = G.time * 3 + i * 1.26; circ(ctx, f.x + Math.cos(a) * 22, f.y - 14 + Math.sin(a) * 8, 9, i % 2 ? '#c8a0ff' : '#e6d4ff'); } for (const sx of [-1, 1]) { const k = (G.time * 1.5 + (sx > 0 ? 0.5 : 0)) % 1; circ(ctx, f.x + sx * 8, f.y - 6 + k * 26, 3.2, '#7ac8ff'); } ctx.globalAlpha = 1; }
   for (const f of G.floats) { ctx.globalAlpha = Math.min(1, f.t * 2); ctx.font = '900 24px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1; }
   drawHUD();
 }
@@ -2842,7 +2887,7 @@ function drawHUD() {
   // Minikarte
   const ms = Math.min(120, H * 0.26), mx = W - ms - 14, my = 14, k = ms / MAP_SIZE;
   rr(ctx, mx - 3, my - 3, ms + 6, ms + 6, 8, 'rgba(0,0,0,.55)'); ctx.fillStyle = 'rgba(214,60,20,.45)'; ctx.fillRect(mx, my, ms, ms);
-  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { const A = arenaRect(); ctx.fillStyle = G.chaos ? '#0b0b10' : '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = G.chaos ? '#4a4a56' : '#d9b07a'; ctx.fillRect(mx + A.x * k, my + A.y * k, A.w * k, A.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.maze) { ctx.fillStyle = '#4a8a32'; ctx.fillRect(mx, my, ms, ms); const hf = Math.min(MAP_SIZE / 2, G.zoneR * MZK) * k; ctx.fillStyle = '#c2c8cf'; ctx.fillRect(mx + ms / 2 - hf, my + ms / 2 - hf, hf * 2, hf * 2); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip(); if (G.mode === 'training') { ctx.fillStyle = '#1d1a19'; ctx.fillRect(mx, my, ms, ms); circ(ctx, mx + POT.cx * k, my + POT.cy * k, POT.r * k, '#d9451c'); for (const f of G.fighters) if (!f.isPlayer && f.alive && !(p.blindT > 0 && p.blindBy === f)) circ(ctx, mx + f.x * k, my + f.y * k, 5, '#ff3b3b', '#fff', 1.5); } else if (G.mode === 'pizza') { ctx.fillStyle = '#5a3a22'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#e2bf88'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff8a1e'); for (const tm of ['blue', 'red']) circ(ctx, mx + PIZZA.doors[tm][0] * k, my + PIZZA.doors[tm][1] * k, 5, tm === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1.5); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive && !(p.blindT > 0 && p.blindBy === f)) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff4b3e', '#fff', 1); } else if (G.mode === 'hunt') { ctx.fillStyle = '#ffc6e4'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = '#7a4428'; ctx.fillRect(mx + HUNT.x * k, my + HUNT.y * k, HUNT.w * k, HUNT.h * k); circ(ctx, mx + 1500 * k, my + 1500 * k, 5, '#ff5fbf'); for (const it of G.hunt.items) circ(ctx, mx + (it.cx || it.x) * k, my + (it.cy || it.y) * k, 2.2, '#ffd23a'); for (const f of G.fighters) if (!f.isPlayer && f.alive && !(p.blindT > 0 && p.blindBy === f)) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.mode === 'knockout') { const A = arenaRect(); ctx.fillStyle = G.chaos ? '#0b0b10' : '#2a170c'; ctx.fillRect(mx, my, ms, ms); ctx.fillStyle = G.chaos ? '#4a4a56' : '#d9b07a'; ctx.fillRect(mx + A.x * k, my + A.y * k, A.w * k, A.h * k); for (const f of G.fighters) if (!f.isPlayer && f.alive && !(p.blindT > 0 && p.blindBy === f)) circ(ctx, mx + f.x * k, my + f.y * k, 3.5, f.team === 'blue' ? '#3fa7ff' : '#ff3b3b', '#fff', 1); } else if (G.maze) { ctx.fillStyle = '#4a8a32'; ctx.fillRect(mx, my, ms, ms); const hf = Math.min(MAP_SIZE / 2, G.zoneR * MZK) * k; ctx.fillStyle = '#c2c8cf'; ctx.fillRect(mx + ms / 2 - hf, my + ms / 2 - hf, hf * 2, hf * 2); } else circ(ctx, mx + ms / 2, my + ms / 2, G.zoneR * k, '#c2c8cf'); ctx.restore();
   for (const o of G.obs) { ctx.fillStyle = 'rgba(80,45,25,.6)'; ctx.fillRect(mx + o.x * k, my + o.y * k, Math.max(2, o.w * k), Math.max(2, o.h * k)); }
   if (p.alive) circ(ctx, mx + p.x * k, my + p.y * k, 4, '#3fbf4f', '#fff', 1.5);
   // Zutaten-Leiste oben rechts (Michi): wie viele Zutaten jedes Team hat
@@ -4556,7 +4601,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 215'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 216'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
