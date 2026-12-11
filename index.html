@@ -4686,8 +4686,10 @@ function loaderTick(now) {
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
+window.MR = { Save, toast, totalTrophies }; // für den Online-Modus (online/online.js)
 }
 </script>
+<script src="online/online.js"></script>
 <script>
 /* App-Modus: Service Worker nur auf eigener Webseite (nicht in Claude-Vorschau/iframe) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window && !/claude/.test(location.hostname)) {
