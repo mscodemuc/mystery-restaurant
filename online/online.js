@@ -132,6 +132,76 @@
     };
   }
 
+  /* ---------- Name + Passwort (Konto auf ein anderes Gerät mitnehmen) ----------
+     Supabase braucht intern eine E-Mail. Wir bauen eine aus der Konto-Nummer, es wird nie eine Mail verschickt
+     (dafür ist in Supabase „Confirm email“ ausgeschaltet). Angemeldet wird mit Spielername + Passwort. */
+  const MAIL_DOM = 'spieler.mystery-restaurant.app';
+  const mailOf = id => id + '@' + MAIL_DOM;
+  async function authPut(body) {
+    const t = await token();
+    const r = await fetch(URL_ + '/auth/v1/user', { method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.msg || ('user ' + r.status)); e.code = j.error_code; throw e; } return j;
+  }
+  Online.hasPassword = () => lsGet('mysteryRestaurant.hasPw') === '1';
+  Online.setPassword = async pw => {
+    if (!Online.ready) throw new Error('offline');
+    const t0 = await token(); const u = await (await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + t0 } })).json().catch(() => ({}));
+    if (!u.email) await authPut({ email: mailOf(Online.user) });
+    await authPut({ password: pw });
+    lsSet('mysteryRestaurant.hasPw', '1');
+  };
+  Online.login = async (name, pw) => {
+    await token();
+    const esc = name.replace(/[\\%_]/g, c => '\\' + c);
+    const r = await api('profiles?select=id&name=ilike.' + encodeURIComponent(esc) + '&limit=1');
+    const rows = r.ok ? await r.json() : [];
+    if (!rows.length) return 'name';
+    const lr = await fetch(URL_ + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mailOf(rows[0].id), password: pw }) });
+    const j = await lr.json().catch(() => ({}));
+    if (!lr.ok || !j.access_token) return 'pw';
+    keepAuth(j); lsSet('mysteryRestaurant.hasPw', '1');
+    const sr = await api('saves?select=data,updated_at&user_id=eq.' + Online.user);
+    const row = sr.ok ? (await sr.json())[0] : null;
+    if (row && row.data) { const t = Date.parse(row.updated_at) || Date.now(); lsSet(SAVE_KEY, JSON.stringify(row.data)); lsSet(LOCAL_T, String(t)); lsSet(SYNC_T, String(t)); }
+    try { sessionStorage.setItem('mr.pull', '0'); } catch (e) {}
+    location.reload(); return 'ok';
+  };
+  // Fenster im Profil
+  const acc = document.createElement('div'); acc.id = 'accP'; acc.className = 'screen overlay';
+  acc.innerHTML = '<div class="box" style="max-width:520px;display:flex;flex-direction:column;gap:10px"><h2>🔑 Konto</h2>'
+    + '<p class="spTxt" id="accInfo"></p>'
+    + '<div class="fpRow" id="accSetRow"><input id="accPw" type="password" maxlength="64" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password"><button class="btn" id="accSet">Festlegen</button></div>'
+    + '<p class="spTxt" style="margin-top:6px"><b>Auf einem anderen Gerät gespielt?</b> Melde dich mit deinem Spielernamen und Passwort an. Der Spielstand auf diesem Gerät wird dann durch den von deinem Konto ersetzt.</p>'
+    + '<div class="fpRow"><input id="accName" maxlength="16" placeholder="Spielername" autocomplete="username"></div>'
+    + '<div class="fpRow"><input id="accPw2" type="password" maxlength="64" placeholder="Passwort" autocomplete="current-password"><button class="btn" id="accLogin">Anmelden</button></div>'
+    + '<p class="spTxt" id="accRes" style="font-weight:900"></p><button class="btn sec" id="accClose">Zurück</button></div>';
+  document.body.appendChild(acc);
+  const $a = id => document.getElementById(id), res = t => { $a('accRes').textContent = t; };
+  const fillAcc = () => {
+    const nm = (Save.data.name || '').trim();
+    $a('accInfo').textContent = !Online.ready ? 'Gerade keine Verbindung zum Internet. Versuch es gleich nochmal.'
+      : !nm ? 'Gib dir zuerst im Profil einen Namen. Danach kannst du hier ein Passwort festlegen.'
+      : Online.hasPassword() ? 'Dein Konto „' + nm + '“ hat ein Passwort. Damit kannst du dich auf jedem Gerät anmelden. Hier kannst du es ändern.'
+      : 'Leg ein Passwort fest. Dann kannst du dich auf jedem Gerät mit „' + nm + '“ und deinem Passwort anmelden.';
+    $a('accSetRow').style.display = Online.ready && nm ? '' : 'none'; res('');
+  };
+  $a('accClose').onclick = () => acc.classList.remove('on');
+  $a('accSet').onclick = async () => {
+    const pw = $a('accPw').value; if (pw.length < 6) { res('Das Passwort braucht mindestens 6 Zeichen.'); return; }
+    res('Einen Moment …');
+    try { await flush(); await Online.setPassword(pw); $a('accPw').value = ''; fillAcc(); $a('accRes').textContent = '✓ Passwort gespeichert! Merk es dir gut.'; }
+    catch (e) { res(e.code === 'weak_password' ? 'Das Passwort ist zu einfach. Nimm ein längeres.' : 'Das hat nicht geklappt. Versuch es gleich nochmal.'); }
+  };
+  $a('accLogin').onclick = async () => {
+    const nm = $a('accName').value.replace(/\s+/g, ' ').trim(), pw = $a('accPw2').value;
+    if (!nm || !pw) { res('Gib Spielername und Passwort ein.'); return; }
+    res('Einen Moment …');
+    try { const r = await Online.login(nm, pw); if (r === 'name') res('Diesen Spielernamen gibt es nicht.'); else if (r === 'pw') res('Das Passwort stimmt nicht, oder für dieses Konto wurde noch kein Passwort festgelegt.'); }
+    catch (e) { res('Keine Verbindung. Versuch es gleich nochmal.'); }
+  };
+  const saveBtn = $a('saveCodeBtn');
+  if (saveBtn) { const b = document.createElement('button'); b.className = 'btn saveBtn'; b.id = 'accBtn'; b.textContent = '🔑 Konto & Passwort'; b.onclick = () => { fillAcc(); acc.classList.add('on'); }; saveBtn.after(b); }
+
   // kleines Wolken-Zeichen hinter der Versionsnummer in der Lobby: Fortschritt ist online gesichert
   const mark = document.createElement('span'); mark.id = 'onlineState'; mark.style.marginLeft = '6px';
   const ver = [...document.querySelectorAll('span')].find(e => /^Version \d+$/.test(e.textContent));
