@@ -1911,7 +1911,8 @@ function kill(t, src) {
   else G.feed.push({ text: t.isPlayer ? 'Die Ofenhitze hat dich erwischt' : `${t.name} wurde von der Ofenhitze erwischt`, t: 4 });
   if (isHunt(G.mode)) { dropIngredients(t); t.respawnT = HUNT.respawn; t.ai && (t.ai.target = null); return; }
   if (G.mode === 'knockout') { const bl = G.fighters.some(f => f.alive && f.team === 'blue'), rd = G.fighters.some(f => f.alive && f.team === 'red'); if (!bl || !rd) roundOver(bl ? 'blue' : 'red'); return; }
-  if (G.sdTeams) { const teams = new Set(alive().map(f => f.team)), mine = teams.has('blue');
+  if (G.sdTeams) { if (G.fighters.some(f => f.alive && f.team === t.team)) { t.respawnT = 10; t.ai && (t.ai.target = null); } /* Duo/Trio: nach 10 s beim Teamkollegen wiederbeleben (Michi) */
+    const teams = new Set(alive().map(f => f.team)), mine = teams.has('blue');
     if (!mine && !G.over) G.over = { place: teams.size + 1, of: G.sdTeams, kills: G.player.kills, win: false };
     else if (mine && teams.size === 1 && !G.over) G.over = { place: 1, of: G.sdTeams, kills: G.player.kills, win: true }; return; }
   const left = alive().length;
@@ -2224,6 +2225,11 @@ function update(dt) {
   if (G.mode !== 'training' && Math.random() < dt * 0.12) { const live = G.fighters.filter(f => f.alive); if (live.length) say(live[Math.floor(Math.random() * live.length)]); }
   if (G.ko && G.ko.inter > 0) { G.ko.inter -= dt; if (G.ko.inter <= 0) nextRound(); }
   if (G.hunt) updateHunt(dt);
+  if (G.sdTeams && !G.over) for (const f of G.fighters) { if (f.alive || !(f.respawnT > 0)) continue; f.respawnT -= dt; if (f.respawnT > 0) continue;
+    const mates = G.fighters.filter(o => o.alive && o.team === f.team), m = mates.find(o => o.isPlayer) || mates[0]; if (!m) { f.respawnT = 0; continue; }
+    const ang = rand(0, TAU); let x = clamp(m.x + Math.cos(ang) * 70, 40, MAP_SIZE - 40), y = clamp(m.y + Math.sin(ang) * 70, 40, MAP_SIZE - 40); if (!freeSpot(G.obs, x, y)) { x = m.x; y = m.y; }
+    Object.assign(f, { x, y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, glideT: 0, rapidT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0, respawnT: 0 });
+    G.fx.push({ type: 'ring', x: f.x, y: f.y, r: 10, R: 90, t: 0.5, T: 0.5, col: '#5fe08a' }); G.feed.push({ text: f.isPlayer ? 'Du bist wieder da!' : `${f.name} ist wieder da!`, t: 3 }); }
   if (G.powers && G.powers.length) updatePowers(dt);
   for (const e of G.fighters) if (e.rapidT > 0) { if (!e.alive) { e.rapidT = 0; continue; } e.rapidT -= dt;
     if (e.cdT <= 0 && !(e.wrapT > 0) && !(e.stunT > 0)) { const tg = nearestEnemy(e, e.ch.attack.range * 1.05), ang = tg ? Math.atan2(tg.y - e.y, tg.x - e.x) : Math.atan2(e.fy || 0.01, e.fx || 0); shoot(e, ang); } }
@@ -2861,7 +2867,7 @@ function drawHUD() {
   G.feed.forEach((f, i) => { const y = (G.hunt && G.hunt.pizza ? 92 : 30) + i * 22; ctx.globalAlpha = Math.min(1, f.t); ctx.strokeText(f.text, W / 2, y); ctx.fillStyle = f.hot ? '#ffb27a' : '#fff'; ctx.fillText(f.text, W / 2, y); ctx.globalAlpha = 1; });
   if (G.ko && G.ko.msg) { ctx.font = '400 40px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(G.ko.msg, W / 2, H * 0.42); ctx.fillStyle = '#ffc83a'; ctx.fillText(G.ko.msg, W / 2, H * 0.42); }
   if (G.hunt && G.hunt.msg) { ctx.font = '400 40px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(G.hunt.msg, W / 2, H * 0.42); ctx.fillStyle = '#ff9fd8'; ctx.fillText(G.hunt.msg, W / 2, H * 0.42); }
-  if (G.hunt && !p.alive && !G.over) { ctx.font = '400 30px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tx = `Wiederbeleben in ${Math.max(1, Math.ceil(p.respawnT || 0))}…`; ctx.strokeText(tx, W / 2, H * 0.55); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H * 0.55); }
+  if ((G.hunt || (G.sdTeams && p.respawnT > 0)) && !p.alive && !G.over) { ctx.font = '400 30px "Luckiest Guy",Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.75)'; const tx = `Wiederbeleben in ${Math.max(1, Math.ceil(p.respawnT || 0))}…`; ctx.strokeText(tx, W / 2, H * 0.55); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H * 0.55); }
   if (G.ko && !p.alive && !G.over) { ctx.font = '800 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = 'Du bist ausgeschaltet. Dein Team kämpft weiter!'; ctx.strokeText(tx, W / 2, H - 24); ctx.fillStyle = '#fff'; ctx.fillText(tx, W / 2, H - 24); }
   if (!p.alive) return;
   // Joystick
@@ -4549,7 +4555,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 213'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 214'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
