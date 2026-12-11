@@ -2843,7 +2843,7 @@ function drawAvatar(cv, id, t = 0) {
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w, h) / 2, col = RARITIES[CHAR[id].rarity].color;
   const g = c.createRadialGradient(w / 2, h * 0.4, 2, w / 2, h / 2, r); g.addColorStop(0, '#fff8e8'); g.addColorStop(1, col);
   c.save(); c.beginPath(); c.arc(w / 2, h / 2, r - 1, 0, TAU); c.fillStyle = g; c.fill(); c.clip();
-  Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null }); c.restore(); // mit dem Skin, den er gerade anhat (Michi)
+  Art.draw(c, id, w / 2, h * 0.66, r * 0.78, { walk: 0, fx: 0, fy: 0.12, shadow: false, skin: null }); c.restore(); /* Spieler-Icon immer der normale Charakter ohne Skin (Michi) */
   c.beginPath(); c.arc(w / 2, h / 2, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = col; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
 // Extra-Profilbild Sternen-Muffin (Michi): schwebt in der Galaxie, überall Sterne, alles funkelt und glitzert
@@ -4484,7 +4484,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 208'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 209'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
