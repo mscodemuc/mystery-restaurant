@@ -2819,9 +2819,7 @@ function render() {
   ctx.beginPath(); ctx.rect(vx0 - 10, vy0 - 10, vx1 - vx0 + 20, vy1 - vy0 + 20); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU, true);
   ctx.fillStyle = 'rgba(214,60,20,.28)'; ctx.fill();
   ctx.beginPath(); ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, G.zoneR, 0, TAU); ctx.strokeStyle = 'rgba(255,120,40,.85)'; ctx.lineWidth = 8; ctx.setLineDash([30, 20]); ctx.stroke(); ctx.setLineDash([]); }
-  for (const f of G.fighters) { if (!f.say || !f.alive || (foe(f, G.player) && inPepper(f))) continue; const tx = f.say.text; ctx.font = '900 20px Nunito,sans-serif'; const tw = ctx.measureText(tx).width, bw = tw + 24, bh = 34, bx = f.x - bw / 2, by = f.y - 150;
-    ctx.globalAlpha = Math.min(1, f.say.t * 3); rr(ctx, bx, by, bw, bh, 14, '#fff', '#2a1a10', 3); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x - 9, by + bh - 2); ctx.lineTo(f.x + 9, by + bh - 2); ctx.lineTo(f.x, by + bh + 12); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 9, by + bh); ctx.lineTo(f.x, by + bh + 12); ctx.lineTo(f.x + 9, by + bh); ctx.stroke();
-    ctx.fillStyle = '#2a1a10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tx, f.x, by + bh / 2 + 1); ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; }
+  /* keine Sprechblasen, nur Stimme (Michi) */
   for (const f of G.floats) { ctx.globalAlpha = Math.min(1, f.t * 2); ctx.font = '900 24px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1; }
   drawHUD();
 }
@@ -4551,7 +4549,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 211'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 212'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
