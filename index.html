@@ -754,7 +754,7 @@ const CHARS = [
       kind: 'blind', range: 620, pspeed: 760, dur: 6, dmg: 400, charge: 2000 } },
   { id: 'don', name: 'Don', rarity: 'superselten', speed: 245,
     desc: 'Don ist ein Döner aus dem Dönerladen gegenüber vom Mystery Restaurant. Aber er ist von dort abgehauen und arbeitet jetzt im Mystery Restaurant. Trotzdem weiß keiner etwas von seiner Vergangenheit.',
-    attack: { name: 'Barbecue-Soße', text: 'Spritzt klebrige Barbecue-Soße auf Gegner und schleimt sie ein. Eingeschleimte Gegner sind kurz langsamer. 3 Schüsse, dann muss er nachladen.',
+    attack: { name: 'Dönersoße', text: 'Spritzt klebrige orangene Dönersoße auf Gegner und schleimt sie ein. Eingeschleimte Gegner sind kurz langsamer. 3 Schüsse, dann muss er nachladen.',
       dmg: 380, speed: 700, range: 500, r: 12, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.4, kind: 'bbq', slime: 1.5 },
     super: { name: 'Fleischmauern', text: 'Baut 4 Fleischmauern um sich herum, die ihn 8 Sekunden lang beschützen. Schüsse von Angreifern prallen an den Mauern ab.',
       kind: 'meatwalls', range: 450, dur: 8, charge: 2000 } },
@@ -1286,7 +1286,7 @@ const Art = {
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
   },
   don(c, t) {
-    /* Don (Michi): ein Döner im Fladenbrot mit Barbecue-Soße in der Hand */
+    /* Don (Michi): ein Döner im Fladenbrot mit orangener Dönersoße in der Hand */
     legs(c, t, '#d8a860', '#3a2a1a');
     const s = Math.cos(t.walk) * 5;
     c.strokeStyle = '#d8a860'; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-18, 4); c.lineTo(-30, 13 + s); c.moveTo(18, 2); c.lineTo(30, 8 - s); c.stroke();
@@ -1302,10 +1302,10 @@ const Art = {
     for (const [x, y] of [[-14, 20], [12, 22], [-4, 25], [16, 8]]) ell(c, x, y, 2.4, 1.4, 'rgba(160,100,40,.5)');
     if (!ART_BACK) { eyes(c, t, 7, -2, 4.3); c.strokeStyle = '#5a3414'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, -9); c.lineTo(-3, -8); c.moveTo(3, -8); c.lineTo(11, -9); c.stroke();
       c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 10); c.quadraticCurveTo(1, 14, 7, 8); c.stroke(); ell(c, -13, 5, 3, 2, 'rgba(220,110,70,.35)'); ell(c, 13, 5, 3, 2, 'rgba(220,110,70,.35)'); }
-    /* Barbecue-Soße in der Hand */
+    /* orangene Dönersoße in der Hand (Michi) */
     c.save(); c.translate(31, 8 - s); c.rotate(t.aim || 0);
-    rr(c, -1, -16, 11, 20, 4, '#5a1a0a', '#2a0a04', 1.4); rr(c, 0, -10, 9, 8, 1.5, '#ffb03a'); c.fillStyle = '#5a1a0a'; c.font = '900 4.5px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BBQ', 4.5, -5.8, 8.5); c.textBaseline = 'alphabetic';
-    c.fillStyle = '#c8261a'; c.beginPath(); c.moveTo(1, -16); c.lineTo(8, -16); c.lineTo(5.5, -23); c.lineTo(3.5, -23); c.closePath(); c.fill();
+    rr(c, -1, -16, 11, 20, 4, '#ff8a1e', '#a84a08', 1.4); ell(c, 1.8, -9, 1.6, 5, 'rgba(255,230,190,.6)'); rr(c, 0, -8, 9, 8, 1.5, '#fff'); c.fillStyle = '#e8620a'; c.font = '900 3.6px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DÖNER', 4.5, -5.6, 8.5); c.fillText('SOSSE', 4.5, -2.2, 8.5); c.textBaseline = 'alphabetic';
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1, -16); c.lineTo(8, -16); c.lineTo(5.5, -23); c.lineTo(3.5, -23); c.closePath(); c.fill();
     c.restore();
     circ(c, 30, 8 - s, 4.5, '#fff', '#333', 1.5);
   },
@@ -1798,7 +1798,7 @@ function drawProjectile(c, p) {
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
     case 'pickle': circ(c, 0, 0, p.r, '#6dbb3c', '#3d7a1c', 2); circ(c, 0, 0, p.r * .55, '#b7e07a'); break;
     case 'stick': c.rotate(Math.atan2(p.vy, p.vx)); c.strokeStyle = '#c9a46a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -2); c.lineTo(16, -2); c.moveTo(-16, 3); c.lineTo(16, 3); c.stroke(); break;
-    case 'bbq': circ(c, 0, 0, p.r, '#6a1e0c', '#3a0a04', 2); circ(c, -p.r * 0.3, -p.r * 0.35, p.r * 0.3, 'rgba(255,180,120,.6)'); circ(c, p.r * 0.5, p.r * 0.7, p.r * 0.35, '#6a1e0c'); break;
+    case 'bbq': circ(c, 0, 0, p.r, '#ff8a1e', '#b8540a', 2); circ(c, -p.r * 0.3, -p.r * 0.35, p.r * 0.3, 'rgba(255,235,200,.75)'); circ(c, p.r * 0.5, p.r * 0.7, p.r * 0.35, '#ff8a1e'); break;
     case 'spray': c.globalAlpha = 0.75; circ(c, 0, 0, p.r, '#d8b8ff', 'rgba(154,90,232,.6)', 1.2); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.35, '#fff'); c.globalAlpha = 1; break;
     case 'spraybig': for (let i = 0; i < 7; i++) { const a = i * 0.9 + (p.age || 0) * 5; c.globalAlpha = 0.7; circ(c, Math.cos(a) * p.r * 0.55, Math.sin(a) * p.r * 0.55, p.r * 0.55, i % 2 ? '#c8a0ff' : '#e6d4ff'); } c.globalAlpha = 1; circ(c, 0, 0, p.r * 0.5, '#9a5ae8'); break;
     case 'chili': c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 1.4, p.r * .6, '#e8322a'); ell(c, -p.r * 1.3, 0, 3, 2, '#3f9b2f'); break;
@@ -4644,7 +4644,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 217'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 218'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
