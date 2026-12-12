@@ -384,7 +384,8 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .promo canvas{width:60px;height:64px;flex:none}.promo .pTxt{flex:1;display:flex;flex-direction:column;gap:2px}
 .promo .pNew{align-self:flex-start;background:#ff3b3b;color:#fff;border-radius:8px;padding:1px 8px;font:900 13px Nunito,sans-serif;transform:rotate(-4deg)}
 .promo .pName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;text-shadow:0 2px 0 #2a1060}
-.promo.dropP{flex:1;padding:4px 14px;border-color:#ffb07a;background:linear-gradient(110deg,#8a2a0a,#e0601a)}.promo.dropP.done{background:linear-gradient(110deg,#5a2a0a,#a8501a)}.promo .pBox{font-size:30px;flex:none}.promo.dropP .pTxt{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}.promo.dropP .pName{font-size:18px}
+.promo.dropP{flex:1;padding:4px 14px;border-color:#ffb07a;background:linear-gradient(110deg,#8a2a0a,#e0601a)}.promo .pNew{white-space:nowrap}@media (max-width:1100px){.promos.dropRow{flex-direction:column}}
+.promo.mDropP{border-color:#fff;background:linear-gradient(110deg,#ff5a8a,#ffb03a 30%,#3fbf6a 55%,#3a8aff 80%,#b06bff)}.promo.mDropP .pName{color:#fff}.promo.dropP.done{background:linear-gradient(110deg,#5a2a0a,#a8501a)}.promo .pBox{font-size:30px;flex:none}.promo.dropP .pTxt{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}.promo.dropP .pName{font-size:18px}
 .promo .pGo{flex:none;background:#ffd75a;color:#3a1504;border-radius:12px;padding:8px 12px;font-weight:900;box-shadow:0 4px 0 #a86f00}
 @keyframes promoGlow{50%{box-shadow:0 0 30px rgba(255,215,90,.7)}}
 @media (prefers-reduced-motion:reduce){.promo{animation:none}}
@@ -2009,13 +2010,13 @@ function startMatch(opts) {
 const alive = () => G.fighters.filter(f => f.alive);
 /* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
 const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
-const DROP = { st: null }, DROP_PRICE = 500;
+const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop (Michi): 500 Münzen, 100 % Seltenheit Mystery */
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
 function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
   const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
 function dropTap(x, y) { const D = Save.data; let st = DROP.st;
-  if (!st || st.phase === 'done') { if (!(D.drops > 0)) return; D.drops--; Save.save(); DROP.st = { ri: 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
+  if (!st || st.phase === 'done') { const isM = D.mDrops > 0; if (!isM && !(D.drops > 0)) return; if (isM) D.mDrops--; else D.drops--; Save.save(); DROP.st = { ri: isM ? DROP_R.length - 1 : 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
   if (st.phase !== 'tap') return;
   st.taps--; st.shake = 0.35; if (st.ri < DROP_R.length - 1 && Math.random() < DROP_UP[st.ri]) { st.ri++; st.flash = 0.7; dropBeep(440 + st.ri * 110, 0.35); } else dropBeep(260, 0.12);
   if (st.taps <= 0) { st.phase = 'open'; st.openT = 0; st.rew = dropReward(st.ri); setTimeout(() => dropBeep(880, 0.5), 300); } }
@@ -2039,9 +2040,9 @@ function drawDropRoom(cvs, t) { const { x: c, w, h } = fitCanvas(cvs), D = Save.
   const txt = (tx, x, y, sz, col) => { c.font = `400 ${sz}px "Luckiest Guy",Nunito,sans-serif`; c.lineWidth = sz * 0.2; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(tx, x, y); c.fillStyle = col; c.fillText(tx, x, y); };
   const small = (tx, y) => { c.font = `800 ${Math.min(18, h * 0.045)}px Nunito,sans-serif`; c.fillStyle = '#fff7ec'; c.fillText(tx, cx, y); };
   if (!st) { // Stapel der Schachteln
-    const n = D.drops || 0; for (let i = Math.min(n, 5) - 1; i >= 0; i--) drawTakeout(c, cx + (i - (Math.min(n, 5) - 1) / 2) * s * 1.15, by + Math.sin(t * 2 + i) * 3, s * 0.8, RARITIES.selten.color, t, false);
+    const md = D.mDrops || 0, n = (D.drops || 0) + md, m = Math.min(n, 5); for (let i = m - 1; i >= 0; i--) { const isM = i < md; drawTakeout(c, cx + (i - (m - 1) / 2) * s * 1.15, by + Math.sin(t * 2 + i) * 3, s * 0.8, isM ? RARITIES.mystery.color : RARITIES.selten.color, t, false, isM); }
     if (!n) { drawTakeout(c, cx, by, s * 0.8, '#6a6a72', t, false); small('Keine Drops mehr. Morgen gibt es 6 neue, oder kauf einen im Shop!', h * 0.86); }
-    else small(`Du hast ${n} Mystery Drop${n === 1 ? '' : 's'}. Tippe, um einen zu öffnen!`, h * 0.86); return; }
+    else small(`Du hast ${n} Drop${n === 1 ? '' : 's'}${md ? ` (davon ${md} garantiert Mystery)` : ''}. Tippe, um einen zu öffnen!`, h * 0.86); return; }
   const rid = DROP_R[st.ri], col = RARITIES[rid].color; st.shake = Math.max(0, st.shake - dt); st.flash = Math.max(0, st.flash - dt);
   if (st.flash > 0 || st.ri >= 3) { const g = c.createRadialGradient(cx, by, s * 0.3, cx, by, s * (2.2 + st.flash * 2)); g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   if (st.ri >= 3) { c.save(); c.translate(cx, by); c.rotate(t * 0.6); c.fillStyle = col + '33'; for (let i = 0; i < 10; i++) { c.rotate(TAU / 10); c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 3, -s * 0.3); c.lineTo(s * 3, s * 0.3); c.fill(); } c.restore(); }
@@ -2056,7 +2057,7 @@ function drawDropRoom(cvs, t) { const { x: c, w, h } = fitCanvas(cvs), D = Save.
   if (st.rew.char) Art.draw(c, st.rew.char, cx, ry, s * 0.75, { walk: t * 4, fx: 0, fy: 1, shadow: false });
   else { for (let i = 0; i < 5; i++) { const a = i * 1.3 + t; circ(c, cx + Math.cos(a) * s * 0.35, ry + Math.sin(a * 1.7) * s * 0.15, s * 0.22, '#ffc83a', '#c98a00', s * 0.04); } }
   c.globalAlpha = 1; txt(st.rew.text, cx, h * 0.82, Math.min(30, h * 0.07), '#fff');
-  if (k >= 1) { st.phase = 'done'; } if (st.phase === 'done') small((D.drops || 0) > 0 ? `Tippe für den nächsten Drop (noch ${D.drops})` : 'Das war dein letzter Drop!', h * 0.93); }
+  if (k >= 1) { st.phase = 'done'; } if (st.phase === 'done') small((D.drops || 0) + (D.mDrops || 0) > 0 ? `Tippe für den nächsten Drop (noch ${(D.drops || 0) + (D.mDrops || 0)})` : 'Das war dein letzter Drop!', h * 0.93); }
 const INTRO_T = 3.4;
 function drawIntro() {
   const c = ctx, k = G.intro, age = INTRO_T - k, fade = Math.min(1, k / 0.4, age / 0.25);
@@ -4331,7 +4332,7 @@ function toast(msg) { const tst = document.createElement('div'); tst.textContent
 function dailyDrops() { const d = todayKey(); if (Save.data.dropDay === d) return; Save.data.dropDay = d; Save.data.drops = (Save.data.drops || 0) + 6; Save.save(); setTimeout(() => toast('🥡 Deine 6 Gratis-Drops für heute sind da!'), 1200); }
 function renderMenu() { dailyDrops(); $('shopFree').classList.toggle('on', Save.data.dropShopDay !== todayKey()); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
   const ch = CHAR[Save.data.selected];
-  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = Save.data.drops || 0;
+  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = (Save.data.drops || 0) + (Save.data.mDrops || 0);
   { const n = masterCount(); $('profNum').textContent = n; drawAvatar($('profAv'), Save.data.avatar); drawMasterBadge($('profBadge'), n); }
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
@@ -4343,7 +4344,7 @@ function promoHtml() {
   const has = Save.data.ownedSkins.includes('sternen');
   return `<div class="promos"><button class="promo"><canvas data-c="mystery" data-s="sternen"></canvas><span class="pTxt"><b class="pNew">${has ? 'Dein' : 'NEU!'}</b><b class="pName">Sternen-Muffin</b><span>${has ? 'Du hast ihn schon! Schau im Mystery Pass vorbei.' : 'Der funkelnde Nacht-Muffin. Nur im Mystery Pass, Stufe 60!'}</span></span><span class="pGo">Ansehen ›</span></button>` +
     `<button class="promo plus"><canvas data-c="paolini" data-s="wuetend"></canvas><span class="pTxt"><b class="pNew">💎 Bald</b><b class="pName">Mystery Pass Plus</b><span>Alle 60 Belohnungen sofort + Skin Wütender Paolini. 14,99 €</span></span><span class="pGo">Ansehen ›</span></button></div>` +
-    (() => { const got = Save.data.dropShopDay === todayKey(); return `<div class="promos"><button class="promo dropP${got ? ' done' : ''}"><span class="pBox">🥡</span><span class="pTxt"><b class="pNew">${got ? 'Kaufen' : 'Gratis'}</b><b class="pName">Mystery Drop</b><span>${got ? `Gratis-Drop für heute abgeholt. Noch einen kaufen für ${DROP_PRICE} Münzen?` : 'Jeden Tag ein Drop gratis!'}</span></span><span class="pGo" style="display:block">${got ? `<i class="coin" style="width:16px;height:16px;vertical-align:-2px"></i> ${DROP_PRICE}` : 'Holen ›'}</span></button></div>`; })();
+    (() => { const got = Save.data.dropShopDay === todayKey(); return `<div class="promos dropRow"><button class="promo dropP${got ? ' done' : ''}"><span class="pBox">🥡</span><span class="pTxt"><b class="pNew">${got ? 'Kaufen' : 'Gratis'}</b><b class="pName">Mystery Drop</b><span>${got ? `Gratis-Drop für heute abgeholt. Noch einen kaufen für ${DROP_PRICE} Münzen?` : 'Jeden Tag ein Drop gratis!'}</span></span><span class="pGo" style="display:block">${got ? `<i class="coin" style="width:16px;height:16px;vertical-align:-2px"></i> ${DROP_PRICE}` : 'Holen ›'}</span></button><button class="promo dropP mDropP"><span class="pBox">🌈</span><span class="pTxt"><b class="pNew">100 % Mystery</b><b class="pName">Mystery-Drop</b><span>Immer Seltenheit Mystery!</span></span><span class="pGo" style="display:block"><i class="coin" style="width:16px;height:16px;vertical-align:-2px"></i> ${MDROP_PRICE}</span></button></div>`; })();
 }
 function renderShop() {
   if (screenOn === 'shop') Music.setStyle(shopTab === 'pantry' ? 'rage' : 'chill');
@@ -4418,7 +4419,8 @@ function skinPicker(c) {
 }
 let shopTitle = 'Shop';
 function openShop(tab, title, sel, from) { shopFrom = from || null; shopTab = tab; shopTitle = title; skinPick = false; shopSel = sel || Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass && !k.limited) || SKINS.find(k => !k.pantry && !k.pass && !k.limited)).id; buyConfirm = false; show('shop'); }
-$('grid').addEventListener('click', e => { const dp = e.target.closest('.dropP'); if (dp) { if (Save.data.dropShopDay !== todayKey()) { Save.data.dropShopDay = todayKey(); Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast('🥡 Gratis-Drop abgeholt! Öffne ihn in der Lobby bei „Drops“.'); }
+$('grid').addEventListener('click', e => { if (e.target.closest('.mDropP')) { if (Save.data.coins >= MDROP_PRICE) { Save.data.coins -= MDROP_PRICE; Save.data.mDrops = (Save.data.mDrops || 0) + 1; Save.save(); toast('🌈 Mystery-Drop gekauft! Öffne ihn in der Lobby bei „Drops“.'); } else toast(`Dir fehlen ${MDROP_PRICE - Save.data.coins} Münzen für einen Mystery-Drop.`); renderShop(); return; }
+    const dp = e.target.closest('.dropP'); if (dp) { if (Save.data.dropShopDay !== todayKey()) { Save.data.dropShopDay = todayKey(); Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast('🥡 Gratis-Drop abgeholt! Öffne ihn in der Lobby bei „Drops“.'); }
     else if (Save.data.coins >= DROP_PRICE) { Save.data.coins -= DROP_PRICE; Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast(`🥡 Drop gekauft für ${DROP_PRICE} Münzen!`); } else toast(`Dir fehlen ${DROP_PRICE - Save.data.coins} Münzen für einen Drop.`); renderShop(); return; } if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
@@ -4878,7 +4880,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 235'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 236'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
