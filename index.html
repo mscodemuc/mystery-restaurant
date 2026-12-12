@@ -1986,12 +1986,52 @@ function startMatch(opts) {
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
   if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
   if (opts.mode === 'training') G.feed.push({ text: 'Trainingsplatz: Besiege den wütenden Paolini!', t: 4, hot: true });
+  /* Spielervorstellung am Anfang (Michi): Name, Meisterkoch-Stufe vom Charakter, Abzeichen im Hintergrund */
+  if (opts.mode !== 'training') { const bw = [0, 1, 1, 5, 5, 5, 20, 20, 50, 100];
+    for (const f of G.fighters) { if (f.isPlayer) { const cid = f.ch.id; f.tr = Math.min(RANK_MAX, Save.data.trophies[cid] || 0); f.mk = mkLevel(cid); f.badge = cardBadge(); }
+      else { f.tr = Math.random() < 0.45 ? RANK_MAX : 10 + Math.floor(Math.random() * 90); f.mk = f.tr >= RANK_MAX ? 1 + Math.floor(Math.random() * MK_MAX) : 0; f.badge = bw[Math.floor(Math.random() * bw.length)]; } }
+    G.intro = INTRO_T; }
   Input.reset();
   show(null);
   if (Input.touch) { try { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve()).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {} }
 }
 
 const alive = () => G.fighters.filter(f => f.alive);
+const INTRO_T = 3.4;
+function drawIntro() {
+  const c = ctx, k = G.intro, age = INTRO_T - k, fade = Math.min(1, k / 0.4, age / 0.25);
+  c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalAlpha = fade;
+  { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(20,10,40,.94)'); g.addColorStop(1, 'rgba(60,14,30,.94)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  const team = !!(G.ko || G.hunt || G.chaos || G.mode === 'hunt' || G.mode === 'pizza' || G.mode === 'knockout');
+  const P = G.player, foes = G.fighters.filter(f => f !== P && (!f.team || f.team !== P.team)), mates = G.fighters.filter(f => f.team && f.team === P.team);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const title = (tx, x, y, sz, col) => { c.font = `400 ${sz}px "Luckiest Guy",Nunito,sans-serif`; c.lineWidth = sz * 0.22; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(tx, x, y); c.fillStyle = col || '#fff'; c.fillText(tx, x, y); };
+  const top = Math.max(44, H * 0.13), bot = H - Math.max(30, H * 0.08);
+  const grid = (list, x0, x1, y0, y1, from) => { if (!list.length) return; const rows = list.length > (team ? 3 : 5) ? 2 : 1, cols = Math.ceil(list.length / rows), gap = 8;
+    let cw = (x1 - x0 - gap * (cols - 1)) / cols, ch = (y1 - y0 - gap * (rows - 1)) / rows; cw = Math.min(cw, ch * 0.82, 170); ch = Math.min(ch, cw * 1.35);
+    const tw = cols * cw + (cols - 1) * gap, th = rows * ch + (rows - 1) * gap;
+    list.forEach((f, i) => { const r = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, list.length - r * cols), rx = (x0 + x1) / 2 - (inRow * cw + (inRow - 1) * gap) / 2;
+      const sl = Math.max(0, 1 - (age - i * 0.07) / 0.35), x = rx + col * (cw + gap) + from * sl * W * 0.5, y = (y0 + y1) / 2 - th / 2 + r * (ch + gap);
+      introCard(c, f, x, y, cw, ch); }); };
+  if (team) { title('VS', W / 2, (top + bot) / 2, Math.min(70, H * 0.16), '#ffe27a'); title('Dein Team', W * 0.25, top * 0.55, Math.min(30, H * 0.07), '#7ad8ff'); title('Gegner', W * 0.75, top * 0.55, Math.min(30, H * 0.07), '#ff8a8a');
+    grid(mates, 12, W / 2 - 48, top, bot, -1); grid(foes, W / 2 + 48, W - 12, top, bot, 1); }
+  else { title(G.maze ? 'Essenslabyrinth · Deine Gegner' : 'Deine Gegner', W / 2, top * 0.55, Math.min(30, H * 0.07), '#ffe27a'); grid(foes, 12, W - 12, top, bot, 1); }
+  c.font = `800 ${Math.min(18, H * 0.045)}px Nunito,sans-serif`; c.fillStyle = '#fff'; c.fillText(`Los geht's in ${Math.ceil(k)}…`, W / 2, H - Math.max(15, H * 0.04));
+  c.restore();
+}
+function introCard(c, f, x, y, w, h) {
+  const rc = RARITIES[f.ch.rarity] ? RARITIES[f.ch.rarity].color : '#fff', blue = f.team ? f.team === G.player.team : f.isPlayer;
+  c.save(); rr(c, x, y, w, h, 12); const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, blue ? '#2a4a8a' : '#7a2a3a'); g.addColorStop(1, blue ? '#14234a' : '#3a1020'); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = rc; c.stroke(); c.clip();
+  // Abzeichen groß im Hintergrund
+  c.save(); c.globalAlpha *= 0.55; const bs = Math.min(w * 1.15, h * 0.95); c.translate(x + w / 2 - bs / 2, y + h * 0.42 - bs * 0.4); drawMasterBadge({ box: true, ctx: c, w: bs, h: bs }, f.badge || 0); c.restore();
+  const cr = Math.min(w * 0.27, h * 0.2); Art.draw(c, f.ch.id, x + w / 2, y + h * 0.5, cr, { skin: f.skin, walk: 0, fx: 0, fy: 1, shadow: true });
+  c.restore(); c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const fs = Math.max(9, Math.min(15, w * 0.11)); c.font = `900 ${fs}px Nunito,sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.8)';
+  const nm = f.isPlayer && f.name !== 'Du' ? f.name + ' (Du)' : f.name; c.strokeText(nm, x + w / 2, y + h * 0.1, w - 8); c.fillStyle = f.isPlayer ? '#ffe27a' : '#fff'; c.fillText(nm, x + w / 2, y + h * 0.1, w - 8);
+  const lv = f.tr >= RANK_MAX ? `Meisterkoch ${f.mk}` : `🏆 ${f.tr}`; c.font = `900 ${fs * 0.95}px Nunito,sans-serif`; rr(c, x + 6, y + h - fs * 1.9, w - 12, fs * 1.45, fs * 0.7); c.fillStyle = f.tr >= RANK_MAX ? (f.mk >= MK_MAX ? '#ff4fd8' : '#e8a21e') : 'rgba(0,0,0,.55)'; c.fill();
+  c.fillStyle = '#fff'; c.fillText(lv, x + w / 2, y + h - fs * 1.17, w - 16);
+  c.font = `800 ${fs * 0.8}px Nunito,sans-serif`; c.strokeText(f.ch.name, x + w / 2, y + h * 0.2, w - 8); c.fillStyle = rc; c.fillText(f.ch.name, x + w / 2, y + h * 0.2, w - 8);
+  c.restore(); }
 /* Ciao Chili ist in seinem eigenen Pfefferrauch unsichtbar (Michi) */
 /* Sprüche im Match (Michi): Sprechblase + eigene Quatsch-Stimme pro Charakter (keine Computerstimme) */
 const VOICE = {
@@ -2549,7 +2589,7 @@ let W = 0, H = 0, DPR = 1;
 let dprCap = 2;
 function resize() { DPR = Math.min(dprCap, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
 const Perf = { slow: 0, check(ms, dt) {
-  if (!G || G.paused || G.over) { this.slow = 0; return; }
+  if (!G || G.paused || G.over || G.intro > 0) { this.slow = 0; return; }
   this.slow = ms > 21 ? this.slow + dt : Math.max(0, this.slow - dt * 0.5);
   if (this.slow > 1.5 && DPR > 1) { dprCap = Math.max(1, DPR - 0.25); resize(); this.slow = 0; }
 } };
@@ -2582,7 +2622,7 @@ const near = (x, y, b, k = 1) => Math.hypot(x - b.x, y - b.y) < b.r * k;
 
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
-  if (!G || G.paused || !G.player.alive) return;
+  if (!G || G.paused || G.intro > 0 || !G.player.alive) return;
   const x = e.clientX, y = e.clientY;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   if (near(x, y, UI.pause, 1.2)) { pauseGame(true); return; }
@@ -2626,7 +2666,7 @@ addEventListener('keydown', e => {
   if (!G || (e.target && e.target.tagName === 'INPUT')) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { pauseGame(!G.paused); return; }
   if (e.code === 'KeyM') { Music.toggle(); return; }
-  if (G.paused || !G.player.alive) return;
+  if (G.paused || G.intro > 0 || !G.player.alive) return;
   if (Input.KEYS[e.code]) { e.preventDefault(); if (!Input.keys.includes(e.code)) Input.keys.push(e.code); }
   else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) Input.autoShoot(); }
   else if (e.code === 'KeyE' || e.code === 'KeyQ') { if (!e.repeat) Input.autoSuper(); }
@@ -4420,7 +4460,7 @@ let last = performance.now();
 function frame(now) {
   const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; Perf.check(raw, dt);
   const t = now / 1000;
-  if (G) { if (!G.paused) update(dt); if (G) render(); }
+  if (G) { if (G.intro > 0) { if (!G.paused) G.intro -= dt; render(); if (G && G.intro > 0) drawIntro(); } else { if (!G.paused) update(dt); if (G) render(); } }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
@@ -4770,7 +4810,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 228'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 229'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
