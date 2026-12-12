@@ -3492,9 +3492,9 @@ function drawDojoRoom(cvs, t) {
   c.save(); c.translate(cx, ry); c.scale(1, 0.42); rr(c, -rw / 2, -rw * 0.36, rw, rw * 0.72, 8, '#c8202a', '#e8b23a', 5); rr(c, -rw / 2 + 14, -rw * 0.36 + 14, rw - 28, rw * 0.72 - 28, 6, null, 'rgba(232,178,58,.75)', 3); c.restore();
   for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { c.strokeStyle = '#e8b23a'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx + sd * rw / 2, ry - rh * 0.7 + i * rh * 0.35); c.lineTo(cx + sd * (rw / 2 + 8), ry - rh * 0.7 + i * rh * 0.35); c.stroke(); }
   /* Master Rey sitzt (Beine abgeschnitten, Sitzkissen) */
-  const r = Math.min(m * 0.17, 110), ky = ry - r * 0.55;
-  c.save(); c.beginPath(); c.rect(0, 0, w, ky + r * 0.56); c.clip(); Art.draw(c, 'rey', cx, ky + Math.sin(t * 1.2) * 1.5, r, { walk: 0, fx: 0, fy: 0.2, shadow: false }); c.restore();
-  ell(c, cx, ky + r * 0.74, r * 0.8, r * 0.2, '#7a1a1e'); ell(c, cx, ky + r * 0.7, r * 0.74, r * 0.15, '#a8282e');
+  const r = Math.min(m * 0.17, 110), ky = ry - r * 0.95;
+  ell(c, cx, ky + r * 1.1, r * 0.8, r * 0.2, '#7a1a1e'); ell(c, cx, ky + r * 1.06, r * 0.74, r * 0.15, '#a8282e'); /* Sitzkissen unter ihm, ganzer Körper sichtbar (Michi) */
+  Art.draw(c, 'rey', cx, ky + Math.sin(t * 1.2) * 1.5, r, { walk: 0, fx: 0, fy: 0.2, shadow: false });
   /* Räucherstäbchen links und rechts */
   for (const sd of [-1, 1]) { const ix = cx + sd * rw * 0.75, iy = ry - rh * 0.2, k = m / 500;
     ell(c, ix, iy, 16 * k, 6 * k, '#2a2a30'); rr(c, ix - 16 * k, iy - 16 * k, 32 * k, 16 * k, 5 * k, '#3a3a44', '#1a1a20', 2); ell(c, ix, iy - 16 * k, 16 * k, 5 * k, '#8a7a5a');
@@ -4720,7 +4720,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 221'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 222'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
