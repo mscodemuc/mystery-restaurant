@@ -318,6 +318,8 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .missionBtn .dot{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
 .missionBtn .dot.on{display:block}
 #mission{padding:0}#mission.on{display:block}
+#dropRoom{padding:0}#dropRoom.on{display:block}#dropCv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.dropBtn{background:linear-gradient(#ff8a3a,#c8401a);color:#fff;box-shadow:0 5px 0 #6a1a06,0 8px 16px rgba(0,0,0,.35);position:relative}.dropBtn b{display:inline-block;min-width:24px;margin-left:6px;padding:0 6px;border-radius:12px;background:#fff;color:#c8401a}
 #missionCv{position:absolute;inset:0;width:100%;height:100%}
 #rankCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .rankNav{position:absolute;left:50%;top:max(70px,15vh);transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:2}
@@ -416,7 +418,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="topR"><button class="profBtn" id="profBtn" aria-label="Profil öffnen"><canvas id="profAv"></canvas><canvas id="profBadge"></canvas><span class="profTxt"><small>Meisterkoch</small><b id="profNum">0</b></span></button><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
-  <div class="lobBL"><div class="lobRow"><button class="btn sec" id="shopBtn">Charaktere</button><button class="btn missionBtn" id="missionBtn">Tagesmission<i class="dot" id="missionDot"></i></button></div><p class="stats" id="stats"></p></div>
+  <div class="lobBL"><div class="lobRow"><button class="btn sec" id="shopBtn">Charaktere</button><button class="btn missionBtn" id="missionBtn">Tagesmission<i class="dot" id="missionDot"></i></button><button class="btn dropBtn" id="dropBtn">🥡 Drops<b id="dropVal">0</b></button></div><p class="stats" id="stats"></p></div>
   <button class="passSide" id="passBtn" aria-label="Mystery Pass öffnen">Mystery Pass<i class="dot" id="passDot"></i></button>
   <button class="shopSide" id="shopSide" aria-label="Shop öffnen"><span>Shop</span></button>
   <button class="modeSide" id="modeSide" aria-label="Spielmodus wählen">Modus</button>
@@ -454,6 +456,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 
+<div id="dropRoom" class="screen">
+  <canvas id="dropCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="dropBack">‹ Zurück</button><h2 style="color:#fff;text-shadow:0 3px 0 #a8180c,0 6px 12px rgba(0,0,0,.4)">Mystery Drops</h2></div>
+</div>
 <div id="mission" class="screen">
   <canvas id="missionCv"></canvas>
   <div class="misTop"><button class="btn sec" id="missionBack">‹ Zurück</button><h2>Powis Büro</h2><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal3">0</b></div></div>
@@ -1997,6 +2003,56 @@ function startMatch(opts) {
 }
 
 const alive = () => G.fighters.filter(f => f.alive);
+/* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
+const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
+const DROP = { st: null };
+function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
+function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
+  if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
+  const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
+function dropTap(x, y) { const D = Save.data; let st = DROP.st;
+  if (!st || st.phase === 'done') { if (!(D.drops > 0)) return; D.drops--; Save.save(); DROP.st = { ri: 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
+  if (st.phase !== 'tap') return;
+  st.taps--; st.shake = 0.35; if (st.ri < DROP_R.length - 1 && Math.random() < DROP_UP[st.ri]) { st.ri++; st.flash = 0.7; dropBeep(440 + st.ri * 110, 0.35); } else dropBeep(260, 0.12);
+  if (st.taps <= 0) { st.phase = 'open'; st.openT = 0; st.rew = dropReward(st.ri); setTimeout(() => dropBeep(880, 0.5), 300); } }
+function drawTakeout(c, x, y, s, col, t, open, mystery) {
+  const top = s * 1.0, bot = s * 0.7, h = s * 1.05, y0 = y - h / 2, y1 = y + h / 2;
+  let fill = col; if (mystery) { const g = c.createLinearGradient(x - top, y0, x + top, y1); ['#ff5a8a', '#ffd23a', '#5fe08a', '#5ad0ff', '#b06bff'].forEach((cc, i) => g.addColorStop((i / 4 + t * 0.2) % 1, cc)); fill = g; }
+  // Henkel
+  if (!open) { c.strokeStyle = '#8a8a92'; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(x - top * 0.55, y0 - s * 0.05); c.quadraticCurveTo(x, y0 - s * 0.75, x + top * 0.55, y0 - s * 0.05); c.stroke(); }
+  c.beginPath(); c.moveTo(x - top, y0); c.lineTo(x + top, y0); c.lineTo(x + bot, y1); c.lineTo(x - bot, y1); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = s * 0.05; c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.moveTo(x - top, y0); c.lineTo(x - top * 0.55, y0); c.lineTo(x - bot * 0.55, y1); c.lineTo(x - bot, y1); c.closePath(); c.fill();
+  // Klappen
+  if (open) { for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(x + sg * top * 0.05, y0); c.lineTo(x + sg * top, y0); c.lineTo(x + sg * top * 1.25, y0 - s * 0.45); c.lineTo(x + sg * top * 0.2, y0 - s * 0.5); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke(); } }
+  else { for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(x, y0 - s * 0.3); c.lineTo(x + sg * top, y0); c.lineTo(x + sg * top * 0.5, y0 + s * 0.04); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke(); } }
+  // Logo
+  circ(c, x, y + s * 0.08, s * 0.3, '#fff', 'rgba(0,0,0,.35)', s * 0.03); c.save(); c.font = `400 ${s * 0.42}px "Luckiest Guy",Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#d8352a'; c.fillText('?', x, y + s * 0.12); c.restore(); }
+function drawDropRoom(cvs, t) { const { x: c, w, h } = fitCanvas(cvs), D = Save.data, st = DROP.st, dt = 1 / 60;
+  { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5a2a1a'); g.addColorStop(1, '#2a120a'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.06)'; c.fillRect(i * w / 8, 0, w / 8, h * 0.68); }
+  c.fillStyle = '#c48a52'; c.fillRect(0, h * 0.68, w, h * 0.06); c.fillStyle = '#8a5a3a'; c.fillRect(0, h * 0.74, w, h * 0.26);
+  const cx = w / 2, s = Math.min(w * 0.16, h * 0.2), by = h * 0.68 - s * 0.55; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const txt = (tx, x, y, sz, col) => { c.font = `400 ${sz}px "Luckiest Guy",Nunito,sans-serif`; c.lineWidth = sz * 0.2; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(tx, x, y); c.fillStyle = col; c.fillText(tx, x, y); };
+  const small = (tx, y) => { c.font = `800 ${Math.min(18, h * 0.045)}px Nunito,sans-serif`; c.fillStyle = '#fff7ec'; c.fillText(tx, cx, y); };
+  if (!st) { // Stapel der Schachteln
+    const n = D.drops || 0; for (let i = Math.min(n, 5) - 1; i >= 0; i--) drawTakeout(c, cx + (i - (Math.min(n, 5) - 1) / 2) * s * 1.15, by + Math.sin(t * 2 + i) * 3, s * 0.8, RARITIES.selten.color, t, false);
+    if (!n) { drawTakeout(c, cx, by, s * 0.8, '#6a6a72', t, false); small('Keine Drops mehr. Gewinne Matches oder komm unter die besten Hälfte, dann bekommst du neue!', h * 0.86); }
+    else small(`Du hast ${n} Mystery Drop${n === 1 ? '' : 's'}. Tippe, um einen zu öffnen!`, h * 0.86); return; }
+  const rid = DROP_R[st.ri], col = RARITIES[rid].color; st.shake = Math.max(0, st.shake - dt); st.flash = Math.max(0, st.flash - dt);
+  if (st.flash > 0 || st.ri >= 3) { const g = c.createRadialGradient(cx, by, s * 0.3, cx, by, s * (2.2 + st.flash * 2)); g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  if (st.ri >= 3) { c.save(); c.translate(cx, by); c.rotate(t * 0.6); c.fillStyle = col + '33'; for (let i = 0; i < 10; i++) { c.rotate(TAU / 10); c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 3, -s * 0.3); c.lineTo(s * 3, s * 0.3); c.fill(); } c.restore(); }
+  if (st.phase === 'tap') { const sh = Math.sin(t * 60) * st.shake * s * 0.15, sc = 1 + st.flash * 0.25;
+    c.save(); c.translate(cx + sh, by); c.scale(sc, sc); drawTakeout(c, 0, 0, s, col, t, false, rid === 'mystery'); c.restore();
+    txt(RARITIES[rid].name, cx, h * 0.2, Math.min(44, h * 0.1) * (1 + st.flash * 0.4), col);
+    small(`Noch ${st.taps}× tippen!`, h * 0.86); return; }
+  st.openT = (st.openT || 0) + dt; const k = Math.min(1, st.openT / 0.6);
+  drawTakeout(c, cx, by + s * 0.1, s, col, t, true, rid === 'mystery');
+  txt(RARITIES[rid].name, cx, h * 0.14, Math.min(40, h * 0.09), col);
+  const ry = by - s * 0.3 - k * s * 0.9; c.globalAlpha = k;
+  if (st.rew.char) Art.draw(c, st.rew.char, cx, ry, s * 0.75, { walk: t * 4, fx: 0, fy: 1, shadow: false });
+  else { for (let i = 0; i < 5; i++) { const a = i * 1.3 + t; circ(c, cx + Math.cos(a) * s * 0.35, ry + Math.sin(a * 1.7) * s * 0.15, s * 0.22, '#ffc83a', '#c98a00', s * 0.04); } }
+  c.globalAlpha = 1; txt(st.rew.text, cx, h * 0.82, Math.min(30, h * 0.07), '#fff');
+  if (k >= 1) { st.phase = 'done'; } if (st.phase === 'done') small((D.drops || 0) > 0 ? `Tippe für den nächsten Drop (noch ${D.drops})` : 'Das war dein letzter Drop!', h * 0.93); }
 const INTRO_T = 3.4;
 function drawIntro() {
   const c = ctx, k = G.intro, age = INTRO_T - k, fade = Math.min(1, k / 0.4, age / 0.25);
@@ -2550,6 +2606,7 @@ function finishMatch() {
     $('resTrophy').textContent = G.mode === 'training' ? '' : before >= RANK_MAX ? `🏆 ${G.player.ch.name}: Meisterkoch ${mk1}` + (mk1 > mk0 ? (mk1 >= MK_MAX ? ' · NEU: pinker Meisterkoch-Skin!' : ' · Stufe aufgestiegen!') : '') + (extra > 0 ? ` · +${extra} Trophäen` : '') : `🏆 +${tr} Trophäen für ${G.player.ch.name} (jetzt ${T[cid]}${T[cid] >= RANK_MAX ? ', Maximum erreicht' : ''})` + (extra > 0 ? ` · +${extra} zählen für den Trophäenpfad` : '') + (nb && nb !== ob ? ` · Neues Abzeichen: ${nb.name}!` : ''); }
   { const xp = xpFor(G.mode, o), L0 = passLevel(); if (xp) { Save.data.xp += xp; Save.save(); }
     $('resXp').textContent = xp ? `✦ +${xp} XP für den Mystery Pass` + (passLevel() > L0 ? ` · Stufe ${passLevel()} erreicht!` : '') : ''; }
+  if (G.mode !== 'training' && (o.win || (o.place && o.place <= Math.ceil((o.of || PLAYERS) / 2)))) { Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); $('resXp').textContent += ($('resXp').textContent ? ' · ' : '') + '🥡 +1 Mystery Drop'; }
   if (G.mode === 'training') {
     $('resTitle').textContent = o.win ? 'Geschafft!' : 'Verloren!';
     $('resText').textContent = o.win ? 'Du hast den wütenden Paolini besiegt!' : 'Der wütende Paolini war zu stark. Versuch es nochmal!';
@@ -3090,7 +3147,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'dojoRoom' ? 'oni' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom', 'dojoRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'dropRoom' ? 'mystery' : id === 'dojoRoom' ? 'oni' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom', 'dojoRoom', 'dropRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -4269,7 +4326,7 @@ function drawMissionRoom(cvs, t) {
 function toast(msg) { const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#ff5a8a,#a01a48);color:#fff;font:900 17px Nunito,sans-serif;padding:12px 20px;border-radius:16px;border:3px solid #ffd0dc;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;max-width:88vw;pointer-events:none'; document.body.appendChild(tst); setTimeout(() => tst.remove(), 2400); }
 function renderMenu() { renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
   const ch = CHAR[Save.data.selected];
-  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices;
+  $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = Save.data.drops || 0;
   { const n = masterCount(); $('profNum').textContent = n; drawAvatar($('profAv'), Save.data.avatar); drawMasterBadge($('profBadge'), n); }
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
@@ -4366,6 +4423,9 @@ document.querySelectorAll('.modeOpt').forEach(b => b.onclick = e => { const sd =
 $('shopBtn').onclick = () => openShop('chars', 'Charaktere');
 $('shopBack').onclick = () => { const to = shopFrom || 'menu'; shopFrom = null; show(to); };
 $('missionBtn').onclick = () => show('mission');
+$('dropBtn').onclick = () => { DROP.st = null; show('dropRoom'); };
+$('dropBack').onclick = () => { if (DROP.st && DROP.st.phase !== 'done') return; DROP.st = null; renderMenu(); show('menu'); };
+$('dropCv').addEventListener('pointerdown', e => { const r = e.currentTarget.getBoundingClientRect(); dropTap(e.clientX - r.left, e.clientY - r.top); });
 $('missionBack').onclick = () => show('menu');
 $('profBtn').onclick = () => show('profile');
 $('profBack').onclick = () => show('menu');
@@ -4464,6 +4524,7 @@ function frame(now) {
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
+  if (screenOn === 'dropRoom') drawDropRoom($('dropCv'), t);
   if (screenOn === 'rank') drawRankRoom($('rankCv'), t);
   if (screenOn === 'road') (roadSec === 6 ? drawNinjaRoom : roadSec === 5 ? drawHotRoom : roadSec === 4 ? drawKitchenRoom : roadSec === 3 ? drawCandyRoom : roadSec === 2 ? drawAlleyRoom : drawRoadRoom)($('roadCv'), t);
   if (screenOn === 'limited') { drawLimitedRoom($('limitedCv'), t); document.querySelectorAll('.limCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); }
@@ -4778,7 +4839,7 @@ function grantMk10Five() { const D = Save.data; if ((D.masterBonus || 0) < 50) r
   for (const id of ids.slice().sort((a, b) => D.owned.includes(b) - D.owned.includes(a))) { if (done.length >= 5) break; if (done.includes(id)) continue; D.trophies[id] = Math.max(D.trophies[id] || 0, RANK_MAX); D.mastery[id] = Math.max(D.mastery[id] || 0, 450); done.push(id); ch = true; }
   for (const id of ids) if (mkLevel(id) >= MK_MAX && !D.ownedSkins.includes('mk10_' + id)) { D.ownedSkins.push('mk10_' + id); ch = true; }
   if (ch) Save.save(); return ch; }
-Save.load(); grantMk10Five(); syncMusicBtn(); show('menu');
+Save.load(); grantMk10Five(); if (!Save.data.dropGift) { Save.data.dropGift = true; Save.data.drops = (Save.data.drops || 0) + 3; Save.save(); } syncMusicBtn(); show('menu');
 if (document.fonts) document.fonts.ready.then(() => { if (screenOn === 'menu') renderMenu(); });
 requestAnimationFrame(frame);
 
@@ -4810,7 +4871,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 229'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 230'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
