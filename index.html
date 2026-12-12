@@ -1752,7 +1752,7 @@ const Art = {
     // Ketchup rechts (vom Betrachter links), Mayo links
     rr(c, -33, 4 + s, 12, 22, 4, '#d8261c', '#8a1410', 1.5); rr(c, -30, -2 + s, 6, 7, 2, '#fff'); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; upText(c, 'K', -27, 19 + s);
     rr(c, 21, 4 - s, 12, 22, 4, '#fff6d8', '#b9a76a', 1.5); rr(c, 24, -2 - s, 6, 7, 2, '#3f6fb5'); c.fillStyle = '#b9a76a'; upText(c, 'M', 27, 19 - s);
-    { const hf = on ? '#2a3680' : '#ffd24a', hs = on ? '#0c1230' : '#c8901c'; circ(c, -26, 15 + s, 4.5, hf, hs, 1.5); circ(c, 26, 15 - s, 4.5, hf, hs, 1.5); }
+    { const hf = '#ffd24a', hs = '#c8901c'; /* Oni-Powi: Hände bleiben gelb (Michi) */ circ(c, -26, 15 + s, 4.5, hf, hs, 1.5); circ(c, 26, 15 - s, 4.5, hf, hs, 1.5); }
     if (ag) { rr(c, -12, -16, 10, 7, 2.5, '#0e0e10'); rr(c, 2, -16, 10, 7, 2.5, '#0e0e10'); c.strokeStyle = '#0e0e10'; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, -13); c.lineTo(2, -13); c.moveTo(-12, -14); c.lineTo(-14, -15); c.moveTo(12, -14); c.lineTo(14, -15); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-10, -15, 3, 1.5); c.fillRect(4, -15, 3, 1.5); }
     else if (on) { c.globalAlpha = 0.35; circ(c, -6, -12, 7, '#ff2020'); circ(c, 6, -12, 7, '#ff2020'); c.globalAlpha = 1; eyes(c, t, 6, -12, 4.2, '#ff2a2a'); }
     else eyes(c, t, 6, -12, 4.2);
@@ -4724,7 +4724,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 224'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 225'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
