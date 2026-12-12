@@ -816,6 +816,7 @@ const SKINS = [
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', euro: '7,50', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
   { id: 'blaubeer', euro: '6,00', char: 'pewe', name: 'Blaubeeren Pommes', price: 450, desc: 'Pewe mit Blaubeeren statt Mayo auf dem Kopf, blauen Granaten und einer Uniform voller Blaubeerflecken.' },
+  { id: 'obstsalat', euro: '2,99', char: 'salabam', name: 'Obstsalat Salabam', price: 300, desc: 'Salabam als bunter Obstsalat in einer gelben Schüssel: oben drin Erdbeeren, Orangen, Kiwi, Banane, Trauben und Blaubeeren.' },
   { id: 'psycho', euro: '3,99', char: 'donny', name: 'Psycho Donut', price: 100, desc: 'Donny mit gruseligen, leuchtenden Augen wie in der Schoko-Höhle und einem irren Grinsen.' },
   { id: 'bayern', euro: '5,99', char: 'medium', name: 'Bayerisches Steak', price: 200, desc: 'Medium, nur noch saftiger und etwas dunkler, mit einer blau-weiß karierten Kräuterbutterdose in der Hand.' },
   { id: 'physik', euro: '4,99', char: 'broth', name: 'Physiklehrer Dr. Broth', price: 250, desc: 'Doktor Broth als Physiklehrer, mit weißem Kittel und wuscheligen, elektrisch aufgeladenen Haaren.' },
@@ -1176,7 +1177,7 @@ const Art = {
       c.strokeStyle = oni ? 'rgba(120,120,130,.6)' : 'rgba(140,100,40,.55)'; c.lineWidth = 1.2; c.beginPath(); for (const x of [-22, -10, 10, 22]) { c.moveTo(0, -42); c.lineTo(x, -17); } c.stroke();
       if (mo) for (const sd of [-1, 1]) { c.save(); c.translate(sd * 27, -1); c.rotate(sd * 0.45); rr(c, -8, -5, 16, 10, 4, '#d01e24', '#5a0608', 2); c.restore(); }
     } else if (id === 'salabam') {
-      c.beginPath(); c.moveTo(-30, -4); c.quadraticCurveTo(-28, 26, 0, 28); c.quadraticCurveTo(28, 26, 30, -4); c.closePath(); c.fillStyle = '#ece8de'; c.fill(); c.strokeStyle = '#a8a294'; c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.moveTo(-30, -4); c.quadraticCurveTo(-28, 26, 0, 28); c.quadraticCurveTo(28, 26, 30, -4); c.closePath(); c.fillStyle = sk === 'obstsalat' ? '#f8d040' : '#ece8de'; c.fill(); c.strokeStyle = sk === 'obstsalat' ? '#c8961a' : '#a8a294'; c.lineWidth = 2; c.stroke();
       ell(c, 0, 24, 12, 3, 'rgba(0,0,0,.08)');
     } else if (id === 'pomo') {
       c.save(); c.scale(1.12, 1.12); c.translate(0, -2);
@@ -1753,13 +1754,22 @@ const Art = {
     // linker Arm, rechter Arm mit Dressing-Öl
     c.strokeStyle = '#e8e2d6'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 6); c.lineTo(-32, 14 + s); c.moveTo(24, 6); c.lineTo(32, 12 - s); c.stroke();
     circ(c, -32, 15 + s, 4.5, '#fff', '#333', 1.5);
-    // Schüssel
-    c.beginPath(); c.moveTo(-30, -4); c.quadraticCurveTo(-28, 26, 0, 28); c.quadraticCurveTo(28, 26, 30, -4); c.closePath(); c.fillStyle = '#f4f1ea'; c.fill(); c.strokeStyle = '#a8a294'; c.lineWidth = 2; c.stroke();
-    c.strokeStyle = '#3fa7ff'; c.lineWidth = 3; c.beginPath(); c.moveTo(-28, 4); c.quadraticCurveTo(0, 10, 28, 4); c.stroke();
-    ell(c, 0, -4, 30, 6, '#e0dbcf', 0); c.strokeStyle = '#a8a294'; c.lineWidth = 2; c.stroke();
+    // Schüssel (Obstsalat Salabam, Michi: gelbe Schüssel mit Obst)
+    const ob = t.skin === 'obstsalat';
+    c.beginPath(); c.moveTo(-30, -4); c.quadraticCurveTo(-28, 26, 0, 28); c.quadraticCurveTo(28, 26, 30, -4); c.closePath(); c.fillStyle = ob ? '#ffd84a' : '#f4f1ea'; c.fill(); c.strokeStyle = ob ? '#c8961a' : '#a8a294'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = ob ? '#ff8a3a' : '#3fa7ff'; c.lineWidth = 3; c.beginPath(); c.moveTo(-28, 4); c.quadraticCurveTo(0, 10, 28, 4); c.stroke();
+    ell(c, 0, -4, 30, 6, ob ? '#f4c43a' : '#e0dbcf', 0); c.strokeStyle = ob ? '#c8961a' : '#a8a294'; c.lineWidth = 2; c.stroke();
+    if (ob) { /* Obst oben drin */
+      circ(c, -21, -9, 6, '#3a2a8a'); circ(c, -16, -12, 5.5, '#6a3aa8'); circ(c, -22, -14, 5, '#7a4ab8'); /* Trauben */
+      circ(c, 18, -9, 9, '#ff9a1e', '#c8640a', 1.4); circ(c, 18, -9, 6.5, '#ffb84a'); c.strokeStyle = '#fff0c8'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; c.moveTo(18, -9); c.lineTo(18 + Math.cos(a) * 6.5, -9 + Math.sin(a) * 6.5); } c.stroke(); /* Orange */
+      circ(c, -4, -12, 9, '#7ab83a', '#4a7a1a', 1.4); circ(c, -4, -12, 6.5, '#a8e05a'); circ(c, -4, -12, 2.2, '#f4f8d0'); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; circ(c, -4 + Math.cos(a) * 4, -12 + Math.sin(a) * 4, 0.9, '#1a1a10'); } /* Kiwi */
+      c.save(); c.translate(7, -18); c.rotate(0.3); c.beginPath(); c.moveTo(0, -10); c.quadraticCurveTo(9, -2, 0, 9); c.quadraticCurveTo(-9, -2, 0, -10); c.fillStyle = '#e8262a'; c.fill(); c.strokeStyle = '#8a0a0a'; c.lineWidth = 1.2; c.stroke(); c.fillStyle = '#ffe27a'; for (const [x, y] of [[-2, -4], [2, -2], [-1, 2], [3, 4], [-3, 1]]) c.fillRect(x, y, 1.2, 1.6); c.fillStyle = '#3f9a2f'; c.beginPath(); c.moveTo(-5, -9); c.lineTo(0, -13); c.lineTo(5, -9); c.lineTo(0, -10); c.closePath(); c.fill(); c.restore(); /* Erdbeere */
+      circ(c, 6, -5, 5.5, '#fff4c0', '#d8c070', 1.2); circ(c, 6, -5, 1.6, '#d8b860'); /* Banane */
+      circ(c, -12, -4, 3.2, '#2a3aa8'); circ(c, 12, -3, 3, '#2a3aa8'); circ(c, -11, -5, 1, '#8a9aff'); /* Blaubeeren */
+    } else {
     // Salat oben drin
     for (const [x, y, r, col] of [[-20, -10, 9, '#4fae3a'], [-8, -16, 11, '#6cc84a'], [6, -17, 11, '#5cbc42'], [19, -11, 9, '#7ad65a'], [0, -8, 9, '#8fe07a']]) { circ(c, x, y, r, col, '#2f7a22', 1.5); }
-    circ(c, -12, -12, 4.5, '#e8352a', '#8a1010', 1.2); circ(c, 12, -14, 4.2, '#e8352a', '#8a1010', 1.2); ell(c, 2, -20, 4, 2.2, '#f2e48a', 0.3); ell(c, -2, -7, 5, 2, '#fff7d0', -0.2);
+    circ(c, -12, -12, 4.5, '#e8352a', '#8a1010', 1.2); circ(c, 12, -14, 4.2, '#e8352a', '#8a1010', 1.2); ell(c, 2, -20, 4, 2.2, '#f2e48a', 0.3); ell(c, -2, -7, 5, 2, '#fff7d0', -0.2); }
     // Gesicht auf der Schüssel
     eyes(c, t, 8, 8, 4.4); mouth(c, 0, 16, 4.5);
     // Dressing-Öl-Packung in der Hand
@@ -4254,7 +4264,7 @@ function renderShop() {
     else if (!hasChar) btn = `<button class="btn" disabled>Zuerst ${ch.name} freischalten</button>`;
     else if (D[curOf(k).key] < k.price) btn = `<button class="btn" disabled>Dir fehlen ${k.price - D[curOf(k).key]} ${curOf(k).name}</button>`;
     else btn = `<button class="btn" id="actBtn">${buyConfirm ? 'Wirklich kaufen?' : 'Kaufen für ' + k.price + ' ' + curOf(k).name}</button>`;
-    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}">Skin für ${ch.name}</span><h3>${k.name.includes(ch.name) ? k.name : ch.name + ' ' + k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
+    $('detail').innerHTML = `<canvas id="detCv"></canvas><span class="rar" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}">Skin für ${ch.name}</span><h3>${k.name}</h3><p>${k.desc}</p><p style="opacity:.7">Gleiche Attacken und Superkraft wie ${ch.name}, nur ein neues Aussehen.</p>${btn}`;
     if (!own && k.euro) { $('detail').insertAdjacentHTML('beforeend', `<button class="btn euroBtn" id="euroBtn">💶 Oder für ${k.euro} €</button><p id="euroNote" style="display:none;margin:0;color:#ffd75a;font-weight:800">Kaufen mit Euro kommt bald!</p>`); $('euroBtn').onclick = () => { const n = $('euroNote'); n.style.display = n.style.display === 'none' ? '' : 'none'; }; }
     const act = $('actBtn');
     if (act) act.onclick = own ? () => { if (on) delete D.skins[k.char]; else { D.skins[k.char] = k.id; D.selected = k.char; } Save.save(); renderShop(); }
@@ -4760,7 +4770,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 227'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 228'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
