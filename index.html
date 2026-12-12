@@ -792,20 +792,21 @@ const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
   { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, currency: 'spice', pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
-  { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 10, currency: 'spice', pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen und Dampf unter dem Hut. Nur in der Speisekammer.' },
-  { id: 'wuetendtoasty', char: 'toasty', name: 'Wütender Toasty', price: 10, currency: 'spice', pantry: true, desc: 'Toasty glühend rot vor Wut, mit bösem Blick und Dampf über dem Toaster. Nur in der Speisekammer.' },
-  { id: 'wuetendbroth', char: 'broth', name: 'Wütender Doktor Broth', price: 10, currency: 'spice', pantry: true, desc: 'Doktor Broth feuerrot vor Wut, mit finsteren Brauen und rauchendem Kopf. Nur in der Speisekammer.' },
-  { id: 'wuetendpomo', char: 'pomo', name: 'Wütender Pomo', price: 10, currency: 'spice', pantry: true, desc: 'Pomo noch grimmiger als sonst: ganz rot vor Wut und mit Dampf unter dem Helm. Nur in der Speisekammer.' },
-  { id: 'wuetendpewe', char: 'pewe', name: 'Wütender Pewe', price: 10, currency: 'spice', pantry: true, desc: 'Pewe feuerrot vor Wut, mit bösem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
-  { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick und rauchendem Kopf. Nur in der Speisekammer.' },
+  { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 10, currency: 'spice', pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
+  { id: 'wuetendtoasty', char: 'toasty', name: 'Wütender Toasty', price: 10, currency: 'spice', pantry: true, desc: 'Toasty glühend rot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetendbroth', char: 'broth', name: 'Wütender Doktor Broth', price: 10, currency: 'spice', pantry: true, desc: 'Doktor Broth feuerrot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
+  { id: 'wuetendpomo', char: 'pomo', name: 'Wütender Pomo', price: 10, currency: 'spice', pantry: true, desc: 'Pomo noch grimmiger als sonst: ganz rot vor Wut. Nur in der Speisekammer.' },
+  { id: 'wuetendpewe', char: 'pewe', name: 'Wütender Pewe', price: 10, currency: 'spice', pantry: true, desc: 'Pewe feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
   { id: 'mutant', char: 'defti', name: 'Mutierender Burger', price: 0, limited: true, desc: 'Defti in Schwarz-Blau, mit roten Augen und dunkelroten Ranken um den Körper. Schaut richtig fies. Nur für kurze Zeit.' },
   { id: 'onimonster', char: 'rey', name: 'Oni Monster Rey', price: 0, limited: true, desc: 'Master Rey in Blau, mit leuchtend roten, bösen Augen, roten Schulterplatten, rotem Hut, schwarzem Bart und einem schwarzen Stock mit roter Klinge. Nur für kurze Zeit.' },
   { id: 'onipowi', char: 'powi', name: 'Oni Powi', price: 0, limited: true, desc: 'Powi in Dunkelblau, mit schwarzer Mütze, rotem Stern und roten Augen. Nur für kurze Zeit.' },
-  { id: 'wuetendmedium', char: 'medium', name: 'Wütender Medium', price: 20, currency: 'spice', pantry: true, desc: 'Medium knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf. Nur in der Speisekammer.' },
-  { id: 'wuetendchessy', char: 'chessy', name: 'Wütender Chessy', price: 10, currency: 'spice', pantry: true, desc: 'Chessy feuerrot vor Wut, mit bösem Blick und rauchendem Käse. Nur in der Speisekammer.' },
-  { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen und Dampf über dem Kopf. Nur in der Speisekammer.' },
+  { id: 'wuetendmedium', char: 'medium', name: 'Wütender Medium', price: 20, currency: 'spice', pantry: true, desc: 'Medium knallrot vor Wut, mit finsterem Blick und zusammengebissenen Zähnen. Nur in der Speisekammer.' },
+  { id: 'wuetendchessy', char: 'chessy', name: 'Wütender Chessy', price: 10, currency: 'spice', pantry: true, desc: 'Chessy feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen. Nur in der Speisekammer.' },
+  { id: 'wuetenddon', char: 'don', name: 'Wütender Don', price: 10, currency: 'spice', pantry: true, desc: 'Don richtig wütend: das Fladenbrot glüht rot, und er schaut so grimmig, dass sich keiner mehr an seine Dönersoße traut. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'agent', euro: '7,50', char: 'powi', name: 'Geheimagent Pommes', price: 800, desc: 'Powi im schwarzen Anzug mit dunkler Sonnenbrille. Perfekt zum Spionieren.' },
@@ -1105,7 +1106,7 @@ let ART_BACK = false; // Rückansicht (Michi): Gesicht wird nicht gezeichnet
 // Buchstaben auf Figuren nie spiegeln (Michi): K, M und ? bleiben immer lesbar
 function upText(c, txt, x, y) { c.save(); c.translate(x, y); const m = c.getTransform(); if (m.a * m.d - m.b * m.c < 0) c.scale(-1, 1); c.fillText(txt, 0, 0); c.restore(); }
 function eyes(c, t, x, y, r, white) { if (ART_BACK) return; for (const sx of [-x, x]) { const px = sx + t.fx * r * 0.4, py = y + t.fy * r * 0.4; circ(c, sx, y, r, white || '#fff', '#2a1a12', 1.5); circ(c, px, py, r * 0.5, '#1d120c'); circ(c, px - r * 0.18, py - r * 0.2, r * 0.17, '#fff'); } }
-function steam(c, x, y, k = 1) { c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, x + sx * 18 * k, y, 5 * k, 4 * k, '#f2f2f2'); ell(c, x + sx * 23 * k, y - 6 * k, 4 * k, 3.2 * k, '#f2f2f2'); ell(c, x + sx * 27 * k, y - 11 * k, 3 * k, 2.4 * k, '#f2f2f2'); } c.globalAlpha = 1; }
+function steam(c, x, y, k = 1) { return; /* kein Rauch mehr über den Köpfen (Michi) */ c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, x + sx * 18 * k, y, 5 * k, 4 * k, '#f2f2f2'); ell(c, x + sx * 23 * k, y - 6 * k, 4 * k, 3.2 * k, '#f2f2f2'); ell(c, x + sx * 27 * k, y - 11 * k, 3 * k, 2.4 * k, '#f2f2f2'); } c.globalAlpha = 1; }
 function angryBrows(c, x0, x1, y0, y1, w = 3.5) { if (ART_BACK) return; c.strokeStyle = '#2a0804'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(-x0, y0); c.lineTo(-x1, y1); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
 function frown(c, x, y, r) { if (ART_BACK) return; c.beginPath(); c.arc(x, y + r, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.lineCap = 'round'; c.stroke(); }
 function mouth(c, x, y, r, col) { if (ART_BACK) return; c.beginPath(); c.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = col || '#5a1a10'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); }
@@ -1192,7 +1193,7 @@ const Art = {
       c.strokeStyle = 'rgba(122,74,26,.6)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-14, -4, 6]) { c.moveTo(-10, y + 4); c.lineTo(10, y - 2); } c.stroke();
     } else if (id === 'don') {
       /* Rückseite: Fladenbrot mit Grillstreifen */
-      c.strokeStyle = 'rgba(138,90,36,.55)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-6, 4, 14]) { c.moveTo(-14, y + 3); c.lineTo(14, y - 3); } c.stroke();
+      c.strokeStyle = sk === 'wuetenddon' ? 'rgba(90,10,4,.55)' : 'rgba(138,90,36,.55)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); for (const y of [-6, 4, 14]) { c.moveTo(-14, y + 3); c.lineTo(14, y - 3); } c.stroke();
     } else if (id === 'onion') {
       /* Rückseite: großer Lieferrucksack mit Mystery Restaurant (Michi) */
       rr(c, -20, -24, 40, 40, 6, '#d02a20', '#6a0a04', 2.5); rr(c, -16, -20, 32, 32, 4, null, 'rgba(255,255,255,.35)', 1.5);
@@ -1298,9 +1299,11 @@ const Art = {
     c.fillStyle = '#fff8ee'; c.beginPath(); c.ellipse(0, -14, 15, 3, 0, 0, TAU); c.fill(); circ(c, -7, -11, 1.8, '#fff8ee'); circ(c, 6, -10, 1.6, '#fff8ee');
     /* Fladenbrot-Tasche */
     c.beginPath(); c.moveTo(-23, -15); c.quadraticCurveTo(0, -10, 23, -15); c.lineTo(22, 12); c.quadraticCurveTo(20, 30, 0, 30); c.quadraticCurveTo(-20, 30, -22, 12); c.closePath();
-    const g = c.createLinearGradient(-20, -15, 20, 30); g.addColorStop(0, '#f4d092'); g.addColorStop(1, '#c8904a'); c.fillStyle = g; c.fill(); c.strokeStyle = '#8a5a24'; c.lineWidth = 2; c.stroke();
-    for (const [x, y] of [[-14, 20], [12, 22], [-4, 25], [16, 8]]) ell(c, x, y, 2.4, 1.4, 'rgba(160,100,40,.5)');
-    if (!ART_BACK) { eyes(c, t, 7, -2, 4.3); c.strokeStyle = '#5a3414'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, -9); c.lineTo(-3, -8); c.moveTo(3, -8); c.lineTo(11, -9); c.stroke();
+    const an = t.skin === 'wuetenddon'; /* Wütender Don (Michi) */
+    const g = c.createLinearGradient(-20, -15, 20, 30); g.addColorStop(0, an ? '#f07a50' : '#f4d092'); g.addColorStop(1, an ? '#a8281a' : '#c8904a'); c.fillStyle = g; c.fill(); c.strokeStyle = an ? '#5a0a04' : '#8a5a24'; c.lineWidth = 2; c.stroke();
+    for (const [x, y] of [[-14, 20], [12, 22], [-4, 25], [16, 8]]) ell(c, x, y, 2.4, 1.4, an ? 'rgba(90,10,4,.45)' : 'rgba(160,100,40,.5)');
+    if (!ART_BACK && an) { eyes(c, t, 7, -1, 4.3); angryBrows(c, 13, 3, -10, -4, 3.6); rr(c, -8, 8, 16, 7, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, 11.5); c.lineTo(8, 11.5); for (const x of [-4, 0, 4]) { c.moveTo(x, 8); c.lineTo(x, 15); } c.stroke(); c.strokeStyle = '#5a0a04'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-18, -6); c.lineTo(-14, -3); c.moveTo(-17, -3); c.lineTo(-13, -6); c.stroke(); }
+    else if (!ART_BACK) { eyes(c, t, 7, -2, 4.3); c.strokeStyle = '#5a3414'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, -9); c.lineTo(-3, -8); c.moveTo(3, -8); c.lineTo(11, -9); c.stroke();
       c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 10); c.quadraticCurveTo(1, 14, 7, 8); c.stroke(); ell(c, -13, 5, 3, 2, 'rgba(220,110,70,.35)'); ell(c, 13, 5, 3, 2, 'rgba(220,110,70,.35)'); }
     /* orangene Dönersoße in der Hand (Michi) */
     c.save(); c.translate(31, 8 - s); c.rotate(t.aim || 0);
@@ -4644,7 +4647,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 218'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 219'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
