@@ -2009,7 +2009,7 @@ function startMatch(opts) {
 const alive = () => G.fighters.filter(f => f.alive);
 /* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
 const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
-const DROP = { st: null }, DROP_PRICE = 100;
+const DROP = { st: null }, DROP_PRICE = 500;
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
 function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
@@ -4878,7 +4878,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 234'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 235'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
