@@ -1075,7 +1075,7 @@ const Save = {
         if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du', ...(typeof m.s === 'string' && /^[a-z]{1,12}$/.test(m.s) ? { s: m.s } : {}) }));
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
         if ([1, 2, 3].includes(d.sdSize)) this.data.sdSize = d.sdSize; if (Array.isArray(d.comments)) this.data.comments = d.comments.filter(m => m && typeof m.t === 'string').slice(-50).map(m => ({ t: m.t.slice(0, 500), d: +m.d || 0 })); if (d.sdInv && Array.isArray(d.sdMates) && Array.isArray(d.sdMateNames)) { const ok = d.sdMates.map((id, k) => [id, d.sdMateNames[k]]).filter(([id, n]) => CHAR[id] && typeof n === 'string').slice(0, 2); this.data.sdMates = ok.map(a => a[0]); this.data.sdMateNames = ok.map(a => a[1].slice(0, 24)); } /* nur eingeladene Partner (Michi) */
-        if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge;
+        if (CHAR[d.fav]) this.data.fav = d.fav; if ([1, 5, 20, 50, 100].includes(d.cardBadge)) this.data.cardBadge = d.cardBadge; this.data.mk100Seen = !!d.mk100Seen;
         this.data.wins = d.wins | 0; this.data.matches = d.matches | 0; this.data.music = d.music !== false; if (['knockout', 'hunt', 'pizza', 'chaos', 'maze'].includes(d.mode)) this.data.mode = d.mode;
         if (Array.isArray(d.ownedSkins)) this.data.ownedSkins = d.ownedSkins.filter(id => SKIN[id]);
         if (d.skins && typeof d.skins === 'object') for (const [cid, sid] of Object.entries(d.skins)) if (SKIN[sid] && SKIN[sid].char === cid && this.data.ownedSkins.includes(sid)) this.data.skins[cid] = sid;
@@ -3052,9 +3052,25 @@ function drawStarAvatar(cv, t) {
 const masterCount = () => Math.max(Object.values(Save.data.trophies).filter(n => n >= RANK_MAX).length, Save.data.masterBonus || 0); // masterBonus: Geheimtrick für Michi
 // Meisterkoch-Abzeichen mit der Anzahl darauf (Michi)
 // Besondere Meisterkoch-Abzeichen (Michi): ab 5 türkis-pink, ab 20 gelb-rot, ab 50 lila-türkis-schwarz
-const MASTER_TIERS = [{ at: 50, cols: ['#9a3cff', '#1a0a2a', '#2ee0d0', '#111'], dark: '#000' }, { at: 20, cols: ['#ffe03a', '#ff9a1e', '#e8281e'], dark: '#7a0a06' }, { at: 5, cols: ['#2ee0d0', '#5ad0ff', '#ff4fd8', '#ff4fd8'], dark: '#3a1a6a' }];
+const MASTER_TIERS = [{ at: 100, cols: ['#0a0830', '#3a1a7a', '#120a40', '#000010'], dark: '#000', galaxy: true }, { at: 50, cols: ['#9a3cff', '#1a0a2a', '#2ee0d0', '#111'], dark: '#000' }, { at: 20, cols: ['#ffe03a', '#ff9a1e', '#e8281e'], dark: '#7a0a06' }, { at: 5, cols: ['#2ee0d0', '#5ad0ff', '#ff4fd8', '#ff4fd8'], dark: '#3a1a6a' }];
 const masterTier = n => MASTER_TIERS.find(x => n >= x.at) || null;
+/* Meisterkoch 100 (Michi): 10 Charaktere auf Meisterkoch 10 */
+const mk10Count = () => CHARS.filter(c => mkLevel(c.id) >= MK_MAX).length, has100 = () => mk10Count() >= 10;
+function drawGalaxy(c, x, y, r, tm) { /* Milchstraße mit Sonnensystem */
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  { const g = c.createRadialGradient(x, y, r * 0.05, x, y, r); g.addColorStop(0, '#3a2a8a'); g.addColorStop(0.6, '#140a4a'); g.addColorStop(1, '#03030f'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.save(); c.translate(x, y); c.rotate(-0.55 + tm * 0.05); for (let i = 0; i < 3; i++) { c.globalAlpha = 0.22 - i * 0.05; ell(c, 0, 0, r * (1.15 - i * 0.2), r * (0.32 - i * 0.07), i ? '#ffd8ff' : '#b89aff'); } c.restore(); c.globalAlpha = 1;
+  for (let i = 0; i < 26; i++) { const k = (Math.sin(tm * 2.2 + i * 1.7) + 1) / 2, sx = x + (((i * 0.618) % 1) * 2 - 1) * r, sy = y + (((i * 0.37 + 0.13) % 1) * 2 - 1) * r; c.globalAlpha = 0.35 + 0.65 * k; circ(c, sx, sy, Math.max(0.6, r * 0.018 * (0.6 + k)), '#fff'); } c.globalAlpha = 1;
+  c.strokeStyle = 'rgba(200,190,255,.35)'; c.lineWidth = Math.max(0.8, r * 0.02); for (const k of [0.38, 0.58, 0.8]) { c.beginPath(); c.ellipse(x, y, r * k, r * k * 0.45, 0, 0, TAU); c.stroke(); }
+  { const g = c.createRadialGradient(x, y, 0, x, y, r * 0.3); g.addColorStop(0, '#fff6c0'); g.addColorStop(0.35, '#ffc23a'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(x - r * 0.3, y - r * 0.3, r * 0.6, r * 0.6); circ(c, x, y, r * 0.12, '#ffe27a'); }
+  for (const [k, sp, pr, col, ring] of [[0.38, 1.3, 0.07, '#5ab0ff', 0], [0.58, 0.8, 0.09, '#ff6a4a', 0], [0.8, 0.5, 0.1, '#e8c27a', 1]]) { const a = tm * sp + k * 9, px = x + Math.cos(a) * r * k, py = y + Math.sin(a) * r * k * 0.45;
+    if (ring) { c.strokeStyle = '#f4e0b0'; c.lineWidth = Math.max(1, r * 0.025); c.beginPath(); c.ellipse(px, py, r * pr * 1.9, r * pr * 0.6, -0.3, 0, TAU); c.stroke(); } circ(c, px, py, r * pr, col); circ(c, px - r * pr * 0.3, py - r * pr * 0.3, r * pr * 0.35, 'rgba(255,255,255,.45)'); }
+  c.restore(); }
 function drawMasterBadge(cv, n) {
+  if (n === 100) { const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w * 0.36, h * 0.3), cy = h * 0.4, tm = performance.now() / 1000;
+    const g0 = c.createRadialGradient(w / 2, cy, r * 0.8, w / 2, cy, r * 1.45); g0.addColorStop(0, 'rgba(160,120,255,.55)'); g0.addColorStop(1, 'rgba(160,120,255,0)'); c.fillStyle = g0; c.fillRect(0, 0, w, h);
+    drawGalaxy(c, w / 2, cy, r, tm); const g = c.createLinearGradient(w / 2 - r, cy - r, w / 2 + r, cy + r); g.addColorStop(0, '#ffe27a'); g.addColorStop(0.5, '#c89aff'); g.addColorStop(1, '#5ad0ff'); circ(c, w / 2, cy, r, null, g, Math.max(3, r * 0.13));
+    c.save(); c.font = `900 ${r * 0.72}px 'Luckiest Guy',Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, r * 0.2); c.strokeStyle = '#0a0830'; c.strokeText('100', w / 2, cy + r * 0.1); c.fillStyle = '#fff'; c.fillText('100', w / 2, cy + r * 0.1); c.restore(); return; }
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; if (!cv.box) c.clearRect(0, 0, w, h); const r = Math.min(w * 0.32, h * 0.27), cy = h * 0.4, b = BADGES.find(x => x.id === 'master');
   const tier = masterTier(n), bb = tier ? Object.assign({}, b, { col: tier.cols[0], dark: tier.dark }) : b;
   drawBadge(c, w / 2, cy, r, bb, n > 0, 0);
@@ -3065,13 +3081,14 @@ function drawMasterBadge(cv, n) {
   } else circ(c, w / 2, cy, r * 0.68, n > 0 ? b.col : '#6a6a72'); // Kochmütze weg, damit die Zahl gut lesbar ist
   c.save(); c.font = `900 ${r * 1.05}px 'Luckiest Guy',Nunito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, r * 0.22); c.strokeStyle = n > 0 ? bb.dark : '#2a2a30'; c.strokeText(String(n), w / 2, cy + r * 0.12); c.fillStyle = '#fff'; c.fillText(String(n), w / 2, cy + r * 0.12); c.restore();
 }
-const cardBadge = () => { const n = masterCount(), a = Save.data.cardBadge; if (a && n >= a) return a; return [50, 20, 5, 1].find(x => n >= x) || 0; };
+const cardBadge = () => { const n = masterCount(), a = Save.data.cardBadge; if (a === 100) { if (has100()) return 100; } else if (a && n >= a) return a; return [50, 20, 5, 1].find(x => n >= x) || 0; };
 const favChar = () => Save.data.owned.includes(Save.data.fav) ? Save.data.fav : Save.data.selected;
 // Kampfkarte (Michi): Viereck, oben das ausgewählte Meisterkoch-Abzeichen und dein Spieler-Icon, darin dein Lieblingscharakter
 function drawCard(cv, t) {
   const { x: c, w, h } = fitCanvas(cv); if (!w) return; const a = cardBadge(), tier = masterTier(a), fav = favChar();
   const cols = tier ? tier.cols : a ? ['#b06bff', '#6a2ad0'] : ['#6a6a7a', '#3a3a48'], dark = tier ? tier.dark : a ? '#4e1f8f' : '#22222a';
   { const g = c.createLinearGradient(0, 0, w, h); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); rr(c, 2, 2, w - 4, h - 4, 18, g, dark, 4); }
+  if (tier && tier.galaxy) { c.save(); c.beginPath(); c.rect(6, 6, w - 12, h - 12); c.clip(); drawGalaxy(c, w * 0.5, h * 0.55, Math.max(w, h) * 0.62, t * 0.6); c.restore(); } /* Meisterkoch-100-Karte: Milchstraße (Michi) */
   // Glitzer
   for (let i = 0; i < 10; i++) { const k = (Math.sin(t * 2.5 + i * 1.9) + 1) / 2; c.globalAlpha = 0.25 + 0.6 * k; c.fillStyle = '#fff'; const sx = 14 + ((i * 0.618) % 1) * (w - 28), sy = h * 0.28 + ((i * 0.37) % 1) * h * 0.55, z = 1.5 + k * 2.5; c.fillRect(sx - z / 2, sy - z / 2, z, z); } c.globalAlpha = 1;
   // oben: Leiste mit Abzeichen, Titel und Spieler-Icon
@@ -3089,16 +3106,17 @@ function drawCard(cv, t) {
   c.textBaseline = 'alphabetic';
 }
 /* Profil-Musik nach dem gewählten Abzeichen der Kampfkarte (Michi) */
-function profMusic(n = cardBadge()) { return n >= 50 ? 'mk50' : n >= 20 ? 'mk20' : n >= 5 ? 'mk5' : n >= 1 ? 'mk1' : 'chill'; }
+function profMusic(n = cardBadge()) { return n >= 100 ? 'mk100' : n >= 50 ? 'mk50' : n >= 20 ? 'mk20' : n >= 5 ? 'mk5' : n >= 1 ? 'mk1' : 'chill'; }
 function renderProfile() {
   const ro = Object.keys(RARITIES);
   const n = masterCount(); $('profTitle').textContent = (Save.data.name ? Save.data.name + ' · ' : '') + 'Meisterkoch ' + n; if (document.activeElement !== $('profNameIn')) { $('profNameIn').value = Save.data.name || ''; nameUI(!!Save.data.name); }
-  { const nx = MASTER_TIERS.slice().reverse().find(x => n < x.at); const rn = Object.values(Save.data.trophies).filter(x => x >= RANK_MAX).length; $('profSub').textContent = (rn ? `${rn} ${rn === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
+  { const nx = MASTER_TIERS.filter(x => !x.galaxy).reverse().find(x => n < x.at); const rn = Object.values(Save.data.trophies).filter(x => x >= RANK_MAX).length; $('profSub').textContent = (rn ? `${rn} ${rn === 1 ? 'Charakter hat' : 'Charaktere haben'} 100 Trophäen` : 'Bring einen Charakter auf 100 Trophäen!') + (nx ? ` · Besonderes Abzeichen ab Meisterkoch ${nx.at}` : ''); }
   // alle Meisterkoch-Abzeichen zeigen; nicht erreichte: "Noch nicht freigeschaltet" (Michi); freigeschaltete kann man für die Kampfkarte auswählen
   const cb = cardBadge();
-  $('badgeRow').innerHTML = [1, 5, 20, 50].map(a => `<div data-a="${a}" class="${n >= a ? '' : 'lock'}${a === cb ? ' on' : ''}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${n >= a ? 'ok' : ''}">${n >= a ? (a === cb ? '★ Auf deiner Karte' : '✓ Freigeschaltet') : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
+  const h1 = has100(), ok = a => a === 100 ? h1 : n >= a; if (h1 && !Save.data.mk100Seen) { Save.data.mk100Seen = true; Save.save(); toast('🌌 Neues Abzeichen: Meisterkoch 100!'); }
+  $('badgeRow').innerHTML = [1, 5, 20, 50, 100].map(a => `<div data-a="${a}" class="${ok(a) ? '' : 'lock'}${a === cb ? ' on' : ''}"><canvas data-a="${a}"></canvas><b>Meisterkoch ${a}</b><small class="${ok(a) ? 'ok' : ''}">${ok(a) ? (a === cb ? '★ Auf deiner Karte' : '✓ Freigeschaltet') : a === 100 ? `🔒 10 Charaktere auf Meisterkoch 10 (${mk10Count()}/10)` : '🔒 Noch nicht freigeschaltet'}</small></div>`).join('');
   for (const cv of $('badgeRow').querySelectorAll('canvas')) drawMasterBadge(cv, +cv.dataset.a);
-  for (const d of $('badgeRow').querySelectorAll('div')) if (n >= +d.dataset.a) d.onclick = () => { Save.data.cardBadge = +d.dataset.a; Save.save(); renderProfile(); Music.setStyle(profMusic()); };
+  for (const d of $('badgeRow').querySelectorAll('div')) if (ok(+d.dataset.a)) d.onclick = () => { Save.data.cardBadge = +d.dataset.a; Save.save(); renderProfile(); Music.setStyle(profMusic()); };
   // Lieblingscharakter für die Kampfkarte (Michi)
   const fav = favChar(), cids = CHARS.slice().sort((a, b) => ro.indexOf(a.rarity) - ro.indexOf(b.rarity)).map(ch => ch.id);
   $('favGrid').innerHTML = cids.map(id => { const ok = Save.data.owned.includes(id); return `<button data-fav="${id}" class="${id === fav ? 'on' : ''}${ok ? '' : ' lock'}"${ok ? '' : ' disabled'}><span class="avw"><canvas></canvas>${ok ? '' : '<i>🔒</i>'}</span>${CHAR[id].name}</button>`; }).join('');
@@ -4339,7 +4357,7 @@ const Music = {
   ac: null, out: null, echo: null, noise: null, playing: false, timer: 0, nextT: 0, step: 0,
   BPM: 76, CHORDS: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BASS: [41, 40, 38, 36], MELODY: [72, 74, 76, 79, 81, 84],
   hz: m => 440 * 2 ** ((m - 69) / 12),
-  style: 'chill', bpm() { return this.style === 'mk1' ? 92 : this.style === 'mk5' ? 72 : this.style === 'mk20' ? 120 : this.style === 'mk50' ? 128 : this.style === 'spy' || this.style === 'alley' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'pizza' ? 150 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
+  style: 'chill', bpm() { return this.style === 'mk1' ? 92 : this.style === 'mk5' ? 72 : this.style === 'mk20' ? 120 : this.style === 'mk50' ? 128 : this.style === 'mk100' ? 80 : this.style === 'spy' || this.style === 'alley' ? 116 : this.style === 'rage' ? 152 : this.style === 'space' ? 84 : this.style === 'kitchen' ? 126 : this.style === 'mystery' ? 66 : this.style === 'oni' ? 96 : this.style === 'lager' ? 104 : this.style === 'bake' ? 108 : this.style === 'candy' ? 132 : this.style === 'pizza' ? 150 : this.style === 'oven' ? 172 : this.style === 'dark' ? 88 : this.BPM; },
   setStyle(st) { if (this.style === st) return; this.style = st; this.step = 0; if (this.ac && this.echo) this.echo.delayTime.setTargetAtTime(60 / this.bpm() * 0.75, this.ac.currentTime, 0.05); if (this.playing) { const a = this.ac; this.nextT = a.currentTime + 0.12; this.out.gain.cancelScheduledValues(a.currentTime); this.out.gain.setValueAtTime(0.0001, a.currentTime); this.out.gain.setTargetAtTime(0.55, a.currentTime + 0.05, 0.3); } },
   // Geheimagenten-Musik für Powis Büro (eigene Melodie, d-Moll)
   SPY_ROOT: [38, 38, 34, 33], SPY_CH: [[3, 7], [3, 7], [4, 7], [4, 7]],
@@ -4520,6 +4538,16 @@ const Music = {
     if (drop) { const H = [[0, 81], [2, 84], [3, 81], [6, 88], [8, 86], [10, 84], [11, 81], [14, 79]]; for (const [st, m] of H) if (st === b) { this.tone('square', this.hz(m + (bar === 1 ? -4 : bar === 3 ? -2 : 0)), t, 0.03, 0.003, e8 * 1.3, true); this.tone('sawtooth', this.hz(m) * 1.005, t, 0.015, 0.003, e8 * 1.0); } }
     if (!drop && bar === 3 && b >= 8) this.hit(t, 2000 + (b - 8) * 900, 'bandpass', 0.02 + (b - 8) * 0.008, e8 * 0.9);
   },
+  playMk100(s, t) { /* Planetenmusik für Meisterkoch 100 (Michi): tiefes Brummen, schwebende Akkorde, gleitende Weltraum-Melodie, funkelnde Glöckchen */
+    const a = this.ac, e8 = 30 / this.bpm(), bar = Math.floor(s / 16) % 4, b = s % 16, root = [38, 34, 41, 36][bar];
+    if (b === 0) { this.tone('sine', this.hz(root - 12), t, 0.22, 0.6, e8 * 15); for (const m of [12, 19, 24, 27]) { this.tone('triangle', this.hz(root + m), t, 0.02, 1.8, e8 * 15, true); this.tone('sine', this.hz(root + m) * 1.006, t, 0.025, 2.2, e8 * 15, true); } }
+    if (b === 0 || b === 6 || b === 10) { const MEL = [[69, 72], [67, 74], [72, 76], [71, 67]][bar], f1 = this.hz(MEL[b === 10 ? 1 : 0] + (b === 6 ? -2 : 0)), f2 = this.hz(MEL[1]);
+      const o = a.createOscillator(), g = a.createGain(), v = a.createOscillator(), vg = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + e8 * 3); v.frequency.value = 5.5; vg.gain.value = f1 * 0.012; v.connect(vg); vg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + e8 * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + e8 * 4); o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(t); v.start(t); o.stop(t + e8 * 4.2); v.stop(t + e8 * 4.2); }
+    if (b % 2 === 1 && Math.random() < 0.55) this.tone('sine', this.hz(root + [36, 39, 43, 46, 48][Math.floor(Math.random() * 5)]), t, 0.02, 0.005, e8 * 2.5, true);
+    if (b === 8) this.hit(t, 300, 'lowpass', 0.06, 0.5);
+    if (b % 4 === 2) this.hit(t, 11000, 'highpass', 0.008, 0.4);
+  },
   playSpace(s, t) {
     const e8 = 30 / this.bpm(), bar = Math.floor(s / 16) % 4, b = s % 16, ch = this.SPACE_CH[bar];
     if (b === 0) { for (const m of ch.slice(1)) { this.tone('sawtooth', this.hz(m), t, 0.012, 1.6, e8 * 15); this.tone('sine', this.hz(m) * 1.004, t, 0.03, 1.2, e8 * 15, true); }
@@ -4581,6 +4609,7 @@ const Music = {
     if (this.style === 'mk5') return this.playMk5(s, t);
     if (this.style === 'mk20') return this.playMk20(s, t);
     if (this.style === 'mk50') return this.playMk50(s, t);
+    if (this.style === 'mk100') return this.playMk100(s, t);
     const e8 = 30 / this.BPM, bar = Math.floor(s / 8) % 4, b = s % 8, ch = this.CHORDS[bar];
     if (b === 0) ch.forEach((m, i) => { this.tone('triangle', this.hz(m), t + i * 0.025, 0.05, 0.04, e8 * 7); this.tone('sine', this.hz(m) * 1.003, t + i * 0.025, 0.03, 0.06, e8 * 7); });
     if (b === 6 && Math.random() < 0.6) ch.slice(1).forEach(m => this.tone('triangle', this.hz(m + 12), t, 0.02, 0.03, e8 * 1.6));
@@ -4647,7 +4676,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 219'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 220'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
