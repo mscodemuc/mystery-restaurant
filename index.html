@@ -164,6 +164,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 @media (max-width:820px){.shopTop{gap:8px}.shopTop .btn{padding:8px 14px;min-height:42px;font-size:16px}.shopTop .tab{padding:8px 10px;font-size:14px}.dealBtn,.resBtn{padding:6px 10px;font-size:14px}.shopTop .coins{font-size:16px;padding:4px 10px 4px 5px}}
 @media (max-height:460px){.resCard{padding-top:10px;gap:2px}.resCard canvas{height:80px}.resRow{top:60%}}
 @media (max-height:430px){.dealCard{gap:2px;padding:12px 16px 10px}.dealCard canvas{height:72px}.dealName{font-size:22px}.dealPrice{font-size:24px}}
+.freeTag{display:none;position:absolute;top:6px;left:-22px;background:linear-gradient(#5fe08a,#1f9a44);color:#fff;font:900 13px/1 Nunito,sans-serif;font-style:normal;padding:5px 8px;border-radius:10px;border:2px solid #fff;transform:rotate(-10deg);box-shadow:0 3px 6px rgba(0,0,0,.35);animation:freePulse 1.2s ease-in-out infinite;text-shadow:none}.freeTag.on{display:block}@keyframes freePulse{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-10deg) scale(1.12)}}
 .passSide:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0838}
 .passSide .dot{display:none;position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}.passSide .dot.on{display:block}
 #pass{flex-direction:column;gap:8px;background:#120a26}
@@ -423,7 +424,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
   <div class="lobBL"><div class="lobRow"><button class="btn sec" id="shopBtn">Charaktere</button><button class="btn missionBtn" id="missionBtn">Tagesmission<i class="dot" id="missionDot"></i></button><button class="btn dropBtn" id="dropBtn">🥡 Drops<b id="dropVal">0</b></button></div><p class="stats" id="stats"></p></div>
   <button class="passSide" id="passBtn" aria-label="Mystery Pass öffnen">Mystery Pass<i class="dot" id="passDot"></i></button>
-  <button class="shopSide" id="shopSide" aria-label="Shop öffnen"><span>Shop</span></button>
+  <button class="shopSide" id="shopSide" aria-label="Shop öffnen"><span>Shop</span><i class="freeTag" id="shopFree">Gratis</i></button>
   <button class="modeSide" id="modeSide" aria-label="Spielmodus wählen">Modus</button>
   <button class="plusBtn" id="plusBtn" aria-label="Spieler suchen">+</button>
   <button class="leaveTeam" id="leaveTeam">🚪 Team verlassen</button>
@@ -4329,7 +4330,7 @@ function drawMissionRoom(cvs, t) {
 function toast(msg) { const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#ff5a8a,#a01a48);color:#fff;font:900 17px Nunito,sans-serif;padding:12px 20px;border-radius:16px;border:3px solid #ffd0dc;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;max-width:88vw;pointer-events:none'; document.body.appendChild(tst); setTimeout(() => tst.remove(), 2400); }
 /* Jeden Tag mindestens 6 Gratis-Drops (Michi) */
 function dailyDrops() { const d = todayKey(); if (Save.data.dropDay === d) return; Save.data.dropDay = d; Save.data.drops = (Save.data.drops || 0) + 6; Save.save(); setTimeout(() => toast('🥡 Deine 6 Gratis-Drops für heute sind da!'), 1200); }
-function renderMenu() { dailyDrops(); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
+function renderMenu() { dailyDrops(); $('shopFree').classList.toggle('on', Save.data.dropShopDay !== todayKey()); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
   const ch = CHAR[Save.data.selected];
   $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = Save.data.drops || 0;
   { const n = masterCount(); $('profNum').textContent = n; drawAvatar($('profAv'), Save.data.avatar); drawMasterBadge($('profBadge'), n); }
@@ -4877,7 +4878,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 232'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 233'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
