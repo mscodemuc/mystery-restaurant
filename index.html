@@ -125,6 +125,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .resBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res{padding:0}#res.on{display:block}
 #medRoom{padding:0}#medRoom.on{display:block}#medCv{position:absolute;inset:0;width:100%;height:100%}
+#dojoRoom{padding:0}#dojoRoom.on{display:block}#dojoCv{position:absolute;inset:0;width:100%;height:100%}#dojoRoom h2{color:#fff;text-shadow:0 0 12px rgba(232,50,58,.8),0 3px 0 #000}
 #mykRoom{padding:0}#mykRoom.on{display:block}#mykCv{position:absolute;inset:0;width:100%;height:100%}#mykRoom h2{color:#fff;text-shadow:0 0 12px rgba(154,90,232,.9),0 3px 0 #000}
 #menu .board{display:none!important} /* Michi: weder Beschreibung noch Name in der Lobby */
 @media (max-width:600px) and (orientation:portrait){#menu .board{right:auto;min-width:170px}}
@@ -531,6 +532,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="mykRoom" class="screen">
   <canvas id="mykCv"></canvas>
   <div class="misTop"><button class="btn sec" id="mykBack">‹ Zurück</button><h2>Geheime Mystery-Küche</h2></div>
+</div>
+<div id="dojoRoom" class="screen">
+  <canvas id="dojoCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="dojoBack">‹ Zurück</button><h2>Dojo von Master Rey</h2></div>
 </div>
 <div id="carRoom" class="screen">
   <canvas id="carCv"></canvas>
@@ -2994,7 +2999,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'dojoRoom' ? 'oni' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom', 'dojoRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -3299,7 +3304,7 @@ function drawNinjaRoom(cvs, t) {
     for (let i = 0; i < 4; i++) { const ww = pw * (1 - i * 0.18), yy = fy - (i + 1) * (fy - top) / 4.3, hh = (fy - top) / 4.3;
       rr(c, px - ww * 0.36, yy, ww * 0.72, hh, 2, '#5a1a1e', '#2a0a0c', 1.5); for (let k = 0; k < 3; k++) rr(c, px - ww * 0.25 + k * ww * 0.18, yy + hh * 0.3, ww * 0.1, hh * 0.45, 1, `rgba(255,200,90,${0.55 + 0.3 * Math.sin(t * 2 + i + k)})`);
       c.beginPath(); c.moveTo(px - ww * 0.62, yy + 4); c.quadraticCurveTo(px - ww * 0.4, yy - 2, px, yy - hh * 0.35); c.quadraticCurveTo(px + ww * 0.4, yy - 2, px + ww * 0.62, yy + 4); c.closePath(); c.fillStyle = '#14101e'; c.fill(); }
-    c.strokeStyle = '#14101e'; c.lineWidth = 3; c.beginPath(); c.moveTo(px, fy - (fy - top) * 0.93); c.lineTo(px, top - 18); c.stroke(); }
+    c.strokeStyle = '#14101e'; c.lineWidth = 3; c.beginPath(); c.moveTo(px, fy - (fy - top) * 0.93); c.lineTo(px, top - 18); c.stroke(); DOJO_HOT = { x: px - pw * 0.62, y: top - 18, w: pw * 1.24, h: fy - top + 18 }; /* Turm antippen: Dojo von Master Rey (Michi) */ }
   // Torii-Tor links
   { const tx = w * 0.12, tw = Math.min(w * 0.14, 170), tt = h * 0.36; c.fillStyle = '#c8202a'; rr(c, tx - tw / 2 + tw * 0.12, tt, tw * 0.1, fy - tt, 2, '#c8202a'); rr(c, tx + tw / 2 - tw * 0.22, tt, tw * 0.1, fy - tt, 2, '#c8202a');
     c.beginPath(); c.moveTo(tx - tw * 0.62, tt - 4); c.quadraticCurveTo(tx, tt + 6, tx + tw * 0.62, tt - 4); c.lineTo(tx + tw * 0.58, tt - 14); c.quadraticCurveTo(tx, tt - 6, tx - tw * 0.58, tt - 14); c.closePath(); c.fill(); rr(c, tx - tw * 0.48, tt + 12, tw * 0.96, 8, 2, '#a81a22'); }
@@ -3465,6 +3470,43 @@ function drawDocRoom(cvs, t) {
     const sbx = dx, sby = dy - dr * 1.75 + Math.sin(t * 2.5) * 2; rr(c, sbx - 74, sby - 16, 148, 26, 9, '#fff', '#2a6a9a', 2); c.fillStyle = '#2a6a9a'; c.font = '900 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Der Nächste, bitte!', sbx, sby + 2); }
   // flackerndes Licht
   if (Math.sin(t * 13) > 0.93) { c.fillStyle = 'rgba(0,20,10,.25)'; c.fillRect(0, 0, w, h); }
+}
+function drawDojoRoom(cvs, t) {
+  /* Dojo von Master Rey (Michi): Rey sitzt auf kleinem rotem Teppich, Räucherstäbchen, aufgestellte Bilder, Ninja-Bilder an den Wänden. Rest von Claude. */
+  const { x: c, w, h } = fitCanvas(cvs), m = Math.min(w, h), fy = h * 0.62, cx = w / 2;
+  /* Holzwand mit Papierwänden */
+  c.fillStyle = '#3a2414'; c.fillRect(0, 0, w, fy);
+  const pw = Math.max(90, w / 7); for (let x = 0; x < w; x += pw) { rr(c, x + 6, h * 0.1, pw - 12, fy - h * 0.14, 2, '#efe2c4', '#2a180c', 3); c.strokeStyle = 'rgba(42,24,12,.55)'; c.lineWidth = 2; c.beginPath(); for (let k = 1; k < 3; k++) { c.moveTo(x + 6 + (pw - 12) * k / 3, h * 0.1); c.lineTo(x + 6 + (pw - 12) * k / 3, fy - h * 0.04); } for (let k = 1; k < 4; k++) { c.moveTo(x + 6, h * 0.1 + (fy - h * 0.14) * k / 4); c.lineTo(x + pw - 6, h * 0.1 + (fy - h * 0.14) * k / 4); } c.stroke(); }
+  c.fillStyle = '#2a180c'; c.fillRect(0, h * 0.06, w, h * 0.05); c.fillRect(0, fy - h * 0.04, w, h * 0.04);
+  /* Ninja-Bilder (Rollbilder) an den Wänden */
+  const sw = Math.min(m * 0.16, 110, w * 0.13), sh = sw * 1.7;
+  for (const [k, ph] of [[0.1, 0], [0.27, 2], [0.73, 4], [0.9, 1]]) { const sx = w * k, sy = h * 0.14; c.strokeStyle = '#2a180c'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, sy - 10); c.lineTo(sx - sw * 0.3, sy); c.moveTo(sx, sy - 10); c.lineTo(sx + sw * 0.3, sy); c.stroke();
+    rr(c, sx - sw / 2, sy, sw, sh, 3, '#f6ead0', '#7a1a1e', 3); rr(c, sx - sw / 2 - 5, sy - 3, sw + 10, 7, 3, '#5a3a20'); rr(c, sx - sw / 2 - 5, sy + sh - 4, sw + 10, 7, 3, '#5a3a20');
+    circ(c, sx + sw * 0.18, sy + sh * 0.22, sw * 0.14, '#e8323a'); drawNinja(c, sx, sy + sh * 0.62, sw / 60, ph ? 0 : t, ph); c.fillStyle = '#1a0a0a'; c.font = `900 ${sw * 0.16}px serif`; c.textAlign = 'center'; c.fillText('忍', sx - sw * 0.28, sy + sh * 0.25); }
+  /* Tatami-Boden */
+  c.fillStyle = '#c8b46a'; c.fillRect(0, fy, w, h - fy); const tw = Math.max(120, w / 5);
+  for (let y = fy, j = 0; y < h; y += (h - fy) / 3, j++) for (let x = (j % 2) * -tw / 2; x < w; x += tw) { rr(c, x + 2, y + 2, tw - 4, (h - fy) / 3 - 4, 2, j % 2 ? '#cdb870' : '#c2ad62', '#5a4a1a', 2); c.strokeStyle = 'rgba(90,74,26,.18)'; c.lineWidth = 1; c.beginPath(); for (let q = 6; q < tw - 6; q += 5) { c.moveTo(x + q, y + 4); c.lineTo(x + q, y + (h - fy) / 3 - 4); } c.stroke(); }
+  /* kleiner roter Teppich */
+  const ry = h * 0.8, rw = Math.min(w * 0.9, Math.max(Math.min(w * 0.3, m * 0.6), Math.min(m * 0.17, 110) * 2.6)), rh = rw * 0.3;
+  c.globalAlpha = 0.3; ell(c, cx, ry + 6, rw * 0.55, rh * 0.6, '#000'); c.globalAlpha = 1;
+  c.save(); c.translate(cx, ry); c.scale(1, 0.42); rr(c, -rw / 2, -rw * 0.36, rw, rw * 0.72, 8, '#c8202a', '#e8b23a', 5); rr(c, -rw / 2 + 14, -rw * 0.36 + 14, rw - 28, rw * 0.72 - 28, 6, null, 'rgba(232,178,58,.75)', 3); c.restore();
+  for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { c.strokeStyle = '#e8b23a'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx + sd * rw / 2, ry - rh * 0.7 + i * rh * 0.35); c.lineTo(cx + sd * (rw / 2 + 8), ry - rh * 0.7 + i * rh * 0.35); c.stroke(); }
+  /* Master Rey sitzt (Beine abgeschnitten, Sitzkissen) */
+  const r = Math.min(m * 0.17, 110), ky = ry - r * 0.55;
+  c.save(); c.beginPath(); c.rect(0, 0, w, ky + r * 0.56); c.clip(); Art.draw(c, 'rey', cx, ky + Math.sin(t * 1.2) * 1.5, r, { walk: 0, fx: 0, fy: 0.2, shadow: false }); c.restore();
+  ell(c, cx, ky + r * 0.74, r * 0.8, r * 0.2, '#7a1a1e'); ell(c, cx, ky + r * 0.7, r * 0.74, r * 0.15, '#a8282e');
+  /* Räucherstäbchen links und rechts */
+  for (const sd of [-1, 1]) { const ix = cx + sd * rw * 0.75, iy = ry - rh * 0.2, k = m / 500;
+    ell(c, ix, iy, 16 * k, 6 * k, '#2a2a30'); rr(c, ix - 16 * k, iy - 16 * k, 32 * k, 16 * k, 5 * k, '#3a3a44', '#1a1a20', 2); ell(c, ix, iy - 16 * k, 16 * k, 5 * k, '#8a7a5a');
+    for (const [dx, a] of [[-5, -0.18], [0, 0.02], [5, 0.2]]) { const x0 = ix + dx * k, y0 = iy - 16 * k, L = 60 * k, x1 = x0 + Math.sin(a) * L, y1 = y0 - Math.cos(a) * L; c.strokeStyle = '#7a3a1a'; c.lineWidth = 2.4 * k; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); circ(c, x1, y1, 2.4 * k, `rgba(255,${120 + 60 * Math.sin(t * 6 + dx)},40,.95)`);
+      for (let q = 0; q < 6; q++) { const u = (t * 0.35 + q / 6 + dx * 0.03) % 1; c.globalAlpha = 0.35 * (1 - u); circ(c, x1 + Math.sin(u * 9 + dx + t) * 8 * k * u * 2, y1 - u * 110 * k, (3 + u * 9) * k, '#d8d8e0'); } c.globalAlpha = 1; } }
+  /* aufgestellte Bilder auf kleinen Tischchen */
+  for (const [k, id] of [[0.17, 'paolini'], [0.34, 'powi'], [0.66, 'salabam'], [0.83, 'pomo']]) { if (!CHAR[id]) continue; const bx = w * k, bw = Math.min(m * 0.14, 90, w * 0.15), bh = bw * 1.2, by = w < h ? fy - bh * 0.78 : fy + (h - fy) * 0.2;
+    rr(c, bx - bw * 0.7, by + bh * 0.62, bw * 1.4, bh * 0.14, 3, '#4a2a14', '#2a180c', 2); c.fillStyle = '#2a180c'; c.fillRect(bx - bw * 0.6, by + bh * 0.74, 4, bh * 0.3); c.fillRect(bx + bw * 0.6 - 4, by + bh * 0.74, 4, bh * 0.3);
+    rr(c, bx - bw / 2, by - bh * 0.4, bw, bh, 4, '#8a5a2a', '#3a2010', 3); rr(c, bx - bw / 2 + 6, by - bh * 0.4 + 6, bw - 12, bh - 12, 2, '#f0e6d0');
+    c.save(); c.beginPath(); c.rect(bx - bw / 2 + 6, by - bh * 0.4 + 6, bw - 12, bh - 12); c.clip(); Art.draw(c, id, bx, by + bh * 0.12, bw * 0.3, { walk: 0, fx: 0, fy: 0.2, shadow: false }); c.restore(); }
+  /* Laternen-Licht */
+  const g = c.createRadialGradient(cx, ky, 10, cx, ky, m * 0.7); g.addColorStop(0, 'rgba(255,200,120,.16)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
 }
 function drawMyKRoom(cvs, t) {
   /* Geheime Mystery-Küche (Michi): dunkler Raum mit grauer Küche, Glückwunsch-Text. Deko (Fragezeichen, Lichtkegel) von Claude. */
@@ -4285,7 +4327,7 @@ $('limitedBtn').onclick = () => show('limited');
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
-let MYK_HOT = null, CAR_HOT = [], POT_HOT = null, DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
+let DOJO_HOT = null, MYK_HOT = null, CAR_HOT = [], POT_HOT = null, DOC_HOT = null, MED_HOT = null, MUF_HOT = null, POWI_HOT = null, TERR_HOT = null, HOT_HOT = null, shopFrom = null;
 const inHot = (H, x, y) => H && x >= H.x && x <= H.x + H.w && y >= H.y && y <= H.y + H.h;
 $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.roadRow')) return; const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   if (roadSec === 4 && inHot(MED_HOT, x, y)) show('medRoom');
@@ -4295,12 +4337,13 @@ $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.
   else if (roadSec === 3 && inHot(TERR_HOT, x, y)) show('throneRoom');
   else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
   else if (roadSec === 2 && CAR_HOT.some(r => inHot(r, x, y))) show('carRoom');
+  else if (roadSec === 6 && inHot(DOJO_HOT, x, y)) show('dojoRoom');
   else if (roadSec === 4 && inHot(MYK_HOT, x, y)) { show('mykRoom'); if (!Save.data.owned.includes('mystery')) { Save.data.owned.push('mystery'); Save.save(); setTimeout(() => toast('🎁 Mystery-Muffin gratis freigeschaltet!'), 700); } }
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(MYK_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && (inHot(MUF_HOT, x, y) || CAR_HOT.some(r => inHot(r, x, y)))) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) ? 'pointer' : ''; });
+  $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(MYK_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && (inHot(MUF_HOT, x, y) || CAR_HOT.some(r => inHot(r, x, y)))) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) || (roadSec === 6 && inHot(DOJO_HOT, x, y)) ? 'pointer' : ''; });
 $('medBack').onclick = () => show('road');
-$('chocoBack').onclick = () => show('road'); $('carBack').onclick = () => show('road'); $('mykBack').onclick = () => show('road');
+$('chocoBack').onclick = () => show('road'); $('carBack').onclick = () => show('road'); $('mykBack').onclick = () => show('road'); $('dojoBack').onclick = () => show('road');
 $('docBack').onclick = () => show('road');
 $('potBack').onclick = () => show('road');
 $('throneBack').onclick = () => show('road');
@@ -4338,6 +4381,7 @@ function frame(now) {
   if (screenOn === 'chocoRoom') drawChocoRoom($('chocoCv'), t);
   if (screenOn === 'carRoom') drawCarRoom($('carCv'), t);
   if (screenOn === 'mykRoom') drawMyKRoom($('mykCv'), t);
+  if (screenOn === 'dojoRoom') drawDojoRoom($('dojoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
   { const av = Save.data.avatar; if (SPECIAL_AV[av] && screenOn === 'menu') drawAvatar($('profAv'), av, t); if (screenOn === 'profile') drawCard($('profCard'), t); }
@@ -4676,7 +4720,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 220'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 221'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
