@@ -383,6 +383,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .promo canvas{width:60px;height:64px;flex:none}.promo .pTxt{flex:1;display:flex;flex-direction:column;gap:2px}
 .promo .pNew{align-self:flex-start;background:#ff3b3b;color:#fff;border-radius:8px;padding:1px 8px;font:900 13px Nunito,sans-serif;transform:rotate(-4deg)}
 .promo .pName{font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;text-shadow:0 2px 0 #2a1060}
+.promo.dropP{flex:1;padding:4px 14px;border-color:#ffb07a;background:linear-gradient(110deg,#8a2a0a,#e0601a)}.promo.dropP.done{opacity:.6;cursor:default}.promo .pBox{font-size:30px;flex:none}.promo.dropP .pTxt{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}.promo.dropP .pName{font-size:18px}
 .promo .pGo{flex:none;background:#ffd75a;color:#3a1504;border-radius:12px;padding:8px 12px;font-weight:900;box-shadow:0 4px 0 #a86f00}
 @keyframes promoGlow{50%{box-shadow:0 0 30px rgba(255,215,90,.7)}}
 @media (prefers-reduced-motion:reduce){.promo{animation:none}}
@@ -4326,7 +4327,9 @@ function drawMissionRoom(cvs, t) {
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
 }
 function toast(msg) { const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#ff5a8a,#a01a48);color:#fff;font:900 17px Nunito,sans-serif;padding:12px 20px;border-radius:16px;border:3px solid #ffd0dc;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;max-width:88vw;pointer-events:none'; document.body.appendChild(tst); setTimeout(() => tst.remove(), 2400); }
-function renderMenu() { renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
+/* Jeden Tag mindestens 6 Gratis-Drops (Michi) */
+function dailyDrops() { const d = todayKey(); if (Save.data.dropDay === d) return; Save.data.dropDay = d; Save.data.drops = (Save.data.drops || 0) + 6; Save.save(); setTimeout(() => toast('🥡 Deine 6 Gratis-Drops für heute sind da!'), 1200); }
+function renderMenu() { dailyDrops(); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
   const ch = CHAR[Save.data.selected];
   $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = Save.data.drops || 0;
   { const n = masterCount(); $('profNum').textContent = n; drawAvatar($('profAv'), Save.data.avatar); drawMasterBadge($('profBadge'), n); }
@@ -4339,7 +4342,8 @@ function renderMenu() { renderClubBtn(); $('leaveTeam').classList.toggle('on', S
 function promoHtml() {
   const has = Save.data.ownedSkins.includes('sternen');
   return `<div class="promos"><button class="promo"><canvas data-c="mystery" data-s="sternen"></canvas><span class="pTxt"><b class="pNew">${has ? 'Dein' : 'NEU!'}</b><b class="pName">Sternen-Muffin</b><span>${has ? 'Du hast ihn schon! Schau im Mystery Pass vorbei.' : 'Der funkelnde Nacht-Muffin. Nur im Mystery Pass, Stufe 60!'}</span></span><span class="pGo">Ansehen ›</span></button>` +
-    `<button class="promo plus"><canvas data-c="paolini" data-s="wuetend"></canvas><span class="pTxt"><b class="pNew">💎 Bald</b><b class="pName">Mystery Pass Plus</b><span>Alle 60 Belohnungen sofort + Skin Wütender Paolini. 14,99 €</span></span><span class="pGo">Ansehen ›</span></button></div>`;
+    `<button class="promo plus"><canvas data-c="paolini" data-s="wuetend"></canvas><span class="pTxt"><b class="pNew">💎 Bald</b><b class="pName">Mystery Pass Plus</b><span>Alle 60 Belohnungen sofort + Skin Wütender Paolini. 14,99 €</span></span><span class="pGo">Ansehen ›</span></button></div>` +
+    (() => { const got = Save.data.dropShopDay === todayKey(); return `<div class="promos"><button class="promo dropP${got ? ' done' : ''}"><span class="pBox">🥡</span><span class="pTxt"><b class="pNew">Gratis</b><b class="pName">Mystery Drop</b><span>${got ? 'Heute schon abgeholt. Morgen gibt es den nächsten!' : 'Jeden Tag ein Drop gratis!'}</span></span><span class="pGo">${got ? '✓' : 'Holen ›'}</span></button></div>`; })();
 }
 function renderShop() {
   if (screenOn === 'shop') Music.setStyle(shopTab === 'pantry' ? 'rage' : 'chill');
@@ -4414,7 +4418,7 @@ function skinPicker(c) {
 }
 let shopTitle = 'Shop';
 function openShop(tab, title, sel, from) { shopFrom = from || null; shopTab = tab; shopTitle = title; skinPick = false; shopSel = sel || Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass && !k.limited) || SKINS.find(k => !k.pantry && !k.pass && !k.limited)).id; buyConfirm = false; show('shop'); }
-$('grid').addEventListener('click', e => { if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
+$('grid').addEventListener('click', e => { const dp = e.target.closest('.dropP'); if (dp) { if (Save.data.dropShopDay !== todayKey()) { Save.data.dropShopDay = todayKey(); Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast('🥡 Gratis-Drop abgeholt! Öffne ihn in der Lobby bei „Drops“.'); renderShop(); } return; } if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
 $('playBtn').onclick = () => startMatch({ mode: Save.data.mode });
@@ -4873,7 +4877,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 231'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 232'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
