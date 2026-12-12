@@ -53,6 +53,8 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .board p{margin:6px 0 0;font-size:14px;opacity:.92}
 .lobBL{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 #playBtn{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+.lobBL{max-width:calc(100vw - 300px)}
+@media (max-width:900px){.lobBL{max-width:calc(100vw - 250px)}.lobRow{gap:8px}.lobRow .btn{padding:8px 11px;min-height:42px;font-size:15px}.dropBtn b{min-width:20px;margin-left:4px;padding:0 5px}#playBtn{padding:10px 18px;font-size:22px}#playBtn small{font-size:12px}}
 .rar{display:inline-block;align-self:flex-start;font-weight:900;font-size:13px;padding:2px 10px;border-radius:999px;color:#1b0b05;background:var(--rc,#3fbf4f);margin-bottom:6px}
 .stats{margin:0;font-size:13px;font-weight:800;color:#3a1504;background:rgba(255,247,236,.85);border-radius:8px;padding:2px 8px;max-width:40vw}
 #shop{flex-direction:column;gap:10px}
@@ -4871,7 +4873,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 230'; v.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.getElementById('menu'); if (m) m.appendChild(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 231'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
