@@ -387,6 +387,10 @@
     if (lost && MR.G === M.G && !M.done) { MR.toast('Die Verbindung zum Match ist weg.'); if (MR.show) MR.show('menu'); }
   }
   setInterval(() => { if (N.match && MR.G !== N.match.G) { netSend({ t: 'quit' }); N.match = null; } }, 1000);
+  // Wolke bei den Modi, die mit echten Mitspielern gehen (Michi)
+  { const st = document.createElement('style'); st.textContent = '.sdSizes i .mrCloud{font-size:.85em;margin-left:3px}.mrCloudNote{margin:8px 0 0;font-size:13px;font-weight:700;opacity:.85;text-align:center}'; document.head.appendChild(st);
+    document.querySelectorAll('.sdSizes i[data-sd="2"], .sdSizes i[data-sd="3"]').forEach(i => { const c = document.createElement('span'); c.className = 'mrCloud'; c.textContent = '☁️'; i.title = 'Geht mit echten Mitspielern'; i.appendChild(c); });
+    const list = document.querySelector('#modes .modeList'); if (list) { const n = document.createElement('p'); n.className = 'mrCloudNote'; n.textContent = '☁️ = geht mit echten Mitspielern'; list.after(n); } }
   // Spielen, Team verlassen, Einladen
   const playBtn = document.getElementById('playBtn'), leaveBtn = document.getElementById('leaveTeam'), wpInv = document.getElementById('wpInvite');
   if (playBtn && playBtn.onclick) { const o = playBtn.onclick; playBtn.onclick = ev => {
