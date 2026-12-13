@@ -955,7 +955,7 @@ const CLUBS = [['Bester Club ever', '🏆'], ['Die Pfannen-Profis', '🍳'], ['S
 const CLUB_EMOJI = ['⭐', '🔥', '🍕', '🍔', '🍟', '🧁', '🍩', '🥷', '👹', '👑', '🌶️', '🦄'];
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const CLUB_MAX = 10; /* höchstens 10 Spieler pro Club (Michi) */
-function myClub() { const c = Save.data.club; if (!c) return null; if (c.online) return { name: c.name, emoji: c.emoji, members: [], online: c.online }; return c.own ? { name: c.name, emoji: c.emoji, members: (c.members || []).map(i => WORLD[i]).filter(Boolean), own: true } : CLUBS[c.id] || CLUBS[0]; }
+function myClub() { const c = Save.data.club; if (!c) return null; if (c.online) return { name: c.name, emoji: c.emoji, members: [], online: c.online }; return c.own ? { name: c.name, emoji: c.emoji, members: [], own: true } /* keine Computer-Spieler mehr im Club (Michi) */ : CLUBS[c.id] || CLUBS[0]; }
 function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
@@ -1032,9 +1032,11 @@ function renderClub() { if (window.MROnline && MROnline.renderClub && MROnline.r
     <div class="clubActs"><button class="btn" id="clubNew">➕ Club gründen</button><button class="btn sec" id="clubList">🔎 ${c ? 'Anderen Clubs beitreten' : 'Clubs ansehen'}</button>${c ? '<button class="btn sec" id="clubChatBtn">💬 Chat</button>' : ''}${c && c.own ? '<button class="btn sec" id="clubInv">📨 Spieler einladen</button>' : ''}${c ? '<button class="btn sec" id="clubLeave">🚪 Club verlassen</button>' : ''}</div>`;
   h += `
     <div class="clubForm${clubView === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${CLUB_EMOJI.map(e => `<button data-e="${e}" class="${e === clubEmoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
-  if (clubView === 'list') h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (inClub(k) ? 1 : 0)}/${CLUB_MAX}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${inClub(k) ? '<b>Dein Club</b>' : k.members.length >= CLUB_MAX ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
+  if (clubView === 'list') h += '<p class="clubNote">Hier stehen nur Clubs von echten Spielern. Dafür brauchst du Internet. Du kannst auch selbst einen Club gründen!</p>'; /* keine Computer-Clubs mehr in der Übersicht (Michi) */
+  else if (false) h += CLUBS.map((k, i) => `<div class="clubRow"><span class="ce2">${k.emoji}</span><span class="cn">${esc(k.name)}</span><span>👥 ${k.members.length + (inClub(k) ? 1 : 0)}/${CLUB_MAX}</span><span>🏆 ${k.members.reduce((a, m) => a + m.tr, 0).toLocaleString('de-DE')}</span>${inClub(k) ? '<b>Dein Club</b>' : k.members.length >= CLUB_MAX ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('');
   else if (clubView === 'chat') { const a = clubChat(); h += `<div class="clubChat" id="clubChatLog">${a.length ? a.map(m => `<div class="cm${m.me ? ' me' : ''}${m.s ? ' stk' : ''}"><b>${esc(m.n)}</b>${m.s && STK[m.s] ? `<canvas class="stkCv" data-stk="${m.s}"></canvas>` : `<span>${esc(m.t)}</span>`}</div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn sec" id="clubStkBtn" title="Sticker">😀</button><button class="btn" id="clubSendBtn">Senden</button></div><div class="stkPanel" id="stkPanel">${STICKERS.map(k => `<button class="stkPick" data-pick="${k.id}" aria-label="Sticker ${esc(k.txt)}"><canvas data-stk="${k.id}"></canvas></button>`).join('')}</div>`; }
-  else if (clubView === 'invite') { const ids = new Set(Save.data.club.members || []), full = ids.size + 1 >= CLUB_MAX; h += `<p class="clubNote">${full ? 'Dein Club ist voll (' + CLUB_MAX + ' Spieler).' : 'Wen möchtest du einladen?'}</p>` + WORLD.map(b => `<div class="clubRow"><span class="cn">${esc(b.name)}</span><span>🏆 ${b.tr.toLocaleString('de-DE')}</span>${ids.has(b.i) ? '<b>Im Club</b>' : full ? '' : `<button class="btn" data-inv="${b.i}">Einladen</button>`}</div>`).join(''); }
+  else if (clubView === 'invite') h += '<p class="clubNote">Einladen kannst du nur echte Spieler. Such sie über das grüne + in der Lobby oder in der Weltrangliste.</p>';
+  else if (false) { const ids = new Set(Save.data.club.members || []), full = ids.size + 1 >= CLUB_MAX; h += `<p class="clubNote">${full ? 'Dein Club ist voll (' + CLUB_MAX + ' Spieler).' : 'Wen möchtest du einladen?'}</p>` + WORLD.map(b => `<div class="clubRow"><span class="cn">${esc(b.name)}</span><span>🏆 ${b.tr.toLocaleString('de-DE')}</span>${ids.has(b.i) ? '<b>Im Club</b>' : full ? '' : `<button class="btn" data-inv="${b.i}">Einladen</button>`}</div>`).join(''); }
   else h += `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${m.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : esc(m.name)}${isF(m) ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('');
   h += `<p class="clubNote">In einem Club können höchstens ${CLUB_MAX} Spieler sein. ${c && c.own ? 'Wenn das Spiel online ist, können andere Spieler deinem Club beitreten.' : 'Wenn das Spiel online ist, sind hier echte Spieler, und alle können eigene Clubs gründen.'}</p>`;
   $('clubBody').innerHTML = h;
@@ -1054,7 +1056,7 @@ function renderClub() { if (window.MROnline && MROnline.renderClub && MROnline.r
 }
 function renderWorld() {
   const me = { name: pName(), tr: totalTrophies(), mk: masterCount(), me: true };
-  const list = (window.MROnline && MROnline.ready ? [] : WORLD).map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat(window.MROnline && MROnline.worldRows ? MROnline.worldRows() : [], [me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
+  const list = [].map( /* keine Computer-Spieler in der Weltrangliste (Michi) */b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat(window.MROnline && MROnline.worldRows ? MROnline.worldRows() : [], [me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
   $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span></div>`).join('');
   const rows = $('worldList').children;
   list.forEach((r, k) => { drawAvatar(rows[k].querySelector('canvas'), r.me ? Save.data.avatar : r.ch); rows[k].onclick = () => r.me ? show('profile') : openWorldProf(r); });
@@ -1065,7 +1067,7 @@ function renderWorld() {
 let wpCur = null, invCur = null;
 function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
 function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Showdown spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
-function maybeInvite() { if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
+function maybeInvite() { return; /* keine Einladungen von Computer-Spielern mehr (Michi) */ if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
   $('wpName').textContent = r.name; $('wpTr').textContent = '🏆 ' + r.tr.toLocaleString('de-DE') + ' Trophäen'; $('wpMk').textContent = 'Meisterkoch ' + r.mk;
@@ -1647,7 +1649,6 @@ const Art = {
     if (an) {
       c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -26); c.lineTo(-3, -20); c.moveTo(14, -26); c.lineTo(3, -20); c.stroke();
       rr(c, -7, -11, 14, 6, 2, '#fff', '#2a0804', 1.8); c.beginPath(); c.moveTo(-7, -8); c.lineTo(7, -8); c.moveTo(-2.5, -11); c.lineTo(-2.5, -5); c.moveTo(2.5, -11); c.lineTo(2.5, -5); c.lineWidth = 1; c.stroke();
-      c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, sx * 18, -40, 5, 4, '#f2f2f2'); ell(c, sx * 23, -46, 4, 3.2, '#f2f2f2'); ell(c, sx * 27, -51, 3, 2.4, '#f2f2f2'); } c.globalAlpha = 1;
     } else {
     if (!ART_BACK) { c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
     c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); } }
@@ -2069,6 +2070,9 @@ const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop 
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
 function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
+  /* Skins aus Drops (Michi): nur normale Shop-Skins für Charaktere, die man hat; teure Skins erst ab Mythisch */
+  { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
+    if (pool.length && Math.random() < sc) { const k = pool[Math.floor(Math.random() * pool.length)]; D.ownedSkins.push(k.id); Save.save(); return { char: k.char, skin: k.id, text: `NEU: Skin ${k.name}!` }; } }
   const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
 function dropTap(x, y) { const D = Save.data; let st = DROP.st;
   if (!st || st.phase === 'done') { const isM = D.mDrops > 0; if (!isM && !(D.drops > 0)) return; if (isM) D.mDrops--; else D.drops--; Save.save(); DROP.st = { ri: isM ? DROP_R.length - 1 : 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
@@ -2108,8 +2112,8 @@ function drawDropRoom(cvs, t) { const { x: c, w, h } = fitCanvas(cvs), D = Save.
   st.openT = (st.openT || 0) + dt; const k = Math.min(1, st.openT / 0.6);
   drawTakeout(c, cx, by + s * 0.1, s, col, t, true, rid === 'mystery');
   txt(RARITIES[rid].name, cx, h * 0.14, Math.min(40, h * 0.09), col);
-  const ry = by - s * 0.3 - k * s * 0.9; c.globalAlpha = k;
-  if (st.rew.char) Art.draw(c, st.rew.char, cx, ry, s * 0.75, { walk: t * 4, fx: 0, fy: 1, shadow: false });
+  const ry = by - s * 0.3 - k * s * 0.55; c.globalAlpha = k;
+  if (st.rew.char) Art.draw(c, st.rew.char, cx, ry, s * 0.75, { skin: st.rew.skin || null, walk: t * 4, fx: 0, fy: 1, shadow: false });
   else { for (let i = 0; i < 5; i++) { const a = i * 1.3 + t; circ(c, cx + Math.cos(a) * s * 0.35, ry + Math.sin(a * 1.7) * s * 0.15, s * 0.22, '#ffc83a', '#c98a00', s * 0.04); } }
   c.globalAlpha = 1; txt(st.rew.text, cx, h * 0.82, Math.min(30, h * 0.07), '#fff');
   if (k >= 1) { st.phase = 'done'; } if (st.phase === 'done') small((D.drops || 0) + (D.mDrops || 0) > 0 ? `Tippe für den nächsten Drop (noch ${(D.drops || 0) + (D.mDrops || 0)})` : 'Das war dein letzter Drop!', h * 0.93); }
@@ -4400,7 +4404,7 @@ function drawMissionRoom(cvs, t) {
 function toast(msg) { const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#ff5a8a,#a01a48);color:#fff;font:900 17px Nunito,sans-serif;padding:12px 20px;border-radius:16px;border:3px solid #ffd0dc;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;max-width:88vw;pointer-events:none'; document.body.appendChild(tst); setTimeout(() => tst.remove(), 2400); }
 /* Jeden Tag mindestens 6 Gratis-Drops (Michi) */
 function dailyDrops() { const d = todayKey(); if (Save.data.dropDay === d) return; Save.data.dropDay = d; Save.data.drops = (Save.data.drops || 0) + 6; Save.save(); setTimeout(() => toast('🥡 Deine 6 Gratis-Drops für heute sind da!'), 1200); }
-function renderMenu() { dailyDrops(); $('shopFree').classList.toggle('on', Save.data.dropShopDay !== todayKey()); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
+function renderMenu() { dailyDrops(); { const cl = Save.data.club; if (cl && !cl.own && !cl.online) { Save.data.club = null; Save.save(); } } /* Computer-Clubs weg (Michi) */ $('shopFree').classList.toggle('on', Save.data.dropShopDay !== todayKey()); renderClubBtn(); $('leaveTeam').classList.toggle('on', Save.data.mode === 'showdown' && (Save.data.sdSize || 1) > 1 && Save.data.sdMates.length > 0);
   const ch = CHAR[Save.data.selected];
   $('coinVal').textContent = Save.data.coins; $('spiceVal').textContent = Save.data.spices; $('dropVal').textContent = (Save.data.drops || 0) + (Save.data.mDrops || 0);
   { const n = masterCount(); $('profNum').textContent = n; drawAvatar($('profAv'), Save.data.avatar); drawMasterBadge($('profBadge'), n); }
@@ -4951,7 +4955,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 241'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 245'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
