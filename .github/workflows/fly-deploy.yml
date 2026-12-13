@@ -1,0 +1,28 @@
+# Lädt den Spielserver zu Fly.io hoch, wenn sich der Server oder die Spiel-Logik ändert.
+# Braucht das Repository-Secret FLY_API_TOKEN (Fly.io → Tokens → Organization Token).
+name: Spielserver hochladen
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['server/**', 'index.html', 'fly.toml', '.github/workflows/fly-deploy.yml']
+  workflow_dispatch:
+concurrency: fly-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Server testen
+        run: cd server && npm ci && node core.js showdown && node core.js knockout
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: App anlegen (nur beim ersten Mal)
+        run: flyctl apps list --json | grep -q '"mystery-restaurant-spiel"' || flyctl apps create mystery-restaurant-spiel
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Hochladen
+        run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
