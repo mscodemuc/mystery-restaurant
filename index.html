@@ -2121,7 +2121,7 @@ function drawIntro() {
   const c = ctx, k = G.intro, age = INTRO_T - k, fade = Math.min(1, k / 0.4, age / 0.25);
   c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalAlpha = fade;
   { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(20,10,40,.94)'); g.addColorStop(1, 'rgba(60,14,30,.94)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  const team = !!(G.ko || G.hunt || G.chaos || G.mode === 'hunt' || G.mode === 'pizza' || G.mode === 'knockout');
+  const team = !!(G.ko || G.hunt || G.chaos || G.sdTeams || G.mode === 'hunt' || G.mode === 'pizza' || G.mode === 'knockout'); /* Duo/Trio: Teamkollegen links zeigen (Michi) */
   const P = G.player, foes = G.fighters.filter(f => f !== P && (!f.team || f.team !== P.team)), mates = G.fighters.filter(f => f.team && f.team === P.team);
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   const title = (tx, x, y, sz, col) => { c.font = `400 ${sz}px "Luckiest Guy",Nunito,sans-serif`; c.lineWidth = sz * 0.22; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(tx, x, y); c.fillStyle = col || '#fff'; c.fillText(tx, x, y); };
@@ -4954,7 +4954,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 246'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 247'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }

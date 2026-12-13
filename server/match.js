@@ -34,6 +34,7 @@ class Match {
   tick() {
     const G = this.g.G; if (!G) return this.stop();
     if (G.intro > 0) G.intro -= TICK; else this.g.update(TICK);
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - TICK); // auf dem Server gibt es kein Zeichnen, das das Wackeln abklingen lässt
     if (G.over) { this.endT += TICK; if (this.endT > 4) { this.broadcast(); return this.stop(); } }
     if (++this.n % SNAP_EVERY === 0) this.broadcast();
   }
