@@ -836,6 +836,7 @@ const SKINS = [
   { id: 'obstsalat', euro: '2,99', char: 'salabam', name: 'Obstsalat Salabam', price: 300, desc: 'Salabam als bunter Obstsalat in einer gelben Schüssel: oben drin Erdbeeren, Orangen, Kiwi, Banane, Trauben und Blaubeeren.' },
   { id: 'psycho', euro: '3,99', char: 'donny', name: 'Psycho Donut', price: 100, desc: 'Donny mit gruseligen, leuchtenden Augen wie in der Schoko-Höhle und einem irren Grinsen.' },
   { id: 'bayern', euro: '5,99', char: 'medium', name: 'Bayerisches Steak', price: 200, desc: 'Medium, nur noch saftiger und etwas dunkler, mit einer blau-weiß karierten Kräuterbutterdose in der Hand.' },
+  { id: 'mecha', euro: '6,99', char: 'toasty', name: 'Mecha Toasty', price: 800, desc: 'Toasty als Roboter: Metalltoast mit Nieten, leuchtendem Visier und Antenne, und sein Toaster ist eine gepanzerte Maschine mit blauem Energiekern.' },
   { id: 'physik', euro: '4,99', char: 'broth', name: 'Physiklehrer Dr. Broth', price: 250, desc: 'Doktor Broth als Physiklehrer, mit weißem Kittel und wuscheligen, elektrisch aufgeladenen Haaren.' },
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
   { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' },
@@ -1230,7 +1231,8 @@ const Art = {
       c.strokeStyle = 'rgba(100,0,0,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -18); c.quadraticCurveTo(-12, 4, -2, 22); c.moveTo(8, -16); c.quadraticCurveTo(10, 4, 6, 20); c.stroke();
     } else if (id === 'toasty') {
       // Rückseite: Toastkruste ohne Gesicht, Lüftungsschlitze am Toaster
-      c.strokeStyle = 'rgba(122,69,24,.5)'; c.lineWidth = 1.5; for (const [x, y] of [[-5, -28], [4, -20], [-3, -13]]) { c.beginPath(); c.arc(x, y, 1.3, 0, TAU); c.stroke(); }
+      if (t.skin !== 'mecha') { c.strokeStyle = 'rgba(122,69,24,.5)'; c.lineWidth = 1.5; for (const [x, y] of [[-5, -28], [4, -20], [-3, -13]]) { c.beginPath(); c.arc(x, y, 1.3, 0, TAU); c.stroke(); } }
+      else { rr(c, -7, -30, 14, 16, 2, '#3a4250', '#151a20', 1); c.fillStyle = '#4af0ff'; for (let k = 0; k < 3; k++) c.fillRect(-4, -27 + k * 4.5, 8, 1.6); }
       c.strokeStyle = '#5a5f66'; c.lineWidth = 2; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(i * 7, 4); c.lineTo(i * 7, 16); } c.stroke();
     } else if (id === 'chessy') {
       // Rückseite: mehr Löcher statt Gesicht
@@ -1419,15 +1421,21 @@ const Art = {
   },
   toasty(c, t) {
     // Toasty (Michi): ein Toast, der in einem Toaster feststeckt und ganz verzweifelt schaut
-    legs(c, t, '#7a8088', '#2b2b2b');
+    const mc = t.skin === 'mecha'; /* Mecha Toasty (Michi): Toasty als Roboter */
+    legs(c, t, mc ? '#4a5260' : '#7a8088', mc ? '#1e242c' : '#2b2b2b');
+    if (mc) for (const sx of [-1, 1]) { circ(c, sx * 8.5, 24, 3.2, '#8a96a6', '#2e3640', 1.2); }
     // Toastscheibe, die oben aus dem Schlitz schaut
     const wob = Math.sin((t.walk || 0) * 2) * 1.2, an = t.skin === 'wuetendtoasty'; /* Wütender Toasty (Michi) */
     if (an) steam(c, 0, -46 + wob, 0.9);
     c.save(); c.translate(0, wob);
     c.beginPath(); c.moveTo(-15, -4); c.lineTo(-15, -30); c.bezierCurveTo(-22, -36, -14, -46, -6, -42); c.quadraticCurveTo(0, -46, 6, -42); c.bezierCurveTo(14, -46, 22, -36, 15, -30); c.lineTo(15, -4); c.closePath();
-    c.fillStyle = an ? '#b82a18' : '#c07a32'; c.fill(); c.strokeStyle = an ? '#6a0e06' : '#7a4518'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
-    c.beginPath(); c.moveTo(-11, -4); c.lineTo(-11, -29); c.bezierCurveTo(-16, -33, -11, -41, -5, -38); c.quadraticCurveTo(0, -41, 5, -38); c.bezierCurveTo(11, -41, 16, -33, 11, -29); c.lineTo(11, -4); c.closePath(); c.fillStyle = an ? '#ff6a4a' : '#f2cf8a'; c.fill();
-    if (!ART_BACK && an) { eyes(c, t, 5.5, -25, 3.6); angryBrows(c, 2, 10, -29, -33, 2.5);
+    if (mc) { c.strokeStyle = '#2e3640'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -43); c.lineTo(0, -54); c.stroke(); circ(c, 0, -55, 3, Math.sin(Date.now() / 200) > 0 ? '#ff3a3a' : '#8a1a1a', '#2e3640', 1); }
+    c.fillStyle = mc ? '#6a7686' : an ? '#b82a18' : '#c07a32'; c.fill(); c.strokeStyle = mc ? '#262e38' : an ? '#6a0e06' : '#7a4518'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    c.beginPath(); c.moveTo(-11, -4); c.lineTo(-11, -29); c.bezierCurveTo(-16, -33, -11, -41, -5, -38); c.quadraticCurveTo(0, -41, 5, -38); c.bezierCurveTo(11, -41, 16, -33, 11, -29); c.lineTo(11, -4); c.closePath(); c.fillStyle = mc ? '#b4c0ce' : an ? '#ff6a4a' : '#f2cf8a'; c.fill();
+    if (mc) { c.strokeStyle = 'rgba(40,50,62,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-11, -20); c.lineTo(11, -20); c.moveTo(-11, -8); c.lineTo(11, -8); c.stroke(); for (const [x, y] of [[-8, -35], [8, -35], [-8, -6], [8, -6], [-8, -18], [8, -18]]) circ(c, x, y, 1.2, '#5a6676', '#2e3640', 0.6); }
+    if (!ART_BACK && mc) { rr(c, -10, -31, 20, 9, 3, '#10161e', '#2e3640', 1.2); const gl = 0.7 + 0.3 * Math.sin(Date.now() / 160); c.globalAlpha = gl; rr(c, -8 + t.fx * 1.5, -28.5, 6, 4, 1.5, '#4af0ff'); rr(c, 2 + t.fx * 1.5, -28.5, 6, 4, 1.5, '#4af0ff'); c.globalAlpha = 0.3 * gl; rr(c, -10, -31, 20, 9, 3, '#4af0ff'); c.globalAlpha = 1;
+      rr(c, -5, -16, 10, 5, 1.5, '#1e242c'); c.strokeStyle = '#4af0ff'; c.lineWidth = 0.9; c.beginPath(); for (let k = -3; k <= 3; k += 2) { c.moveTo(k, -15); c.lineTo(k, -12); } c.stroke(); }
+    else if (!ART_BACK && an) { eyes(c, t, 5.5, -25, 3.6); angryBrows(c, 2, 10, -29, -33, 2.5);
       c.beginPath(); c.moveTo(-5, -15); c.lineTo(5, -15); c.lineTo(4, -11.5); c.lineTo(-4, -11.5); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.moveTo(-5, -13.2); c.lineTo(5, -13.2); for (let k = -2.5; k <= 2.5; k += 2.5) { c.moveTo(k, -15); c.lineTo(k, -11.5); } c.lineWidth = 0.8; c.stroke(); }
     else if (!ART_BACK) {
       eyes(c, t, 5.5, -25, 3.6);
@@ -1440,12 +1448,15 @@ const Art = {
     }
     c.restore();
     // Hände halten sich am Schlitz fest
-    { const hf = an ? '#ff6a4a' : '#f2cf8a', hs = an ? '#6a0e06' : '#7a4518'; circ(c, -15, -6 + wob, 3.6, hf, hs, 1.4); circ(c, 15, -6 + wob, 3.6, hf, hs, 1.4); }
+    { const hf = mc ? '#8a96a6' : an ? '#ff6a4a' : '#f2cf8a', hs = mc ? '#262e38' : an ? '#6a0e06' : '#7a4518'; circ(c, -15, -6 + wob, 3.6, hf, hs, 1.4); circ(c, 15, -6 + wob, 3.6, hf, hs, 1.4); }
     // Toaster
-    { const g = c.createLinearGradient(-26, 0, 26, 0); g.addColorStop(0, '#8a9098'); g.addColorStop(0.35, '#eef1f5'); g.addColorStop(0.65, '#c4c9d0'); g.addColorStop(1, '#7a8088'); rr(c, -26, -6, 52, 30, 9, g, '#4a4f56', 2); }
-    rr(c, -18, -8, 36, 5, 2.5, '#2b2b30'); c.globalAlpha = an ? 0.6 + 0.4 * Math.sin(Date.now() / 120) : 0.55; rr(c, -16, -7, 32, 2, 1, an ? '#ff2a10' : '#ff7a2a'); c.globalAlpha = 1;
+    { const g = c.createLinearGradient(-26, 0, 26, 0); if (mc) { g.addColorStop(0, '#2e3640'); g.addColorStop(0.35, '#7a8696'); g.addColorStop(0.65, '#5a6676'); g.addColorStop(1, '#262e38'); } else { g.addColorStop(0, '#8a9098'); g.addColorStop(0.35, '#eef1f5'); g.addColorStop(0.65, '#c4c9d0'); g.addColorStop(1, '#7a8088'); } rr(c, -26, -6, 52, 30, mc ? 5 : 9, g, mc ? '#151a20' : '#4a4f56', 2); }
+    if (mc) { rr(c, -29, 2, 6, 16, 2, '#3a4250', '#151a20', 1.2); rr(c, 23, 2, 6, 16, 2, '#3a4250', '#151a20', 1.2); for (const [x, y] of [[-22, -2], [22, -2], [-22, 20], [22, 20]]) circ(c, x, y, 1.4, '#a8b4c2', '#151a20', 0.6);
+      c.fillStyle = '#ffc83a'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-20 + k * 9, 24); c.lineTo(-15 + k * 9, 24); c.lineTo(-19 + k * 9, 20); c.lineTo(-24 + k * 9, 20); c.closePath(); c.fill(); } }
+    rr(c, -18, -8, 36, 5, 2.5, '#2b2b30'); c.globalAlpha = an ? 0.6 + 0.4 * Math.sin(Date.now() / 120) : 0.55; rr(c, -16, -7, 32, 2, 1, mc ? '#4af0ff' : an ? '#ff2a10' : '#ff7a2a'); c.globalAlpha = 1;
     c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-20, -1); c.lineTo(-20, 18); c.stroke();
-    if (!ART_BACK) { circ(c, 0, 12, 3, '#3a3f46'); c.fillStyle = '#ff5a3a'; c.fillRect(-1, 7, 2, 3); }
+    if (!ART_BACK && mc) { const p2 = 0.6 + 0.4 * Math.sin(Date.now() / 220); c.globalAlpha = 0.35 * p2; circ(c, 0, 9, 9, '#4af0ff'); c.globalAlpha = 1; circ(c, 0, 9, 5.5, '#bff8ff', '#1a8aa8', 1.5); circ(c, 0, 9, 2.5, '#fff'); }
+    else if (!ART_BACK) { circ(c, 0, 12, 3, '#3a3f46'); c.fillStyle = '#ff5a3a'; c.fillRect(-1, 7, 2, 3); }
     // Hebel an der Seite
     rr(c, 25, 0, 4, 16, 2, '#3a3f46'); rr(c, 26, 3, 7, 4, 2, '#222');
   },
@@ -4922,7 +4933,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 238'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 239'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
