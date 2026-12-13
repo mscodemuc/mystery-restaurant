@@ -774,6 +774,12 @@ const CHARS = [
       dmg: 380, speed: 700, range: 500, r: 12, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.4, kind: 'bbq', slime: 1.5 },
     super: { name: 'Fleischmauern', text: 'Baut 4 Fleischmauern um sich herum, die ihn 8 Sekunden lang beschützen. Schüsse von Angreifern prallen an den Mauern ab.',
       kind: 'meatwalls', range: 450, dur: 8, charge: 2000 } },
+  { id: 'brack', name: 'Brack', rarity: 'selten', speed: 245,
+    desc: 'Brack ist eine frische Breze aus der Backstube vom Mystery Restaurant. Seinen Salzstreuer hat er immer dabei, denn ohne Salz ist eine Breze keine richtige Breze. Und wer ihm zu nahe kommt, wird gleich mitgesalzen.',
+    attack: { name: 'Salzstreuer', text: 'Streut eine Ladung grobes Brezensalz auf die Gegner, das auf sie herunterrieselt. Jedes Salzkorn macht Schaden. 3 Ladungen, dann muss er nachladen.',
+      dmg: 110, speed: 700, range: 420, r: 4, count: 6, spread: 0.16, ammo: 3, reload: 1.4, cd: 0.35, kind: 'salt' },
+    super: { name: 'Salzspur', text: 'Zieht 15 Sekunden lang beim Laufen eine riesige Salzspur hinter sich her, die am Boden liegen bleibt. Gegner, die hineintreten, werden eingesalzen und können sich kurz nicht mehr bewegen.',
+      kind: 'salttrail', range: 400, dur: 15, life: 10, stun: 1.3, charge: 2000 } },
   { id: 'pewe', name: 'Pewe', rarity: 'mythisch', speed: 260,
     desc: 'Pewe ist ein Teil von Powis Spezialeinheit und dazu noch Powis kleiner Bruder. Außerdem ist er der Technikexperte der Truppe.',
     attack: { name: 'Mayogranate', text: 'Wirft eine Mayogranate im Bogen über Hindernisse. Sie explodiert beim Aufprall und trifft alle Gegner in der Nähe. 3 Würfe, dann muss er nachladen.',
@@ -802,7 +808,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1307,6 +1313,27 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  brack(c, t) {
+    /* Brack (Michi): eine Breze mit Salzstreuer in der Hand */
+    legs(c, t, '#a8602a', '#3a2010');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#a8602a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-22, 6); c.lineTo(-32, 14 + s); c.moveTo(22, 4); c.lineTo(31, 8 - s); c.stroke();
+    circ(c, -32, 15 + s, 4.5, '#fff', '#333', 1.5);
+    const path = () => { c.beginPath(); c.moveTo(-3, -4); c.bezierCurveTo(-10, -30, -38, -24, -31, 0); c.bezierCurveTo(-26, 26, 26, 26, 31, 0); c.bezierCurveTo(38, -24, 10, -30, 3, -4); c.moveTo(-3, -4); c.quadraticCurveTo(4, 6, 11, 18); c.moveTo(3, -4); c.quadraticCurveTo(-4, 6, -11, 18); };
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    path(); c.strokeStyle = '#5a2a0a'; c.lineWidth = 15; c.stroke();
+    path(); c.strokeStyle = '#b8642a'; c.lineWidth = 11; c.stroke();
+    path(); c.strokeStyle = 'rgba(255,200,140,.45)'; c.lineWidth = 3.5; c.stroke();
+    /* Salzkörner */
+    for (const [x, y] of [[-24, -16], [-14, -21], [-31, -4], [-24, 14], [-8, 19], [6, 20], [20, 15], [30, -4], [24, -16], [13, -21], [0, 0], [-6, 10], [7, 10]]) { c.fillStyle = '#fff'; c.save(); c.translate(x, y); c.rotate(x * 0.3); c.fillRect(-1.6, -1.2, 3.2, 2.4); c.restore(); }
+    if (!ART_BACK) { eyes(c, t, 17, -7, 4.8); c.strokeStyle = '#3a1a06'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-22, -15); c.lineTo(-12, -16); c.moveTo(12, -16); c.lineTo(22, -15); c.stroke(); mouth(c, 0, 13, 6, '#3a1a06'); ell(c, -24, 6, 3, 2, 'rgba(230,110,70,.4)'); ell(c, 24, 6, 3, 2, 'rgba(230,110,70,.4)'); }
+    /* Salzstreuer in der Hand (Michi) */
+    c.save(); c.translate(32, 8 - s); c.rotate(t.aim || 0);
+    rr(c, -2, -18, 12, 20, 3, 'rgba(235,245,255,.92)', '#7a8a9a', 1.4); rr(c, -0.5, -10, 9, 10, 2, '#fff'); for (const [x, y] of [[1.5, -7], [5, -5], [3, -2], [6.5, -8]]) circ(c, x, y, 0.8, '#d8dee6');
+    rr(c, -2.5, -24, 13, 7, 3, '#b8c0c8', '#6a7480', 1.4); c.fillStyle = '#4a5460'; for (const x of [1, 4, 7]) circ(c, x, -21.5, 0.9, '#4a5460');
+    c.restore();
+    circ(c, 31, 8 - s, 4.5, '#fff', '#333', 1.5);
   },
   don(c, t) {
     /* Don (Michi): ein Döner im Fladenbrot mit orangener Dönersoße in der Hand */
@@ -1854,6 +1881,9 @@ function drawProjectile(c, p) {
     case 'ketchup': case 'ketchupmega': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       if (p.kind === 'ketchupmega') { c.globalAlpha = 0.35; for (let i = 1; i <= 3; i++) circ(c, -r * 0.9 * i, Math.sin(p.age * 20 + i) * r * 0.15, r * (1 - i * 0.2), '#d4291f'); c.globalAlpha = 1; }
       ell(c, 0, 0, r * 1.15, r, '#d4291f'); c.strokeStyle = '#8a1410'; c.lineWidth = Math.max(1.5, r * 0.12); c.stroke(); ell(c, r * 0.25, -r * 0.35, r * 0.35, r * 0.2, 'rgba(255,200,190,.7)'); circ(c, -r * 0.5, r * 0.4, r * 0.18, '#a81a12'); break; }
+    case 'salt': { c.fillStyle = '#fff'; c.strokeStyle = '#9aa4b0'; c.lineWidth = 1;
+      if (p.r > 10) { for (const [x, y, a] of [[-10, -8, 0.3], [6, -12, -0.4], [12, 4, 0.8], [-4, 8, -0.2], [-14, 6, 0.6], [2, -2, 0.1], [14, -14, 0.5]]) { c.save(); c.translate(x, y); c.rotate(a); c.fillRect(-4, -3, 8, 6); c.strokeRect(-4, -3, 8, 6); c.restore(); } break; }
+      c.save(); c.rotate((p.trav || 0) * 0.05); c.fillRect(-p.r, -p.r * 0.8, p.r * 2, p.r * 1.6); c.strokeRect(-p.r, -p.r * 0.8, p.r * 2, p.r * 1.6); c.restore(); break; }
     case 'pepper': { circ(c, 0, 0, p.r, '#1e1814', '#000', 1); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.35, '#6a5a50'); break; }
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
@@ -2107,6 +2137,7 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  brack: { p: 210, w: 'square', l: ['Salz drauf!', 'Frische Breze aus dem Ofen!', 'Bleib stehen, du bist gesalzen!', 'Ein bisserl Salz schadet nie!'] },
   onion: { p: 200, w: 'square', l: ['Lieferung!', 'Mystery Restaurant, bitte sehr!', 'Nicht weinen!', 'Achtung, Zwiebelspray!'] },
   chili: { p: 225, w: 'sawtooth', l: ['Hier fehlt noch Pfeffer!', 'Ich bin so WÜTEND!', 'Zu scharf? Gibt es nicht!', 'Hast du Gewürze?'] },
   pewe: { p: 345, w: 'square', l: ['Technik läuft!', 'Hab ich schon gehackt!', 'Großer Bruder, warte auf mich!', 'Piep piep, erwischt!'] },
@@ -2334,6 +2365,11 @@ function useSuper(e, ang, d, def) {
       for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; G.fx.push({ type: 'crumb', x: tx + Math.cos(an) * def.radius, y: ty + Math.sin(an) * def.radius, vx: rand(-60, 60), vy: rand(-160, -40), t: 0.6, col: '#ff8a1e' }); }
       break;
     }
+    case 'salttrail': { /* Salzspur (Michi): 15 Sekunden lang Salz hinter sich herziehen */
+      e.saltT = def.dur; e.saltDef = def; e.saltX = e.x; e.saltY = e.y;
+      for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.6, col: '#fff' });
+      break;
+    }
     case 'pepsmoke': {
       /* Pfefferrauch (Michi): riesiger Kreis aus Pfefferrauch, Ciao Chili ist darin unsichtbar */
       G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: def.radius, t: 0, dur: def.dur, dps: def.dps, slow: def.slow, owner: e, look: 'pepper' });
@@ -2487,11 +2523,13 @@ function update(dt) {
   const p = G.player;
   if (p.alive) { const m = Input.move(); p.mx = m[0]; p.my = m[1]; Input.autoFire(); }
 
-  for (const e of G.fighters) { e.slowF = 1; if (e.slimeT > 0) { e.slimeT -= dt; e.slowF = 0.6; } } /* Barbecue-Soße schleimt ein (Michi) */
+  for (const e of G.fighters) { e.slowF = 1; if (e.slimeT > 0) { e.slimeT -= dt; e.slowF = 0.6; } if (e.saltImm > 0) e.saltImm -= dt;
+    if (e.saltT > 0) { e.saltT -= dt; if (!e.alive) e.saltT = 0; else if (Math.hypot(e.x - e.saltX, e.y - e.saltY) > 26) { e.saltX = e.x; e.saltY = e.y; G.puddles.push({ x: e.x, y: e.y + 14, r: 34, R: 34, t: 0, dur: e.saltDef.life, dps: 0, slow: 1, owner: e, look: 'salt', salt: e.saltDef.stun, seed: Math.random() * 9 }); } } } /* Barbecue-Soße schleimt ein (Michi) */
   for (const pd of G.puddles) {
     pd.t += dt; pd.r = Math.min(pd.R, pd.r + pd.R * dt * 5);
     for (const e of G.fighters) {
       if (!e.alive || !foe(pd.owner, e) || Math.hypot(e.x - pd.x, e.y - pd.y) > pd.r + e.rad * 0.5) continue;
+      if (pd.salt) { if (!(e.saltImm > 0)) { e.stunT = pd.salt; e.saltImm = pd.salt + 1.6; e.dash = null; G.floats.push({ x: e.x, y: e.y - 90, text: 'Eingesalzen!', t: 1.1, col: '#ffffff' }); for (let i = 0; i < 10; i++) G.fx.push({ type: 'salty', x: e.x + rand(-26, 26), y: e.y - rand(40, 80), vy: rand(120, 220), t: 0.6 }); } continue; }
       e.slowF = Math.min(e.slowF, pd.slow); e.puddleAcc += pd.dps * dt;
       if (e.puddleAcc >= 100) { e.puddleAcc -= 100; damage(e, 100, pd.owner); }
     }
@@ -2585,10 +2623,10 @@ function update(dt) {
     if (pr.dead) continue;
     if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
     if (pr.bounced) continue; /* abgeprallte Schüsse machen keinen Schaden mehr */
-    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
-  for (const f of G.fx) { f.t -= dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
+  for (const f of G.fx) { f.t -= dt; if (f.type === 'salty') f.y += f.vy * dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
   G.fx = G.fx.filter(f => f.t > 0);
   for (const f of G.floats) { f.t -= dt; f.y -= 40 * dt; }
   G.floats = G.floats.filter(f => f.t > 0);
@@ -2921,7 +2959,10 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
-    if (pd.look === 'pepper') {
+    if (pd.look === 'salt') {
+      ctx.globalAlpha = 0.55 * fade; circ(ctx, pd.x, pd.y, pd.r, '#f4f6fa'); ctx.globalAlpha = 0.95 * fade;
+      for (let i = 0; i < 9; i++) { const a = pd.seed + i * 2.39, rr0 = pd.r * ((i * 0.37 + 0.1) % 0.9); ctx.fillStyle = '#fff'; ctx.fillRect(pd.x + Math.cos(a) * rr0 - 2.5, pd.y + Math.sin(a) * rr0 * 0.8 - 2, 5, 4); ctx.fillStyle = '#c8d0da'; ctx.fillRect(pd.x + Math.cos(a + 1) * rr0 * 0.7 - 1.5, pd.y + Math.sin(a + 1) * rr0 * 0.6 - 1.5, 3, 3); }
+    } else if (pd.look === 'pepper') {
       ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x, pd.y, pd.r, '#5a3a2a');
       for (let i = 0; i < 22; i++) { const a = i * 2.39 + pd.t * (i % 2 ? 0.3 : -0.22), rr0 = pd.r * (0.15 + (i * 0.37 % 0.8)), k = (pd.t * 0.45 + i * 0.19) % 1;
         ctx.globalAlpha = 0.55 * fade * (0.6 + 0.4 * Math.sin(k * Math.PI)); circ(ctx, pd.x + Math.cos(a) * rr0, pd.y + Math.sin(a) * rr0 * 0.8 - k * 26, pd.r * 0.2 + k * 16, i % 3 ? '#8a6a52' : '#b8957a'); }
@@ -3054,6 +3095,7 @@ function render() {
   }
   for (const f of G.fx) {
     if (f.type === 'crumb') { ctx.globalAlpha = Math.min(1, f.t * 2); circ(ctx, f.x, f.y, 5, f.col); }
+    if (f.type === 'salty') { ctx.globalAlpha = Math.min(1, f.t * 3); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#8a94a0'; ctx.lineWidth = 1; ctx.fillRect(f.x - 2.5, f.y - 2, 5, 4); ctx.strokeRect(f.x - 2.5, f.y - 2, 5, 4); }
     else if (f.type === 'puff') { ctx.globalAlpha = f.t * 3; circ(ctx, f.x, f.y, 14 * (1.3 - f.t * 2), '#fff'); }
     else if (f.type === 'swing') { const k = 1 - f.t / f.T; ctx.globalAlpha = f.t / f.T; ctx.beginPath(); ctx.arc(f.x, f.y, f.R * (0.6 + 0.4 * k), f.ang - f.arc, f.ang - f.arc + f.arc * 2 * Math.min(1, k * 2)); ctx.strokeStyle = f.col || '#fff'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.stroke(); }
     else if (f.type === 'ring') { ctx.globalAlpha = f.t / f.T; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.strokeStyle = f.col; ctx.lineWidth = 14; ctx.stroke(); }
@@ -4880,7 +4922,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 236'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 237'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
