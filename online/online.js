@@ -346,10 +346,13 @@
   function applySnap(G, s, M) {
     const prev = G.fighters; s = revive(s);
     for (const k of LISTS) if (s[k]) G[k] = s[k];
+    const myShake = isFinite(G.shake) ? G.shake : 0;
     for (const k of VALS) if (k in s && s[k] !== undefined) G[k] = s[k];
-    if (!isFinite(G.shake)) G.shake = 0;
+    // Wackeln: nur neu starten, wenn der Server einen neuen Stoß meldet, sonst klingt es hier ab (sonst zittert der Bildschirm ewig)
+    const ss = isFinite(s.shake) ? s.shake : 0; G.shake = ss > (M.shake || 0) + 0.02 ? Math.max(myShake, ss) : myShake; M.shake = ss;
     const now = performance.now() / 1000, span = Math.max(0.03, now - (M.at || now - 0.066)); M.at = now;
     s.fighters.forEach((f, i) => { const o = prev && prev[i]; f.ev = o && o.alive && f.alive ? { x: (f.x - o.x) / span, y: (f.y - o.y) / span } : { x: 0, y: 0 }; if (o && o.ev && Math.hypot(f.x - o.x, f.y - o.y) < 160) { f.x = o.x; f.y = o.y; f.cx = s.fighters[i].x; f.cy = s.fighters[i].y; } });
+    s.fighters.forEach((f, i) => { f.isPlayer = i === M.me; }); // nur ich bin „Du“, der Freund nicht
     G.fighters = s.fighters; G.player = G.fighters[M.me] || G.fighters[0];
   }
   function startNetMatch(m) {
