@@ -52,16 +52,22 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(404); res.end();
 });
+const MAX_MATCHES = 25; // mehr schafft der kleine Server nicht
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024,
   verifyClient: ({ origin }) => !origin || ALLOWED_ORIGINS.includes(origin) });
 
 wss.on('connection', ws => {
-  const c = { ws, user: null, party: null, name: 'Spieler', char: 'paolini' };
+  const c = { ws, user: null, party: null, name: 'Spieler', char: 'paolini', tokens: 80, last: Date.now(), invAt: 0, hello: false };
   ws.on('message', async raw => {
+    // Schutz gegen Nachrichten-Flut: höchstens ~40 pro Sekunde, sonst Verbindung trennen
+    const now = Date.now(); c.tokens = Math.min(80, c.tokens + (now - c.last) * 0.04); c.last = now;
+    if (--c.tokens < 0) { ws.close(); return; }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
     if (!c.user) {
-      if (m.t !== 'hello') return;
-      const id = await whoIs(m.token);
+      if (m.t !== 'hello' || c.hello) return;
+      c.hello = true;
+      const id = await whoIs(m.token); c.hello = false;
       if (!id) { send(ws, { t: 'error', e: 'login' }); ws.close(); return; }
       c.user = id; c.name = clean(m.name, 16) || 'Spieler'; c.char = clean(m.char, 40) || 'paolini'; c.skin = clean(m.skin, 40) || null; ws.c = c;
       const old = users.get(id); if (old && old.ws !== ws) old.ws.close(); users.set(id, c);
@@ -75,6 +81,7 @@ wss.on('connection', ws => {
       leaveParty(c); p.members.set(c.user, { ws, name: c.name, char: c.char, skin: c.skin }); c.party = p.code; broadcast(p);
     }
     else if (m.t === 'invite') {
+      if (now - c.invAt < 3000) return; c.invAt = now;
       // Freund in die eigene Gruppe einladen (Gruppe wird bei Bedarf angelegt)
       const to = users.get(String(m.to || ''));
       if (!to || to === c) { send(ws, { t: 'error', e: 'offline' }); return; }
@@ -86,6 +93,7 @@ wss.on('connection', ws => {
     else if (m.t === 'start') {
       const p = parties.get(c.party);
       if (!p || [...p.members.keys()][0] !== c.user || p.members.size < 2 || p.match) return;
+      if (matches.size >= MAX_MATCHES) { send(ws, { t: 'error', e: 'voll' }); return; }
       const list = [...p.members.entries()].map(([uid, x]) => ({ uid, name: x.name, char: x.char, skin: x.skin }));
       const mt = new Match(list, 'showdown', mm => { matches.delete(mm); if (p.match === mm) p.match = null; for (const x of p.members.values()) { if (x.ws.c) x.ws.c.match = null; send(x.ws, { t: 'end' }); } });
       p.match = mt; matches.add(mt);

@@ -328,7 +328,7 @@
       requestAnimationFrame(() => { if (MR.drawAvatar) MR.drawAvatar(document.getElementById('invAv'), m.from.char || 'paolini'); });
     }
     else if (m.t === 'invite_ok') MR.toast('Einladung verschickt! 📨');
-    else if (m.t === 'error') MR.toast(m.e === 'offline' ? 'Dieser Spieler ist gerade nicht online.' : m.e === 'party_voll' ? 'Das Team ist schon voll (3 Spieler).' : m.e === 'party_weg' ? 'Dieses Team gibt es nicht mehr.' : m.e === 'login' ? 'Anmeldung am Spielserver hat nicht geklappt.' : 'Das hat nicht geklappt.');
+    else if (m.t === 'error') MR.toast(m.e === 'voll' ? 'Der Server ist gerade voll. Versuch es gleich nochmal.' : m.e === 'offline' ? 'Dieser Spieler ist gerade nicht online.' : m.e === 'party_voll' ? 'Das Team ist schon voll (3 Spieler).' : m.e === 'party_weg' ? 'Dieses Team gibt es nicht mehr.' : m.e === 'login' ? 'Anmeldung am Spielserver hat nicht geklappt.' : 'Das hat nicht geklappt.');
     else if (m.t === 'start') startNetMatch(m);
     else if (m.t === 'snap') { if (N.match) N.match.next = m; }
     else if (m.t === 'end') { if (N.match && !N.match.done) endNetMatch(true); }
@@ -376,7 +376,7 @@
     // Joystick zum Server
     if (MR.Input && p && p.alive && !(G.intro > 0)) {
       const mv = MR.Input.move(), key = mv.map(v => v.toFixed(2)).join(','), t = performance.now();
-      if (key !== M.lastMove || t - M.moveAt > 250) { M.lastMove = key; M.moveAt = t; netSend({ t: 'move', m: mv }); }
+      if ((key !== M.lastMove && t - M.moveAt > 50) || t - M.moveAt > 250) { M.lastMove = key; M.moveAt = t; netSend({ t: 'move', m: mv }); }
       MR.Input.autoFire();
     }
     if (G.over && !M.done) { G.overT = (G.overT || 0) + dt; if (G.overT > 1.6) { M.done = true; G.over.kills = p ? p.kills : 0; G.netFrame = null; G.netSend = null; N.match = null; MR.finishMatch(); } }
