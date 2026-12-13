@@ -2,6 +2,7 @@
   "name": "Mystery Restaurant",
   "short_name": "Mystery Rest.",
   "description": "Food-Arcade-Showdown mit 10 Spielern",
+  "categories": ["games", "entertainment"],
   "lang": "de",
   "id": "./",
   "start_url": "./",
