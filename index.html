@@ -1046,7 +1046,7 @@ function renderClub() {
 }
 function renderWorld() {
   const me = { name: pName(), tr: totalTrophies(), mk: masterCount(), me: true };
-  const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat([me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
+  const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat(window.MROnline && MROnline.worldRows ? MROnline.worldRows() : [], [me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
   $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span></div>`).join('');
   const rows = $('worldList').children;
   list.forEach((r, k) => { drawAvatar(rows[k].querySelector('canvas'), r.me ? Save.data.avatar : r.ch); rows[k].onclick = () => r.me ? show('profile') : openWorldProf(r); });
@@ -1061,7 +1061,7 @@ function maybeInvite() { if (screenOn !== 'menu' || $('invMsg').classList.contai
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
   $('wpName').textContent = r.name; $('wpTr').textContent = '🏆 ' + r.tr.toLocaleString('de-DE') + ' Trophäen'; $('wpMk').textContent = 'Meisterkoch ' + r.mk;
-  const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk)); wpCur = { r, fav };
+  const fav = (r.fav && CHAR[r.fav]) || CHARS[((r.i || 0) * 3 + 4) % CHARS.length]; $('wpInvite').style.display = r.real ? 'none' : ''; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk)); wpCur = { r, fav };
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
@@ -4922,7 +4922,7 @@ function loaderTick(now) {
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
-window.MR = { Save, toast, totalTrophies }; // für den Online-Modus (online/online.js)
+window.MR = { Save, toast, totalTrophies, masterCount, openWorldProf, renderWorld, isRude, get screen() { return screenOn; } }; // für den Online-Modus (online/online.js)
 }
 </script>
 <script src="online/online.js"></script>

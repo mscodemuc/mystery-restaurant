@@ -48,7 +48,7 @@
   }
 
   /* ---------- Spielstand ---------- */
-  const profileRow = () => { const d = Save.data; return { id: Online.user, avatar: String(d.avatar || 'paolini').slice(0, 40), trophies: Math.max(0, Math.floor(MR.totalTrophies ? MR.totalTrophies() : 0)), updated_at: new Date().toISOString() }; };
+  const profileRow = () => { const d = Save.data; return { id: Online.user, avatar: String(d.avatar || 'paolini').slice(0, 40), trophies: Math.max(0, Math.floor(MR.totalTrophies ? MR.totalTrophies() : 0)), mk: Math.min(999, Math.max(0, Math.floor(MR.masterCount ? MR.masterCount() : 0))), fav: String(d.fav || d.selected || 'paolini').slice(0, 40), updated_at: new Date().toISOString() }; };
   let nameSynced = null;
   async function pushProfile() {
     const row = profileRow(), nm = (Save.data.name || '').trim();
@@ -129,6 +129,44 @@
         if (!free) { MR.toast('Den Namen „' + v + '“ gibt es schon. Such dir einen anderen aus!'); return; }
       }
       return orig.call(okBtn, ev);
+    };
+  }
+
+  /* ---------- Stufe 2: echte Spieler in Weltrangliste und Spielersuche ----------
+     Bis Stufe 5 stehen die Computer-Köche weiter mit in der Liste (Michi: Bots füllen auf, bis genug echte Spieler da sind). */
+  const safeName = n => String(n || '').replace(/[<>&"'`]/g, '').slice(0, 16);
+  const toRow = p => ({ name: safeName(p.name), tr: p.trophies | 0, mk: p.mk | 0, ch: p.avatar || 'paolini', fav: p.fav || null, real: true, id: p.id, i: 0 });
+  let worldCache = [], worldAt = 0;
+  Online.worldRows = () => worldCache.filter(r => r.id !== Online.user && r.name);
+  Online.loadWorld = async () => {
+    if (!Online.ready) return false;
+    const r = await api('profiles?select=id,name,avatar,trophies,mk,fav&name=not.is.null&order=trophies.desc&limit=100');
+    if (!r.ok) return false;
+    worldCache = (await r.json()).map(toRow); worldAt = Date.now(); return true;
+  };
+  // Beim Öffnen der Weltrangliste frische Liste holen und neu zeichnen
+  const worldEl = document.getElementById('world');
+  if (worldEl && MR.renderWorld) new MutationObserver(() => {
+    if (!worldEl.classList.contains('on') || Date.now() - worldAt < 20000) return;
+    worldAt = Date.now(); Online.loadWorld().then(ok => { if (ok && worldEl.classList.contains('on')) MR.renderWorld(); }).catch(() => {});
+  }).observe(worldEl, { attributes: true, attributeFilter: ['class'] });
+  Online.search = async name => {
+    const esc = name.replace(/[\\%_]/g, c => '\\' + c);
+    const r = await api('profiles?select=id,name,avatar,trophies,mk,fav&name=ilike.*' + encodeURIComponent(esc) + '*&id=neq.' + Online.user + '&order=trophies.desc&limit=8');
+    if (!r.ok) throw new Error('search ' + r.status);
+    return (await r.json()).map(toRow);
+  };
+  const fpGo = document.getElementById('fpGo'), fpName = document.getElementById('fpName'), fpRes = document.getElementById('fpRes');
+  if (fpGo && fpName && fpRes && fpGo.onclick) {
+    const orig = fpGo.onclick;
+    fpGo.onclick = async ev => {
+      const n = fpName.value.replace(/\s+/g, ' ').trim();
+      if (!n || !Online.ready || (MR.isRude && MR.isRude(n))) return orig.call(fpGo, ev);
+      fpRes.textContent = '🔎 Suche nach „' + n + '“ …';
+      let list; try { list = await Online.search(n.slice(0, 16)); } catch (e) { fpRes.textContent = 'Keine Verbindung. Versuch es gleich nochmal.'; return; }
+      if (!list.length) { fpRes.textContent = 'Keinen Spieler „' + n + '“ gefunden. Schau, ob der Name richtig geschrieben ist.'; return; }
+      fpRes.textContent = '';
+      list.forEach(row => { const b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:left'; b.textContent = row.name + '  ·  🏆 ' + row.tr.toLocaleString('de-DE'); b.onclick = () => MR.openWorldProf(row); fpRes.appendChild(b); });
     };
   }
 
