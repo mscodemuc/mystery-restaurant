@@ -478,6 +478,11 @@
     catch (e) { res('Keine Verbindung. Versuch es gleich nochmal.'); }
   };
   const saveBtn = $a('saveCodeBtn');
+  // Datenschutz und Impressum (Pflicht, sobald online gespielt wird)
+  const legal = document.createElement('p'); legal.style.cssText = 'margin:8px 0 0;font-size:13px;font-weight:700;text-align:center;opacity:.8';
+  legal.innerHTML = '<a href="datenschutz.html" target="_blank" rel="noopener" style="color:inherit">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener" style="color:inherit">Impressum</a>';
+  if (saveBtn) saveBtn.parentNode.appendChild(legal);
+  const accBox = acc.querySelector('.box'); if (accBox) accBox.appendChild(legal.cloneNode(true));
   if (saveBtn) { const b = document.createElement('button'); b.className = 'btn saveBtn'; b.id = 'accBtn'; b.textContent = '🔑 Konto-Code'; b.onclick = () => { fillAcc(); acc.classList.add('on'); }; saveBtn.after(b); }
 
   // kleines Wolken-Zeichen hinter der Versionsnummer in der Lobby: Fortschritt ist online gesichert
