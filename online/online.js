@@ -291,7 +291,117 @@
       api('invites?id=eq.' + row.id, { method: 'DELETE' }).catch(() => {}); };
     setInterval(() => checkInvites().catch(() => {}), 20000);
   }
-  Online.afterStart = () => { loadMyClub().catch(() => {}); setTimeout(() => checkInvites().catch(() => {}), 5000); };
+  Online.afterStart = () => { loadMyClub().catch(() => {}); netConnect(); setTimeout(() => checkInvites().catch(() => {}), 5000); };
+
+  /* ---------- Stufe 4: gemeinsame Matches über den Spielserver ----------
+     Verbindung zum Server, Gruppe (bis 3 Spieler) für Duo/Trio, Einladen echter Freunde, Match vom Server anzeigen. */
+  const SERVER = lsGet('mysteryRestaurant.server') || 'wss://mystery-restaurant-spiel.fly.dev/ws';
+  const N = { ws: null, open: false, tries: 0, party: null, inv: null, match: null };
+  const netSend = m => { if (N.ws && N.open) N.ws.send(JSON.stringify(m)); };
+  const meChar = () => ({ char: Save.data.selected, skin: (Save.data.skins || {})[Save.data.selected] || null });
+  function netConnect() {
+    if (N.ws || !Online.ready || !window.WebSocket) return;
+    let ws; try { ws = new WebSocket(SERVER); } catch (e) { return; }
+    N.ws = ws;
+    ws.onopen = async () => { N.open = true; N.tries = 0; let t = null; try { t = await token(); } catch (e) {} ws.send(JSON.stringify({ t: 'hello', token: t, name: myName(), ...meChar() })); };
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onNet(m); };
+    ws.onclose = () => { N.ws = null; N.open = false; Online.net = false; if (N.party) setParty(null); if (N.match) endNetMatch(true);
+      setTimeout(netConnect, Math.min(60000, 3000 * Math.pow(2, N.tries++))); };
+  }
+  let lastChar = '';
+  const origSave2 = Save.save; Save.save = function () { origSave2.apply(this, arguments); const c = JSON.stringify([myName(), meChar()]); if (c !== lastChar && N.open) { lastChar = c; netSend({ t: 'char', name: myName(), ...meChar() }); } };
+  function setParty(p) {
+    const had = N.party && N.party.members.length > 1; N.party = p && p.code ? p : null;
+    const d = Save.data, others = N.party ? N.party.members.filter(x => x.id !== Online.user) : [];
+    if (others.length) { d.sdMates = others.map(x => x.char); d.sdMateNames = others.map(x => safeName(x.name) || 'Spieler'); d.sdSize = Math.min(3, others.length + 1); d.mode = 'showdown'; Save.save(); }
+    else if (had) { d.sdMates = []; d.sdMateNames = []; Save.save(); }
+    if (MR.renderMenu && MR.screen === 'menu') MR.renderMenu();
+  }
+  const lead = () => N.party && N.party.members[0];
+  function onNet(m) {
+    if (m.t === 'welcome') { Online.net = true; lastChar = JSON.stringify([myName(), meChar()]); }
+    else if (m.t === 'party') { const before = N.party ? N.party.members.length : 0; setParty(m); if (N.party && N.party.members.length > before && before > 0) MR.toast(N.party.members[N.party.members.length - 1].name + ' ist in deinem Team! 🎉'); }
+    else if (m.t === 'invited') {
+      if (!invBox || invBox.classList.contains('on') || N.match) return;
+      N.inv = m; document.getElementById('invName').textContent = safeName(m.from.name) || 'Ein Spieler';
+      document.getElementById('invSub').textContent = 'Zusammen im Duo/Trio-Showdown spielen'; invBox.classList.add('on');
+      requestAnimationFrame(() => { if (MR.drawAvatar) MR.drawAvatar(document.getElementById('invAv'), m.from.char || 'paolini'); });
+    }
+    else if (m.t === 'invite_ok') MR.toast('Einladung verschickt! 📨');
+    else if (m.t === 'error') MR.toast(m.e === 'offline' ? 'Dieser Spieler ist gerade nicht online.' : m.e === 'party_voll' ? 'Das Team ist schon voll (3 Spieler).' : m.e === 'party_weg' ? 'Dieses Team gibt es nicht mehr.' : m.e === 'login' ? 'Anmeldung am Spielserver hat nicht geklappt.' : 'Das hat nicht geklappt.');
+    else if (m.t === 'start') startNetMatch(m);
+    else if (m.t === 'snap') { if (N.match) N.match.next = m; }
+    else if (m.t === 'end') { if (N.match && !N.match.done) endNetMatch(true); }
+  }
+  // Zustand vom Server ins Spiel übernehmen
+  function revive(s) {
+    const fighters = s.fighters.map(f => ({ ...f, ch: (MR.CHAR && MR.CHAR[f.ch]) || MR.CHAR.paolini }));
+    const walk = v => { if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = walk(v[i]); return v; }
+      if (v && typeof v === 'object') { if (typeof v.__f === 'number') return fighters[v.__f]; for (const k in v) v[k] = walk(v[k]); } return v; };
+    for (const f of fighters) for (const k in f) if (k !== 'ch') f[k] = walk(f[k]);
+    for (const k in s) if (k !== 'fighters' && k !== 't') s[k] = walk(s[k]);
+    s.fighters = fighters; return s;
+  }
+  const LISTS = ['proj', 'puddles', 'tornados', 'rings', 'lobs', 'powers', 'fx', 'floats', 'feed'], VALS = ['time', 'zoneR', 'over', 'intro', 'ko', 'hunt', 'shake', 'warned', 'obs', 'mode', 'sdTeams', 'maze', 'chaos'];
+  function applySnap(G, s, M) {
+    const prev = G.fighters; s = revive(s);
+    for (const k of LISTS) if (s[k]) G[k] = s[k];
+    for (const k of VALS) if (k in s && s[k] !== undefined) G[k] = s[k];
+    if (!isFinite(G.shake)) G.shake = 0;
+    const now = performance.now() / 1000, span = Math.max(0.03, now - (M.at || now - 0.066)); M.at = now;
+    s.fighters.forEach((f, i) => { const o = prev && prev[i]; f.ev = o && o.alive && f.alive ? { x: (f.x - o.x) / span, y: (f.y - o.y) / span } : { x: 0, y: 0 }; if (o && o.ev && Math.hypot(f.x - o.x, f.y - o.y) < 160) { f.x = o.x; f.y = o.y; f.cx = s.fighters[i].x; f.cy = s.fighters[i].y; } });
+    G.fighters = s.fighters; G.player = G.fighters[M.me] || G.fighters[0];
+  }
+  function startNetMatch(m) {
+    if (!MR.startMatch) return;
+    if (invBox) invBox.classList.remove('on');
+    MR.startMatch({ mode: 'showdown' });
+    const G = MR.G; if (!G) return;
+    const M = N.match = { me: m.me, G, next: null, lastMove: '', moveAt: 0, shotAt: 0, done: false };
+    applySnap(G, m.snap, M);
+    G.cam.x = G.player.x; G.cam.y = G.player.y;
+    G.netSend = msg => { if (msg.t !== 'move') { const t = performance.now(); if (t - M.shotAt < 90) return; M.shotAt = t; } netSend(msg); };
+    G.netFrame = dt => netFrame(dt, M);
+  }
+  function netFrame(dt, M) {
+    const G = M.G;
+    if (M.next) { const s = M.next; M.next = null; applySnap(G, s, M); }
+    else for (const f of G.fighters) if (f.alive) {
+      if (f.cx != null) { const k = Math.min(1, dt * 15); f.x += (f.cx - f.x) * k; f.y += (f.cy - f.y) * k; }
+      else if (f.ev) { f.x += f.ev.x * dt; f.y += f.ev.y * dt; }
+    }
+    for (const p of G.proj || []) { if (isFinite(p.vx)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+    for (const f of G.fighters) if (f.cx != null && !M.next) { f.cx += (f.ev ? f.ev.x : 0) * dt; f.cy += (f.ev ? f.ev.y : 0) * dt; }
+    const p = G.player; if (p) { const k = Math.min(1, dt * 8); G.cam.x += (p.x - G.cam.x) * k; G.cam.y += (p.y - G.cam.y) * k; }
+    // Joystick zum Server
+    if (MR.Input && p && p.alive && !(G.intro > 0)) {
+      const mv = MR.Input.move(), key = mv.map(v => v.toFixed(2)).join(','), t = performance.now();
+      if (key !== M.lastMove || t - M.moveAt > 250) { M.lastMove = key; M.moveAt = t; netSend({ t: 'move', m: mv }); }
+      MR.Input.autoFire();
+    }
+    if (G.over && !M.done) { G.overT = (G.overT || 0) + dt; if (G.overT > 1.6) { M.done = true; G.over.kills = p ? p.kills : 0; G.netFrame = null; G.netSend = null; N.match = null; MR.finishMatch(); } }
+  }
+  function endNetMatch(lost) {
+    const M = N.match; N.match = null; if (!M) return;
+    M.G.netFrame = null; M.G.netSend = null;
+    if (lost && MR.G === M.G && !M.done) { MR.toast('Die Verbindung zum Match ist weg.'); if (MR.show) MR.show('menu'); }
+  }
+  setInterval(() => { if (N.match && MR.G !== N.match.G) { netSend({ t: 'quit' }); N.match = null; } }, 1000);
+  // Spielen, Team verlassen, Einladen
+  const playBtn = document.getElementById('playBtn'), leaveBtn = document.getElementById('leaveTeam'), wpInv = document.getElementById('wpInvite');
+  if (playBtn && playBtn.onclick) { const o = playBtn.onclick; playBtn.onclick = ev => {
+    if (N.party && N.party.members.length > 1) { const l = lead(); if (l.id === Online.user) netSend({ t: 'start' }); else MR.toast('Warte, bis ' + (safeName(l.name) || 'dein Freund') + ' das Match startet.'); return; }
+    return o.call(playBtn, ev); }; }
+  const againB = document.getElementById('againBtn'), menuB = document.getElementById('menuBtn');
+  if (againB && againB.onclick && menuB) { const o = againB.onclick; againB.onclick = ev => { if (N.party && N.party.members.length > 1) { menuB.click(); playBtn.onclick(ev); return; } return o.call(againB, ev); }; }
+  if (leaveBtn && leaveBtn.onclick) { const o = leaveBtn.onclick; leaveBtn.onclick = ev => { if (N.party) { netSend({ t: 'leave' }); N.party = null; } return o.call(leaveBtn, ev); }; }
+  if (wpInv && wpInv.onclick) { const o = wpInv.onclick; wpInv.onclick = ev => { const w = MR.wpCur; if (w && w.r && w.r.real) { netSend({ t: 'invite', to: w.r.id }); return; } return o.call(wpInv, ev); }; }
+  if (invOk && invNo) {
+    const ok1 = invOk.onclick, no1 = invNo.onclick;
+    invOk.onclick = ev => { if (!N.inv) return ok1.call(invOk, ev); const m = N.inv; N.inv = null; invBox.classList.remove('on'); netSend({ t: 'join', code: m.code }); };
+    invNo.onclick = ev => { if (!N.inv) return no1.call(invNo, ev); N.inv = null; invBox.classList.remove('on'); };
+  }
+  Online.netState = () => ({ open: N.open, party: N.party, match: !!N.match });
 
   /* ---------- Konto-Code (Konto auf ein anderes Gerät mitnehmen, Michi) ----------
      Das Spiel erzeugt einen Code wie KOCH-7F3K-92QX-M4TP. Supabase braucht intern E-Mail + Passwort:

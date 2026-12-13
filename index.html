@@ -1069,7 +1069,7 @@ function maybeInvite() { if (screenOn !== 'menu' || $('invMsg').classList.contai
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
   $('wpName').textContent = r.name; $('wpTr').textContent = '🏆 ' + r.tr.toLocaleString('de-DE') + ' Trophäen'; $('wpMk').textContent = 'Meisterkoch ' + r.mk;
-  const fav = (r.fav && CHAR[r.fav]) || CHARS[((r.i || 0) * 3 + 4) % CHARS.length]; $('wpInvite').style.display = r.real ? 'none' : ''; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk)); wpCur = { r, fav };
+  const fav = (r.fav && CHAR[r.fav]) || CHARS[((r.i || 0) * 3 + 4) % CHARS.length]; $('wpInvite').style.display = r.real && !(window.MROnline && MROnline.net) ? 'none' : ''; $('wpFavN').textContent = fav.name; $('wProf').classList.add('on'); Music.setStyle(profMusic(r.mk)); wpCur = { r, fav };
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
@@ -2318,6 +2318,7 @@ function drawIngredient(c, kind, x, y, s) {
   c.restore();
 }
 function shoot(e, ang) {
+  if (G.netSend && e === G.player) { G.netSend({ t: 'shoot', ang }); return false; } // Online-Match: der Server schießt
   const a = e.ch.attack;
   const rapid = e.rapidT > 0;
   if (!e.alive || (e.ammo < 1 && !rapid) || e.cdT > 0 || e.dash || e.jump) return false;
@@ -2352,6 +2353,7 @@ function shoot(e, ang) {
 }
 
 function useSuper(e, ang, d, def) {
+  if (G.netSend && e === G.player && !def) { G.netSend({ t: 'super', ang, d }); return false; } // Online-Match: der Server rechnet
   def = def || e.ch.super;
   if (!e.alive) return false;
   if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; say(e, true); }
@@ -2546,7 +2548,8 @@ function update(dt) {
   if (G.mode === 'showdown' && G.time > ZONE.start && !G.warned) { G.warned = true; G.feed.push({ text: G.maze ? 'Der Schimmel kriecht von den Seiten herein!' : 'Die Ofenhitze kommt näher!', t: 4, hot: true }); }
 
   const p = G.player;
-  if (p.alive) { const m = Input.move(); p.mx = m[0]; p.my = m[1]; Input.autoFire(); }
+  if (p.alive) { const m = p.netMove || Input.move(); p.mx = m[0]; p.my = m[1]; if (!p.netMove) Input.autoFire(); }
+  if (G.humans) for (const h of G.humans) if (h !== p && h.alive) { const m = h.netMove || [0, 0]; h.mx = m[0]; h.my = m[1]; } // echte Mitspieler auf dem Server (online/README.md)
 
   for (const e of G.fighters) { e.slowF = 1; if (e.slimeT > 0) { e.slimeT -= dt; e.slowF = 0.6; } if (e.saltImm > 0) e.saltImm -= dt;
     if (e.saltT > 0) { e.saltT -= dt; if (!e.alive) e.saltT = 0; else if (Math.hypot(e.x - e.saltX, e.y - e.saltY) > 26) { e.saltX = e.x; e.saltY = e.y; G.puddles.push({ x: e.x, y: e.y + 14, r: 34, R: 34, t: 0, dur: e.saltDef.life, dps: 0, slow: 1, owner: e, look: 'salt', salt: e.saltDef.stun, seed: Math.random() * 9 }); } } } /* Barbecue-Soße schleimt ein (Michi) */
@@ -4596,7 +4599,8 @@ let last = performance.now();
 function frame(now) {
   const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; Perf.check(raw, dt);
   const t = now / 1000;
-  if (G) { if (G.intro > 0) { if (!G.paused) G.intro -= dt; render(); if (G && G.intro > 0) drawIntro(); } else { if (!G.paused) update(dt); if (G) render(); } }
+  if (G && G.netFrame) { G.netFrame(dt); if (G) { render(); if (G && G.intro > 0) drawIntro(); } } // Online-Match: Zustand kommt vom Server
+  else if (G) { if (G.intro > 0) { if (!G.paused) G.intro -= dt; render(); if (G && G.intro > 0) drawIntro(); } else { if (!G.paused) update(dt); if (G) render(); } }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
   if (screenOn === 'menu') drawLobby($('lobbyCv'), Save.data.selected, t);
   if (screenOn === 'mission') drawMissionRoom($('missionCv'), t);
@@ -4989,7 +4993,7 @@ function loaderTick(now) {
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
-window.MR = { Save, toast, totalTrophies, masterCount, openWorldProf, renderWorld, isRude, RUDE_MSG, drawAvatar, drawStickersIn, STICKERS, STK, CLUB_EMOJI, CLUB_MAX, pName, show, renderClubBtn, get screen() { return screenOn; } }; // für den Online-Modus (online/online.js)
+window.MR = { get G() { return G; }, get wpCur() { return wpCur; }, Input, startMatch, finishMatch, CHAR, renderMenu, Save, toast, totalTrophies, masterCount, openWorldProf, renderWorld, isRude, RUDE_MSG, drawAvatar, drawStickersIn, STICKERS, STK, CLUB_EMOJI, CLUB_MAX, pName, show, renderClubBtn, get screen() { return screenOn; } }; // für den Online-Modus (online/online.js)
 }
 </script>
 <script src="online/online.js"></script>

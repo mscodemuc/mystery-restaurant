@@ -16,21 +16,26 @@ const STUBS = {
   localStorage: 'const localStorage = { getItem: () => null, setItem: __noop, removeItem: __noop };',
   location: "const location = { reload: __noop, search: '', hostname: 'server' };",
   navigator: 'const navigator = {};', window: 'const window = {};',
-  Music: 'const Music = new Proxy({}, { get: () => __noop });', Art: 'const Art = new Proxy({}, { get: () => __noop });',
+  __deep: 'const __deep = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : __deep, apply: () => __deep, set: () => true });',
+  Music: 'const Music = __deep;', Art: 'const Art = __deep;',
   Input: "const Input = new Proxy({ move: () => [0, 0], touch: false }, { get: (o, k) => k in o ? o[k] : __noop });",
   screenOn: 'let screenOn = null;', show: 'const show = __noop;', toast: 'const toast = __noop;', renderMenu: 'const renderMenu = __noop;',
   TAU: 'const TAU = Math.PI * 2;', cardBadge: 'const cardBadge = () => 0;',
-  renderClubBtn: 'const renderClubBtn = __noop;', drawAvatar: 'const drawAvatar = __noop;', Perf: 'const Perf = { check: __noop };',
+  renderClubBtn: 'const renderClubBtn = __noop;', fetch: 'const fetch = () => new Promise(() => {});', Image: 'const Image = function () {};', Audio: 'const Audio = function () { return __deep; };', drawAvatar: 'const drawAvatar = __noop;', Perf: 'const Perf = { check: __noop };',
 };
 const declared = code => new Set([...code.matchAll(/(?:function|const|let|class|var)\s+([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
 const stubsFor = code => { const d = declared(code); return Object.entries(STUBS).filter(([k]) => !d.has(k)).map(([, v]) => v).join('\n'); };
 
+let cached = null;
 function load(htmlPath) {
+  if (cached && !htmlPath) return cached.script.runInContext(vm.createContext(cached.globals()), { filename: 'game-core.js' });
   const html = fs.readFileSync(htmlPath || path.join(__dirname, '..', 'index.html'), 'utf8');
   const { data, match } = sliceGame(html);
-  const code = '(() => { "use strict";' + stubsFor(data + match) + '\n' + (process.env.CORE_EXTRA || '') + '\n' + data + '\n' + match + '\n return { CHARS, CHAR, Save, startMatch, update, get G() { return G; } }; })()';
-  const ctx = vm.createContext({ console, Math, Date, JSON, Object, Array, Set, Map, Number, String, Boolean, Symbol, Error, setTimeout, clearTimeout, Proxy, Reflect, Promise, Uint32Array, Float32Array, isFinite, parseInt, parseFloat, structuredClone, performance });
-  return vm.runInContext(code, ctx, { filename: 'game-core.js' });
+  const code = '(() => { "use strict";' + stubsFor(data + match) + '\n' + (process.env.CORE_EXTRA || '') + '\n' + data + '\n' + match + '\n return { CHARS, CHAR, Save, startMatch, update, shoot, useSuper, get G() { return G; } }; })()';
+  const globals = () => ({ console, Math, Date, JSON, Object, Array, Set, Map, Number, String, Boolean, Symbol, Error, setTimeout, clearTimeout, Proxy, Reflect, Promise, Uint32Array, Float32Array, isFinite, parseInt, parseFloat, structuredClone, performance });
+  const script = new vm.Script(code, { filename: 'game-core.js' });
+  if (!htmlPath) cached = { script, globals };
+  return script.runInContext(vm.createContext(globals()));
 }
 module.exports = { load, sliceGame };
 
