@@ -19,7 +19,7 @@ Plan: https://claude.ai/artifact/UEMKsw6GeJdKsD3QJVKS4J
 1. Konto (automatisch, ohne E-Mail) und Spielstand online  ← gebaut (`online/online.js`)
 2. Echte Weltrangliste, Spielersuche, Profile  ← gebaut (braucht `supabase/stufe2.sql`)
 3. Echte Clubs, Club-Chat, Einladungen  ← gebaut (braucht `supabase/stufe3.sql`)
-4. Echte Matches auf dem Spielserver
+4. Echte Matches auf dem Spielserver  ← in Arbeit (`server/`, läuft auf https://mystery-restaurant-spiel.fly.dev/health)
 5. Bots abschalten, sobald genug echte Spieler da sind
 
 ## Einrichtung (erledigt am 11.12.2026)
@@ -41,3 +41,10 @@ Plan: https://claude.ai/artifact/UEMKsw6GeJdKsD3QJVKS4J
 
 Der öffentliche Supabase-Schlüssel („anon key“) darf ins Spiel. Der geheime
 „service_role“-Schlüssel gehört nie in dieses Repository.
+
+## Spielserver (Stufe 4)
+
+- `server/core.js` lädt die Spiel-Logik direkt aus `index.html` (Abschnitte 1–2 und 4) und ersetzt Grafik, Musik und Menü durch Platzhalter.
+  Die Abschnitts-Überschriften `/* ===… N) …` in `index.html` müssen deshalb bleiben.
+- `server/index.js`: `/health` und WebSocket `/ws` (Anmeldung mit Supabase-Token, Partys bis 3 Spieler).
+- Hochladen: GitHub Actions `.github/workflows/fly-deploy.yml` mit dem Secret `FLY_API_TOKEN`, App `mystery-restaurant-spiel` in Frankfurt.
