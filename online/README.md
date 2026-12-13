@@ -33,6 +33,9 @@ Plan: https://claude.ai/artifact/UEMKsw6GeJdKsD3QJVKS4J
 - Beim Start bekommt jeder automatisch ein Konto. Jedes `Save.save()` wird nach 4 Sekunden hochgeladen.
 - Ist der Online-Stand neuer als der auf dem Gerät (anderes Gerät, Spiel neu installiert), wird er übernommen.
 - Namen sind einmalig (ohne Groß/Klein-Unterschied).
+- Konto-Code (Profil → „🔑 Konto-Code“, z. B. KOCH-5W4V-W7K6-QZKW): damit meldet man sich auf einem anderen Gerät an.
+  Intern: E-Mail = erste 6 Zeichen @spieler.mystery-restaurant.app, Passwort = alle 12 Zeichen.
+  Dafür ist in Supabase „Confirm email“ aus, es werden nie Mails verschickt.
 - Ohne Internet läuft alles wie vorher, das Wolken-Zeichen ☁️ hinter der Versionsnummer fehlt dann.
 - Beim Mergen nach `main` die Version in `sw.js` und im Spiel erhöhen.
 
