@@ -1088,6 +1088,9 @@ const Save = {
         if (d.daily && typeof d.daily === 'object' && typeof d.daily.date === 'string') this.data.daily = { date: d.daily.date, id: String(d.daily.id), progress: Math.max(0, d.daily.progress | 0), claimed: !!d.daily.claimed };
         if (d.trophies && typeof d.trophies === 'object') for (const [cid, n] of Object.entries(d.trophies)) if (CHAR[cid] && Number.isFinite(n)) this.data.trophies[cid] = Math.min(RANK_MAX, Math.max(0, Math.floor(n)));
         if (Number.isFinite(d.xp)) this.data.xp = Math.max(0, Math.floor(d.xp));
+        /* Mystery Drops (Michi): nur einmal am Tag 6 + 1 im Shop, darum Tag und Anzahl mitspeichern */
+        for (const k of ['drops', 'mDrops']) if (Number.isFinite(d[k])) this.data[k] = Math.max(0, Math.floor(d[k]));
+        for (const k of ['dropDay', 'dropShopDay']) if (typeof d[k] === 'string') this.data[k] = d[k];
         if (Array.isArray(d.pass)) this.data.pass = d.pass.filter(i => Number.isInteger(i) && i >= 1 && i <= PASS_TIERS);
         if (Number.isFinite(d.extraTrophies)) this.data.extraTrophies = Math.max(0, Math.floor(d.extraTrophies));
         if (Array.isArray(d.road)) this.data.road = d.road.filter(a => ROAD.some(r => r.at === a));
@@ -4933,7 +4936,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 239'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 240'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
