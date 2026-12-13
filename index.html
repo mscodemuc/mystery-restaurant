@@ -953,7 +953,7 @@ const CLUBS = [['Bester Club ever', '🏆'], ['Die Pfannen-Profis', '🍳'], ['S
 const CLUB_EMOJI = ['⭐', '🔥', '🍕', '🍔', '🍟', '🧁', '🍩', '🥷', '👹', '👑', '🌶️', '🦄'];
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const CLUB_MAX = 10; /* höchstens 10 Spieler pro Club (Michi) */
-function myClub() { const c = Save.data.club; if (!c) return null; return c.own ? { name: c.name, emoji: c.emoji, members: (c.members || []).map(i => WORLD[i]).filter(Boolean), own: true } : CLUBS[c.id] || CLUBS[0]; }
+function myClub() { const c = Save.data.club; if (!c) return null; if (c.online) return { name: c.name, emoji: c.emoji, members: [], online: c.online }; return c.own ? { name: c.name, emoji: c.emoji, members: (c.members || []).map(i => WORLD[i]).filter(Boolean), own: true } : CLUBS[c.id] || CLUBS[0]; }
 function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
@@ -1021,7 +1021,7 @@ function clubBotReply(txt, stk) {
   clubReplyT = setTimeout(() => { if (clubKey() !== key) return; const b = named || c.members[Math.floor(Math.random() * c.members.length)];
     if (stk && Math.random() < 0.6) clubPost(b.name, '', false, STICKERS[Math.floor(Math.random() * STICKERS.length)].id); else clubPost(b.name, stk ? ['Haha, cooler Sticker! 😂', 'Hahaha 😆', 'Der Sticker ist mega!', 'Genau so! 👍'][Math.floor(Math.random() * 4)] : clubAnswer(txt, b)); if (screenOn === 'club' && clubView === 'chat') renderClub(); }, 1000 + Math.random() * 1500);
 }
-function renderClub() {
+function renderClub() { if (window.MROnline && MROnline.renderClub && MROnline.renderClub()) return;
   const c = myClub(), me = { name: pName(), tr: totalTrophies(), me: true }, inClub = k => !!Save.data.club && !Save.data.club.own && CLUBS[Save.data.club.id] === k;
   if (!c && clubView === 'home') clubView = 'list';
   const fid = c && !c.own && c.members[0] ? c.members[0].i : null, isF = m => c && (c.own ? m.me : !m.me && m.i === fid); /* Gründer ganz oben (Michi) */
@@ -1052,7 +1052,7 @@ function renderClub() {
 }
 function renderWorld() {
   const me = { name: pName(), tr: totalTrophies(), mk: masterCount(), me: true };
-  const list = WORLD.map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat(window.MROnline && MROnline.worldRows ? MROnline.worldRows() : [], [me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
+  const list = (window.MROnline && MROnline.ready ? [] : WORLD).map(b => ({ ...b, ch: CHARS[(b.i * 5 + 2) % CHARS.length].id })).concat(window.MROnline && MROnline.worldRows ? MROnline.worldRows() : [], [me]).sort((a, b) => b.tr - a.tr || (a.me ? -1 : 1)) /* nur Pokale zählen (Michi) */;
   $('worldList').innerHTML = list.map((r, k) => `<div class="wRow${r.me ? ' me' : ''}${k < 3 ? ' top' + (k + 1) : ''}"><span class="wr">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><canvas class="wa"></canvas><span class="wn">${r.me ? esc(pName()) + (Save.data.name ? ' (Du)' : '') : r.name}</span><span class="wt">🏆 ${r.tr.toLocaleString('de-DE')}</span></div>`).join('');
   const rows = $('worldList').children;
   list.forEach((r, k) => { drawAvatar(rows[k].querySelector('canvas'), r.me ? Save.data.avatar : r.ch); rows[k].onclick = () => r.me ? show('profile') : openWorldProf(r); });
@@ -4964,7 +4964,7 @@ function loaderTick(now) {
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
-window.MR = { Save, toast, totalTrophies, masterCount, openWorldProf, renderWorld, isRude, get screen() { return screenOn; } }; // für den Online-Modus (online/online.js)
+window.MR = { Save, toast, totalTrophies, masterCount, openWorldProf, renderWorld, isRude, RUDE_MSG, drawAvatar, drawStickersIn, STICKERS, STK, CLUB_EMOJI, CLUB_MAX, pName, show, renderClubBtn, get screen() { return screenOn; } }; // für den Online-Modus (online/online.js)
 }
 </script>
 <script src="online/online.js"></script>

@@ -99,7 +99,7 @@
         }
       }
       try { sessionStorage.removeItem('mr.pull'); } catch (e) {}
-      Online.ready = true;
+      Online.ready = true; setTimeout(() => Online.afterStart && Online.afterStart(), 0);
       if (!row) { if (!lsGet(LOCAL_T)) lsSet(LOCAL_T, String(Date.now())); await flush(); }
       else if (localT > remoteT) await flush();
       else { nameSynced = null; await pushProfile().catch(() => {}); setStatus('ok'); }
@@ -169,6 +169,129 @@
       list.forEach(row => { const b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:left'; b.textContent = row.name + '  ·  🏆 ' + row.tr.toLocaleString('de-DE'); b.onclick = () => MR.openWorldProf(row); fpRes.appendChild(b); });
     };
   }
+
+  /* ---------- Stufe 3: echte Clubs, Club-Chat, Club-Einladungen ----------
+     Online gibt es nur echte Clubs. Max. 10 Spieler, Gründer oben, alle Mitglieder dürfen einladen. */
+  const rpc = async (fn, args) => { const r = await api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }); if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.message || ('rpc ' + r.status)); throw e; } return r.status === 204 ? null : r.json().catch(() => null); };
+  const H = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const myName = () => safeName((Save.data.name || '').trim()) || 'Spieler';
+  const clubErr = e => /club_voll/.test(e.message) ? 'Der Club ist leider voll (10 Spieler).' : /club_weg/.test(e.message) ? 'Diesen Club gibt es nicht mehr.' : /schon_drin/.test(e.message) ? 'Der Spieler ist schon in deinem Club.' : 'Das hat nicht geklappt. Versuch es gleich nochmal.';
+  const C = { club: null, members: [], list: [], view: 'home', emoji: '⭐', msgs: [], lastId: 0, found: [], loaded: false, poll: 0 };
+  const setLocalClub = club => {
+    const d = Save.data, cur = d.club && d.club.online ? d.club.online : null;
+    if (club) { if (cur !== club.id || d.club.name !== club.name || d.club.emoji !== club.emoji) { d.club = { online: club.id, name: club.name, emoji: club.emoji }; Save.save(); } }
+    else if (d.club !== null) { d.club = null; Save.save(); }
+    if (MR.renderClubBtn) MR.renderClubBtn();
+  };
+  async function loadMyClub() {
+    const r = await api('club_members?select=club_id,clubs(id,name,emoji,owner)&user_id=eq.' + Online.user);
+    if (!r.ok) throw new Error('club ' + r.status);
+    const row = (await r.json())[0]; C.club = row && row.clubs ? row.clubs : null;
+    if (C.club) {
+      const m = await api('club_members?select=user_id,joined_at,profiles(name,trophies,avatar,mk,fav)&club_id=eq.' + C.club.id + '&order=joined_at.asc');
+      C.members = m.ok ? (await m.json()).map(x => ({ ...toRow({ id: x.user_id, ...(x.profiles || {}) }), me: x.user_id === Online.user, owner: x.user_id === C.club.owner })) : [];
+    } else C.members = [];
+    setLocalClub(C.club); C.loaded = true;
+  }
+  async function loadClubList() {
+    const [a, b] = await Promise.all([api('clubs?select=id,name,emoji&order=created_at.desc&limit=60'), api('club_members?select=club_id,profiles(trophies)&limit=1000')]);
+    if (!a.ok || !b.ok) throw new Error('list');
+    const clubs = await a.json(), mem = await b.json(), cnt = {}, sum = {};
+    mem.forEach(x => { cnt[x.club_id] = (cnt[x.club_id] || 0) + 1; sum[x.club_id] = (sum[x.club_id] || 0) + ((x.profiles && x.profiles.trophies) | 0); });
+    C.list = clubs.map(k => ({ ...k, n: cnt[k.id] || 0, tr: sum[k.id] || 0 })).sort((x, y) => y.tr - x.tr);
+  }
+  async function loadChat(fresh) {
+    if (!C.club) return;
+    if (fresh) { C.msgs = []; C.lastId = 0; }
+    const q = C.lastId ? '&id=gt.' + C.lastId + '&order=id.asc&limit=50' : '&order=id.desc&limit=40';
+    const r = await api('club_messages?select=id,user_id,name,body,sticker&club_id=eq.' + C.club.id + q);
+    if (!r.ok) return;
+    let rows = await r.json(); if (!C.lastId) rows.reverse();
+    if (rows.length) { C.msgs = C.msgs.concat(rows).slice(-60); C.lastId = rows[rows.length - 1].id; return true; }
+  }
+  const clubOn = () => { const el = document.getElementById('club'); return el && el.classList.contains('on'); };
+  function draw() {
+    const body = document.getElementById('clubBody'); if (!body) return;
+    const c = C.club, max = MR.CLUB_MAX || 10, v = C.view, sum = C.members.reduce((a, m) => a + m.tr, 0);
+    const mem = C.members.slice().sort((a, b) => b.owner - a.owner || b.tr - a.tr);
+    let h = (c ? `<div class="clubHead"><span class="ce">${H(c.emoji)}</span><div><h3>${H(c.name)}</h3><p>👥 ${mem.length}/${max} · 🏆 ${sum.toLocaleString('de-DE')}</p></div></div>`
+      : `<div class="clubHead"><span class="ce">🛡️</span><div><h3>Du bist in keinem Club</h3><p>Tritt einem Club bei oder gründe deinen eigenen.</p></div></div>`)
+      + `<div class="clubActs"><button class="btn" id="clubNew">➕ Club gründen</button><button class="btn sec" id="clubList">🔎 ${c ? 'Anderen Clubs beitreten' : 'Clubs ansehen'}</button>${c ? '<button class="btn sec" id="clubChatBtn">💬 Chat</button><button class="btn sec" id="clubInv">📨 Spieler einladen</button><button class="btn sec" id="clubLeave">🚪 Club verlassen</button>' : ''}</div>`;
+    h += `<div class="clubForm${v === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${(MR.CLUB_EMOJI || ['⭐']).map(e => `<button data-e="${e}" class="${e === C.emoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
+    if (v === 'list') h += C.list.length ? C.list.map((k, i) => `<div class="clubRow"><span class="ce2">${H(k.emoji)}</span><span class="cn">${H(k.name)}</span><span>👥 ${k.n}/${max}</span><span>🏆 ${k.tr.toLocaleString('de-DE')}</span>${c && c.id === k.id ? '<b>Dein Club</b>' : k.n >= max ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('') : '<p class="clubNote">Es gibt noch keine Clubs. Gründe den ersten!</p>';
+    else if (v === 'chat' && c) h += `<div class="clubChat" id="clubChatLog">${C.msgs.length ? C.msgs.map(m => `<div class="cm${m.user_id === Online.user ? ' me' : ''}${m.sticker ? ' stk' : ''}"><b>${H(m.name)}</b>${m.sticker && MR.STK && MR.STK[m.sticker] ? `<canvas class="stkCv" data-stk="${H(m.sticker)}"></canvas>` : `<span>${H(m.body)}</span>`}</div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn sec" id="clubStkBtn" title="Sticker">😀</button><button class="btn" id="clubSendBtn">Senden</button></div><div class="stkPanel" id="stkPanel">${(MR.STICKERS || []).map(k => `<button class="stkPick" data-pick="${k.id}" aria-label="Sticker ${H(k.txt)}"><canvas data-stk="${k.id}"></canvas></button>`).join('')}</div>`;
+    else if (v === 'invite' && c) h += `<p class="clubNote">${mem.length >= max ? 'Dein Club ist voll (' + max + ' Spieler).' : 'Wen möchtest du einladen? Such nach dem Spielernamen.'}</p>` + (mem.length >= max ? '' : `<div class="clubSend"><input id="clubFind" maxlength="16" placeholder="Name von deinem Freund" autocomplete="off"><button class="btn" id="clubFindGo">Suchen</button></div>` + C.found.map((r, i) => `<div class="clubRow"><span class="cn">${H(r.name)}</span><span>🏆 ${r.tr.toLocaleString('de-DE')}</span>${C.members.some(m => m.id === r.id) ? '<b>Im Club</b>' : `<button class="btn" data-inv="${i}">Einladen</button>`}</div>`).join(''));
+    else h += c ? `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${H(m.me ? myName() + ' (Du)' : m.name || 'Spieler')}${m.owner ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('') : '';
+    h += `<p class="clubNote">In einem Club können höchstens ${max} Spieler sein. Hier sind nur echte Spieler.</p>`;
+    body.innerHTML = h;
+    const $c = id => document.getElementById(id), go = view => { C.view = view; refresh(); };
+    if (v === 'home' && c) { const rows = body.querySelectorAll('.clubRow'); mem.forEach((m, k) => { if (MR.drawAvatar) MR.drawAvatar(rows[k].querySelector('canvas'), m.me ? Save.data.avatar : m.ch); rows[k].style.cursor = 'pointer'; rows[k].onclick = () => m.me ? MR.show('profile') : MR.openWorldProf(m); }); }
+    $c('clubNew').onclick = () => { C.view = v === 'new' ? 'home' : 'new'; draw(); if (C.view === 'new') $c('clubName').focus(); };
+    $c('clubList').onclick = () => go(v === 'list' && c ? 'home' : 'list');
+    for (const b of body.querySelectorAll('.clubEm button')) b.onclick = () => { C.emoji = b.dataset.e; for (const x of body.querySelectorAll('.clubEm button')) x.classList.toggle('on', x === b); };
+    $c('clubMake').onclick = async () => {
+      const n = $c('clubName').value.trim().replace(/\s+/g, ' ').slice(0, 22);
+      if (!n) { MR.toast('Gib deinem Club zuerst einen Namen.'); return; } if (MR.isRude && MR.isRude(n)) { MR.toast(MR.RUDE_MSG); return; }
+      try { await rpc('create_club', { p_name: n, p_emoji: C.emoji }); MR.toast('Club „' + n + '“ gegründet! 🎉'); go('home'); } catch (e) { MR.toast(clubErr(e)); }
+    };
+    for (const b of body.querySelectorAll('[data-join]')) b.onclick = async () => { const k = C.list[+b.dataset.join]; try { await rpc('join_club', { p_club: k.id }); MR.toast('Du bist jetzt im Club „' + k.name + '“!'); go('home'); } catch (e) { MR.toast(clubErr(e)); go('list'); } };
+    if ($c('clubLeave')) $c('clubLeave').onclick = async () => { const n = c.name; try { await rpc('leave_club'); MR.toast('Du hast den Club „' + n + '“ verlassen.'); go('list'); } catch (e) { MR.toast(clubErr(e)); } };
+    if ($c('clubChatBtn')) $c('clubChatBtn').onclick = () => go(v === 'chat' ? 'home' : 'chat');
+    if ($c('clubInv')) $c('clubInv').onclick = () => { C.found = []; go(v === 'invite' ? 'home' : 'invite'); };
+    if (v === 'invite' && $c('clubFindGo')) {
+      const find = async () => { const n = $c('clubFind').value.replace(/\s+/g, ' ').trim(); if (!n) return; if (MR.isRude && MR.isRude(n)) { MR.toast(MR.RUDE_MSG); return; } try { C.found = await Online.search(n.slice(0, 16)); if (!C.found.length) MR.toast('Keinen Spieler „' + n + '“ gefunden.'); draw(); $c('clubFind').value = n; } catch (e) { MR.toast('Keine Verbindung.'); } };
+      $c('clubFindGo').onclick = find; $c('clubFind').onkeydown = e => { if (e.key === 'Enter') find(); };
+      for (const b of body.querySelectorAll('[data-inv]')) b.onclick = async () => { const r = C.found[+b.dataset.inv]; try { await rpc('invite_to_club', { p_user: r.id }); b.outerHTML = '<b>Eingeladen ✓</b>'; MR.toast(r.name + ' wurde eingeladen!'); } catch (e) { MR.toast(clubErr(e)); } };
+    }
+    if (v === 'chat' && c) {
+      const log = $c('clubChatLog'); requestAnimationFrame(() => { if (MR.drawStickersIn) MR.drawStickersIn(document.getElementById('club')); log.scrollTop = log.scrollHeight; }); log.scrollTop = log.scrollHeight;
+      const post = async (body, sticker) => { try { const r = await api('club_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ club_id: c.id, user_id: Online.user, name: myName(), body: body || '', sticker: sticker || null }) }); if (!r.ok) throw new Error(); await loadChat(); draw(); const i = $c('clubMsg'); if (i && !sticker) i.focus(); } catch (e) { MR.toast('Nachricht nicht gesendet. Keine Verbindung?'); } };
+      $c('clubStkBtn').onclick = () => { $c('stkPanel').classList.toggle('on'); if (MR.drawStickersIn) MR.drawStickersIn($c('stkPanel')); };
+      $c('stkPanel').onclick = e => { const b = e.target.closest('[data-pick]'); if (b) post('', b.dataset.pick); };
+      const send = () => { const t = $c('clubMsg').value.trim().slice(0, 140); if (!t) return; if (MR.isRude && MR.isRude(t)) { MR.toast(MR.RUDE_MSG); return; } $c('clubMsg').value = ''; post(t); };
+      $c('clubSendBtn').onclick = send; $c('clubMsg').onkeydown = e => { if (e.key === 'Enter') send(); };
+    }
+  }
+  async function refresh() {
+    try { await loadMyClub(); if (C.view === 'list' || !C.club) { if (!C.club && C.view !== 'new') C.view = 'list'; await loadClubList(); } if (C.view === 'chat') await loadChat(true); } catch (e) { MR.toast('Keine Verbindung zum Club. Versuch es gleich nochmal.'); }
+    if (clubOn()) draw();
+  }
+  Online.renderClub = () => {
+    if (!Online.ready) return false;
+    if (!clubOn()) return true;
+    if (!C.loaded) { const b = document.getElementById('clubBody'); if (b) b.innerHTML = '<p class="clubNote">Lade Club …</p>'; }
+    else draw();
+    refresh();
+    clearInterval(C.poll); C.poll = setInterval(async () => {
+      if (!clubOn()) { clearInterval(C.poll); return; }
+      if (C.view === 'chat' && C.club && !document.hidden) { const typing = document.activeElement && document.activeElement.id === 'clubMsg' ? document.activeElement.value : null; if (await loadChat().catch(() => false)) { draw(); if (typing !== null) { const i = document.getElementById('clubMsg'); i.value = typing; i.focus(); } } }
+    }, 4000);
+    return true;
+  };
+
+  // Einladungen in einen Club: alle 20 Sekunden in der Lobby nachsehen
+  const inv = { cur: null, seen: new Set() };
+  const invOk = document.getElementById('invOk'), invNo = document.getElementById('invNo'), invBox = document.getElementById('invMsg');
+  async function checkInvites() {
+    if (!Online.ready || document.hidden || !invBox || invBox.classList.contains('on') || MR.screen !== 'menu') return;
+    const r = await api('invites?select=id,club_id,from_name,clubs(name,emoji),from:profiles!invites_from_user_fkey(avatar)&to_user=eq.' + Online.user + '&order=created_at.desc&limit=5');
+    if (!r.ok) return;
+    const row = (await r.json()).find(x => !inv.seen.has(x.id) && x.clubs); if (!row) return;
+    inv.cur = row; inv.seen.add(row.id);
+    document.getElementById('invName').textContent = safeName(row.from_name) || 'Ein Spieler';
+    document.getElementById('invSub').textContent = 'In den Club „' + row.clubs.name + '“ ' + row.clubs.emoji;
+    invBox.classList.add('on');
+    requestAnimationFrame(() => { if (MR.drawAvatar) MR.drawAvatar(document.getElementById('invAv'), (row.from && row.from.avatar) || 'paolini'); });
+  }
+  if (invOk && invNo && invBox) {
+    const ok0 = invOk.onclick, no0 = invNo.onclick;
+    invOk.onclick = async ev => { if (!inv.cur) return ok0 && ok0.call(invOk, ev); const row = inv.cur; inv.cur = null; invBox.classList.remove('on');
+      try { await rpc('join_club', { p_club: row.club_id }); MR.toast('Du bist jetzt im Club „' + row.clubs.name + '“! 🎉'); C.view = 'home'; await loadMyClub(); } catch (e) { MR.toast(clubErr(e)); } };
+    invNo.onclick = async ev => { if (!inv.cur) return no0 && no0.call(invNo, ev); const row = inv.cur; inv.cur = null; invBox.classList.remove('on');
+      api('invites?id=eq.' + row.id, { method: 'DELETE' }).catch(() => {}); };
+    setInterval(() => checkInvites().catch(() => {}), 20000);
+  }
+  Online.afterStart = () => { loadMyClub().catch(() => {}); setTimeout(() => checkInvites().catch(() => {}), 5000); };
 
   /* ---------- Konto-Code (Konto auf ein anderes Gerät mitnehmen, Michi) ----------
      Das Spiel erzeugt einen Code wie KOCH-7F3K-92QX-M4TP. Supabase braucht intern E-Mail + Passwort:
