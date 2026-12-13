@@ -18,7 +18,7 @@ Plan: https://claude.ai/artifact/UEMKsw6GeJdKsD3QJVKS4J
 
 1. Konto (automatisch, ohne E-Mail) und Spielstand online  ← gebaut (`online/online.js`)
 2. Echte Weltrangliste, Spielersuche, Profile  ← gebaut (braucht `supabase/stufe2.sql`)
-3. Echte Clubs, Club-Chat, Einladungen
+3. Echte Clubs, Club-Chat, Einladungen  ← gebaut (braucht `supabase/stufe3.sql`)
 4. Echte Matches auf dem Spielserver
 5. Bots abschalten, sobald genug echte Spieler da sind
 
