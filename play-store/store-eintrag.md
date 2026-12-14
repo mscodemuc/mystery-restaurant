@@ -18,7 +18,8 @@ Willkommen im Mystery Restaurant! Hier kämpfen die Gerichte selbst: Paolini die
 Keine Werbung. Münzen und Gewürze verdienst du durch Spielen.
 
 **Kategorie:** Spiele → Action (oder Arcade)
-**Kontakt-E-Mail:** [muss eine echte Adresse sein, wird öffentlich angezeigt]
+**Kontakt-E-Mail:** hallo@codemuc.de
+**Entwickler-Name im Store:** codemuc media GmbH (Organisationskonto)
 **Datenschutzerklärung:** https://mscodemuc.github.io/mystery-restaurant/datenschutz.html
 
 **Grafiken, die Google verlangt:**
