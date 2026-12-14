@@ -731,6 +731,12 @@ const CHARS = [
       dmg: 220, speed: 720, range: 440, r: 10, count: 4, spread: 0.3, ammo: 3, reload: 1.4, cd: 0.35, kind: 'butter' },
     super: { name: 'Steak-Rutsche', text: 'Medium legt sich hin und gleitet 15 Sekunden lang glitzernd und superschnell übers Feld. Wen er dabei rammt, bekommt 350 Schaden.',
       kind: 'glide', dur: 15, boost: 1.8, dmg: 350, range: 400, charge: 2000 } },
+  { id: 'schleimi', name: 'Schleimi', rarity: 'selten', speed: 250,
+    desc: 'Schleimi ist eine wabbelige grüne Götterspeise aus dem Kühlschrank vom Mystery Restaurant. Sie hüpft überall herum, verteilt ihren Schleim und kann sich in viele kleine Schleimis aufteilen.',
+    attack: { name: 'Glibber-Sprung', text: 'Springt auf Gegner drauf und macht beim Landen Schaden. Wo sie landet, bleibt eine Schleimpfütze, die Gegner langsamer macht. 3 Sprünge, dann muss sie nachladen.',
+      dmg: 600, speed: 0, range: 360, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.5, kind: 'jellyjump', hop: true, radius: 90, flight: 0.4, slimeP: true },
+    super: { name: 'Mini-Schleimis', text: 'Teilt sich in 5 kleine Schleimis auf. Die hüpfen 10 Sekunden lang zu den Gegnern und greifen sie an.',
+      kind: 'minis', n: 5, dur: 10, dmg: 200, range: 400, charge: 2000 } },
   { id: 'koloss', name: 'Koloss', rarity: 'selten', speed: 235,
     desc: 'Koloss ist ein riesiger Semmelknödel aus der Küche vom Mystery Restaurant. Er ist so groß und schwer, dass ihn keiner mehr aufhalten kann, wenn er erst mal ins Rollen kommt.',
     attack: { name: 'Knödelstücke', text: 'Schießt Stücke von sich selbst auf die Gegner: drei Knödelstücke auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -813,7 +819,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1327,6 +1333,19 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  schleimi(c, t) {
+    /* Schleimi (Michi): eine wabbelige grüne Götterspeise */
+    const w = Math.sin((t.walk || 0) * 2 + Date.now() / 260) * 0.06;
+    c.save(); c.translate(0, 26); c.scale(1 + w, 1 - w); c.translate(0, -26);
+    ell(c, 0, 26, 30, 6, 'rgba(40,140,40,.45)');
+    c.beginPath(); c.moveTo(-28, 24); c.lineTo(-24, -14); c.quadraticCurveTo(-22, -30, 0, -30); c.quadraticCurveTo(22, -30, 24, -14); c.lineTo(28, 24); c.quadraticCurveTo(0, 30, -28, 24); c.closePath();
+    { const g = c.createLinearGradient(-24, -30, 24, 26); g.addColorStop(0, 'rgba(150,255,120,.95)'); g.addColorStop(0.5, 'rgba(70,210,60,.92)'); g.addColorStop(1, 'rgba(30,150,40,.95)'); c.fillStyle = g; c.fill(); } c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(20,110,25,.45)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-26, 4); c.quadraticCurveTo(0, 9, 26, 4); c.stroke();
+    ell(c, -13, -18, 5, 8, 'rgba(255,255,255,.55)', -0.3); circ(c, -6, -24, 2.2, 'rgba(255,255,255,.7)');
+    for (const [x, y] of [[12, 14], [-8, 16], [18, -4]]) circ(c, x, y, 1.8, 'rgba(255,255,255,.35)');
+    if (!ART_BACK) { eyes(c, t, 8, -8, 4.6); mouth(c, 0, 4, 6, '#0e5a12'); ell(c, -17, 2, 3.4, 2.2, 'rgba(255,140,160,.45)'); ell(c, 17, 2, 3.4, 2.2, 'rgba(255,140,160,.45)'); }
+    c.restore();
   },
   koloss(c, t) {
     /* Koloss (Michi): ein riesiger Semmelknödel */
@@ -1932,6 +1951,7 @@ function drawProjectile(c, p) {
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = '#ffb0d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.45, 0.5, 4.5); c.stroke(); circ(c, r * 0.6, -r * 0.3, 1.6, '#ff5f9f'); circ(c, -r * 0.4, r * 0.25, 1.4, '#5fc8ff'); break; }
+    case 'jellyjump': { const r = Math.max(p.r, 8); c.beginPath(); c.moveTo(-r, r * 0.8); c.lineTo(-r * 0.85, -r * 0.4); c.quadraticCurveTo(0, -r * 1.2, r * 0.85, -r * 0.4); c.lineTo(r, r * 0.8); c.closePath(); c.fillStyle = '#5ad84a'; c.fill(); c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke(); ell(c, -r * 0.35, -r * 0.3, r * 0.18, r * 0.3, 'rgba(255,255,255,.6)'); break; }
     case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
       circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
@@ -2185,6 +2205,7 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  schleimi: { p: 260, w: 'sine', l: ['Wabbel, wabbel!', 'Ich bin überall!', 'Glibber-Attacke!', 'Schleim für alle!'] },
   koloss: { p: 120, w: 'triangle', l: ['Knödel-Power!', 'Ich roll dich platt!', 'Ein Stück für dich!', 'Koloss kommt!'] },
   brack: { p: 210, w: 'square', l: ['Salz drauf!', 'Frische Breze aus dem Ofen!', 'Bleib stehen, du bist gesalzen!', 'Ein bisserl Salz schadet nie!'] },
   onion: { p: 200, w: 'square', l: ['Lieferung!', 'Mystery Restaurant, bitte sehr!', 'Nicht weinen!', 'Achtung, Zwiebelspray!'] },
@@ -2353,7 +2374,7 @@ function shoot(e, ang) {
     let d = a.range * 0.65, best = null; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const od = dist(e, o); let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.5 && od <= a.range + o.rad && (!best || od < dist(e, best))) best = o; }
     if (best) d = Math.min(a.range, Math.max(0, dist(e, best) - best.rad * 0.6));
     const tx = clamp(e.x + Math.cos(ang) * d, e.rad, MAP_SIZE - e.rad), ty = clamp(e.y + Math.sin(ang) * d, e.rad, MAP_SIZE - e.rad);
-    e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: a.flight, def: { radius: a.radius, dmg: a.dmg, stun: 0, hop: true } }; e.dash = null;
+    e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: a.flight, def: { radius: a.radius, dmg: a.dmg, stun: 0, hop: true, slimeP: a.slimeP } }; e.dash = null;
     return true;
   }
   if (a.melee) {
@@ -2419,6 +2440,11 @@ function useSuper(e, ang, d, def) {
     case 'salttrail': { /* Salzspur (Michi): 15 Sekunden lang Salz hinter sich herziehen */
       e.saltT = def.dur; e.saltDef = def; e.saltX = e.x; e.saltY = e.y;
       for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.6, col: '#fff' });
+      break;
+    }
+    case 'minis': { /* Mini-Schleimis (Michi): teilt sich in 5 kleine Schleimis auf */
+      G.minis = G.minis || []; for (let i = 0; i < def.n; i++) { const a = i * TAU / def.n; G.minis.push({ x: e.x + Math.cos(a) * 40, y: e.y + Math.sin(a) * 40, owner: e, t: 0, dur: def.dur, dmg: def.dmg, hit: 0.3, fx: Math.cos(a) }); }
+      for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-320, 320), vy: rand(-320, 320), t: 0.6, col: i % 2 ? '#9aff7a' : '#3ab83a' });
       break;
     }
     case 'pepsmoke': {
@@ -2587,6 +2613,12 @@ function update(dt) {
     }
   }
   G.puddles = G.puddles.filter(pd => pd.t < pd.dur);
+  if (G.minis && G.minis.length) { /* Mini-Schleimis (Michi): hüpfen zu Gegnern und greifen an */
+    for (const m of G.minis) { m.t += dt; m.hit -= dt; if (!m.owner.alive) m.t = m.dur; let best = null, bd = 1400;
+      for (const o of G.fighters) { if (!o.alive || !foe(m.owner, o)) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; best = o; } }
+      if (best) { if (bd > 30) { const k = 330 * dt / bd; m.x += (best.x - m.x) * k; m.y += (best.y - m.y) * k; m.fx = (best.x - m.x) / bd; } else if (m.hit <= 0) { m.hit = 0.7; damage(best, m.dmg, m.owner); for (let i = 0; i < 5; i++) G.fx.push({ type: 'crumb', x: best.x, y: best.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.4, col: '#7ae05a' }); } }
+      m.walk = (m.walk || 0) + dt * 10; }
+    G.minis = G.minis.filter(m => m.t < m.dur); }
   for (const tn of G.tornados) {
     tn.t += dt; tn.turnT -= dt;
     if (tn.turnT <= 0) { const a = Math.atan2(tn.vy, tn.vx) + rand(-0.7, 0.7), sp = Math.hypot(tn.vx, tn.vy); tn.vx = Math.cos(a) * sp; tn.vy = Math.sin(a) * sp; tn.turnT = rand(1, 2); }
@@ -2619,8 +2651,9 @@ function update(dt) {
     if (e.jump) {
       const j = e.jump; j.t += dt; const k = Math.min(1, j.t / j.T); e.x = j.sx + (j.tx - j.sx) * k; e.y = j.sy + (j.ty - j.sy) * k;
       if (k >= 1) { e.jump = null; collide(e); const def = j.def;
-        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.hop ? '#e0a050' : '#8a5a2a' });
-        for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
+        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.slimeP ? '#7ae05a' : def.hop ? '#e0a050' : '#8a5a2a' });
+        for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.slimeP ? (i % 2 ? '#9aff7a' : '#3ab83a') : def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
+        if (def.slimeP) G.puddles.push({ x: e.x, y: e.y + 16, r: 20, R: 80, t: 0, dur: 4, dps: 0, slow: 0.55, owner: e, look: 'jelly' }); /* Schleimpfütze (Michi) */
         if (dist(e, G.player) < 700) G.shake = def.hop ? 0.15 : 0.45;
         for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < def.radius + o.rad) { damage(o, def.dmg, e); if (def.stun) o.stunT = def.stun; }
       }
@@ -3011,7 +3044,9 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
-    if (pd.look === 'salt') {
+    if (pd.look === 'jelly') {
+      ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x, pd.y, pd.r, '#4ad83a'); ctx.globalAlpha = 0.35 * fade; circ(ctx, pd.x - pd.r * 0.2, pd.y - pd.r * 0.15, pd.r * 0.55, '#b8ff9a'); ctx.globalAlpha = 0.7 * fade; ctx.beginPath(); ctx.arc(pd.x, pd.y, pd.r, 0, TAU); ctx.strokeStyle = '#2a9a2a'; ctx.lineWidth = 3; ctx.stroke();
+    } else if (pd.look === 'salt') {
       ctx.globalAlpha = 0.55 * fade; circ(ctx, pd.x, pd.y, pd.r, '#f4f6fa'); ctx.globalAlpha = 0.95 * fade;
       for (let i = 0; i < 9; i++) { const a = pd.seed + i * 2.39, rr0 = pd.r * ((i * 0.37 + 0.1) % 0.9); ctx.fillStyle = '#fff'; ctx.fillRect(pd.x + Math.cos(a) * rr0 - 2.5, pd.y + Math.sin(a) * rr0 * 0.8 - 2, 5, 4); ctx.fillStyle = '#c8d0da'; ctx.fillRect(pd.x + Math.cos(a + 1) * rr0 * 0.7 - 1.5, pd.y + Math.sin(a + 1) * rr0 * 0.6 - 1.5, 3, 3); }
     } else if (pd.look === 'pepper') {
@@ -3137,6 +3172,7 @@ function render() {
     if (f.isPlayer) for (let i = 0; i < f.ch.attack.ammo; i++) { const w = bw / 3 - 3, x = f.x - bw / 2 + i * (w + 4.5); rr(ctx, x, by + 13, w, 6, 2, 'rgba(0,0,0,.55)'); const fill = i < Math.floor(f.ammo) ? 1 : i === Math.floor(f.ammo) ? f.reloadT / f.ch.attack.reload : 0; if (fill > 0) rr(ctx, x, by + 13, w * fill, 6, 2, fill === 1 ? '#ffb02e' : '#a8742a'); }
   }
   for (const pr of G.proj) drawProjectile(ctx, pr);
+  if (G.minis) for (const m of G.minis) { const hop = Math.abs(Math.sin(m.walk)) * 10, fade = Math.min(1, (m.dur - m.t) / 0.5); ctx.globalAlpha = fade; ell(ctx, m.x, m.y + 12, 11, 3.5, 'rgba(0,0,0,.2)'); Art.draw(ctx, 'schleimi', m.x, m.y - hop, 11, { walk: m.walk, fx: m.fx || 0, fy: 0.5, shadow: false }); ctx.globalAlpha = 1; }
   for (const tn of G.tornados) {
     const fade = Math.min(1, (tn.dur - tn.t) / 0.6, tn.t * 3);
     ell(ctx, tn.x, tn.y + 20, tn.r, tn.r * 0.35, `rgba(0,0,0,${0.18 * fade})`);
@@ -4975,7 +5011,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 248'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 249'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
