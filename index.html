@@ -5094,11 +5094,13 @@ requestAnimationFrame(frame);
 
 // Geheimer Trick nur für Michi: 7-mal auf das Logo „Mystery Restaurant“ in der Lobby tippen schaltet den Sternen-Muffin-Skin gratis frei (Michi)
 // Zählt jeden Tipp auf die Logo-Fläche (auch wenn etwas darüber liegt), 7 Tipps innerhalb von 8 Sekunden
+/* Geheim-Tricks (Glitches) gehen nur bis zum Ende der Oni Edition: ab 1.1.2027 0 Uhr deutsche Zeit nicht mehr (Michi) */
+const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
 { let taps = []; const lg = document.querySelector('#menu .logo');
   if (lg) { lg.style.userSelect = 'none'; lg.style.webkitUserSelect = 'none'; lg.style.touchAction = 'manipulation'; }
   addEventListener('pointerdown', e => { if (!lg || screenOn !== 'menu' || document.getElementById('loader')) return; const b = lg.getBoundingClientRect(), pad = 24;
     if (e.clientX < b.left - pad || e.clientX > b.right + pad || e.clientY < b.top - pad || e.clientY > b.bottom + pad) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data; let msg = 'Sternen-Muffin hast du schon!';
     if (!D.ownedSkins.includes('sternen')) { D.ownedSkins.push('sternen'); Save.save(); msg = '✨ Geheim! Sternen-Muffin freigeschaltet!'; }
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#5a2aa8,#2a1060);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(176,107,255,.8);text-align:center;pointer-events:none';
@@ -5107,7 +5109,7 @@ requestAnimationFrame(frame);
 { let taps = []; const ONI = ['oni', 'onipaolini', 'onipowi', 'mutant', 'onimonster'];
   addEventListener('pointerdown', e => { const cv = document.getElementById('coinVal'), el = cv && cv.parentElement; if (!el || screenOn !== 'menu' || document.getElementById('loader')) return; const b = el.getBoundingClientRect(), pad = 16;
     if (e.clientX < b.left - pad || e.clientX > b.right + pad || e.clientY < b.top - pad || e.clientY > b.bottom + pad) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data, add = ONI.filter(id => SKIN[id] && !D.ownedSkins.includes(id)); add.forEach(id => D.ownedSkins.push(id)); Save.save();
     const msg = add.length ? '👹 Geheim! Alle Oni-Skins freigeschaltet!' : 'Alle Oni-Skins hast du schon!';
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
@@ -5116,11 +5118,11 @@ requestAnimationFrame(frame);
 { let taps = [];
   addEventListener('pointerdown', e => { const cv = document.getElementById('profCard'); if (!cv || screenOn !== 'profile') return; const b = cv.getBoundingClientRect();
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 258'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 259'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
