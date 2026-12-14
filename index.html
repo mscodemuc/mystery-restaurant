@@ -98,6 +98,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .shopSide span{display:block;text-shadow:0 2px 0 #ffc83a}
 .passSide{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(50% - 134px);width:92px;height:44px;border:3px solid #ffd75a;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#5a2aa8,#2a1060);box-shadow:0 5px 0 #1a0838,0 0 14px rgba(176,107,255,.6);font:400 15px/1 "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;padding:4px 2px 0}
 @media(max-width:600px){.limSeason{display:none}}
+.seasonEnd{display:inline-block;font:800 15px Nunito,sans-serif;color:#ffe9a8;background:rgba(20,8,40,.6);border:2px solid rgba(255,215,90,.6);border-radius:10px;padding:4px 10px;white-space:nowrap}.seasonEnd:empty{display:none}@media(max-width:700px){.seasonEnd{font-size:12px;padding:3px 7px}}
 .seasonTag{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.04em;color:#2a1060;background:linear-gradient(#fff3b0,#ffc83a);border:3px solid #fff;border-radius:12px;padding:4px 12px 1px;box-shadow:0 4px 0 #a86f00,0 0 14px rgba(255,215,90,.6);transform:rotate(-3deg);white-space:nowrap}
 .passBuy{min-height:38px;padding:5px 10px;font-size:14px;background:linear-gradient(#ff7ad9,#b06bff);color:#fff;box-shadow:0 5px 0 #5a2aa8,0 0 14px rgba(255,122,217,.6)}
 .passBuy.plus{background:linear-gradient(#5ad7ff,#3a5aff);box-shadow:0 5px 0 #1a2a8a,0 0 14px rgba(90,215,255,.6)}
@@ -617,6 +618,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <canvas id="passCv"></canvas>
   <div class="shopTop"><button class="btn sec" id="passBack">‹ Zurück</button><div style="flex:1;display:flex;align-items:center;gap:12px"><h2 style="flex:none;font-size:30px;color:#d7b8ff;text-shadow:0 0 12px rgba(176,107,255,.8)">Mystery Pass</h2><span class="seasonTag">Season 1</span></div><div class="coins"><i class="coin"></i><b id="coinVal5">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal5">0</b></div></div>
   <div class="passHead"><span>Stufe <b id="passLv">0</b> / 60</span><div class="passBar"><i id="passFill"></i><span id="passXp"></span></div><button class="btn" id="passAll" style="min-height:38px;padding:5px 14px;font-size:15px">Alles abholen</button><button class="btn passBuy" id="passBuy">👑 Pass · 10 €</button><button class="btn passBuy plus" id="passPlus">💎 Pass Plus · 14,99 €</button></div>
+  <p style="margin:0;text-align:center"><span class="seasonEnd" id="seasonEnd"></span></p>
   <p id="passBuyNote" style="display:none;margin:0;text-align:center;color:#ffd75a;font-weight:900"><span id="passBuyText"></span> Kaufen kommt bald!</p>
   <p style="margin:0;text-align:center;color:#cbb6ff;font-weight:700;font-size:14px">XP: Backblech-Battle-Sieg +50 · Platz 2–3 +20 · Schubladenkampf-Sieg +40 · alle 100 XP eine Stufe</p>
   <div class="passTrack" id="passTrack"><div class="passRow" id="passRow"></div></div>
@@ -4382,6 +4384,9 @@ function renderPass(scroll) {
   $('passRow').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { claimPass(+b.dataset.i); Save.save(); renderPass(false); });
   if (scroll && focus) { const el = $('passRow').children[focus - 1], tr = $('passTrack'); requestAnimationFrame(() => { tr.scrollLeft = Math.max(0, el.offsetLeft - tr.clientWidth / 2 + el.offsetWidth / 2); }); }
 }
+/* Countdown bis zur neuen Season (Michi): Season 2 startet am 1. Januar 2027 um 0 Uhr (deutsche Zeit) */
+const SEASON2_START = Date.UTC(2026, 11, 31, 23, 0, 0); let seasonTxt = '';
+function seasonCountdown() { const ms = SEASON2_START - Date.now(); let tx = ''; if (ms > 0) { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); tx = d > 0 ? `⏳ Neue Season in ${d} ${d === 1 ? 'Tag' : 'Tagen'} und ${h} ${h === 1 ? 'Stunde' : 'Stunden'}` : `⏳ Neue Season in ${h} ${h === 1 ? 'Stunde' : 'Stunden'} und ${m} ${m === 1 ? 'Minute' : 'Minuten'}`; } if (tx !== seasonTxt) { seasonTxt = tx; $('seasonEnd').textContent = tx; } }
 function drawPassRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs);
   const g = c.createRadialGradient(w / 2, h * 0.3, 10, w / 2, h * 0.5, Math.max(w, h)); g.addColorStop(0, '#3a1a6a'); g.addColorStop(1, '#0a0618'); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -4769,7 +4774,7 @@ function frame(now) {
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
-  if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
+  if (screenOn === 'pass') { seasonCountdown(); drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
   if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) preview(pc, 'chili', t, null); /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); /* in der Charakter-Ansicht sieht man den Skin, den man anhat (Michi) */ } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
@@ -5100,7 +5105,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 256'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 257'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
