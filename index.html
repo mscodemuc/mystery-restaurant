@@ -731,6 +731,12 @@ const CHARS = [
       dmg: 220, speed: 720, range: 440, r: 10, count: 4, spread: 0.3, ammo: 3, reload: 1.4, cd: 0.35, kind: 'butter' },
     super: { name: 'Steak-Rutsche', text: 'Medium legt sich hin und gleitet 15 Sekunden lang glitzernd und superschnell übers Feld. Wen er dabei rammt, bekommt 350 Schaden.',
       kind: 'glide', dur: 15, boost: 1.8, dmg: 350, range: 400, charge: 2000 } },
+  { id: 'koloss', name: 'Koloss', rarity: 'selten', speed: 235,
+    desc: 'Koloss ist ein riesiger Semmelknödel aus der Küche vom Mystery Restaurant. Er ist so groß und schwer, dass ihn keiner mehr aufhalten kann, wenn er erst mal ins Rollen kommt.',
+    attack: { name: 'Knödelstücke', text: 'Schießt Stücke von sich selbst auf die Gegner: drei Knödelstücke auf einmal. 3 Schüsse, dann muss er nachladen.',
+      dmg: 300, speed: 650, range: 430, r: 9, count: 3, spread: 0.2, ammo: 3, reload: 1.5, cd: 0.4, kind: 'knoedel' },
+    super: { name: 'Knödel-Rollen', text: 'Koloss rollt 20 Sekunden lang als Kugel übers Feld. Wen er überrollt, bekommt 100 Schaden und wird weggestoßen.',
+      kind: 'glide', roll: true, dur: 20, boost: 1.7, dmg: 100, push: 110, range: 400, charge: 2000 } },
   { id: 'salabam', name: 'Salabam', rarity: 'episch', speed: 250,
     desc: 'Salabam ist der Vater des gesunden Essens und zaubert perfekte und schmackhafte Salate. Deswegen sind Paolini und er auch ziemlich gute Freunde.',
     attack: { name: 'Dressing-Spritzer', text: 'Spritzt mit seiner Packung Dressing-Öl auf Gegner: drei Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -807,7 +813,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1321,6 +1327,19 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  koloss(c, t) {
+    /* Koloss (Michi): ein riesiger Semmelknödel */
+    legs(c, t, '#d8b070', '#5a3a1a');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#d8b070'; c.lineWidth = 6.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-26, 2); c.lineTo(-35, 12 + s); c.moveTo(26, 2); c.lineTo(35, 12 - s); c.stroke();
+    { const g = c.createRadialGradient(-10, -14, 4, 0, -2, 34); g.addColorStop(0, '#fff4d0'); g.addColorStop(0.6, '#f0d08a'); g.addColorStop(1, '#c8984a'); circ(c, 0, -2, 31, g, '#8a5a24', 2.2); }
+    /* Semmelstücke und Petersilie */
+    for (const [x, y, a] of [[-18, -18, 0.3], [12, -22, -0.4], [20, 2, 0.7], [-22, 6, -0.2], [2, 20, 0.5], [-6, -26, 0.9], [24, -10, 0.1], [-14, 18, -0.6]]) { c.save(); c.translate(x, y); c.rotate(a); rr(c, -4, -3, 8, 6, 1.5, '#d8a85a', 'rgba(140,90,30,.6)', 1); c.restore(); }
+    for (const [x, y] of [[-10, -12], [8, -6], [16, 12], [-18, -4], [4, 14], [-4, -20], [18, -18]]) { c.fillStyle = '#4a9a2a'; c.beginPath(); c.ellipse(x, y, 2.2, 1.3, x, 0, TAU); c.fill(); }
+    if (!ART_BACK) { eyes(c, t, 9, -6, 5); c.strokeStyle = '#5a3414'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -15); c.lineTo(-4, -12); c.moveTo(16, -15); c.lineTo(4, -12); c.stroke();
+      c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(0, 15, 9, 7); c.closePath(); c.fillStyle = '#7a2a14'; c.fill(); c.fillStyle = '#fff'; c.fillRect(-6, 7, 12, 2.6); ell(c, -19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); ell(c, 19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); }
+    circ(c, -35, 13 + s, 5, '#f0d08a', '#8a5a24', 1.5); circ(c, 35, 13 - s, 5, '#f0d08a', '#8a5a24', 1.5);
   },
   brack(c, t) {
     /* Brack (Michi): eine Breze mit Salzstreuer in der Hand */
@@ -1913,6 +1932,7 @@ function drawProjectile(c, p) {
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = '#ffb0d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.45, 0.5, 4.5); c.stroke(); circ(c, r * 0.6, -r * 0.3, 1.6, '#ff5f9f'); circ(c, -r * 0.4, r * 0.25, 1.4, '#5fc8ff'); break; }
+    case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
       circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
@@ -2165,6 +2185,7 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  koloss: { p: 120, w: 'triangle', l: ['Knödel-Power!', 'Ich roll dich platt!', 'Ein Stück für dich!', 'Koloss kommt!'] },
   brack: { p: 210, w: 'square', l: ['Salz drauf!', 'Frische Breze aus dem Ofen!', 'Bleib stehen, du bist gesalzen!', 'Ein bisserl Salz schadet nie!'] },
   onion: { p: 200, w: 'square', l: ['Lieferung!', 'Mystery Restaurant, bitte sehr!', 'Nicht weinen!', 'Achtung, Zwiebelspray!'] },
   chili: { p: 225, w: 'sawtooth', l: ['Hier fehlt noch Pfeffer!', 'Ich bin so WÜTEND!', 'Zu scharf? Gibt es nicht!', 'Hast du Gewürze?'] },
@@ -2610,9 +2631,9 @@ function update(dt) {
       // Steak-Rutsche (Michi): liegt und gleitet weiter in die letzte Richtung, lenkbar
       const g = e.glideDef; e.glideT -= dt;
       if (e.mx || e.my) { const l = Math.hypot(e.mx, e.my); e.glideDir = [e.mx / l, e.my / l]; }
-      const sp = e.ch.speed * g.boost * Math.max(0.5, e.slowF); e.x += e.glideDir[0] * sp * dt; e.y += e.glideDir[1] * sp * dt; e.walk += dt * 4;
+      const sp = e.ch.speed * g.boost * Math.max(0.5, e.slowF); e.x += e.glideDir[0] * sp * dt; e.y += e.glideDir[1] * sp * dt; e.walk += dt * 4; if (g.roll) e.rollA = (e.rollA || 0) + sp * dt / e.rad * (e.glideDir[0] >= 0 ? 1 : -1);
       if (G.time - e.lastShot > 0.4) { e.fx = e.glideDir[0]; e.fy = e.glideDir[1]; }
-      for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < (e.rad + o.rad) * 1.05 && G.time - (e.glideHit.get(o) || -9) > 1) { e.glideHit.set(o, G.time); damage(o, g.dmg, e); const d = dist(e, o) || 1; o.x += (o.x - e.x) / d * 40; o.y += (o.y - e.y) / d * 40; collide(o); }
+      for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < (e.rad + o.rad) * 1.05 && G.time - (e.glideHit.get(o) || -9) > 1) { e.glideHit.set(o, G.time); damage(o, g.dmg, e); const d = dist(e, o) || 1, pu = g.push || 40; o.x += (o.x - e.x) / d * pu; o.y += (o.y - e.y) / d * pu; collide(o); }
       if (Math.random() < 0.8) G.fx.push({ type: 'crumb', x: e.x + rand(-20, 20), y: e.y + rand(0, 24), vx: rand(-40, 40), vy: rand(-60, 0), t: 0.5, col: ['#fff6a0', '#ffe27a', '#fff', '#8fe07a'][Math.floor(Math.random() * 4)] });
     }
     else if (e.dash) {
@@ -3091,9 +3112,9 @@ function render() {
     // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
-    const lie = f.glideT > 0 ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
+    const rollIt = f.glideT > 0 && f.glideDef.roll, lie = f.glideT > 0 && !rollIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45); ctx.scale(sqx * mir, sqy);
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir, sqy);
     if (hidP) ctx.globalAlpha = 0.4;
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA });
     ctx.restore(); ctx.globalAlpha = 1;
@@ -4954,7 +4975,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 247'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 248'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
