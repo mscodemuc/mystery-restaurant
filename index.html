@@ -413,7 +413,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="loader"><canvas id="loadCv"></canvas><div id="loadTitle">Mystery Restaurant<span>Oni Edition</span></div><div id="loadBox"><div id="loadTap">Tippe zum Starten</div><div id="loadTxt" style="display:none">Lädt… 0 %</div><div id="loadBar" style="display:none"><div id="loadFill"></div></div></div></div>
+<div id="loader"><canvas id="loadCv"></canvas><div id="loadTitle">Mystery Restaurant<span id="loadEd">Oni Edition</span></div><div id="loadBox"><div id="loadTap">Tippe zum Starten</div><div id="loadTxt" style="display:none">Lädt… 0 %</div><div id="loadBar" style="display:none"><div id="loadFill"></div></div></div></div>
 <canvas id="game"></canvas>
 
 <div id="menu" class="screen on">
@@ -3504,14 +3504,24 @@ function renderProfile() {
 }
 function rarityTag(el, rid) { el.textContent = RARITIES[rid].name; el.style.setProperty('--rc', RARITIES[rid].color); }
 
+/* Editionen nach Datum (Michi): Funkel Edition 14.–23.12.2026, ab 24.12. wieder Oni Edition. Deutsche Zeit (Dezember = UTC+1) */
+const EDITION = (() => { const d = new Date(Date.now() + 36e5), k = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return k >= 20261214 && k <= 20261223 ? 'funkel' : 'oni'; })();
+function drawSweet(c, x, y, s, k) { /* Süßigkeiten am Boden (Funkel Edition) */
+  c.save(); c.translate(x, y); c.rotate(k * 1.3);
+  if (k % 4 === 0) { ell(c, 0, 0, s, s * 0.6, ['#ff7ad9', '#8fdcff', '#ffd23a'][k % 3]); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-s, 0); c.lineTo(-s * 1.7, -s * 0.5); c.lineTo(-s * 1.7, s * 0.5); c.closePath(); c.fill(); c.beginPath(); c.moveTo(s, 0); c.lineTo(s * 1.7, -s * 0.5); c.lineTo(s * 1.7, s * 0.5); c.closePath(); c.fill(); }
+  else if (k % 4 === 1) { c.strokeStyle = '#fff'; c.lineWidth = s * 0.25; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, s * 1.8); c.stroke(); circ(c, 0, 0, s * 0.9, '#ff5a8a'); c.strokeStyle = '#fff'; c.lineWidth = s * 0.2; c.beginPath(); c.arc(0, 0, s * 0.5, 0, 4.5); c.stroke(); }
+  else if (k % 4 === 2) { circ(c, 0, 0, s, '#e8b45a', '#9a6420', 1.5); circ(c, -s * 0.3, -s * 0.2, s * 0.18, '#5a3410'); circ(c, s * 0.35, s * 0.25, s * 0.15, '#5a3410'); circ(c, s * 0.1, -s * 0.45, s * 0.12, '#5a3410'); }
+  else { rr(c, -s * 0.9, -s * 0.45, s * 1.8, s * 0.9, s * 0.3, '#8fdcff', '#3a8ac8', 1.2); c.fillStyle = '#fff'; c.fillRect(-s * 0.25, -s * 0.45, s * 0.5, s * 0.9); }
+  c.restore(); }
 function drawLobby(cvs, id, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.64;
   // Fliesenwand, nachts im Oni-Stil (Michi): dunkelblau-violett mit rotem Laternenlicht
-  { const wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, '#1e1838'); wg.addColorStop(1, '#3a2a4a'); c.fillStyle = wg; c.fillRect(0, 0, w, fy); }
+  { const fk = EDITION === 'funkel', wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, fk ? '#0a0a24' : '#1e1838'); wg.addColorStop(1, fk ? '#24184a' : '#3a2a4a'); c.fillStyle = wg; c.fillRect(0, 0, w, fy);
+    if (fk) for (let i = 0; i < 70; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.9), x = (i * 137.5) % w, y = (i * 71.3) % fy, sz = (1 + (i % 3)) * (0.5 + a); c.globalAlpha = 0.35 + 0.6 * a; c.fillStyle = ['#fff', '#fff6a0', '#8fdcff', '#ffb0e8'][i % 4]; c.beginPath(); c.moveTo(x, y - sz * 2); c.lineTo(x + sz * 0.5, y - sz * 0.5); c.lineTo(x + sz * 2, y); c.lineTo(x + sz * 0.5, y + sz * 0.5); c.lineTo(x, y + sz * 2); c.lineTo(x - sz * 0.5, y + sz * 0.5); c.lineTo(x - sz * 2, y); c.lineTo(x - sz * 0.5, y - sz * 0.5); c.closePath(); c.fill(); } c.globalAlpha = 1; }
   c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; c.beginPath();
   for (let y = 0, r = 0; y < fy; y += 22, r++) { c.moveTo(0, y); c.lineTo(w, y); for (let x = (r % 2) * 22; x < w; x += 44) { c.moveTo(x, y); c.lineTo(x, Math.min(fy, y + 22)); } }
   c.stroke();
-  c.fillStyle = '#c92c22'; c.fillRect(0, fy * 0.5, w, 8); c.fillStyle = '#ffc83a'; c.fillRect(0, fy * 0.5 + 8, w, 3);
+  c.fillStyle = EDITION === 'funkel' ? '#8fdcff' : '#c92c22'; c.fillRect(0, fy * 0.5, w, 8); c.fillStyle = EDITION === 'funkel' ? '#ffb0e8' : '#ffc83a'; c.fillRect(0, fy * 0.5 + 8, w, 3);
   // runder Fensterausschnitt mit rotem Mond und Kirschblütenzweig
   { const mx = w * 0.35, my = fy * 0.7, mr = Math.min(w, h) * 0.06; if (w > 1000) { circ(c, mx, my, mr * 1.35, '#0b0820', '#5a2a18', 6); c.save(); c.beginPath(); c.arc(mx, my, mr * 1.32, 0, TAU); c.clip();
       for (let i = 0; i < 14; i++) circ(c, mx + Math.cos(i * 2.4) * mr * (0.3 + i % 4 * 0.25), my + Math.sin(i * 1.7) * mr, 1, 'rgba(255,255,255,.7)');
@@ -3522,6 +3532,7 @@ function drawLobby(cvs, id, t) {
   // rote Papierlaternen an einer Schnur
   { const ly0 = h * 0.03; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, ly0); c.quadraticCurveTo(w / 2, ly0 + h * 0.08, w, ly0); c.stroke();
     for (let i = 1; i < 8; i++) { const k = i / 8, x = k * w; if (x > w * 0.33 && x < w * 0.67) continue; const y = ly0 + Math.sin(k * Math.PI) * h * 0.04 + 16 + Math.sin(t * 1.8 + i) * 2, lr = Math.min(w, h) * 0.022;
+      if (EDITION === 'funkel') { c.globalAlpha = 0.3 + 0.15 * Math.sin(t * 3 + i); circ(c, x, y, lr * 2.6, '#fff6a0'); c.globalAlpha = 1; c.fillStyle = '#ffe46a'; c.beginPath(); for (let j = 0; j < 10; j++) { const b = j / 10 * TAU - Math.PI / 2, q = j % 2 ? lr * 0.55 : lr * 1.35; c.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } c.closePath(); c.fill(); c.strokeStyle = '#c89a00'; c.lineWidth = 1.5; c.stroke(); continue; }
       c.globalAlpha = 0.28; circ(c, x, y, lr * 2.4, '#ff5a3a'); c.globalAlpha = 1; ell(c, x, y, lr, lr * 1.25, '#e0251a'); c.strokeStyle = 'rgba(120,0,0,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, lr * 0.5, lr * 1.2, 0, 0, TAU); c.stroke(); c.fillStyle = '#2a0a0a'; c.fillRect(x - lr * 0.5, y - lr * 1.35, lr, 3); c.fillRect(x - lr * 0.5, y + lr * 1.15, lr, 3); } }
   // Hängende Küchenhelfer
   const rx0 = w * 0.36, rx1 = w * 0.64, ry = h * 0.07;
@@ -3558,6 +3569,10 @@ function drawLobby(cvs, id, t) {
   }
   c.fillStyle = '#5b2a18'; c.fillRect(0, fy - 3, w, 7);
   const g = c.createLinearGradient(0, fy, 0, h); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, fy, w, h - fy);
+  if (EDITION === 'funkel') { /* Süßigkeiten liegen herum + Glitzer am Boden (Michi) */
+    c.fillStyle = 'rgba(12,8,44,.38)'; c.fillRect(0, fy, w, h - fy); /* etwas dunkler (Michi) */
+    for (let i = 0; i < 16; i++) { const x = ((i * 0.377 + 0.04) % 1) * w, y = fy + (h - fy) * (0.08 + (i * 0.53 % 0.3)); if (Math.abs(x - w / 2) < w * 0.12) continue; drawSweet(c, x, y, Math.min(w, h) * (0.026 + (i % 3) * 0.006), i); }
+    for (let i = 0; i < 30; i++) { const a = 0.5 + 0.5 * Math.sin(t * 3 + i * 2.3); c.globalAlpha = a; circ(c, ((i * 0.618) % 1) * w, fy + (h - fy) * ((i * 0.37) % 1), 1.5 + a, ['#fff', '#8fdcff', '#ffb0e8'][i % 3]); } c.globalAlpha = 1; }
   // Held in der Mitte
   const r = Math.min(h * 0.16, w * 0.12), feet = fy + (h - fy) * 0.45, cy = feet - 34 * r / R;
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
@@ -5105,7 +5120,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 257'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 258'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
@@ -5113,9 +5128,34 @@ function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.cl
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
-Music.setStyle('oni');
-$('loader').addEventListener('pointerdown', () => { if (Loader.started) return; Loader.started = true; Loader.t0 = performance.now(); Music.setStyle('oni'); Music.start(); $('loadTap').style.display = 'none'; $('loadTxt').style.display = ''; $('loadBar').style.display = ''; });
+if (EDITION === 'funkel') { $('loadEd').textContent = 'Funkel Edition'; $('loadEd').style.cssText = 'background:linear-gradient(#bff0ff,#5ac8f0);color:#1a2a6a;border-color:#fff;text-shadow:0 2px 0 #fff'; $('loadTitle').style.textShadow = '0 4px 0 #1a2a6a,0 0 24px rgba(143,220,255,.8)'; }
+const LOAD_MUSIC = EDITION === 'funkel' ? 'mk1' : 'oni'; /* Funkel Edition: Sternen-Musik */
+Music.setStyle(LOAD_MUSIC);
+$('loader').addEventListener('pointerdown', () => { if (Loader.started) return; Loader.started = true; Loader.t0 = performance.now(); Music.setStyle(LOAD_MUSIC); Music.start(); $('loadTap').style.display = 'none'; $('loadTxt').style.display = ''; $('loadBar').style.display = ''; });
+function drawLoadScreenFunkel(cvs, t) {
+  /* Ladescreen Funkel Edition (Michi): dunkel, Funkel strahlt ganz hell an der Seite, Charaktere schauen ihn süß an */
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72, m = Math.min(w, h);
+  { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#05061a'); g.addColorStop(0.6, '#120e36'); g.addColorStop(1, '#24184a'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 110; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7); c.globalAlpha = 0.3 + 0.6 * a; circ(c, (i * 0.137 % 1) * w, (i * 0.311 % 1) * fy, 0.8 + (i % 3) * 0.6 * a, ['#fff', '#fff6a0', '#8fdcff', '#ffb0e8'][i % 4]); } c.globalAlpha = 1;
+  // Funkel rechts mit hellem Schein
+  const fr = Math.min(h * 0.2, w * 0.13), fx = w * 0.8, fyy = fy - fr * 1.05 + Math.sin(t * 2) * 4;
+  { const g = c.createRadialGradient(fx, fyy, fr * 0.3, fx, fyy, fr * 5); g.addColorStop(0, 'rgba(255,250,210,.95)'); g.addColorStop(0.25, 'rgba(255,230,140,.55)'); g.addColorStop(0.6, 'rgba(143,220,255,.18)'); g.addColorStop(1, 'rgba(143,220,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  c.save(); c.translate(fx, fyy); c.rotate(t * 0.25); c.fillStyle = 'rgba(255,250,200,.16)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, fr * 6, i * TAU / 14, i * TAU / 14 + TAU / 40); c.closePath(); c.fill(); } c.restore();
+  // Boden
+  c.fillStyle = '#140e30'; c.fillRect(0, fy, w, h - fy); c.fillStyle = 'rgba(143,220,255,.25)'; c.fillRect(0, fy, w, 4);
+  for (let i = 0; i < 9; i++) drawSweet(c, ((i * 0.29 + 0.03) % 0.62) * w, fy + (h - fy) * (0.2 + (i * 0.41 % 0.5)), m * 0.022, i);
+  c.globalAlpha = 0.4; ell(c, fx, fy + 4, fr * 0.9, fr * 0.22, '#000'); c.globalAlpha = 1;
+  Art.draw(c, 'funkel', fx, fyy, fr, { walk: 0, fx: -0.5, fy: 0.15, shadow: false });
+  // Charaktere links schauen Funkel süß an, mit Herzchen
+  const cr = Math.min(h * 0.1, w * 0.055, 58), list = ['donny', 'schleimi', 'paolini', 'terrine', 'salabam'];
+  list.forEach((id, i) => { if (!CHAR[id]) return; const x = w * 0.1 + i * cr * 2.4, y = fy - cr * 1.05 + Math.sin(t * 3 + i) * 2;
+    c.globalAlpha = 0.35; ell(c, x, fy + 4, cr * 0.9, cr * 0.22, '#000'); c.globalAlpha = 1;
+    Art.draw(c, id, x, y, cr, { walk: 0, fx: 0.9, fy: 0.1, shadow: false });
+    for (let k = 0; k < 2; k++) { const ph = (t * 0.6 + i * 0.37 + k * 0.5) % 1, hx = x + cr * 0.4 + Math.sin(t * 2 + i + k) * 6, hy = y - cr * (1.1 + ph * 1.2), hs = cr * 0.16 * (1 - ph * 0.3); c.globalAlpha = 1 - ph; c.fillStyle = '#ff5a9a'; c.beginPath(); c.moveTo(hx, hy + hs * 0.9); c.bezierCurveTo(hx - hs * 1.6, hy - hs * 0.2, hx - hs * 0.6, hy - hs * 1.4, hx, hy - hs * 0.5); c.bezierCurveTo(hx + hs * 0.6, hy - hs * 1.4, hx + hs * 1.6, hy - hs * 0.2, hx, hy + hs * 0.9); c.fill(); } c.globalAlpha = 1; });
+  const g2 = c.createLinearGradient(0, h, 0, h * 0.8); g2.addColorStop(0, 'rgba(5,6,26,.85)'); g2.addColorStop(1, 'rgba(5,6,26,0)'); c.fillStyle = g2; c.fillRect(0, h * 0.8, w, h * 0.2);
+}
 function drawLoadScreen(cvs, t) {
+  if (EDITION === 'funkel') return drawLoadScreenFunkel(cvs, t);
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
   { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#0b0820'); g.addColorStop(0.6, '#2a0e3a'); g.addColorStop(1, '#5a1420'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   for (let i = 0; i < 70; i++) { const x = (i * 0.137 % 1) * w, y = (i * 0.311 % 1) * fy * 0.8; c.globalAlpha = 0.4 + 0.4 * Math.sin(t * 2 + i); circ(c, x, y, 1 + (i % 3) * 0.6, '#fff'); } c.globalAlpha = 1;
@@ -5143,7 +5183,7 @@ function loaderTick(now) {
   const k = Math.min(1, (now - Loader.t0) / Loader.dur), e = 1 - Math.pow(1 - k, 1.6), pct = Math.floor(e * 100);
   $('loadFill').style.width = pct + '%'; $('loadTxt').textContent = pct >= 100 ? 'Fertig! 100 %' : `Lädt… ${pct} %`;
   drawLoadScreen($('loadCv'), now / 1000);
-  if (k >= 1) { Loader.done = true; setTimeout(() => { if (Music.style === 'oni') Music.setStyle(Loader.prev || 'chill'); $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
+  if (k >= 1) { Loader.done = true; setTimeout(() => { if (Music.style === LOAD_MUSIC) Music.setStyle(Loader.prev || 'chill'); $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);
