@@ -689,7 +689,7 @@ const RARITIES = {
   selten:      { name: 'Selten',      color: '#3fbf4f', price: 160 },
   superselten: { name: 'Superselten', color: '#2f8cff', price: 200 },
   episch:      { name: 'Episch',      color: '#a24dff', price: 330 },
-  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 400 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
+  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 410 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
   mythisch:    { name: 'Mythisch',    color: '#ff3b3b', price: 500 },
   legendaer:   { name: 'Legendär',    color: '#ffd23a', price: 900 },
   mystery:     { name: 'Mystery',     color: '#d4d4d8', price: 1200 }
@@ -5100,7 +5100,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 255'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 256'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
