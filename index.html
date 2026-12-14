@@ -689,6 +689,7 @@ const RARITIES = {
   selten:      { name: 'Selten',      color: '#3fbf4f', price: 160 },
   superselten: { name: 'Superselten', color: '#2f8cff', price: 200 },
   episch:      { name: 'Episch',      color: '#a24dff', price: 330 },
+  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 400 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
   mythisch:    { name: 'Mythisch',    color: '#ff3b3b', price: 500 },
   legendaer:   { name: 'Legendär',    color: '#ffd23a', price: 900 },
   mystery:     { name: 'Mystery',     color: '#d4d4d8', price: 1200 }
@@ -2140,15 +2141,15 @@ function startMatch(opts) {
 
 const alive = () => G.fighters.filter(f => f.alive);
 /* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
-const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
+const DROP_R = ['selten', 'superselten', 'episch', 'kostbar', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.26, 0.22, 0.15], DROP_TAPS = 4;
 const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop (Michi): 500 Münzen, 100 % Seltenheit Mystery */
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
-function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 0.5, 0.5][ri] /* Legendär (Terrine) und Mystery (Muffin): 50 % (Michi) */;
+function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.4, 0.6, 0.5, 0.5][ri] /* Legendär (Terrine) und Mystery (Muffin): 50 % (Michi) */;
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
   /* Skins aus Drops (Michi): nur normale Shop-Skins für Charaktere, die man hat; teure Skins erst ab Mythisch */
-  { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && !k.metal && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
+  { const maxP = [0, 300, 500, 700, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.32, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && !k.metal && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
     if (pool.length && Math.random() < sc) { const k = pool[Math.floor(Math.random() * pool.length)]; D.ownedSkins.push(k.id); Save.save(); return { char: k.char, skin: k.id, text: `NEU: Skin ${k.name}!` }; } }
-  const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
+  const coins = [25, 50, 100, 175, 250, 500, 1000][ri], sp = [0, 0, 2, 3, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
 function dropTap(x, y) { const D = Save.data; let st = DROP.st;
   if (!st || st.phase === 'done') { const isM = D.mDrops > 0; if (!isM && !(D.drops > 0)) return; if (isM) D.mDrops--; else D.drops--; Save.save(); DROP.st = { ri: isM ? DROP_R.length - 1 : 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
   if (st.phase !== 'tap') return;
@@ -5057,7 +5058,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 253'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 254'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
