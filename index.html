@@ -758,6 +758,12 @@ const CHARS = [
       dmg: 290, speed: 740, range: 500, r: 8, count: 3, spread: 0.18, ammo: 3, reload: 1.4, cd: 0.33, kind: 'cookie' },
     super: { name: 'Funkel-Sprint', text: 'Funkel rennt 10 Sekunden lang richtig schnell übers Feld und zieht eine glitzernde Spur hinter sich her.',
       kind: 'glide', run: true, dur: 10, boost: 2.2, dmg: 0, range: 400, charge: 1800 } },
+  { id: 'klopsy', name: 'Klopsy', rarity: 'episch', speed: 245,
+    desc: 'Klopsy ist ein saftiger Fleischklops mit leckerer Tomatensoße obendrauf. Er ist immer gut gelaunt und rollt fröhlich durch die Küche. Nur mit Koloss wird er ständig verwechselt, und das nervt ihn total.',
+    attack: { name: 'Mini-Klopse', text: 'Wirft kleine Mini-Klopse, die über den Boden hüpfen: zwei auf einmal. 3 Würfe, dann muss er nachladen.',
+      dmg: 340, speed: 620, range: 460, r: 9, count: 2, spread: 0.14, ammo: 3, reload: 1.5, cd: 0.4, kind: 'klops' },
+    super: { name: 'Soßen-Welle', text: 'Eine breite Welle aus Tomatensoße rollt nach vorne. Wer getroffen wird, bekommt 700 Schaden und wird weggeschoben.',
+      kind: 'saucewave', dmg: 700, pspeed: 560, range: 520, push: 150, charge: 1700 } },
   { id: 'salabam', name: 'Salabam', rarity: 'episch', speed: 250,
     desc: 'Salabam ist der Vater des gesunden Essens und zaubert perfekte und schmackhafte Salate. Deswegen sind Paolini und er auch ziemlich gute Freunde.',
     attack: { name: 'Dressing-Spritzer', text: 'Spritzt mit seiner Packung Dressing-Öl auf Gegner: drei Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -834,7 +840,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi','brockie','funkel']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi','brockie','funkel','klopsy']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1424,6 +1430,31 @@ const Art = {
     /* funkelnde Sterne rundherum */
     for (let i = 0; i < 3; i++) { const a = z * 1.6 + i * 2.1, k = 0.5 + 0.5 * Math.sin(z * 3 + i * 2); c.save(); c.translate(Math.cos(a) * 38, -4 + Math.sin(a) * 30); c.scale(k, k); c.fillStyle = ['#fff6a0', '#8fdcff', '#ff9ad8'][i]; c.beginPath(); for (let j = 0; j < 8; j++) { const b = j / 8 * TAU, rr0 = j % 2 ? 1.4 : 5; c.lineTo(Math.cos(b) * rr0, Math.sin(b) * rr0); } c.closePath(); c.fill(); c.restore(); }
     circ(c, -32, 15 + s, 4.5, '#f0bf62', '#9a6420', 1.5); circ(c, 32, 13 - s, 4.5, '#f0bf62', '#9a6420', 1.5);
+  },
+  klopsy(c, t) {
+    /* Klopsy (Michi): ein Fleischklops mit Tomatensoße */
+    legs(c, t, '#8a4a28', '#c8321e');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#8a4a28'; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-25, 6); c.lineTo(-33, 14 + s); c.moveTo(25, 6); c.lineTo(33, 12 - s); c.stroke();
+    /* Klops mit krümeliger Oberfläche */
+    c.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * TAU, rr0 = 30 + Math.sin(a * 9) * 1.2 + Math.sin(a * 5 + 1) * 1; c.lineTo(Math.cos(a) * rr0, -2 + Math.sin(a) * rr0); } c.closePath();
+    { const g = c.createRadialGradient(-10, -12, 4, 0, -2, 32); g.addColorStop(0, '#c87a48'); g.addColorStop(0.65, '#9a5530'); g.addColorStop(1, '#6a3418'); c.fillStyle = g; c.fill(); } c.strokeStyle = '#4a2410'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    for (const [x, y, r0] of [[-18, 10, 2.4], [16, 14, 2], [-8, 20, 1.8], [22, 0, 1.6], [-24, -2, 1.7], [6, 22, 2.2], [12, 6, 1.4]]) circ(c, x, y, r0, 'rgba(70,30,10,.45)');
+    for (const [x, y] of [[-14, 16], [20, 8], [2, 18]]) { c.fillStyle = '#5a9a2a'; c.beginPath(); c.ellipse(x, y, 1.8, 1, x, 0, TAU); c.fill(); }
+    /* Tomatensoße obendrauf, läuft runter */
+    c.beginPath(); c.moveTo(-26, -14); c.bezierCurveTo(-22, -34, 22, -36, 27, -14);
+    for (const [x, d] of [[22, 6], [14, 11], [6, 4], [-3, 9], [-12, 5], [-20, 10]]) { c.lineTo(x + 2, -12); c.quadraticCurveTo(x, -12 + d * 2, x - 3, -12); }
+    c.closePath(); c.fillStyle = '#d8321e'; c.fill(); c.strokeStyle = '#8a140a'; c.lineWidth = 1.6; c.stroke();
+    ell(c, -10, -26, 6, 2.6, 'rgba(255,170,150,.7)', -0.3);
+    /* Basilikumblatt */
+    c.fillStyle = '#3a9a2a'; c.beginPath(); c.ellipse(4, -33, 7, 3.6, -0.4, 0, TAU); c.fill(); c.strokeStyle = '#1e6a14'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2, -30); c.lineTo(10, -36); c.stroke();
+    if (!ART_BACK) {
+      eyes(c, t, 10, 0, 6);
+      c.strokeStyle = '#3a1a08'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, -9); c.quadraticCurveTo(-10, -12, -5, -9); c.moveTo(5, -9); c.quadraticCurveTo(10, -12, 15, -9); c.stroke();
+      c.beginPath(); c.moveTo(-8, 9); c.quadraticCurveTo(0, 18, 8, 9); c.closePath(); c.fillStyle = '#4a0c06'; c.fill(); ell(c, 0, 13.5, 3.4, 1.8, '#ff7a6a');
+      ell(c, -19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)'); ell(c, 19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)');
+    }
+    circ(c, -33, 15 + s, 4.5, '#9a5530', '#4a2410', 1.5); circ(c, 33, 13 - s, 4.5, '#9a5530', '#4a2410', 1.5);
   },
   koloss(c, t) {
     /* Koloss (Michi): ein riesiger Semmelknödel */
@@ -2032,6 +2063,8 @@ function drawProjectile(c, p) {
     case 'net': case 'bignet': { const r = p.r || 12; c.rotate((p.age || 0) * 2); circ(c, 0, 0, r, 'rgba(255,255,255,.12)', 'rgba(240,240,240,.95)', 2); c.strokeStyle = 'rgba(240,240,240,.85)'; c.lineWidth = r > 20 ? 2.5 : 1.3; c.beginPath(); for (let k = -2; k <= 2; k++) { const o = k * r * 0.4, h = Math.sqrt(Math.max(0, r * r - o * o)); c.moveTo(o, -h); c.lineTo(o, h); c.moveTo(-h, o); c.lineTo(h, o); } c.stroke(); for (let k = 0; k < 6; k++) circ(c, Math.cos(k * 1.05) * r, Math.sin(k * 1.05) * r, r > 20 ? 4 : 2, '#c8c8c8'); break; }
     case 'jellyjump': { const r = Math.max(p.r, 8); c.beginPath(); c.moveTo(-r, r * 0.8); c.lineTo(-r * 0.85, -r * 0.4); c.quadraticCurveTo(0, -r * 1.2, r * 0.85, -r * 0.4); c.lineTo(r, r * 0.8); c.closePath(); c.fillStyle = '#5ad84a'; c.fill(); c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke(); ell(c, -r * 0.35, -r * 0.3, r * 0.18, r * 0.3, 'rgba(255,255,255,.6)'); break; }
     case 'cookie': { c.rotate((p.age || 0) * 6); c.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, rr0 = p.r * (k % 2 ? 0.8 : 1.05); c.lineTo(Math.cos(a) * rr0, Math.sin(a) * rr0); } c.closePath(); c.fillStyle = '#e8b45a'; c.fill(); c.strokeStyle = '#9a6420'; c.lineWidth = 1.4; c.stroke(); circ(c, -p.r * 0.25, -p.r * 0.2, p.r * 0.16, '#fff'); circ(c, p.r * 0.3, p.r * 0.2, p.r * 0.13, '#ff9ad8'); circ(c, p.r * 0.1, -p.r * 0.45, p.r * 0.12, '#8fdcff'); break; }
+    case 'klops': { const hop = Math.abs(Math.sin((p.trav || 0) * 0.018)) * 12; ell(c, 0, p.r * 0.7, p.r * 0.8, p.r * 0.3, 'rgba(0,0,0,.25)'); c.translate(0, -hop); circ(c, 0, 0, p.r, '#9a5530', '#4a2410', 1.5); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.25, '#c87a48'); ell(c, 0, -p.r * 0.55, p.r * 0.7, p.r * 0.35, '#d8321e'); break; }
+    case 'sauce': { c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 0.6, p.r * 1.1, '#d8321e'); ell(c, p.r * 0.15, -p.r * 0.2, p.r * 0.25, p.r * 0.5, 'rgba(255,170,150,.75)'); for (const k of [-0.7, 0, 0.7]) circ(c, -p.r * 0.55, k * p.r, p.r * 0.22, '#b8240f'); circ(c, p.r * 0.2, p.r * 0.5, p.r * 0.12, '#3a9a2a'); break; }
     case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
       circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
@@ -2285,6 +2318,7 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  klopsy: { p: 190, w: 'triangle', l: ['Ich bin kein Knödel!', 'Klops-Attacke!', 'Soße für alle!', 'Hmm, lecker!'] },
   funkel: { p: 330, w: 'triangle', l: ['Ich funkel dich weg!', 'Bloß keine Schokohöhle!', 'Bin ich nicht hübsch?', 'Krümel-Alarm!'] },
   brockie: { p: 190, w: 'square', l: ['Hab dich!', 'Ab ins Netz!', 'Gemüse ist gesund!', 'Keiner entkommt Brockie!'] },
   schleimi: { p: 260, w: 'sine', l: ['Wabbel, wabbel!', 'Ich bin überall!', 'Glibber-Attacke!', 'Schleim für alle!'] },
@@ -2486,6 +2520,10 @@ function useSuper(e, ang, d, def) {
   if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; say(e, true); }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
+    case 'saucewave': { /* Soßen-Welle (Michi): eine breite Welle Tomatensoße rollt nach vorne und schiebt Gegner weg */
+      const wave = new Set(); for (let i = -3; i <= 3; i++) G.proj.push({ wave, x: e.x + ca * R - sa * i * 30, y: e.y - 6 + sa * R + ca * i * 30, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: 24, range: def.range, trav: 0, owner: e, kind: 'sauce', age: 0, push: def.push });
+      for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * 40, y: e.y + sa * 40, vx: ca * rand(200, 500) + rand(-200, 200), vy: sa * rand(200, 500) + rand(-200, 200), t: 0.5, col: i % 2 ? '#d8321e' : '#ff7a5a' });
+      break; }
     case 'bigboom': {
       const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, 0, MAP_SIZE), ty = clamp(e.y + sa * r, 0, MAP_SIZE);
       G.lobs.push({ sx: e.x, sy: e.y - 20, tx, ty, t: 0, T: def.flight, boom: { r: def.radius, dmg: def.dmg, big: true, blue: e.skin === 'blaubeer' }, owner: e }); break;
@@ -2793,7 +2831,7 @@ function update(dt) {
     if (pr.dead) continue;
     if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = 'net'; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: 'Im Netz!', t: 1.2, col: '#ffffff' }); } damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
     if (pr.bounced) continue; /* abgeprallte Schüsse machen keinen Schaden mehr */
-    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : pr.look === 'net' ? 'Im Netz!' : 'Eingewickelt!', t: pr.look === 'net' ? 0.8 : 1.2, col: pr.look === 'leaf' ? '#8fe07a' : pr.look === 'net' ? '#ffffff' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !(pr.wave && pr.wave.has(f)) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.wave) pr.wave.add(f); if (pr.slime) { f.slimeT = pr.slime; } if (pr.push) { const sp = Math.hypot(pr.vx, pr.vy) || 1; f.x += pr.vx / sp * pr.push; f.y += pr.vy / sp * pr.push; f.dash = null; collide(f); } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : pr.look === 'net' ? 'Im Netz!' : 'Eingewickelt!', t: pr.look === 'net' ? 0.8 : 1.2, col: pr.look === 'leaf' ? '#8fe07a' : pr.look === 'net' ? '#ffffff' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
   for (const f of G.fx) { f.t -= dt; if (f.type === 'salty') f.y += f.vy * dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
@@ -5122,7 +5160,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 259'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 260'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
