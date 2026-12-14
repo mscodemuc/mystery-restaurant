@@ -98,6 +98,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .shopSide span{display:block;text-shadow:0 2px 0 #ffc83a}
 .passSide{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(50% - 134px);width:92px;height:44px;border:3px solid #ffd75a;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#5a2aa8,#2a1060);box-shadow:0 5px 0 #1a0838,0 0 14px rgba(176,107,255,.6);font:400 15px/1 "Luckiest Guy",Nunito,sans-serif;color:#ffd75a;padding:4px 2px 0}
 @media(max-width:600px){.limSeason{display:none}}
+.seasonEnd{display:inline-block;font:800 15px Nunito,sans-serif;color:#ffe9a8;background:rgba(20,8,40,.6);border:2px solid rgba(255,215,90,.6);border-radius:10px;padding:4px 10px;white-space:nowrap}.seasonEnd:empty{display:none}@media(max-width:700px){.seasonEnd{font-size:12px;padding:3px 7px}}
 .seasonTag{font:400 18px "Luckiest Guy",Nunito,sans-serif;letter-spacing:.04em;color:#2a1060;background:linear-gradient(#fff3b0,#ffc83a);border:3px solid #fff;border-radius:12px;padding:4px 12px 1px;box-shadow:0 4px 0 #a86f00,0 0 14px rgba(255,215,90,.6);transform:rotate(-3deg);white-space:nowrap}
 .passBuy{min-height:38px;padding:5px 10px;font-size:14px;background:linear-gradient(#ff7ad9,#b06bff);color:#fff;box-shadow:0 5px 0 #5a2aa8,0 0 14px rgba(255,122,217,.6)}
 .passBuy.plus{background:linear-gradient(#5ad7ff,#3a5aff);box-shadow:0 5px 0 #1a2a8a,0 0 14px rgba(90,215,255,.6)}
@@ -412,7 +413,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="loader"><canvas id="loadCv"></canvas><div id="loadTitle">Mystery Restaurant<span>Oni Edition</span></div><div id="loadBox"><div id="loadTap">Tippe zum Starten</div><div id="loadTxt" style="display:none">Lädt… 0 %</div><div id="loadBar" style="display:none"><div id="loadFill"></div></div></div></div>
+<div id="loader"><canvas id="loadCv"></canvas><div id="loadTitle">Mystery Restaurant<span id="loadEd">Oni Edition</span></div><div id="loadBox"><div id="loadTap">Tippe zum Starten</div><div id="loadTxt" style="display:none">Lädt… 0 %</div><div id="loadBar" style="display:none"><div id="loadFill"></div></div></div></div>
 <canvas id="game"></canvas>
 
 <div id="menu" class="screen on">
@@ -428,7 +429,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button class="modeSide" id="modeSide" aria-label="Spielmodus wählen">Modus</button>
   <button class="plusBtn" id="plusBtn" aria-label="Spieler suchen">+</button>
   <button class="leaveTeam" id="leaveTeam">🚪 Team verlassen</button>
-  <button class="btn big" id="playBtn">Spielen<small id="playSub">Showdown · 10 Spieler</small></button>
+  <button class="btn big" id="playBtn">Spielen<small id="playSub">Backblech Battle · 10 Spieler</small></button>
 </div>
 
 <div id="shop" class="screen cloth">
@@ -617,8 +618,9 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <canvas id="passCv"></canvas>
   <div class="shopTop"><button class="btn sec" id="passBack">‹ Zurück</button><div style="flex:1;display:flex;align-items:center;gap:12px"><h2 style="flex:none;font-size:30px;color:#d7b8ff;text-shadow:0 0 12px rgba(176,107,255,.8)">Mystery Pass</h2><span class="seasonTag">Season 1</span></div><div class="coins"><i class="coin"></i><b id="coinVal5">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal5">0</b></div></div>
   <div class="passHead"><span>Stufe <b id="passLv">0</b> / 60</span><div class="passBar"><i id="passFill"></i><span id="passXp"></span></div><button class="btn" id="passAll" style="min-height:38px;padding:5px 14px;font-size:15px">Alles abholen</button><button class="btn passBuy" id="passBuy">👑 Pass · 10 €</button><button class="btn passBuy plus" id="passPlus">💎 Pass Plus · 14,99 €</button></div>
+  <p style="margin:0;text-align:center"><span class="seasonEnd" id="seasonEnd"></span></p>
   <p id="passBuyNote" style="display:none;margin:0;text-align:center;color:#ffd75a;font-weight:900"><span id="passBuyText"></span> Kaufen kommt bald!</p>
-  <p style="margin:0;text-align:center;color:#cbb6ff;font-weight:700;font-size:14px">XP: Showdown-Sieg +50 · Platz 2–3 +20 · Knockout-Sieg +40 · alle 100 XP eine Stufe</p>
+  <p style="margin:0;text-align:center;color:#cbb6ff;font-weight:700;font-size:14px">XP: Backblech-Battle-Sieg +50 · Platz 2–3 +20 · Schubladenkampf-Sieg +40 · alle 100 XP eine Stufe</p>
   <div class="passTrack" id="passTrack"><div class="passRow" id="passRow"></div></div>
 </div>
 
@@ -646,7 +648,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="findP" class="screen overlay">
   <div class="box">
     <h2>Spieler suchen</h2>
-    <p style="margin:0 0 8px;font-weight:700">Gib den Namen von deinem Freund ein. Ihr könnt dann zusammen Duo- oder Trio-Showdown spielen.</p>
+    <p style="margin:0 0 8px;font-weight:700">Gib den Namen von deinem Freund ein. Ihr könnt dann zusammen Duo- oder Trio-Backblech-Battle spielen.</p>
     <div class="fpRow"><input id="fpName" maxlength="16" placeholder="Name von deinem Freund" autocomplete="off"><button class="btn" id="fpGo">Suchen</button></div>
     <p id="fpRes"></p>
     <button class="btn sec" id="fpClose">Zurück</button>
@@ -656,10 +658,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="box">
     <h2>Modus wählen</h2>
     <div class="modeList">
-      <button class="modeOpt" data-mode="showdown"><b>Showdown</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
-      <button class="modeOpt" data-mode="knockout"><b>Knockout</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
-      <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Knockout, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
-      <button class="modeOpt" data-mode="maze"><b>Essenslabyrinth</b><span>Wie Showdown, aber in einem riesigen Labyrinth aus Essen. 10 Spieler, jeder gegen jeden. Von den Seiten kriecht Schimmel herein und macht Schaden. Wer als Letzter übrig ist, gewinnt.</span></button>
+      <button class="modeOpt" data-mode="showdown"><b>Backblech Battle</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
+      <button class="modeOpt" data-mode="knockout"><b>Schubladenkampf</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Schubladenkampf, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="maze"><b>Essenslabyrinth</b><span>Wie Backblech Battle, aber in einem riesigen Labyrinth aus Essen. 10 Spieler, jeder gegen jeden. Von den Seiten kriecht Schimmel herein und macht Schaden. Wer als Letzter übrig ist, gewinnt.</span></button>
       <button class="modeOpt" data-mode="hunt"><b>Zutatenjagd</b><span>3 gegen 3 im Süßigkeitenland. Aus dem pink leuchtenden Loch in der Mitte kommen Zutaten. Wer ausgeschaltet wird, verliert seine Zutaten. Das Team, das zuerst 10 Zutaten hat, gewinnt.</span></button>
       <button class="modeOpt" data-mode="pizza"><b>Pizza-Austräger</b><span>3 gegen 3 in einem riesigen Pizzakarton. In der Mitte kommen Pizzen aus dem Ofen. Trag sie zu deinem Lieferroller. Wer ausgeschaltet wird, lässt seine Pizza fallen. Das Team, das zuerst 10 Pizzen ausgeliefert hat, gewinnt.</span></button>
     </div>
@@ -689,6 +691,7 @@ const RARITIES = {
   selten:      { name: 'Selten',      color: '#3fbf4f', price: 160 },
   superselten: { name: 'Superselten', color: '#2f8cff', price: 200 },
   episch:      { name: 'Episch',      color: '#a24dff', price: 330 },
+  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 410 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
   mythisch:    { name: 'Mythisch',    color: '#ff3b3b', price: 500 },
   legendaer:   { name: 'Legendär',    color: '#ffd23a', price: 900 },
   mystery:     { name: 'Mystery',     color: '#d4d4d8', price: 1200 }
@@ -731,6 +734,36 @@ const CHARS = [
       dmg: 220, speed: 720, range: 440, r: 10, count: 4, spread: 0.3, ammo: 3, reload: 1.4, cd: 0.35, kind: 'butter' },
     super: { name: 'Steak-Rutsche', text: 'Medium legt sich hin und gleitet 15 Sekunden lang glitzernd und superschnell übers Feld. Wen er dabei rammt, bekommt 350 Schaden.',
       kind: 'glide', dur: 15, boost: 1.8, dmg: 350, range: 400, charge: 2000 } },
+  { id: 'brockie', name: 'Brockie', rarity: 'superselten', speed: 250,
+    desc: 'Brockie ist ein Brokkoli aus dem Gemüsefach vom Mystery Restaurant. Mit seinem Netz-Blaster fängt er jeden ein, der ihm in die Quere kommt. Keiner entkommt ihm, nicht mal die schnellsten Gerichte.',
+    attack: { name: 'Netz-Blaster', text: 'Schießt ein kleines Netz auf Gegner. Wen es trifft, der hängt kurz im Netz fest und kann sich nicht bewegen. 3 Schüsse, dann muss er nachladen.',
+      dmg: 250, speed: 620, range: 460, r: 12, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.45, kind: 'net', net: 0.8 },
+    super: { name: 'Riesennetz', text: 'Schießt ein riesiges Netz, das durch alles hindurchfliegt. Alle Gegner, die es trifft, werden 3 Sekunden lang eingewickelt.',
+      kind: 'bignet', dur: 3, dmg: 300, pspeed: 520, range: 650, r: 60, charge: 2000 } },
+  { id: 'schleimi', name: 'Schleimi', rarity: 'selten', speed: 250,
+    desc: 'Schleimi ist eine wabbelige grüne Götterspeise aus dem Kühlschrank vom Mystery Restaurant. Sie hüpft überall herum, verteilt ihren Schleim und kann sich in viele kleine Schleimis aufteilen.',
+    attack: { name: 'Glibber-Sprung', text: 'Springt auf Gegner drauf und macht beim Landen Schaden. Wo sie landet, bleibt eine Schleimpfütze, die Gegner langsamer macht. 3 Sprünge, dann muss sie nachladen.',
+      dmg: 600, speed: 0, range: 360, r: 0, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.5, kind: 'jellyjump', hop: true, radius: 90, flight: 0.4, slimeP: true },
+    super: { name: 'Mini-Schleimis', text: 'Teilt sich in 5 kleine Schleimis auf. Die hüpfen 10 Sekunden lang zu den Gegnern und greifen sie an.',
+      kind: 'minis', n: 5, dur: 10, dmg: 200, range: 400, charge: 2000 } },
+  { id: 'koloss', name: 'Koloss', rarity: 'selten', speed: 235,
+    desc: 'Koloss ist ein riesiger Semmelknödel aus der Küche vom Mystery Restaurant. Er ist so groß und schwer, dass ihn keiner mehr aufhalten kann, wenn er erst mal ins Rollen kommt.',
+    attack: { name: 'Knödelstücke', text: 'Schießt Stücke von sich selbst auf die Gegner: drei Knödelstücke auf einmal. 3 Schüsse, dann muss er nachladen.',
+      dmg: 300, speed: 650, range: 430, r: 9, count: 3, spread: 0.2, ammo: 3, reload: 1.5, cd: 0.4, kind: 'knoedel' },
+    super: { name: 'Knödel-Rollen', text: 'Koloss rollt 20 Sekunden lang als Kugel übers Feld. Wen er überrollt, bekommt 100 Schaden und wird weggestoßen.',
+      kind: 'glide', roll: true, dur: 20, boost: 1.7, dmg: 100, push: 110, range: 400, charge: 2000 } },
+  { id: 'funkel', name: 'Funkel', rarity: 'kostbar', speed: 255,
+    desc: 'Funkel ist ein sehr leckerer, gut aussehender Keks aus dem Land der Süßigkeiten. Er funkelt und glitzert überall. Nur um die Schokohöhlen macht er einen großen Bogen, denn vor denen hat er Angst.',
+    attack: { name: 'Kekskrümel', text: 'Wirft glitzernde Kekskrümel auf die Gegner: drei Krümel auf einmal. 3 Würfe, dann muss er nachladen.',
+      dmg: 290, speed: 740, range: 500, r: 8, count: 3, spread: 0.18, ammo: 3, reload: 1.4, cd: 0.33, kind: 'cookie' },
+    super: { name: 'Funkel-Sprint', text: 'Funkel rennt 10 Sekunden lang richtig schnell übers Feld und zieht eine glitzernde Spur hinter sich her.',
+      kind: 'glide', run: true, dur: 10, boost: 2.2, dmg: 0, range: 400, charge: 1800 } },
+  { id: 'klopsy', name: 'Klopsy', rarity: 'episch', speed: 245,
+    desc: 'Klopsy ist ein saftiger Fleischklops mit leckerer Tomatensoße obendrauf. Er ist immer gut gelaunt und rollt fröhlich durch die Küche. Nur mit Koloss wird er ständig verwechselt, und das nervt ihn total.',
+    attack: { name: 'Mini-Klopse', text: 'Wirft kleine Mini-Klopse, die über den Boden hüpfen: zwei auf einmal. 3 Würfe, dann muss er nachladen.',
+      dmg: 340, speed: 620, range: 460, r: 9, count: 2, spread: 0.14, ammo: 3, reload: 1.5, cd: 0.4, kind: 'klops' },
+    super: { name: 'Soßen-Welle', text: 'Eine breite Welle aus Tomatensoße rollt nach vorne. Wer getroffen wird, bekommt 700 Schaden und wird weggeschoben.',
+      kind: 'saucewave', dmg: 700, pspeed: 560, range: 520, push: 150, charge: 1700 } },
   { id: 'salabam', name: 'Salabam', rarity: 'episch', speed: 250,
     desc: 'Salabam ist der Vater des gesunden Essens und zaubert perfekte und schmackhafte Salate. Deswegen sind Paolini und er auch ziemlich gute Freunde.',
     attack: { name: 'Dressing-Spritzer', text: 'Spritzt mit seiner Packung Dressing-Öl auf Gegner: drei Spritzer auf einmal. 3 Schüsse, dann muss er nachladen.',
@@ -807,7 +840,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi','brockie','funkel','klopsy']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -844,6 +877,8 @@ const SKINS = [
   { id: 'cyber', euro: '8,99', char: 'rey', name: 'Cyber-Rey', price: 1000, desc: 'Master Rey mit Elektronikteilen, Metallhut und einem Metallauge mit roter Pupille. Sein schwarzer Metallstab hat eine hellblau leuchtende Hologramm-Klinge.' }
 ];
 // Meisterkoch-Skins (Michi): bei Meisterkoch 10 bekommt jeder Charakter einen pinken, funkelnden Skin
+/* Silber- und Gold-Skins für jeden Charakter (Michi): nur im Charakter-Menü bei den Skins, Silber 1000, Gold 3000 Münzen */
+for (const ch of CHARS) SKINS.push({ id: 'silver_' + ch.id, char: ch.id, name: 'Silber-' + ch.name, price: 1000, metal: 'silver', desc: `${ch.name} ganz aus glänzendem Silber.` }, { id: 'gold_' + ch.id, char: ch.id, name: 'Gold-' + ch.name, price: 3000, metal: 'gold', desc: `${ch.name} ganz aus funkelndem Gold.` });
 for (const ch of CHARS) SKINS.push({ id: 'mk10_' + ch.id, char: ch.id, name: 'Meisterkoch-' + ch.name, price: 0, master: true, desc: `${ch.name} ganz in Pink und funkelnd. Nur für Meisterkoch 10.` });
 SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
@@ -855,7 +890,7 @@ const BOSS = { id: 'paolini', name: 'Wütender Paolini', rarity: 'selten', speed
   attack: { name: 'Riesen-Fleischbällchen', dmg: 380, speed: 640, range: 700, r: 20, count: 3, spread: 0.25, ammo: 3, reload: 1.7, cd: 0.45, kind: 'meatball' },
   super: { name: 'Tomatensoßen-Pfütze', kind: 'puddle', range: 560, radius: 220, dur: 10, dps: 200, slow: 0.18, charge: 1800 } };
 const POT = { cx: 1500, cy: 1500, r: 950 };
-// Knockout: 3 gegen 3 in einer Küchenschublade
+// Schubladenkampf: 3 gegen 3 in einer Küchenschublade
 const DRAWER = { x: 550, y: 900, w: 1900, h: 1200 };
 const CHAOS = { x: 300, y: 820, w: 2400, h: 1360 }; /* Chaos ohne Ende (Michi): 5 gegen 5 in der Mystery-Küche */
 const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
@@ -874,9 +909,9 @@ const curOf = k => CUR[k.currency || 'coin'];
 // Tagesmissionen: jeden Tag eine andere, Belohnung 10 Gewürze
 const MISSIONS = [
   { id: 'kills', text: 'Schalte 5 Gegner aus.', target: 5, from: r => r.kills },
-  { id: 'matches', text: 'Spiele 3 Matches im Showdown oder Knockout.', target: 3, from: r => r.mode !== 'training' ? 1 : 0 },
-  { id: 'top3', text: 'Komm im Showdown unter die ersten 3.', target: 1, from: r => r.mode === 'showdown' && r.place <= 3 ? 1 : 0 },
-  { id: 'kowin', text: 'Gewinne ein Knockout-Match.', target: 1, from: r => r.mode === 'knockout' && r.win ? 1 : 0 },
+  { id: 'matches', text: 'Spiele 3 Matches im Backblech Battle oder Schubladenkampf.', target: 3, from: r => r.mode !== 'training' ? 1 : 0 },
+  { id: 'top3', text: 'Komm im Backblech Battle unter die ersten 3.', target: 1, from: r => r.mode === 'showdown' && r.place <= 3 ? 1 : 0 },
+  { id: 'kowin', text: 'Gewinne ein Schubladenkampf-Match.', target: 1, from: r => r.mode === 'knockout' && r.win ? 1 : 0 },
   { id: 'supers', text: 'Setze 4-mal eine Superkraft ein.', target: 4, from: r => r.supers },
   { id: 'boss', text: 'Besiege den wütenden Paolini auf dem Trainingsplatz.', target: 1, from: r => r.mode === 'training' && r.win ? 1 : 0 }
 ];
@@ -958,7 +993,7 @@ function myClub() { const c = Save.data.club; if (!c) return null; if (c.online)
 function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
-const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
+const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Backblech Battle?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Schubladenkampf macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
 /* eigener Spielername aus dem Profil (Michi) */
 const pName = () => (Save.data.name || '').trim() || 'Du';
 const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
@@ -969,7 +1004,7 @@ let clubReplyT = 0;
 function clubAnswer(txt, b) {
   const t = ' ' + txt.toLowerCase().replace(/[!.,;:]/g, ' ') + ' ', has = (...w) => w.some(x => t.includes(x)), pick = a => a[Math.floor(Math.random() * a.length)];
   const fav = CHARS[(b.i * 3 + 4) % CHARS.length].name, first = b.name.split('-')[1], q = txt.includes('?');
-  const modes = [['showdown', 'Showdown'], ['knockout', 'Knockout'], ['zutaten', 'Zutatenjagd'], ['pizza', 'Pizza-Austräger']], mode = modes.find(([k]) => t.includes(k));
+  const modes = [['showdown', 'Backblech Battle'], ['knockout', 'Schubladenkampf'], ['zutaten', 'Zutatenjagd'], ['pizza', 'Pizza-Austräger']], mode = modes.find(([k]) => t.includes(k));
   if (has('tschüss', 'tschau', 'bye', 'ciao', 'bis später', 'bis morgen', 'gute nacht')) return pick(['Tschüss, bis später! 👋', 'Ciao! Bis zum nächsten Match!']);
   if (has('danke')) return pick(['Gern geschehen! 😊', 'Kein Problem!']);
   if (has('wie geht', 'wie gehts', 'wie läuft')) return pick(['Mir geht’s gut, danke! Und dir?', 'Super! Ich hab gerade ein Match gewonnen. Und dir?']);
@@ -978,7 +1013,7 @@ function clubAnswer(txt, b) {
   if (has('essen', 'hunger', 'lecker')) return pick(['Am liebsten esse ich Pizza 🍕, passt ja zu Paolini!', 'Ich liebe Pommes mit Ketchup, wie Pomo 😄']);
   if (has('farbe')) return pick(['Meine Lieblingsfarbe ist Pink, wie der Meisterkoch-10-Skin ✨', 'Blau, wie die Oni-Skins!']);
   if (has('skin')) return 'Mein Lieblings-Skin ist ' + pick(SKINS.filter(k => !k.master && !k.pass).map(k => k.name)) + '.';
-  if (has('modus')) return 'Mein Lieblingsmodus ist ' + pick(['Showdown', 'Knockout', 'Zutatenjagd', 'Pizza-Austräger']) + '. Und deiner?';
+  if (has('modus')) return 'Mein Lieblingsmodus ist ' + pick(['Backblech Battle', 'Schubladenkampf', 'Zutatenjagd', 'Pizza-Austräger']) + '. Und deiner?';
   if (has('lieblings', 'welchen charakter', 'wen spielst', 'mit wem spielst', 'wer ist dein')) return 'Ich spiele am liebsten ' + fav + '. Und du?';
   if (has('meisterkoch', 'abzeichen')) return b.mk > 0 ? 'Ich bin Meisterkoch ' + b.mk + '! Ich hab schon viele Charaktere auf 100 Pokale gebracht.' : 'Ich bin noch kein Meisterkoch, aber bald!';
   if (has('pokal', 'trophä', 'trophae')) return 'Ich habe ' + b.tr.toLocaleString('de-DE') + ' Pokale. ' + (b.tr > totalTrophies() ? 'Du schaffst das auch!' : 'Du hast ja mehr als ich, krass!');
@@ -986,7 +1021,7 @@ function clubAnswer(txt, b) {
   if (mode && has('spiel', 'zocken', 'lust', 'zusammen', 'mit mir')) return 'Klar, ' + mode[1] + ' spiele ich gern! Sobald das Spiel online ist, können wir zusammen spielen.';
   if (has('spielen', 'zocken', 'zusammen', 'match', 'runde')) return 'Ja, gern! Sobald das Spiel online ist, spielen wir zusammen. Welchen Modus magst du am liebsten?';
   if (mode) return mode[1] + ' finde ich ' + pick(['richtig cool!', 'super spannend!', 'toll!']);
-  if (has('tipp', 'hilfe', 'wie gewinn', 'wie werde ich', 'wie schaffe')) return pick(['Tipp: Deine Superkraft lädt sich auf, wenn du Gegner triffst. Spar sie dir für den richtigen Moment!', 'Tipp: Im Showdown lassen besiegte Gegner Extra-Powers fallen. Sammel sie ein!', 'Tipp: Versteck dich hinter Hindernissen und greif dann an!']);
+  if (has('tipp', 'hilfe', 'wie gewinn', 'wie werde ich', 'wie schaffe')) return pick(['Tipp: Deine Superkraft lädt sich auf, wenn du Gegner triffst. Spar sie dir für den richtigen Moment!', 'Tipp: Im Backblech Battle lassen besiegte Gegner Extra-Powers fallen. Sammel sie ein!', 'Tipp: Versteck dich hinter Hindernissen und greif dann an!']);
   if (has('club')) return pick(['Unser Club ist super! Schön, dass du dabei bist.', 'Ich finde unseren Club richtig gut!']);
   if (has('cool', 'super', 'toll', 'mega', 'nice', 'krass')) return pick(['Finde ich auch! 😄', 'Ja, voll!']);
   if (has(' gut ', ' gut', 'mir gehts', 'mir geht')) return 'Schön zu hören! 😊';
@@ -1064,8 +1099,8 @@ function renderWorld() {
 }
 /* Einladen (Michi): im Profil "Einladen", beim Eingeladenen kommt eine Nachricht mit grünem Annehmen und rotem Ignorieren. Online später echte Spieler; bis dahin Computer-Köche. */
 let wpCur = null, invCur = null;
-function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
-function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Showdown spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
+function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Backblech-Battle!'); }
+function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Backblech Battle spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
 function maybeInvite() { return; /* keine Einladungen von Computer-Spielern mehr (Michi) */ if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
@@ -1147,6 +1182,7 @@ const Art = {
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
     const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0 }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
+    if (tt.skin && /^(silver|gold)_/.test(tt.skin)) { this.pinkDraw(c, id, fn, tt, s, tt.skin.startsWith('gold') ? 'gold' : 'silver'); ART_BACK = false; c.restore(); return; }
     if (tt.skin && tt.skin.startsWith('mk10_')) { this.pinkDraw(c, id, fn, tt, s); ART_BACK = false; c.restore(); return; }
     fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
@@ -1154,17 +1190,24 @@ const Art = {
     c.restore();
   },
   // Meisterkoch-10-Skin (Michi): der Charakter ganz pink und funkelnd; wird in eine Hilfsleinwand gezeichnet, pink eingefärbt und dann eingesetzt
-  pinkDraw(c, id, fn, tt, s) {
+  pinkDraw(c, id, fn, tt, s, mode) {
     const m = c.getTransform(), k = Math.max(0.5, Math.hypot(m.a, m.b)), L = R * 5, P = Math.min(1024, Math.ceil(L * k));
-    const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P) { off.width = P; off.height = P; }
+    const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P || off.height < P) { off.width = P; off.height = P; } /* neue Leinwand ist 300x150: sonst fehlt unten die halbe Figur */
     const o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(P / L, 0, 0, P / L, P / 2, P / 2 + R * 0.3);
     const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2);
-    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,70,180,.5)'; o.fillRect(0, 0, P, P);
-    const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,200,240,.25)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over';
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    if (mode) { /* Silber/Gold (Michi): Farbe ersetzen, Helligkeit behalten, dann wieder auf die Figur zuschneiden */
+      const mk = this._pm || (this._pm = document.createElement('canvas')); if (mk.width < P || mk.height < P) { mk.width = P; mk.height = P; } const mo = mk.getContext('2d'); mo.clearRect(0, 0, mk.width, mk.height); mo.drawImage(off, 0, 0);
+      o.globalCompositeOperation = mode === 'gold' ? 'color' : 'saturation'; o.fillStyle = mode === 'gold' ? '#e8a818' : '#808080'; o.fillRect(0, 0, P, P);
+      o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0);
+      o.globalCompositeOperation = 'source-atop'; o.fillStyle = mode === 'gold' ? 'rgba(255,200,40,.28)' : 'rgba(220,232,250,.3)'; o.fillRect(0, 0, P, P);
+      const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,.3)'); g.addColorStop(0.65, 'rgba(255,255,255,0)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over'; }
+    else { o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,70,180,.5)'; o.fillRect(0, 0, P, P);
+    const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,200,240,.25)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over'; }
     c.drawImage(off, 0, 0, P, P, -L / 2, -L / 2 - R * 0.3, L, L);
     const tm = performance.now() / 1000;
     for (let i = 0; i < 6; i++) { const q = (Math.sin(tm * 3 + i * 2.1) + 1) / 2, sx = Math.cos(i * 2.4 + tm * 0.5) * R * 0.95, sy = Math.sin(i * 1.9 + tm * 0.4) * R * 0.95 - 6, z = (1.5 + q * 3);
-      c.globalAlpha = 0.35 + 0.65 * q; c.fillStyle = i % 2 ? '#fff' : '#ffd0ef'; c.beginPath(); c.moveTo(sx, sy - z * 2); c.quadraticCurveTo(sx, sy, sx + z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + z * 2); c.quadraticCurveTo(sx, sy, sx - z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - z * 2); c.fill(); }
+      c.globalAlpha = 0.35 + 0.65 * q; c.fillStyle = i % 2 ? '#fff' : mode === 'gold' ? '#ffe680' : mode === 'silver' ? '#e0ecff' : '#ffd0ef'; c.beginPath(); c.moveTo(sx, sy - z * 2); c.quadraticCurveTo(sx, sy, sx + z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + z * 2); c.quadraticCurveTo(sx, sy, sx - z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - z * 2); c.fill(); }
     c.globalAlpha = 1;
   },
   // Rückenansicht (Michi): wenn die Figur nach oben läuft, sieht man ihren Rücken, nicht nur ein Gesicht ohne Augen
@@ -1321,6 +1364,110 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  brockie(c, t) {
+    /* Brockie (Michi): ein Brokkoli mit Netz-Blaster */
+    legs(c, t, '#7ab84a', '#2a4a1a');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#8ac85a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-26, 14 + s); c.moveTo(13, 6); c.lineTo(28, 9 - s); c.stroke();
+    circ(c, -26, 15 + s, 4.5, '#fff', '#333', 1.5);
+    /* Stiel */
+    c.beginPath(); c.moveTo(-14, -6); c.quadraticCurveTo(-12, 10, -12, 22); c.lineTo(12, 22); c.quadraticCurveTo(12, 10, 14, -6); c.closePath(); c.fillStyle = '#b8e07a'; c.fill(); c.strokeStyle = '#5a8a2a'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(90,138,42,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-4, 20); c.moveTo(5, 0); c.lineTo(4, 20); c.stroke();
+    /* Röschen oben */
+    for (const [x, y, r, col] of [[-18, -14, 11, '#2e7a2a'], [18, -14, 11, '#2e7a2a'], [-10, -26, 12, '#3a8a32'], [10, -26, 12, '#3a8a32'], [0, -34, 12, '#46a03a'], [0, -16, 13, '#3a8a32'], [-22, -26, 8, '#2e7a2a'], [22, -26, 8, '#2e7a2a']]) { circ(c, x, y, r, col, '#1e5a1e', 1.5); for (let k = 0; k < 4; k++) circ(c, x + Math.cos(k * 1.7 + x) * r * 0.5, y + Math.sin(k * 1.7 + y) * r * 0.5, r * 0.22, 'rgba(120,200,90,.55)'); }
+    if (!ART_BACK) { eyes(c, t, 6, 2, 4); c.strokeStyle = '#2a4a12'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, -4); c.lineTo(-3, -3); c.moveTo(10, -4); c.lineTo(3, -3); c.stroke(); mouth(c, 1, 12, 4.5, '#2a4a12'); }
+    /* Netz-Blaster (Michi) */
+    c.save(); c.translate(30, 8 - s); c.rotate(t.aim || 0);
+    rr(c, -4, -6, 22, 11, 4, '#2a8ad8', '#123a6a', 1.5); rr(c, 14, -8, 8, 15, 3, '#ffb020', '#8a5a08', 1.5); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1; c.beginPath(); for (const k of [-4, 0, 4]) { c.moveTo(16, k); c.lineTo(21, k); } c.moveTo(18, -6); c.lineTo(18, 6); c.stroke();
+    rr(c, 0, 3, 6, 9, 2, '#1a5a9a'); circ(c, 4, -2, 2, '#9ae8ff');
+    c.restore();
+    circ(c, 29, 9 - s, 4.5, '#fff', '#333', 1.5);
+  },
+  schleimi(c, t) {
+    /* Schleimi (Michi): eine wabbelige grüne Götterspeise */
+    const w = Math.sin((t.walk || 0) * 2 + Date.now() / 260) * 0.06;
+    c.save(); c.translate(0, 26); c.scale(1 + w, 1 - w); c.translate(0, -26);
+    ell(c, 0, 26, 30, 6, 'rgba(40,140,40,.45)');
+    c.beginPath(); c.moveTo(-28, 24); c.lineTo(-24, -14); c.quadraticCurveTo(-22, -30, 0, -30); c.quadraticCurveTo(22, -30, 24, -14); c.lineTo(28, 24); c.quadraticCurveTo(0, 30, -28, 24); c.closePath();
+    { const g = c.createLinearGradient(-24, -30, 24, 26); g.addColorStop(0, 'rgba(150,255,120,.95)'); g.addColorStop(0.5, 'rgba(70,210,60,.92)'); g.addColorStop(1, 'rgba(30,150,40,.95)'); c.fillStyle = g; c.fill(); } c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(20,110,25,.45)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-26, 4); c.quadraticCurveTo(0, 9, 26, 4); c.stroke();
+    ell(c, -13, -18, 5, 8, 'rgba(255,255,255,.55)', -0.3); circ(c, -6, -24, 2.2, 'rgba(255,255,255,.7)');
+    for (const [x, y] of [[12, 14], [-8, 16], [18, -4]]) circ(c, x, y, 1.8, 'rgba(255,255,255,.35)');
+    if (!ART_BACK) { eyes(c, t, 8, -8, 4.6); mouth(c, 0, 4, 6, '#0e5a12'); ell(c, -17, 2, 3.4, 2.2, 'rgba(255,140,160,.45)'); ell(c, 17, 2, 3.4, 2.2, 'rgba(255,140,160,.45)'); }
+    c.restore();
+  },
+  funkel(c, t) {
+    /* Funkel (Michi): ein funkelnder, glitzernder Keks, schaut aus wie ein Baby, mit funkelnden Augen */
+    legs(c, t, '#d89a48', '#ff9ad8');
+    const s = Math.cos(t.walk) * 5, z = Date.now() / 1000;
+    c.strokeStyle = '#d89a48'; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 6); c.lineTo(-32, 14 + s); c.moveTo(24, 6); c.lineTo(32, 12 - s); c.stroke();
+    /* Glitzer-Schein */
+    { const g = c.createRadialGradient(0, -2, 20, 0, -2, 44); g.addColorStop(0, 'rgba(255,240,170,.35)'); g.addColorStop(1, 'rgba(255,240,170,0)'); circ(c, 0, -2, 44, g); }
+    /* Keks mit gewelltem Rand */
+    c.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * TAU, rr0 = 30 + Math.sin(a * 12) * 1.8; c.lineTo(Math.cos(a) * rr0, -2 + Math.sin(a) * rr0); } c.closePath();
+    { const g = c.createRadialGradient(-10, -14, 4, 0, -2, 32); g.addColorStop(0, '#ffe7a8'); g.addColorStop(0.7, '#f0bf62'); g.addColorStop(1, '#d4943c'); c.fillStyle = g; c.fill(); } c.strokeStyle = '#9a6420'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
+    /* Zuckerglitzer */
+    for (const [x, y, col] of [[-18, -16, '#fff'], [14, -20, '#8fdcff'], [20, 8, '#ff9ad8'], [-22, 8, '#fff'], [-6, -24, '#ff9ad8'], [6, 20, '#fff'], [-14, 18, '#8fdcff'], [24, -6, '#fff'], [0, -27, '#8fdcff']]) { const tw = 0.5 + 0.5 * Math.sin(z * 4 + x * 0.7 + y); c.globalAlpha = 0.45 + tw * 0.55; c.save(); c.translate(x, y); c.rotate(x); c.fillStyle = col; c.fillRect(-1.5, -1, 3, 2); c.restore(); }
+    c.globalAlpha = 1;
+    /* Babylocke */
+    if (!ART_BACK) { c.strokeStyle = '#9a6420'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-1, -31); c.bezierCurveTo(-4, -42, 8, -42, 6, -36); c.bezierCurveTo(4, -32, 0, -35, 2, -37); c.stroke(); }
+    else { c.strokeStyle = '#9a6420'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-1, -31); c.bezierCurveTo(-4, -42, 8, -42, 6, -36); c.stroke(); }
+    if (!ART_BACK) {
+      /* große funkelnde Babyaugen (Michi) */
+      for (const sx of [-10, 10]) { const px = sx + t.fx * 2.2, py = -4 + t.fy * 2.2;
+        circ(c, sx, -4, 8.2, '#fff', '#5a3410', 1.6);
+        { const g = c.createRadialGradient(px, py - 2, 1, px, py, 6.2); g.addColorStop(0, '#9ae8ff'); g.addColorStop(0.55, '#3a9ad8'); g.addColorStop(1, '#1a3a7a'); circ(c, px, py, 6, g); }
+        circ(c, px, py, 2.6, '#10183a');
+        circ(c, px - 2.2, py - 2.4, 1.9, '#fff'); circ(c, px + 2, py + 1.8, 0.9, '#fff');
+        const tw = 0.6 + 0.4 * Math.sin(z * 5 + sx); c.save(); c.translate(px + 2.4, py - 2.6); c.scale(tw, tw); c.fillStyle = '#fff'; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, rr0 = k % 2 ? 0.7 : 2.6; c.lineTo(Math.cos(a) * rr0, Math.sin(a) * rr0); } c.closePath(); c.fill(); c.restore(); }
+      /* Wimpern */
+      c.strokeStyle = '#5a3410'; c.lineWidth = 1.4; c.lineCap = 'round'; c.beginPath(); for (const sx of [-1, 1]) { c.moveTo(sx * 15, -10); c.lineTo(sx * 18, -13); c.moveTo(sx * 12, -12); c.lineTo(sx * 14, -15.5); } c.stroke();
+      ell(c, -19, 7, 4.2, 2.6, 'rgba(255,120,160,.5)'); ell(c, 19, 7, 4.2, 2.6, 'rgba(255,120,160,.5)');
+      /* kleiner Babymund */
+      c.beginPath(); c.ellipse(0, 10, 3, 2.4, 0, 0, TAU); c.fillStyle = '#c8485a'; c.fill(); ell(c, 0, 10.8, 1.6, 1, '#ff9aa8');
+    }
+    /* funkelnde Sterne rundherum */
+    for (let i = 0; i < 3; i++) { const a = z * 1.6 + i * 2.1, k = 0.5 + 0.5 * Math.sin(z * 3 + i * 2); c.save(); c.translate(Math.cos(a) * 38, -4 + Math.sin(a) * 30); c.scale(k, k); c.fillStyle = ['#fff6a0', '#8fdcff', '#ff9ad8'][i]; c.beginPath(); for (let j = 0; j < 8; j++) { const b = j / 8 * TAU, rr0 = j % 2 ? 1.4 : 5; c.lineTo(Math.cos(b) * rr0, Math.sin(b) * rr0); } c.closePath(); c.fill(); c.restore(); }
+    circ(c, -32, 15 + s, 4.5, '#f0bf62', '#9a6420', 1.5); circ(c, 32, 13 - s, 4.5, '#f0bf62', '#9a6420', 1.5);
+  },
+  klopsy(c, t) {
+    /* Klopsy (Michi): ein Fleischklops mit Tomatensoße */
+    legs(c, t, '#8a4a28', '#c8321e');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#8a4a28'; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-25, 6); c.lineTo(-33, 14 + s); c.moveTo(25, 6); c.lineTo(33, 12 - s); c.stroke();
+    /* Klops mit krümeliger Oberfläche */
+    c.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * TAU, rr0 = 30 + Math.sin(a * 9) * 1.2 + Math.sin(a * 5 + 1) * 1; c.lineTo(Math.cos(a) * rr0, -2 + Math.sin(a) * rr0); } c.closePath();
+    { const g = c.createRadialGradient(-10, -12, 4, 0, -2, 32); g.addColorStop(0, '#c87a48'); g.addColorStop(0.65, '#9a5530'); g.addColorStop(1, '#6a3418'); c.fillStyle = g; c.fill(); } c.strokeStyle = '#4a2410'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    for (const [x, y, r0] of [[-18, 10, 2.4], [16, 14, 2], [-8, 20, 1.8], [22, 0, 1.6], [-24, -2, 1.7], [6, 22, 2.2], [12, 6, 1.4]]) circ(c, x, y, r0, 'rgba(70,30,10,.45)');
+    for (const [x, y] of [[-14, 16], [20, 8], [2, 18]]) { c.fillStyle = '#5a9a2a'; c.beginPath(); c.ellipse(x, y, 1.8, 1, x, 0, TAU); c.fill(); }
+    /* Tomatensoße obendrauf, läuft runter */
+    c.beginPath(); c.moveTo(-26, -14); c.bezierCurveTo(-22, -34, 22, -36, 27, -14);
+    for (const [x, d] of [[22, 6], [14, 11], [6, 4], [-3, 9], [-12, 5], [-20, 10]]) { c.lineTo(x + 2, -12); c.quadraticCurveTo(x, -12 + d * 2, x - 3, -12); }
+    c.closePath(); c.fillStyle = '#d8321e'; c.fill(); c.strokeStyle = '#8a140a'; c.lineWidth = 1.6; c.stroke();
+    ell(c, -10, -26, 6, 2.6, 'rgba(255,170,150,.7)', -0.3);
+    /* Basilikumblatt */
+    c.fillStyle = '#3a9a2a'; c.beginPath(); c.ellipse(4, -33, 7, 3.6, -0.4, 0, TAU); c.fill(); c.strokeStyle = '#1e6a14'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2, -30); c.lineTo(10, -36); c.stroke();
+    if (!ART_BACK) {
+      eyes(c, t, 10, 0, 6);
+      c.strokeStyle = '#3a1a08'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, -9); c.quadraticCurveTo(-10, -12, -5, -9); c.moveTo(5, -9); c.quadraticCurveTo(10, -12, 15, -9); c.stroke();
+      c.beginPath(); c.moveTo(-8, 9); c.quadraticCurveTo(0, 18, 8, 9); c.closePath(); c.fillStyle = '#4a0c06'; c.fill(); ell(c, 0, 13.5, 3.4, 1.8, '#ff7a6a');
+      ell(c, -19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)'); ell(c, 19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)');
+    }
+    circ(c, -33, 15 + s, 4.5, '#9a5530', '#4a2410', 1.5); circ(c, 33, 13 - s, 4.5, '#9a5530', '#4a2410', 1.5);
+  },
+  koloss(c, t) {
+    /* Koloss (Michi): ein riesiger Semmelknödel */
+    legs(c, t, '#d8b070', '#5a3a1a');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#d8b070'; c.lineWidth = 6.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-26, 2); c.lineTo(-35, 12 + s); c.moveTo(26, 2); c.lineTo(35, 12 - s); c.stroke();
+    { const g = c.createRadialGradient(-10, -14, 4, 0, -2, 34); g.addColorStop(0, '#fff4d0'); g.addColorStop(0.6, '#f0d08a'); g.addColorStop(1, '#c8984a'); circ(c, 0, -2, 31, g, '#8a5a24', 2.2); }
+    /* Semmelstücke und Petersilie */
+    for (const [x, y, a] of [[-18, -18, 0.3], [12, -22, -0.4], [20, 2, 0.7], [-22, 6, -0.2], [2, 20, 0.5], [-6, -26, 0.9], [24, -10, 0.1], [-14, 18, -0.6]]) { c.save(); c.translate(x, y); c.rotate(a); rr(c, -4, -3, 8, 6, 1.5, '#d8a85a', 'rgba(140,90,30,.6)', 1); c.restore(); }
+    for (const [x, y] of [[-10, -12], [8, -6], [16, 12], [-18, -4], [4, 14], [-4, -20], [18, -18]]) { c.fillStyle = '#4a9a2a'; c.beginPath(); c.ellipse(x, y, 2.2, 1.3, x, 0, TAU); c.fill(); }
+    if (!ART_BACK) { eyes(c, t, 9, -6, 5); c.strokeStyle = '#5a3414'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -15); c.lineTo(-4, -12); c.moveTo(16, -15); c.lineTo(4, -12); c.stroke();
+      c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(0, 15, 9, 7); c.closePath(); c.fillStyle = '#7a2a14'; c.fill(); c.fillStyle = '#fff'; c.fillRect(-6, 7, 12, 2.6); ell(c, -19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); ell(c, 19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); }
+    circ(c, -35, 13 + s, 5, '#f0d08a', '#8a5a24', 1.5); circ(c, 35, 13 - s, 5, '#f0d08a', '#8a5a24', 1.5);
   },
   brack(c, t) {
     /* Brack (Michi): eine Breze mit Salzstreuer in der Hand */
@@ -1913,6 +2060,12 @@ function drawProjectile(c, p) {
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = '#ffb0d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.45, 0.5, 4.5); c.stroke(); circ(c, r * 0.6, -r * 0.3, 1.6, '#ff5f9f'); circ(c, -r * 0.4, r * 0.25, 1.4, '#5fc8ff'); break; }
+    case 'net': case 'bignet': { const r = p.r || 12; c.rotate((p.age || 0) * 2); circ(c, 0, 0, r, 'rgba(255,255,255,.12)', 'rgba(240,240,240,.95)', 2); c.strokeStyle = 'rgba(240,240,240,.85)'; c.lineWidth = r > 20 ? 2.5 : 1.3; c.beginPath(); for (let k = -2; k <= 2; k++) { const o = k * r * 0.4, h = Math.sqrt(Math.max(0, r * r - o * o)); c.moveTo(o, -h); c.lineTo(o, h); c.moveTo(-h, o); c.lineTo(h, o); } c.stroke(); for (let k = 0; k < 6; k++) circ(c, Math.cos(k * 1.05) * r, Math.sin(k * 1.05) * r, r > 20 ? 4 : 2, '#c8c8c8'); break; }
+    case 'jellyjump': { const r = Math.max(p.r, 8); c.beginPath(); c.moveTo(-r, r * 0.8); c.lineTo(-r * 0.85, -r * 0.4); c.quadraticCurveTo(0, -r * 1.2, r * 0.85, -r * 0.4); c.lineTo(r, r * 0.8); c.closePath(); c.fillStyle = '#5ad84a'; c.fill(); c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke(); ell(c, -r * 0.35, -r * 0.3, r * 0.18, r * 0.3, 'rgba(255,255,255,.6)'); break; }
+    case 'cookie': { c.rotate((p.age || 0) * 6); c.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, rr0 = p.r * (k % 2 ? 0.8 : 1.05); c.lineTo(Math.cos(a) * rr0, Math.sin(a) * rr0); } c.closePath(); c.fillStyle = '#e8b45a'; c.fill(); c.strokeStyle = '#9a6420'; c.lineWidth = 1.4; c.stroke(); circ(c, -p.r * 0.25, -p.r * 0.2, p.r * 0.16, '#fff'); circ(c, p.r * 0.3, p.r * 0.2, p.r * 0.13, '#ff9ad8'); circ(c, p.r * 0.1, -p.r * 0.45, p.r * 0.12, '#8fdcff'); break; }
+    case 'klops': { const hop = Math.abs(Math.sin((p.trav || 0) * 0.018)) * 12; ell(c, 0, p.r * 0.7, p.r * 0.8, p.r * 0.3, 'rgba(0,0,0,.25)'); c.translate(0, -hop); circ(c, 0, 0, p.r, '#9a5530', '#4a2410', 1.5); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.25, '#c87a48'); ell(c, 0, -p.r * 0.55, p.r * 0.7, p.r * 0.35, '#d8321e'); break; }
+    case 'sauce': { c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 0.6, p.r * 1.1, '#d8321e'); ell(c, p.r * 0.15, -p.r * 0.2, p.r * 0.25, p.r * 0.5, 'rgba(255,170,150,.75)'); for (const k of [-0.7, 0, 0.7]) circ(c, -p.r * 0.55, k * p.r, p.r * 0.22, '#b8240f'); circ(c, p.r * 0.2, p.r * 0.5, p.r * 0.12, '#3a9a2a'); break; }
+    case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
       circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
     case 'meatball': circ(c, 0, 0, p.r, '#7b3f1e', '#4a2410', 2); circ(c, -p.r * .35, -p.r * .35, p.r * .3, 'rgba(255,220,180,.6)'); circ(c, p.r * .3, p.r * .2, 2, '#4a2410'); break;
@@ -1960,7 +2113,7 @@ function makeObstacles() {
   }
   return obs;
 }
-/* Essenslabyrinth (Michi): Showdown in einem Labyrinth, von den Seiten kommt Schimmel */
+/* Essenslabyrinth (Michi): Backblech Battle in einem Labyrinth, von den Seiten kommt Schimmel */
 const MAZE_N = 8, MAZE_TH = 54, MZK = 0.68; let MAZE_DATA = null;
 function makeMazeObstacles() {
   const n = MAZE_N, cs = MAP_SIZE / n, th = MAZE_TH, id = (x, y) => y * n + x, east = new Set(), south = new Set(), seen = new Set(), st = [[Math.floor(Math.random() * n), Math.floor(Math.random() * n)]]; seen.add(id(...st[0]));
@@ -2006,7 +2159,7 @@ function makeFighter(charId, name, isPlayer, p, skin) {
 }
 
 let lastOpts = null;
-/* Duo-/Trio-Showdown (Michi): bis das Spiel online ist, sind deine Partner Computer-Köche (sie stehen auch in der Lobby) */
+/* Duo-/Trio-Backblech-Battle (Michi): bis das Spiel online ist, sind deine Partner Computer-Köche (sie stehen auch in der Lobby) */
 /* Eingeladene Partner zuerst, freie Plätze bekommen zufällige Computer-Partner nur für die Runde (stehen nicht in der Lobby, Michi) */
 function sdTeamMates(sz) { const m = Save.data.sdMates.slice(0, sz - 1); while (m.length < sz - 1) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } return m; }
 function startMatch(opts) {
@@ -2042,13 +2195,13 @@ function startMatch(opts) {
     const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
     fighters = [makeFighter(Save.data.selected, pName(), true, pts[0], Save.skinOf(Save.data.selected))];
-    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
+    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master && !k.metal); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
     }
   }
   G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
   G.maze = opts.maze ? MAZE_DATA : null; if (G.maze) G.feed.push({ text: 'Essenslabyrinth! Finde die anderen Köche!', t: 3, hot: true });
-  G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Knockout') + ': Runde 1!', t: 3, hot: true });
+  G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Schubladenkampf') + ': Runde 1!', t: 3, hot: true });
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
   if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
   if (opts.mode === 'training') G.feed.push({ text: 'Trainingsplatz: Besiege den wütenden Paolini!', t: 4, hot: true });
@@ -2064,15 +2217,15 @@ function startMatch(opts) {
 
 const alive = () => G.fighters.filter(f => f.alive);
 /* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
-const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
+const DROP_R = ['selten', 'superselten', 'episch', 'kostbar', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.26, 0.22, 0.15], DROP_TAPS = 4;
 const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop (Michi): 500 Münzen, 100 % Seltenheit Mystery */
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
-function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
+function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.4, 0.6, 0.5, 0.5][ri] /* Legendär (Terrine) und Mystery (Muffin): 50 % (Michi) */;
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
   /* Skins aus Drops (Michi): nur normale Shop-Skins für Charaktere, die man hat; teure Skins erst ab Mythisch */
-  { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
+  { const maxP = [0, 300, 500, 700, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.32, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && !k.metal && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
     if (pool.length && Math.random() < sc) { const k = pool[Math.floor(Math.random() * pool.length)]; D.ownedSkins.push(k.id); Save.save(); return { char: k.char, skin: k.id, text: `NEU: Skin ${k.name}!` }; } }
-  const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
+  const coins = [25, 50, 100, 175, 250, 500, 1000][ri], sp = [0, 0, 2, 3, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
 function dropTap(x, y) { const D = Save.data; let st = DROP.st;
   if (!st || st.phase === 'done') { const isM = D.mDrops > 0; if (!isM && !(D.drops > 0)) return; if (isM) D.mDrops--; else D.drops--; Save.save(); DROP.st = { ri: isM ? DROP_R.length - 1 : 0, taps: DROP_TAPS, phase: 'tap', shake: 0, flash: 0, t0: performance.now() / 1000 }; dropBeep(330); return; }
   if (st.phase !== 'tap') return;
@@ -2165,6 +2318,11 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  klopsy: { p: 190, w: 'triangle', l: ['Ich bin kein Knödel!', 'Klops-Attacke!', 'Soße für alle!', 'Hmm, lecker!'] },
+  funkel: { p: 330, w: 'triangle', l: ['Ich funkel dich weg!', 'Bloß keine Schokohöhle!', 'Bin ich nicht hübsch?', 'Krümel-Alarm!'] },
+  brockie: { p: 190, w: 'square', l: ['Hab dich!', 'Ab ins Netz!', 'Gemüse ist gesund!', 'Keiner entkommt Brockie!'] },
+  schleimi: { p: 260, w: 'sine', l: ['Wabbel, wabbel!', 'Ich bin überall!', 'Glibber-Attacke!', 'Schleim für alle!'] },
+  koloss: { p: 120, w: 'triangle', l: ['Knödel-Power!', 'Ich roll dich platt!', 'Ein Stück für dich!', 'Koloss kommt!'] },
   brack: { p: 210, w: 'square', l: ['Salz drauf!', 'Frische Breze aus dem Ofen!', 'Bleib stehen, du bist gesalzen!', 'Ein bisserl Salz schadet nie!'] },
   onion: { p: 200, w: 'square', l: ['Lieferung!', 'Mystery Restaurant, bitte sehr!', 'Nicht weinen!', 'Achtung, Zwiebelspray!'] },
   chili: { p: 225, w: 'sawtooth', l: ['Hier fehlt noch Pfeffer!', 'Ich bin so WÜTEND!', 'Zu scharf? Gibt es nicht!', 'Hast du Gewürze?'] },
@@ -2216,7 +2374,7 @@ function kill(t, src) {
   else if (left === 1 && G.player.alive && !G.over) G.over = { place: 1, kills: G.player.kills, win: true };
 }
 
-// Extra-Power im Showdown (Michi): max. 5 Stück; jede gibt +10 % Leben und +10 % Schaden (Zahlen Claude)
+// Extra-Power im Backblech Battle (Michi): max. 5 Stück; jede gibt +10 % Leben und +10 % Schaden (Zahlen Claude)
 const POWER = { max: 5, hp: 0.1, dmg: 0.1 };
 function updatePowers(dt) {
   for (const pw of G.powers) { pw.t += dt; if (pw.t < 0.4) continue;
@@ -2332,7 +2490,7 @@ function shoot(e, ang) {
     let d = a.range * 0.65, best = null; for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const od = dist(e, o); let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.5 && od <= a.range + o.rad && (!best || od < dist(e, best))) best = o; }
     if (best) d = Math.min(a.range, Math.max(0, dist(e, best) - best.rad * 0.6));
     const tx = clamp(e.x + Math.cos(ang) * d, e.rad, MAP_SIZE - e.rad), ty = clamp(e.y + Math.sin(ang) * d, e.rad, MAP_SIZE - e.rad);
-    e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: a.flight, def: { radius: a.radius, dmg: a.dmg, stun: 0, hop: true } }; e.dash = null;
+    e.jump = { sx: e.x, sy: e.y, tx, ty, t: 0, T: a.flight, def: { radius: a.radius, dmg: a.dmg, stun: 0, hop: true, slimeP: a.slimeP } }; e.dash = null;
     return true;
   }
   if (a.melee) {
@@ -2350,7 +2508,7 @@ function shoot(e, ang) {
   const cnt = a.count + (rapid ? 1 : 0), spr = a.spread * (rapid ? 1.6 : 1);
   for (let i = 0; i < cnt; i++) {
     const off = cnt > 1 ? (i / (cnt - 1) - .5) * spr * 2 : 0, an = ang + off;
-    G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, dmg: a.dmg, r: a.r, range: a.range, trav: 0, owner: e, kind: a.kind, age: 0, color: sp[i % 5], slime: a.slime || 0 });
+    G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, dmg: a.dmg, r: a.r, range: a.range, trav: 0, owner: e, kind: a.kind, age: 0, color: sp[i % 5], slime: a.slime || 0, wrap: a.net || 0, look: a.net ? 'net' : undefined });
   }
   return true;
 }
@@ -2362,6 +2520,10 @@ function useSuper(e, ang, d, def) {
   if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; say(e, true); }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
+    case 'saucewave': { /* Soßen-Welle (Michi): eine breite Welle Tomatensoße rollt nach vorne und schiebt Gegner weg */
+      const wave = new Set(); for (let i = -3; i <= 3; i++) G.proj.push({ wave, x: e.x + ca * R - sa * i * 30, y: e.y - 6 + sa * R + ca * i * 30, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: 24, range: def.range, trav: 0, owner: e, kind: 'sauce', age: 0, push: def.push });
+      for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * 40, y: e.y + sa * 40, vx: ca * rand(200, 500) + rand(-200, 200), vy: sa * rand(200, 500) + rand(-200, 200), t: 0.5, col: i % 2 ? '#d8321e' : '#ff7a5a' });
+      break; }
     case 'bigboom': {
       const r = Math.min(d, def.range), tx = clamp(e.x + ca * r, 0, MAP_SIZE), ty = clamp(e.y + sa * r, 0, MAP_SIZE);
       G.lobs.push({ sx: e.x, sy: e.y - 20, tx, ty, t: 0, T: def.flight, boom: { r: def.radius, dmg: def.dmg, big: true, blue: e.skin === 'blaubeer' }, owner: e }); break;
@@ -2400,6 +2562,11 @@ function useSuper(e, ang, d, def) {
       for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.6, col: '#fff' });
       break;
     }
+    case 'minis': { /* Mini-Schleimis (Michi): teilt sich in 5 kleine Schleimis auf */
+      G.minis = G.minis || []; for (let i = 0; i < def.n; i++) { const a = i * TAU / def.n; G.minis.push({ x: e.x + Math.cos(a) * 40, y: e.y + Math.sin(a) * 40, owner: e, t: 0, dur: def.dur, dmg: def.dmg, hit: 0.3, fx: Math.cos(a) }); }
+      for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-320, 320), vy: rand(-320, 320), t: 0.6, col: i % 2 ? '#9aff7a' : '#3ab83a' });
+      break;
+    }
     case 'pepsmoke': {
       /* Pfefferrauch (Michi): riesiger Kreis aus Pfefferrauch, Ciao Chili ist darin unsichtbar */
       G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: def.radius, t: 0, dur: def.dur, dps: def.dps, slow: def.slow, owner: e, look: 'pepper' });
@@ -2435,6 +2602,9 @@ function useSuper(e, ang, d, def) {
     case 'glide':
       e.glideT = def.dur; e.glideDef = def; e.glideHit = new Map(); e.glideDir = [ca, sa]; e.dash = null;
       G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 90, t: 0.4, T: 0.4, col: '#ffe27a' }); break;
+    case 'bignet': /* Riesennetz (Michi): fliegt durch alles und wickelt alle getroffenen Gegner ein */
+      G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'bignet', age: 0, pierce: new Set(), wrap: def.dur, look: 'net' });
+      break;
     case 'megashot':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'ketchupmega', age: 0, pierce: new Set() });
       G.shake = Math.max(G.shake, 0.3); for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * R * 1.5, y: e.y + sa * R * 1.5, vx: ca * 300 + rand(-200, 200), vy: sa * 300 + rand(-200, 200), t: 0.4, col: '#d4291f' }); break;
@@ -2566,6 +2736,12 @@ function update(dt) {
     }
   }
   G.puddles = G.puddles.filter(pd => pd.t < pd.dur);
+  if (G.minis && G.minis.length) { /* Mini-Schleimis (Michi): hüpfen zu Gegnern und greifen an */
+    for (const m of G.minis) { m.t += dt; m.hit -= dt; if (!m.owner.alive) m.t = m.dur; let best = null, bd = 1400;
+      for (const o of G.fighters) { if (!o.alive || !foe(m.owner, o)) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; best = o; } }
+      if (best) { if (bd > 30) { const k = 330 * dt / bd; m.x += (best.x - m.x) * k; m.y += (best.y - m.y) * k; m.fx = (best.x - m.x) / bd; } else if (m.hit <= 0) { m.hit = 0.7; damage(best, m.dmg, m.owner); for (let i = 0; i < 5; i++) G.fx.push({ type: 'crumb', x: best.x, y: best.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.4, col: '#7ae05a' }); } }
+      m.walk = (m.walk || 0) + dt * 10; }
+    G.minis = G.minis.filter(m => m.t < m.dur); }
   for (const tn of G.tornados) {
     tn.t += dt; tn.turnT -= dt;
     if (tn.turnT <= 0) { const a = Math.atan2(tn.vy, tn.vx) + rand(-0.7, 0.7), sp = Math.hypot(tn.vx, tn.vy); tn.vx = Math.cos(a) * sp; tn.vy = Math.sin(a) * sp; tn.turnT = rand(1, 2); }
@@ -2598,8 +2774,9 @@ function update(dt) {
     if (e.jump) {
       const j = e.jump; j.t += dt; const k = Math.min(1, j.t / j.T); e.x = j.sx + (j.tx - j.sx) * k; e.y = j.sy + (j.ty - j.sy) * k;
       if (k >= 1) { e.jump = null; collide(e); const def = j.def;
-        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.hop ? '#e0a050' : '#8a5a2a' });
-        for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
+        G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.slimeP ? '#7ae05a' : def.hop ? '#e0a050' : '#8a5a2a' });
+        for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.slimeP ? (i % 2 ? '#9aff7a' : '#3ab83a') : def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
+        if (def.slimeP) G.puddles.push({ x: e.x, y: e.y + 16, r: 20, R: 80, t: 0, dur: 4, dps: 0, slow: 0.55, owner: e, look: 'jelly' }); /* Schleimpfütze (Michi) */
         if (dist(e, G.player) < 700) G.shake = def.hop ? 0.15 : 0.45;
         for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < def.radius + o.rad) { damage(o, def.dmg, e); if (def.stun) o.stunT = def.stun; }
       }
@@ -2610,10 +2787,10 @@ function update(dt) {
       // Steak-Rutsche (Michi): liegt und gleitet weiter in die letzte Richtung, lenkbar
       const g = e.glideDef; e.glideT -= dt;
       if (e.mx || e.my) { const l = Math.hypot(e.mx, e.my); e.glideDir = [e.mx / l, e.my / l]; }
-      const sp = e.ch.speed * g.boost * Math.max(0.5, e.slowF); e.x += e.glideDir[0] * sp * dt; e.y += e.glideDir[1] * sp * dt; e.walk += dt * 4;
+      const sp = (g.run && !(e.mx || e.my)) ? 0 : e.ch.speed * g.boost * Math.max(0.5, e.slowF); /* Funkel-Sprint (Michi): rennt nur, wenn man lenkt */ e.x += e.glideDir[0] * sp * dt; e.y += e.glideDir[1] * sp * dt; e.walk += dt * (g.run ? (sp ? 22 : 0) : 4); if (g.roll) e.rollA = (e.rollA || 0) + sp * dt / e.rad * (e.glideDir[0] >= 0 ? 1 : -1);
       if (G.time - e.lastShot > 0.4) { e.fx = e.glideDir[0]; e.fy = e.glideDir[1]; }
-      for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < (e.rad + o.rad) * 1.05 && G.time - (e.glideHit.get(o) || -9) > 1) { e.glideHit.set(o, G.time); damage(o, g.dmg, e); const d = dist(e, o) || 1; o.x += (o.x - e.x) / d * 40; o.y += (o.y - e.y) / d * 40; collide(o); }
-      if (Math.random() < 0.8) G.fx.push({ type: 'crumb', x: e.x + rand(-20, 20), y: e.y + rand(0, 24), vx: rand(-40, 40), vy: rand(-60, 0), t: 0.5, col: ['#fff6a0', '#ffe27a', '#fff', '#8fe07a'][Math.floor(Math.random() * 4)] });
+      if (g.dmg) for (const o of G.fighters) if (foe(e, o) && o.alive && dist(e, o) < (e.rad + o.rad) * 1.05 && G.time - (e.glideHit.get(o) || -9) > 1) { e.glideHit.set(o, G.time); damage(o, g.dmg, e); const d = dist(e, o) || 1, pu = g.push || 40; o.x += (o.x - e.x) / d * pu; o.y += (o.y - e.y) / d * pu; collide(o); }
+      if (Math.random() < (g.run ? (sp ? 1 : 0.3) : 0.8)) G.fx.push({ type: 'crumb', x: e.x + rand(-20, 20), y: e.y + rand(0, 24), vx: rand(-40, 40), vy: rand(-60, 0), t: 0.5, col: (g.run ? ['#fff6a0', '#ffd23a', '#fff', '#8fdcff', '#ff9ad8'] : ['#fff6a0', '#ffe27a', '#fff', '#8fe07a'])[Math.floor(Math.random() * (g.run ? 5 : 4))] });
     }
     else if (e.dash) {
       e.dash.t -= dt; e.x += e.dash.vx * dt; e.y += e.dash.vy * dt;
@@ -2652,9 +2829,9 @@ function update(dt) {
     if (pr.trav > pr.range) { pr.dead = true; continue; }
     if (!pr.pierce) for (const o of G.obs) if (pr.x > o.x - pr.r && pr.x < o.x + o.w + pr.r && pr.y > o.y - pr.r && pr.y < o.y + o.h + pr.r) { if (o.meat && !pr.bounced) { const px = pr.x - sx, py = pr.y - sy; if (px <= o.x - pr.r || px >= o.x + o.w + pr.r) pr.vx = -pr.vx; else pr.vy = -pr.vy; pr.x = px; pr.y = py; pr.bounced = true; pr.range = pr.trav + 160; G.fx.push({ type: 'ring', x: pr.x, y: pr.y, r: 4, R: 26, t: 0.25, T: 0.25, col: '#ffd0a0' }); break; } pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
     if (pr.dead) continue;
-    if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
+    if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = 'net'; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: 'Im Netz!', t: 1.2, col: '#ffffff' }); } damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
     if (pr.bounced) continue; /* abgeprallte Schüsse machen keinen Schaden mehr */
-    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !(pr.wave && pr.wave.has(f)) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.wave) pr.wave.add(f); if (pr.slime) { f.slimeT = pr.slime; } if (pr.push) { const sp = Math.hypot(pr.vx, pr.vy) || 1; f.x += pr.vx / sp * pr.push; f.y += pr.vy / sp * pr.push; f.dash = null; collide(f); } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : pr.look === 'net' ? 'Im Netz!' : 'Eingewickelt!', t: pr.look === 'net' ? 0.8 : 1.2, col: pr.look === 'leaf' ? '#8fe07a' : pr.look === 'net' ? '#ffffff' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
   for (const f of G.fx) { f.t -= dt; if (f.type === 'salty') f.y += f.vy * dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
@@ -2698,7 +2875,7 @@ function finishMatch() {
     const sc = G.ko.score, coins = (o.win ? KO.winCoins : KO.loseCoins) + o.kills * KILL_BONUS, sp = o.win ? SPICE.koWin : SPICE.koLoss;
     Save.data.coins += coins; Save.data.spices += sp; showSpices(sp); Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
     $('resTitle').textContent = o.win ? 'Sieg!' : 'Niederlage';
-    $('resText').textContent = `Knockout ${sc.blue} : ${sc.red} · Ausgeschaltet: ${o.kills}`;
+    $('resText').textContent = `Schubladenkampf ${sc.blue} : ${sc.red} · Ausgeschaltet: ${o.kills}`;
     $('resCoins').textContent = '+' + coins;
     G = null; show('result'); return;
   }
@@ -2990,7 +3167,9 @@ function render() {
       ctx.strokeStyle = '#1a0e04'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 1; i < pts.length - 1; i += 2) { const sd = i % 4 === 1 ? 1 : -1, [x, y] = pts[i]; ctx.moveTo(x, y); ctx.lineTo(x - sa * sd * 22 + ca * 10, y + ca * sd * 22 + sa * 10); } ctx.stroke(); } ctx.globalAlpha = 1;
   for (const pd of G.puddles) {
     const fade = Math.min(1, (pd.dur - pd.t) / 0.8);
-    if (pd.look === 'salt') {
+    if (pd.look === 'jelly') {
+      ctx.globalAlpha = 0.5 * fade; circ(ctx, pd.x, pd.y, pd.r, '#4ad83a'); ctx.globalAlpha = 0.35 * fade; circ(ctx, pd.x - pd.r * 0.2, pd.y - pd.r * 0.15, pd.r * 0.55, '#b8ff9a'); ctx.globalAlpha = 0.7 * fade; ctx.beginPath(); ctx.arc(pd.x, pd.y, pd.r, 0, TAU); ctx.strokeStyle = '#2a9a2a'; ctx.lineWidth = 3; ctx.stroke();
+    } else if (pd.look === 'salt') {
       ctx.globalAlpha = 0.55 * fade; circ(ctx, pd.x, pd.y, pd.r, '#f4f6fa'); ctx.globalAlpha = 0.95 * fade;
       for (let i = 0; i < 9; i++) { const a = pd.seed + i * 2.39, rr0 = pd.r * ((i * 0.37 + 0.1) % 0.9); ctx.fillStyle = '#fff'; ctx.fillRect(pd.x + Math.cos(a) * rr0 - 2.5, pd.y + Math.sin(a) * rr0 * 0.8 - 2, 5, 4); ctx.fillStyle = '#c8d0da'; ctx.fillRect(pd.x + Math.cos(a + 1) * rr0 * 0.7 - 1.5, pd.y + Math.sin(a + 1) * rr0 * 0.6 - 1.5, 3, 3); }
     } else if (pd.look === 'pepper') {
@@ -3066,7 +3245,7 @@ function render() {
   // Würfe (Soße im Flug)
   for (const l of G.lobs) { const k = l.t / l.T, x = l.sx + (l.tx - l.sx) * k, y = l.sy + (l.ty - l.sy) * k - Math.sin(k * Math.PI) * (l.boom && l.boom.big ? 220 : 120);
     if (l.boom) { ctx.globalAlpha = 0.25; ell(ctx, l.tx, l.ty, l.boom.r, l.boom.r * 0.5, l.boom.blue ? '#6a7aff' : '#fff6c0'); ctx.globalAlpha = 1; drawMayonade(ctx, x, y, l.boom.big ? 2.4 : 1, l.t * 10, l.boom.blue); } else circ(ctx, x, y, 16, '#d4291f', '#8a1410', 3); }
-  // Extra-Powers (Showdown)
+  // Extra-Powers (Backblech Battle)
   if (G.powers) for (const pw of G.powers) { const k = Math.min(1, pw.t / 0.4); drawPower(ctx, pw.x, pw.y - Math.sin(k * Math.PI) * 40 + (k >= 1 ? Math.sin(G.time * 4 + pw.x) * 3 : 0), G.time); }
   // Zutaten
   if (G.hunt) for (const it of G.hunt.items) { const k = Math.min(1, it.t / it.T), x = it.cx != null ? it.cx : it.x, y = (it.cy != null ? it.cy : it.y) - Math.sin(k * Math.PI) * (it.hole ? 160 : 60), bob = k >= 1 ? Math.sin(G.time * 4 + it.tx) * 3 : 0;
@@ -3091,9 +3270,9 @@ function render() {
     // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
-    const lie = f.glideT > 0 ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
+    const rollIt = f.glideT > 0 && f.glideDef.roll, runIt = f.glideT > 0 && f.glideDef.run, lie = f.glideT > 0 && !rollIt && !runIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45); ctx.scale(sqx * mir, sqy);
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir, sqy);
     if (hidP) ctx.globalAlpha = 0.4;
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA });
     ctx.restore(); ctx.globalAlpha = 1;
@@ -3103,6 +3282,8 @@ function render() {
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
     if (f.wrapT > 0 && f.wrapLook === 'leaf') { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = a; drawLeaf(ctx, f.x, f.y - 8, 56 * f.rad / R, Math.sin(G.time * 2) * 0.05 - 0.2);
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
+    else if (f.wrapT > 0 && f.wrapLook === 'net') { const a = Math.min(1, f.wrapT * 3); ctx.globalAlpha = a; ctx.save(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); ctx.clip(); ctx.strokeStyle = 'rgba(245,245,245,.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = -5; k <= 5; k++) { ctx.moveTo(f.x + k * 12 - 50, f.y - 60); ctx.lineTo(f.x + k * 12 + 50, f.y + 50); ctx.moveTo(f.x + k * 12 + 50, f.y - 60); ctx.lineTo(f.x + k * 12 - 50, f.y + 50); } ctx.stroke(); ctx.restore(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+      if (f.wrapT > 1) { ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); } }
     else if (f.wrapT > 0) { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = 0.72 * a; ell(ctx, f.x, f.y - 2, 40, 46, '#ff8fb8'); ctx.globalAlpha = a; ctx.strokeStyle = '#d9578a'; ctx.lineWidth = 4;
       for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(f.x, f.y - 30 + i * 18, 38 - Math.abs(i - 1.5) * 4, 7, 0.2 * (i % 2 ? 1 : -1), 0, Math.PI); ctx.stroke(); }
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
@@ -3116,6 +3297,7 @@ function render() {
     if (f.isPlayer) for (let i = 0; i < f.ch.attack.ammo; i++) { const w = bw / 3 - 3, x = f.x - bw / 2 + i * (w + 4.5); rr(ctx, x, by + 13, w, 6, 2, 'rgba(0,0,0,.55)'); const fill = i < Math.floor(f.ammo) ? 1 : i === Math.floor(f.ammo) ? f.reloadT / f.ch.attack.reload : 0; if (fill > 0) rr(ctx, x, by + 13, w * fill, 6, 2, fill === 1 ? '#ffb02e' : '#a8742a'); }
   }
   for (const pr of G.proj) drawProjectile(ctx, pr);
+  if (G.minis) for (const m of G.minis) { const hop = Math.abs(Math.sin(m.walk)) * 10, fade = Math.min(1, (m.dur - m.t) / 0.5); ctx.globalAlpha = fade; ell(ctx, m.x, m.y + 12, 11, 3.5, 'rgba(0,0,0,.2)'); Art.draw(ctx, 'schleimi', m.x, m.y - hop, 11, { walk: m.walk, fx: m.fx || 0, fy: 0.5, shadow: false }); ctx.globalAlpha = 1; }
   for (const tn of G.tornados) {
     const fade = Math.min(1, (tn.dur - tn.t) / 0.6, tn.t * 3);
     ell(ctx, tn.x, tn.y + 20, tn.r, tn.r * 0.35, `rgba(0,0,0,${0.18 * fade})`);
@@ -3360,14 +3542,24 @@ function renderProfile() {
 }
 function rarityTag(el, rid) { el.textContent = RARITIES[rid].name; el.style.setProperty('--rc', RARITIES[rid].color); }
 
+/* Editionen nach Datum (Michi): Funkel Edition 14.–23.12.2026, ab 24.12. wieder Oni Edition. Deutsche Zeit (Dezember = UTC+1) */
+const EDITION = (() => { const d = new Date(Date.now() + 36e5), k = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return k >= 20261214 && k <= 20261223 ? 'funkel' : 'oni'; })();
+function drawSweet(c, x, y, s, k) { /* Süßigkeiten am Boden (Funkel Edition) */
+  c.save(); c.translate(x, y); c.rotate(k * 1.3);
+  if (k % 4 === 0) { ell(c, 0, 0, s, s * 0.6, ['#ff7ad9', '#8fdcff', '#ffd23a'][k % 3]); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-s, 0); c.lineTo(-s * 1.7, -s * 0.5); c.lineTo(-s * 1.7, s * 0.5); c.closePath(); c.fill(); c.beginPath(); c.moveTo(s, 0); c.lineTo(s * 1.7, -s * 0.5); c.lineTo(s * 1.7, s * 0.5); c.closePath(); c.fill(); }
+  else if (k % 4 === 1) { c.strokeStyle = '#fff'; c.lineWidth = s * 0.25; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, s * 1.8); c.stroke(); circ(c, 0, 0, s * 0.9, '#ff5a8a'); c.strokeStyle = '#fff'; c.lineWidth = s * 0.2; c.beginPath(); c.arc(0, 0, s * 0.5, 0, 4.5); c.stroke(); }
+  else if (k % 4 === 2) { circ(c, 0, 0, s, '#e8b45a', '#9a6420', 1.5); circ(c, -s * 0.3, -s * 0.2, s * 0.18, '#5a3410'); circ(c, s * 0.35, s * 0.25, s * 0.15, '#5a3410'); circ(c, s * 0.1, -s * 0.45, s * 0.12, '#5a3410'); }
+  else { rr(c, -s * 0.9, -s * 0.45, s * 1.8, s * 0.9, s * 0.3, '#8fdcff', '#3a8ac8', 1.2); c.fillStyle = '#fff'; c.fillRect(-s * 0.25, -s * 0.45, s * 0.5, s * 0.9); }
+  c.restore(); }
 function drawLobby(cvs, id, t) {
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.64;
   // Fliesenwand, nachts im Oni-Stil (Michi): dunkelblau-violett mit rotem Laternenlicht
-  { const wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, '#1e1838'); wg.addColorStop(1, '#3a2a4a'); c.fillStyle = wg; c.fillRect(0, 0, w, fy); }
+  { const fk = EDITION === 'funkel', wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, fk ? '#0a0a24' : '#1e1838'); wg.addColorStop(1, fk ? '#24184a' : '#3a2a4a'); c.fillStyle = wg; c.fillRect(0, 0, w, fy);
+    if (fk) for (let i = 0; i < 70; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.9), x = (i * 137.5) % w, y = (i * 71.3) % fy, sz = (1 + (i % 3)) * (0.5 + a); c.globalAlpha = 0.35 + 0.6 * a; c.fillStyle = ['#fff', '#fff6a0', '#8fdcff', '#ffb0e8'][i % 4]; c.beginPath(); c.moveTo(x, y - sz * 2); c.lineTo(x + sz * 0.5, y - sz * 0.5); c.lineTo(x + sz * 2, y); c.lineTo(x + sz * 0.5, y + sz * 0.5); c.lineTo(x, y + sz * 2); c.lineTo(x - sz * 0.5, y + sz * 0.5); c.lineTo(x - sz * 2, y); c.lineTo(x - sz * 0.5, y - sz * 0.5); c.closePath(); c.fill(); } c.globalAlpha = 1; }
   c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; c.beginPath();
   for (let y = 0, r = 0; y < fy; y += 22, r++) { c.moveTo(0, y); c.lineTo(w, y); for (let x = (r % 2) * 22; x < w; x += 44) { c.moveTo(x, y); c.lineTo(x, Math.min(fy, y + 22)); } }
   c.stroke();
-  c.fillStyle = '#c92c22'; c.fillRect(0, fy * 0.5, w, 8); c.fillStyle = '#ffc83a'; c.fillRect(0, fy * 0.5 + 8, w, 3);
+  c.fillStyle = EDITION === 'funkel' ? '#8fdcff' : '#c92c22'; c.fillRect(0, fy * 0.5, w, 8); c.fillStyle = EDITION === 'funkel' ? '#ffb0e8' : '#ffc83a'; c.fillRect(0, fy * 0.5 + 8, w, 3);
   // runder Fensterausschnitt mit rotem Mond und Kirschblütenzweig
   { const mx = w * 0.35, my = fy * 0.7, mr = Math.min(w, h) * 0.06; if (w > 1000) { circ(c, mx, my, mr * 1.35, '#0b0820', '#5a2a18', 6); c.save(); c.beginPath(); c.arc(mx, my, mr * 1.32, 0, TAU); c.clip();
       for (let i = 0; i < 14; i++) circ(c, mx + Math.cos(i * 2.4) * mr * (0.3 + i % 4 * 0.25), my + Math.sin(i * 1.7) * mr, 1, 'rgba(255,255,255,.7)');
@@ -3378,6 +3570,7 @@ function drawLobby(cvs, id, t) {
   // rote Papierlaternen an einer Schnur
   { const ly0 = h * 0.03; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, ly0); c.quadraticCurveTo(w / 2, ly0 + h * 0.08, w, ly0); c.stroke();
     for (let i = 1; i < 8; i++) { const k = i / 8, x = k * w; if (x > w * 0.33 && x < w * 0.67) continue; const y = ly0 + Math.sin(k * Math.PI) * h * 0.04 + 16 + Math.sin(t * 1.8 + i) * 2, lr = Math.min(w, h) * 0.022;
+      if (EDITION === 'funkel') { c.globalAlpha = 0.3 + 0.15 * Math.sin(t * 3 + i); circ(c, x, y, lr * 2.6, '#fff6a0'); c.globalAlpha = 1; c.fillStyle = '#ffe46a'; c.beginPath(); for (let j = 0; j < 10; j++) { const b = j / 10 * TAU - Math.PI / 2, q = j % 2 ? lr * 0.55 : lr * 1.35; c.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } c.closePath(); c.fill(); c.strokeStyle = '#c89a00'; c.lineWidth = 1.5; c.stroke(); continue; }
       c.globalAlpha = 0.28; circ(c, x, y, lr * 2.4, '#ff5a3a'); c.globalAlpha = 1; ell(c, x, y, lr, lr * 1.25, '#e0251a'); c.strokeStyle = 'rgba(120,0,0,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, lr * 0.5, lr * 1.2, 0, 0, TAU); c.stroke(); c.fillStyle = '#2a0a0a'; c.fillRect(x - lr * 0.5, y - lr * 1.35, lr, 3); c.fillRect(x - lr * 0.5, y + lr * 1.15, lr, 3); } }
   // Hängende Küchenhelfer
   const rx0 = w * 0.36, rx1 = w * 0.64, ry = h * 0.07;
@@ -3414,6 +3607,10 @@ function drawLobby(cvs, id, t) {
   }
   c.fillStyle = '#5b2a18'; c.fillRect(0, fy - 3, w, 7);
   const g = c.createLinearGradient(0, fy, 0, h); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, fy, w, h - fy);
+  if (EDITION === 'funkel') { /* Süßigkeiten liegen herum + Glitzer am Boden (Michi) */
+    c.fillStyle = 'rgba(12,8,44,.38)'; c.fillRect(0, fy, w, h - fy); /* etwas dunkler (Michi) */
+    for (let i = 0; i < 16; i++) { const x = ((i * 0.377 + 0.04) % 1) * w, y = fy + (h - fy) * (0.08 + (i * 0.53 % 0.3)); if (Math.abs(x - w / 2) < w * 0.12) continue; drawSweet(c, x, y, Math.min(w, h) * (0.026 + (i % 3) * 0.006), i); }
+    for (let i = 0; i < 30; i++) { const a = 0.5 + 0.5 * Math.sin(t * 3 + i * 2.3); c.globalAlpha = a; circ(c, ((i * 0.618) % 1) * w, fy + (h - fy) * ((i * 0.37) % 1), 1.5 + a, ['#fff', '#8fdcff', '#ffb0e8'][i % 3]); } c.globalAlpha = 1; }
   // Held in der Mitte
   const r = Math.min(h * 0.16, w * 0.12), feet = fy + (h - fy) * 0.45, cy = feet - 34 * r / R;
   const sg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.4); sg.addColorStop(0, 'rgba(255,214,120,.75)'); sg.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.4, r * 0.7, 0, 0, TAU); c.fill();
@@ -3451,7 +3648,7 @@ function renderRank() {
   const mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
   $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ` · Meisterkoch ${mk} von ${MK_MAX}` + (mk < MK_MAX ? ` · noch ${MK_STEP - mp % MK_STEP} Trophäen bis Meisterkoch ${mk + 1}` : ' · Pinker Meisterkoch-Skin freigeschaltet!'));
   if (!renderRank.keep) { rankPage = rankCurPage(); rankOff = rankPage; } renderRank.keep = false; rankNav();
-  $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Knockout: Sieg +10, Niederlage 0';
+  $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Schubladenkampf: Sieg +10, Niederlage 0';
 }
 function drawBadge(c, x, y, r, b, got, t) {
   c.save(); c.translate(x, y);
@@ -4240,6 +4437,9 @@ function renderPass(scroll) {
   $('passRow').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { claimPass(+b.dataset.i); Save.save(); renderPass(false); });
   if (scroll && focus) { const el = $('passRow').children[focus - 1], tr = $('passTrack'); requestAnimationFrame(() => { tr.scrollLeft = Math.max(0, el.offsetLeft - tr.clientWidth / 2 + el.offsetWidth / 2); }); }
 }
+/* Countdown bis zur neuen Season (Michi): Season 2 startet am 1. Januar 2027 um 0 Uhr (deutsche Zeit) */
+const SEASON2_START = Date.UTC(2026, 11, 31, 23, 0, 0); let seasonTxt = '';
+function seasonCountdown() { const ms = SEASON2_START - Date.now(); let tx = ''; if (ms > 0) { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); tx = d > 0 ? `⏳ Neue Season in ${d} ${d === 1 ? 'Tag' : 'Tagen'} und ${h} ${h === 1 ? 'Stunde' : 'Stunden'}` : `⏳ Neue Season in ${h} ${h === 1 ? 'Stunde' : 'Stunden'} und ${m} ${m === 1 ? 'Minute' : 'Minuten'}`; } if (tx !== seasonTxt) { seasonTxt = tx; $('seasonEnd').textContent = tx; } }
 function drawPassRoom(cvs, t) {
   const { x: c, w, h } = fitCanvas(cvs);
   const g = c.createRadialGradient(w / 2, h * 0.3, 10, w / 2, h * 0.5, Math.max(w, h)); g.addColorStop(0, '#3a1a6a'); g.addColorStop(1, '#0a0618'); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -4410,7 +4610,7 @@ function renderMenu() { dailyDrops(); { const cl = Save.data.club; if (cl && !cl
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
-  $('playSub').textContent = Save.data.mode === 'maze' ? 'Essenslabyrinth · 10 Spieler' : Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
+  $('playSub').textContent = Save.data.mode === 'maze' ? 'Essenslabyrinth · 10 Spieler' : Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Schubladenkampf · 3 gegen 3' : ['', 'Solo-Backblech-Battle · 10 Spieler', 'Duo-Backblech-Battle · 5 Teams', 'Trio-Backblech-Battle · 4 Teams'][Save.data.sdSize || 1];
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function promoHtml() {
@@ -4428,9 +4628,9 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
+    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
-    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
+    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Backblech Battle, für Schubladenkampf-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
@@ -4469,6 +4669,10 @@ function renderShop() {
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
+    if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].metal) { const k = SKIN[sid]; /* Silber/Gold direkt hier kaufen (Michi) */
+      if (!own) { toast(`Schalte zuerst ${c.name} frei!`); return; }
+      if (D.coins < k.price) { toast(`Dir fehlen ${k.price - D.coins} Münzen für ${k.name}.`); return; }
+      D.coins -= k.price; D.ownedSkins.push(sid); D.skins[c.id] = sid; Save.save(); toast(`${k.metal === 'gold' ? '🥇' : '🥈'} ${k.name} gekauft!`); renderShop(); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].master) { toast(`💗 Bring ${c.name} auf Meisterkoch 10, dann bekommst du diesen Skin!`); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].pass) { show('pass'); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].limited) { show('limited'); return; }
@@ -4486,7 +4690,7 @@ function skinPicker(c) {
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
-    const st = !has ? (k.master ? `Meisterkoch 10 (jetzt ${mkLevel(k.char) || '–'})` : k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    const st = !has ? (k.master ? `Meisterkoch 10 (jetzt ${mkLevel(k.char) || '–'})` : k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : k.metal ? `<i class="${curOf(k).icon}"></i>${k.price} · hier kaufen` : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
     return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
   }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
 }
@@ -4623,7 +4827,7 @@ function frame(now) {
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
-  if (screenOn === 'pass') { drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
+  if (screenOn === 'pass') { seasonCountdown(); drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
   if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) preview(pc, 'chili', t, null); /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); /* in der Charakter-Ansicht sieht man den Skin, den man anhat (Michi) */ } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
@@ -4645,9 +4849,9 @@ const Music = {
   RAGE_ROOT: [40, 40, 41, 38],
   RAGE_BASS: [0, 0, 12, 0, 1, 0, 3, 0, 0, 0, 12, 0, 5, 3, 1, 0],
   RAGE_LEAD: [[0, 76], [2, 77], [4, 76], [6, 74], [8, 71], [11, 72], [14, 71]],
-  // Showdown (Michi): stressige, wütende Ofen-Musik: rasender Bass in d-Moll (harmonisch), tickende Ofenuhr, Zisch-Geräusche, Alarm-Piepen
+  // Backblech Battle (Michi): stressige, wütende Ofen-Musik: rasender Bass in d-Moll (harmonisch), tickende Ofenuhr, Zisch-Geräusche, Alarm-Piepen
   OVEN_ROOT: [38, 38, 34, 37], OVEN_BASS: [0, 0, 12, 0, 1, 0, 12, 0, 0, 0, 12, 0, 3, 1, 0, 1], OVEN_LEAD: [[0, 74], [2, 77], [3, 76], [4, 74], [6, 73], [8, 74], [10, 77], [11, 81], [12, 80], [14, 77]],
-  // Knockout (Michi): dunkle Musik: tiefe Drones in c-Moll, langsame schwere Trommeln, unheimliche Glocke und Flüstern
+  // Schubladenkampf (Michi): dunkle Musik: tiefe Drones in c-Moll, langsame schwere Trommeln, unheimliche Glocke und Flüstern
   DARK_ROOT: [36, 32, 34, 31], DARK_MEL: [[0, 63], [3, 62], [6, 60], [8, 59], [11, 60], [14, 55]],
   playDark(s, t) {
     const e8 = 30 / this.bpm(), ph = Math.floor(s / 16), b = s % 16, root = this.DARK_ROOT[ph % 4];
@@ -4928,11 +5132,13 @@ requestAnimationFrame(frame);
 
 // Geheimer Trick nur für Michi: 7-mal auf das Logo „Mystery Restaurant“ in der Lobby tippen schaltet den Sternen-Muffin-Skin gratis frei (Michi)
 // Zählt jeden Tipp auf die Logo-Fläche (auch wenn etwas darüber liegt), 7 Tipps innerhalb von 8 Sekunden
+/* Geheim-Tricks (Glitches) gehen nur bis zum Ende der Oni Edition: ab 1.1.2027 0 Uhr deutsche Zeit nicht mehr (Michi) */
+const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
 { let taps = []; const lg = document.querySelector('#menu .logo');
   if (lg) { lg.style.userSelect = 'none'; lg.style.webkitUserSelect = 'none'; lg.style.touchAction = 'manipulation'; }
   addEventListener('pointerdown', e => { if (!lg || screenOn !== 'menu' || document.getElementById('loader')) return; const b = lg.getBoundingClientRect(), pad = 24;
     if (e.clientX < b.left - pad || e.clientX > b.right + pad || e.clientY < b.top - pad || e.clientY > b.bottom + pad) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data; let msg = 'Sternen-Muffin hast du schon!';
     if (!D.ownedSkins.includes('sternen')) { D.ownedSkins.push('sternen'); Save.save(); msg = '✨ Geheim! Sternen-Muffin freigeschaltet!'; }
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#5a2aa8,#2a1060);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(176,107,255,.8);text-align:center;pointer-events:none';
@@ -4941,7 +5147,7 @@ requestAnimationFrame(frame);
 { let taps = []; const ONI = ['oni', 'onipaolini', 'onipowi', 'mutant', 'onimonster'];
   addEventListener('pointerdown', e => { const cv = document.getElementById('coinVal'), el = cv && cv.parentElement; if (!el || screenOn !== 'menu' || document.getElementById('loader')) return; const b = el.getBoundingClientRect(), pad = 16;
     if (e.clientX < b.left - pad || e.clientX > b.right + pad || e.clientY < b.top - pad || e.clientY > b.bottom + pad) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data, add = ONI.filter(id => SKIN[id] && !D.ownedSkins.includes(id)); add.forEach(id => D.ownedSkins.push(id)); Save.save();
     const msg = add.length ? '👹 Geheim! Alle Oni-Skins freigeschaltet!' : 'Alle Oni-Skins hast du schon!';
     const tst = document.createElement('div'); tst.textContent = msg; tst.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9998;background:linear-gradient(#b8141e,#3a0008);color:#ffe27a;font:900 20px Nunito,sans-serif;padding:14px 22px;border-radius:16px;border:3px solid #ffd75a;box-shadow:0 0 30px rgba(255,60,40,.8);text-align:center;pointer-events:none';
@@ -4950,11 +5156,11 @@ requestAnimationFrame(frame);
 { let taps = [];
   addEventListener('pointerdown', e => { const cv = document.getElementById('profCard'); if (!cv || screenOn !== 'profile') return; const b = cv.getBoundingClientRect();
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
-    const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
+    if (!GLITCH_ON()) return; const now = performance.now(); taps = taps.filter(x => now - x < 8000); taps.push(now); if (taps.length < 7) return; taps = [];
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 247'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 261'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
@@ -4962,9 +5168,34 @@ function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.cl
 // Ladebildschirm beim Start (Michi): Oni Edition mit den Oni-Skins, lädt bis 100 %, dann geht es in die Lobby
 const Loader = { t0: 0, dur: 3200, done: false, started: false, prev: Music.style };
 // Oni-Musik im Ladebildschirm (Michi). Browser spielen Ton erst nach einem Tippen: deshalb erst „Tippe zum Starten“, danach lädt es ohne weiteres Tippen bis 100 %
-Music.setStyle('oni');
-$('loader').addEventListener('pointerdown', () => { if (Loader.started) return; Loader.started = true; Loader.t0 = performance.now(); Music.setStyle('oni'); Music.start(); $('loadTap').style.display = 'none'; $('loadTxt').style.display = ''; $('loadBar').style.display = ''; });
+if (EDITION === 'funkel') { $('loadEd').textContent = 'Funkel Edition'; $('loadEd').style.cssText = 'background:linear-gradient(#bff0ff,#5ac8f0);color:#1a2a6a;border-color:#fff;text-shadow:0 2px 0 #fff'; $('loadTitle').style.textShadow = '0 4px 0 #1a2a6a,0 0 24px rgba(143,220,255,.8)'; }
+const LOAD_MUSIC = EDITION === 'funkel' ? 'mk1' : 'oni'; /* Funkel Edition: Sternen-Musik */
+Music.setStyle(LOAD_MUSIC);
+$('loader').addEventListener('pointerdown', () => { if (Loader.started) return; Loader.started = true; Loader.t0 = performance.now(); Music.setStyle(LOAD_MUSIC); Music.start(); $('loadTap').style.display = 'none'; $('loadTxt').style.display = ''; $('loadBar').style.display = ''; });
+function drawLoadScreenFunkel(cvs, t) {
+  /* Ladescreen Funkel Edition (Michi): dunkel, Funkel strahlt ganz hell an der Seite, Charaktere schauen ihn süß an */
+  const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72, m = Math.min(w, h);
+  { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#05061a'); g.addColorStop(0.6, '#120e36'); g.addColorStop(1, '#24184a'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 110; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7); c.globalAlpha = 0.3 + 0.6 * a; circ(c, (i * 0.137 % 1) * w, (i * 0.311 % 1) * fy, 0.8 + (i % 3) * 0.6 * a, ['#fff', '#fff6a0', '#8fdcff', '#ffb0e8'][i % 4]); } c.globalAlpha = 1;
+  // Funkel rechts mit hellem Schein
+  const fr = Math.min(h * 0.2, w * 0.13), fx = w * 0.8, fyy = fy - fr * 1.05 + Math.sin(t * 2) * 4;
+  { const g = c.createRadialGradient(fx, fyy, fr * 0.3, fx, fyy, fr * 5); g.addColorStop(0, 'rgba(255,250,210,.95)'); g.addColorStop(0.25, 'rgba(255,230,140,.55)'); g.addColorStop(0.6, 'rgba(143,220,255,.18)'); g.addColorStop(1, 'rgba(143,220,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  c.save(); c.translate(fx, fyy); c.rotate(t * 0.25); c.fillStyle = 'rgba(255,250,200,.16)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, fr * 6, i * TAU / 14, i * TAU / 14 + TAU / 40); c.closePath(); c.fill(); } c.restore();
+  // Boden
+  c.fillStyle = '#140e30'; c.fillRect(0, fy, w, h - fy); c.fillStyle = 'rgba(143,220,255,.25)'; c.fillRect(0, fy, w, 4);
+  for (let i = 0; i < 9; i++) drawSweet(c, ((i * 0.29 + 0.03) % 0.62) * w, fy + (h - fy) * (0.2 + (i * 0.41 % 0.5)), m * 0.022, i);
+  c.globalAlpha = 0.4; ell(c, fx, fy + 4, fr * 0.9, fr * 0.22, '#000'); c.globalAlpha = 1;
+  Art.draw(c, 'funkel', fx, fyy, fr, { walk: 0, fx: -0.5, fy: 0.15, shadow: false });
+  // Charaktere links schauen Funkel süß an, mit Herzchen
+  const cr = Math.min(h * 0.1, w * 0.055, 58), list = ['donny', 'schleimi', 'paolini', 'terrine', 'salabam'];
+  list.forEach((id, i) => { if (!CHAR[id]) return; const x = w * 0.1 + i * cr * 2.4, y = fy - cr * 1.05 + Math.sin(t * 3 + i) * 2;
+    c.globalAlpha = 0.35; ell(c, x, fy + 4, cr * 0.9, cr * 0.22, '#000'); c.globalAlpha = 1;
+    Art.draw(c, id, x, y, cr, { walk: 0, fx: 0.9, fy: 0.1, shadow: false });
+    for (let k = 0; k < 2; k++) { const ph = (t * 0.6 + i * 0.37 + k * 0.5) % 1, hx = x + cr * 0.4 + Math.sin(t * 2 + i + k) * 6, hy = y - cr * (1.1 + ph * 1.2), hs = cr * 0.16 * (1 - ph * 0.3); c.globalAlpha = 1 - ph; c.fillStyle = '#ff5a9a'; c.beginPath(); c.moveTo(hx, hy + hs * 0.9); c.bezierCurveTo(hx - hs * 1.6, hy - hs * 0.2, hx - hs * 0.6, hy - hs * 1.4, hx, hy - hs * 0.5); c.bezierCurveTo(hx + hs * 0.6, hy - hs * 1.4, hx + hs * 1.6, hy - hs * 0.2, hx, hy + hs * 0.9); c.fill(); } c.globalAlpha = 1; });
+  const g2 = c.createLinearGradient(0, h, 0, h * 0.8); g2.addColorStop(0, 'rgba(5,6,26,.85)'); g2.addColorStop(1, 'rgba(5,6,26,0)'); c.fillStyle = g2; c.fillRect(0, h * 0.8, w, h * 0.2);
+}
 function drawLoadScreen(cvs, t) {
+  if (EDITION === 'funkel') return drawLoadScreenFunkel(cvs, t);
   const { x: c, w, h } = fitCanvas(cvs), fy = h * 0.72;
   { const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#0b0820'); g.addColorStop(0.6, '#2a0e3a'); g.addColorStop(1, '#5a1420'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   for (let i = 0; i < 70; i++) { const x = (i * 0.137 % 1) * w, y = (i * 0.311 % 1) * fy * 0.8; c.globalAlpha = 0.4 + 0.4 * Math.sin(t * 2 + i); circ(c, x, y, 1 + (i % 3) * 0.6, '#fff'); } c.globalAlpha = 1;
@@ -4992,7 +5223,7 @@ function loaderTick(now) {
   const k = Math.min(1, (now - Loader.t0) / Loader.dur), e = 1 - Math.pow(1 - k, 1.6), pct = Math.floor(e * 100);
   $('loadFill').style.width = pct + '%'; $('loadTxt').textContent = pct >= 100 ? 'Fertig! 100 %' : `Lädt… ${pct} %`;
   drawLoadScreen($('loadCv'), now / 1000);
-  if (k >= 1) { Loader.done = true; setTimeout(() => { if (Music.style === 'oni') Music.setStyle(Loader.prev || 'chill'); $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
+  if (k >= 1) { Loader.done = true; setTimeout(() => { if (Music.style === LOAD_MUSIC) Music.setStyle(Loader.prev || 'chill'); $('loader').classList.add('done'); setTimeout(() => $('loader').remove(), 600); }, 350); return; }
   requestAnimationFrame(loaderTick);
 }
 requestAnimationFrame(loaderTick);

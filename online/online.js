@@ -324,7 +324,7 @@
     else if (m.t === 'invited') {
       if (!invBox || invBox.classList.contains('on') || N.match) return;
       N.inv = m; document.getElementById('invName').textContent = safeName(m.from.name) || 'Ein Spieler';
-      document.getElementById('invSub').textContent = 'Zusammen im Duo/Trio-Showdown spielen'; invBox.classList.add('on');
+      document.getElementById('invSub').textContent = 'Zusammen im Duo/Trio-Backblech-Battle spielen'; invBox.classList.add('on');
       requestAnimationFrame(() => { if (MR.drawAvatar) MR.drawAvatar(document.getElementById('invAv'), m.from.char || 'paolini'); });
     }
     else if (m.t === 'invite_ok') MR.toast('Einladung verschickt! 📨');
