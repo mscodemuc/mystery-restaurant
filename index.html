@@ -428,7 +428,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button class="modeSide" id="modeSide" aria-label="Spielmodus wählen">Modus</button>
   <button class="plusBtn" id="plusBtn" aria-label="Spieler suchen">+</button>
   <button class="leaveTeam" id="leaveTeam">🚪 Team verlassen</button>
-  <button class="btn big" id="playBtn">Spielen<small id="playSub">Showdown · 10 Spieler</small></button>
+  <button class="btn big" id="playBtn">Spielen<small id="playSub">Backblech Battle · 10 Spieler</small></button>
 </div>
 
 <div id="shop" class="screen cloth">
@@ -618,7 +618,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="shopTop"><button class="btn sec" id="passBack">‹ Zurück</button><div style="flex:1;display:flex;align-items:center;gap:12px"><h2 style="flex:none;font-size:30px;color:#d7b8ff;text-shadow:0 0 12px rgba(176,107,255,.8)">Mystery Pass</h2><span class="seasonTag">Season 1</span></div><div class="coins"><i class="coin"></i><b id="coinVal5">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal5">0</b></div></div>
   <div class="passHead"><span>Stufe <b id="passLv">0</b> / 60</span><div class="passBar"><i id="passFill"></i><span id="passXp"></span></div><button class="btn" id="passAll" style="min-height:38px;padding:5px 14px;font-size:15px">Alles abholen</button><button class="btn passBuy" id="passBuy">👑 Pass · 10 €</button><button class="btn passBuy plus" id="passPlus">💎 Pass Plus · 14,99 €</button></div>
   <p id="passBuyNote" style="display:none;margin:0;text-align:center;color:#ffd75a;font-weight:900"><span id="passBuyText"></span> Kaufen kommt bald!</p>
-  <p style="margin:0;text-align:center;color:#cbb6ff;font-weight:700;font-size:14px">XP: Showdown-Sieg +50 · Platz 2–3 +20 · Knockout-Sieg +40 · alle 100 XP eine Stufe</p>
+  <p style="margin:0;text-align:center;color:#cbb6ff;font-weight:700;font-size:14px">XP: Backblech-Battle-Sieg +50 · Platz 2–3 +20 · Schubladenkampf-Sieg +40 · alle 100 XP eine Stufe</p>
   <div class="passTrack" id="passTrack"><div class="passRow" id="passRow"></div></div>
 </div>
 
@@ -646,7 +646,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="findP" class="screen overlay">
   <div class="box">
     <h2>Spieler suchen</h2>
-    <p style="margin:0 0 8px;font-weight:700">Gib den Namen von deinem Freund ein. Ihr könnt dann zusammen Duo- oder Trio-Showdown spielen.</p>
+    <p style="margin:0 0 8px;font-weight:700">Gib den Namen von deinem Freund ein. Ihr könnt dann zusammen Duo- oder Trio-Backblech-Battle spielen.</p>
     <div class="fpRow"><input id="fpName" maxlength="16" placeholder="Name von deinem Freund" autocomplete="off"><button class="btn" id="fpGo">Suchen</button></div>
     <p id="fpRes"></p>
     <button class="btn sec" id="fpClose">Zurück</button>
@@ -656,10 +656,10 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="box">
     <h2>Modus wählen</h2>
     <div class="modeList">
-      <button class="modeOpt" data-mode="showdown"><b>Showdown</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
-      <button class="modeOpt" data-mode="knockout"><b>Knockout</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
-      <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Knockout, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
-      <button class="modeOpt" data-mode="maze"><b>Essenslabyrinth</b><span>Wie Showdown, aber in einem riesigen Labyrinth aus Essen. 10 Spieler, jeder gegen jeden. Von den Seiten kriecht Schimmel herein und macht Schaden. Wer als Letzter übrig ist, gewinnt.</span></button>
+      <button class="modeOpt" data-mode="showdown"><b>Backblech Battle</b><span>Auf dem riesigen Backblech. Wer als Letzter übrig ist, gewinnt. Solo: 10 Spieler, jeder gegen jeden. Duo: 5 Teams zu zweit. Trio: 4 Teams zu dritt.</span><span class="sdSizes"><i data-sd="1">Solo</i><i data-sd="2">Duo</i><i data-sd="3">Trio</i></span></button>
+      <button class="modeOpt" data-mode="knockout"><b>Schubladenkampf</b><span>3 gegen 3 in einer Küchenschublade. Ein Team gewinnt eine Runde, wenn alle Gegner ausgeschaltet sind. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="chaos"><b>Chaos ohne Ende</b><span>Wie Schubladenkampf, aber 5 gegen 5 in der geheimen Mystery-Küche. Wer zuerst 2 Runden gewinnt, gewinnt das Match.</span></button>
+      <button class="modeOpt" data-mode="maze"><b>Essenslabyrinth</b><span>Wie Backblech Battle, aber in einem riesigen Labyrinth aus Essen. 10 Spieler, jeder gegen jeden. Von den Seiten kriecht Schimmel herein und macht Schaden. Wer als Letzter übrig ist, gewinnt.</span></button>
       <button class="modeOpt" data-mode="hunt"><b>Zutatenjagd</b><span>3 gegen 3 im Süßigkeitenland. Aus dem pink leuchtenden Loch in der Mitte kommen Zutaten. Wer ausgeschaltet wird, verliert seine Zutaten. Das Team, das zuerst 10 Zutaten hat, gewinnt.</span></button>
       <button class="modeOpt" data-mode="pizza"><b>Pizza-Austräger</b><span>3 gegen 3 in einem riesigen Pizzakarton. In der Mitte kommen Pizzen aus dem Ofen. Trag sie zu deinem Lieferroller. Wer ausgeschaltet wird, lässt seine Pizza fallen. Das Team, das zuerst 10 Pizzen ausgeliefert hat, gewinnt.</span></button>
     </div>
@@ -875,7 +875,7 @@ const BOSS = { id: 'paolini', name: 'Wütender Paolini', rarity: 'selten', speed
   attack: { name: 'Riesen-Fleischbällchen', dmg: 380, speed: 640, range: 700, r: 20, count: 3, spread: 0.25, ammo: 3, reload: 1.7, cd: 0.45, kind: 'meatball' },
   super: { name: 'Tomatensoßen-Pfütze', kind: 'puddle', range: 560, radius: 220, dur: 10, dps: 200, slow: 0.18, charge: 1800 } };
 const POT = { cx: 1500, cy: 1500, r: 950 };
-// Knockout: 3 gegen 3 in einer Küchenschublade
+// Schubladenkampf: 3 gegen 3 in einer Küchenschublade
 const DRAWER = { x: 550, y: 900, w: 1900, h: 1200 };
 const CHAOS = { x: 300, y: 820, w: 2400, h: 1360 }; /* Chaos ohne Ende (Michi): 5 gegen 5 in der Mystery-Küche */
 const KO = { wins: 2, winCoins: 100, loseCoins: 30 };
@@ -894,9 +894,9 @@ const curOf = k => CUR[k.currency || 'coin'];
 // Tagesmissionen: jeden Tag eine andere, Belohnung 10 Gewürze
 const MISSIONS = [
   { id: 'kills', text: 'Schalte 5 Gegner aus.', target: 5, from: r => r.kills },
-  { id: 'matches', text: 'Spiele 3 Matches im Showdown oder Knockout.', target: 3, from: r => r.mode !== 'training' ? 1 : 0 },
-  { id: 'top3', text: 'Komm im Showdown unter die ersten 3.', target: 1, from: r => r.mode === 'showdown' && r.place <= 3 ? 1 : 0 },
-  { id: 'kowin', text: 'Gewinne ein Knockout-Match.', target: 1, from: r => r.mode === 'knockout' && r.win ? 1 : 0 },
+  { id: 'matches', text: 'Spiele 3 Matches im Backblech Battle oder Schubladenkampf.', target: 3, from: r => r.mode !== 'training' ? 1 : 0 },
+  { id: 'top3', text: 'Komm im Backblech Battle unter die ersten 3.', target: 1, from: r => r.mode === 'showdown' && r.place <= 3 ? 1 : 0 },
+  { id: 'kowin', text: 'Gewinne ein Schubladenkampf-Match.', target: 1, from: r => r.mode === 'knockout' && r.win ? 1 : 0 },
   { id: 'supers', text: 'Setze 4-mal eine Superkraft ein.', target: 4, from: r => r.supers },
   { id: 'boss', text: 'Besiege den wütenden Paolini auf dem Trainingsplatz.', target: 1, from: r => r.mode === 'training' && r.win ? 1 : 0 }
 ];
@@ -978,7 +978,7 @@ function myClub() { const c = Save.data.club; if (!c) return null; if (c.online)
 function renderClubBtn() { const c = myClub(); $('clubBtnName').textContent = c ? c.name : 'Kein Club'; $('clubBtnEm').textContent = c ? c.emoji : '🛡️'; }
 let clubView = 'home', clubEmoji = '⭐';
 /* Club-Chat und Einladen (Michi); offline antworten die Computer-Köche (Sprüche Claude) */
-const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Showdown?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Knockout macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
+const CLUB_SAY_UNUSED = ['Cool! 😄', 'Wer spielt mit mir Backblech Battle?', 'Ich hab gerade ein Match gewonnen! 🏆', 'Gut gemacht!', 'Lass uns heute viele Pokale holen!', 'Haha 😂', 'Ja, finde ich auch!', 'Wer hat schon den Sternen-Muffin?', 'Schubladenkampf macht so viel Spaß!', 'Ich spare auf einen neuen Skin.', 'Unser Club ist der beste! 💪', 'Pizza-Austräger ist mein Lieblingsmodus 🍕'];
 /* eigener Spielername aus dem Profil (Michi) */
 const pName = () => (Save.data.name || '').trim() || 'Du';
 const clubKey = () => { const c = Save.data.club; return !c ? null : c.own ? 'own' : 'c' + c.id; };
@@ -989,7 +989,7 @@ let clubReplyT = 0;
 function clubAnswer(txt, b) {
   const t = ' ' + txt.toLowerCase().replace(/[!.,;:]/g, ' ') + ' ', has = (...w) => w.some(x => t.includes(x)), pick = a => a[Math.floor(Math.random() * a.length)];
   const fav = CHARS[(b.i * 3 + 4) % CHARS.length].name, first = b.name.split('-')[1], q = txt.includes('?');
-  const modes = [['showdown', 'Showdown'], ['knockout', 'Knockout'], ['zutaten', 'Zutatenjagd'], ['pizza', 'Pizza-Austräger']], mode = modes.find(([k]) => t.includes(k));
+  const modes = [['showdown', 'Backblech Battle'], ['knockout', 'Schubladenkampf'], ['zutaten', 'Zutatenjagd'], ['pizza', 'Pizza-Austräger']], mode = modes.find(([k]) => t.includes(k));
   if (has('tschüss', 'tschau', 'bye', 'ciao', 'bis später', 'bis morgen', 'gute nacht')) return pick(['Tschüss, bis später! 👋', 'Ciao! Bis zum nächsten Match!']);
   if (has('danke')) return pick(['Gern geschehen! 😊', 'Kein Problem!']);
   if (has('wie geht', 'wie gehts', 'wie läuft')) return pick(['Mir geht’s gut, danke! Und dir?', 'Super! Ich hab gerade ein Match gewonnen. Und dir?']);
@@ -998,7 +998,7 @@ function clubAnswer(txt, b) {
   if (has('essen', 'hunger', 'lecker')) return pick(['Am liebsten esse ich Pizza 🍕, passt ja zu Paolini!', 'Ich liebe Pommes mit Ketchup, wie Pomo 😄']);
   if (has('farbe')) return pick(['Meine Lieblingsfarbe ist Pink, wie der Meisterkoch-10-Skin ✨', 'Blau, wie die Oni-Skins!']);
   if (has('skin')) return 'Mein Lieblings-Skin ist ' + pick(SKINS.filter(k => !k.master && !k.pass).map(k => k.name)) + '.';
-  if (has('modus')) return 'Mein Lieblingsmodus ist ' + pick(['Showdown', 'Knockout', 'Zutatenjagd', 'Pizza-Austräger']) + '. Und deiner?';
+  if (has('modus')) return 'Mein Lieblingsmodus ist ' + pick(['Backblech Battle', 'Schubladenkampf', 'Zutatenjagd', 'Pizza-Austräger']) + '. Und deiner?';
   if (has('lieblings', 'welchen charakter', 'wen spielst', 'mit wem spielst', 'wer ist dein')) return 'Ich spiele am liebsten ' + fav + '. Und du?';
   if (has('meisterkoch', 'abzeichen')) return b.mk > 0 ? 'Ich bin Meisterkoch ' + b.mk + '! Ich hab schon viele Charaktere auf 100 Pokale gebracht.' : 'Ich bin noch kein Meisterkoch, aber bald!';
   if (has('pokal', 'trophä', 'trophae')) return 'Ich habe ' + b.tr.toLocaleString('de-DE') + ' Pokale. ' + (b.tr > totalTrophies() ? 'Du schaffst das auch!' : 'Du hast ja mehr als ich, krass!');
@@ -1006,7 +1006,7 @@ function clubAnswer(txt, b) {
   if (mode && has('spiel', 'zocken', 'lust', 'zusammen', 'mit mir')) return 'Klar, ' + mode[1] + ' spiele ich gern! Sobald das Spiel online ist, können wir zusammen spielen.';
   if (has('spielen', 'zocken', 'zusammen', 'match', 'runde')) return 'Ja, gern! Sobald das Spiel online ist, spielen wir zusammen. Welchen Modus magst du am liebsten?';
   if (mode) return mode[1] + ' finde ich ' + pick(['richtig cool!', 'super spannend!', 'toll!']);
-  if (has('tipp', 'hilfe', 'wie gewinn', 'wie werde ich', 'wie schaffe')) return pick(['Tipp: Deine Superkraft lädt sich auf, wenn du Gegner triffst. Spar sie dir für den richtigen Moment!', 'Tipp: Im Showdown lassen besiegte Gegner Extra-Powers fallen. Sammel sie ein!', 'Tipp: Versteck dich hinter Hindernissen und greif dann an!']);
+  if (has('tipp', 'hilfe', 'wie gewinn', 'wie werde ich', 'wie schaffe')) return pick(['Tipp: Deine Superkraft lädt sich auf, wenn du Gegner triffst. Spar sie dir für den richtigen Moment!', 'Tipp: Im Backblech Battle lassen besiegte Gegner Extra-Powers fallen. Sammel sie ein!', 'Tipp: Versteck dich hinter Hindernissen und greif dann an!']);
   if (has('club')) return pick(['Unser Club ist super! Schön, dass du dabei bist.', 'Ich finde unseren Club richtig gut!']);
   if (has('cool', 'super', 'toll', 'mega', 'nice', 'krass')) return pick(['Finde ich auch! 😄', 'Ja, voll!']);
   if (has(' gut ', ' gut', 'mir gehts', 'mir geht')) return 'Schön zu hören! 😊';
@@ -1084,8 +1084,8 @@ function renderWorld() {
 }
 /* Einladen (Michi): im Profil "Einladen", beim Eingeladenen kommt eine Nachricht mit grünem Annehmen und rotem Ignorieren. Online später echte Spieler; bis dahin Computer-Köche. */
 let wpCur = null, invCur = null;
-function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Showdown!'); }
-function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Showdown spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
+function joinDuo(name, cid) { const d = Save.data, i = d.sdMateNames.indexOf(name); if (i >= 0) { d.sdMates.splice(i, 1); d.sdMateNames.splice(i, 1); } d.sdMates.unshift(cid); d.sdMateNames.unshift(name); d.sdMates.length = Math.min(2, d.sdMates.length); d.sdMateNames.length = d.sdMates.length; if ((Save.data.sdSize || 1) < 2) Save.data.sdSize = 2; Save.data.mode = 'showdown'; Save.save(); renderMenu(); toast(name + ' spielt jetzt mit dir ' + (Save.data.sdSize === 3 ? 'Trio' : 'Duo') + '-Backblech-Battle!'); }
+function showInvite(r) { const fav = CHARS[(r.i * 3 + 4) % CHARS.length]; invCur = { r, fav }; $('invName').textContent = r.name; $('invSub').textContent = 'Zusammen im Backblech Battle spielen · spielt ' + fav.name; $('invMsg').classList.add('on'); requestAnimationFrame(() => drawAvatar($('invAv'), r.ch || CHARS[(r.i * 5 + 2) % CHARS.length].id)); }
 function maybeInvite() { return; /* keine Einladungen von Computer-Spielern mehr (Michi) */ if (screenOn !== 'menu' || $('invMsg').classList.contains('on') || Math.random() > 0.35) return; const cl = myClub(), src = cl && cl.members.length ? cl.members : WORLD; showInvite(src[Math.floor(Math.random() * src.length)]); }
 /* Profil eines Spielers aus der Weltrangliste: erst hier sieht man sein Meisterkoch-Abzeichen (Michi) */
 function openWorldProf(r) {
@@ -2036,7 +2036,7 @@ function makeObstacles() {
   }
   return obs;
 }
-/* Essenslabyrinth (Michi): Showdown in einem Labyrinth, von den Seiten kommt Schimmel */
+/* Essenslabyrinth (Michi): Backblech Battle in einem Labyrinth, von den Seiten kommt Schimmel */
 const MAZE_N = 8, MAZE_TH = 54, MZK = 0.68; let MAZE_DATA = null;
 function makeMazeObstacles() {
   const n = MAZE_N, cs = MAP_SIZE / n, th = MAZE_TH, id = (x, y) => y * n + x, east = new Set(), south = new Set(), seen = new Set(), st = [[Math.floor(Math.random() * n), Math.floor(Math.random() * n)]]; seen.add(id(...st[0]));
@@ -2082,7 +2082,7 @@ function makeFighter(charId, name, isPlayer, p, skin) {
 }
 
 let lastOpts = null;
-/* Duo-/Trio-Showdown (Michi): bis das Spiel online ist, sind deine Partner Computer-Köche (sie stehen auch in der Lobby) */
+/* Duo-/Trio-Backblech-Battle (Michi): bis das Spiel online ist, sind deine Partner Computer-Köche (sie stehen auch in der Lobby) */
 /* Eingeladene Partner zuerst, freie Plätze bekommen zufällige Computer-Partner nur für die Runde (stehen nicht in der Lobby, Michi) */
 function sdTeamMates(sz) { const m = Save.data.sdMates.slice(0, sz - 1); while (m.length < sz - 1) { const ids = CHARS.map(c => c.id).filter(id => id !== Save.data.selected && !m.includes(id)); m.push(ids[Math.floor(Math.random() * ids.length)]); } return m; }
 function startMatch(opts) {
@@ -2124,7 +2124,7 @@ function startMatch(opts) {
   }
   G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
   G.maze = opts.maze ? MAZE_DATA : null; if (G.maze) G.feed.push({ text: 'Essenslabyrinth! Finde die anderen Köche!', t: 3, hot: true });
-  G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Knockout') + ': Runde 1!', t: 3, hot: true });
+  G.chaos = !!opts.chaos; if (opts.mode === 'knockout') G.feed.push({ text: (G.chaos ? 'Chaos ohne Ende' : 'Schubladenkampf') + ': Runde 1!', t: 3, hot: true });
   if (opts.mode === 'hunt') G.feed.push({ text: 'Zutatenjagd: Sammelt 10 Zutaten!', t: 4, hot: true });
   if (opts.mode === 'pizza') G.feed.push({ text: 'Pizza-Austräger: Bringt 10 Pizzen zu eurem Lieferroller!', t: 5, hot: true });
   if (opts.mode === 'training') G.feed.push({ text: 'Trainingsplatz: Besiege den wütenden Paolini!', t: 4, hot: true });
@@ -2295,7 +2295,7 @@ function kill(t, src) {
   else if (left === 1 && G.player.alive && !G.over) G.over = { place: 1, kills: G.player.kills, win: true };
 }
 
-// Extra-Power im Showdown (Michi): max. 5 Stück; jede gibt +10 % Leben und +10 % Schaden (Zahlen Claude)
+// Extra-Power im Backblech Battle (Michi): max. 5 Stück; jede gibt +10 % Leben und +10 % Schaden (Zahlen Claude)
 const POWER = { max: 5, hp: 0.1, dmg: 0.1 };
 function updatePowers(dt) {
   for (const pw of G.powers) { pw.t += dt; if (pw.t < 0.4) continue;
@@ -2792,7 +2792,7 @@ function finishMatch() {
     const sc = G.ko.score, coins = (o.win ? KO.winCoins : KO.loseCoins) + o.kills * KILL_BONUS, sp = o.win ? SPICE.koWin : SPICE.koLoss;
     Save.data.coins += coins; Save.data.spices += sp; showSpices(sp); Save.data.matches++; if (o.win) Save.data.wins++; Save.save();
     $('resTitle').textContent = o.win ? 'Sieg!' : 'Niederlage';
-    $('resText').textContent = `Knockout ${sc.blue} : ${sc.red} · Ausgeschaltet: ${o.kills}`;
+    $('resText').textContent = `Schubladenkampf ${sc.blue} : ${sc.red} · Ausgeschaltet: ${o.kills}`;
     $('resCoins').textContent = '+' + coins;
     G = null; show('result'); return;
   }
@@ -3162,7 +3162,7 @@ function render() {
   // Würfe (Soße im Flug)
   for (const l of G.lobs) { const k = l.t / l.T, x = l.sx + (l.tx - l.sx) * k, y = l.sy + (l.ty - l.sy) * k - Math.sin(k * Math.PI) * (l.boom && l.boom.big ? 220 : 120);
     if (l.boom) { ctx.globalAlpha = 0.25; ell(ctx, l.tx, l.ty, l.boom.r, l.boom.r * 0.5, l.boom.blue ? '#6a7aff' : '#fff6c0'); ctx.globalAlpha = 1; drawMayonade(ctx, x, y, l.boom.big ? 2.4 : 1, l.t * 10, l.boom.blue); } else circ(ctx, x, y, 16, '#d4291f', '#8a1410', 3); }
-  // Extra-Powers (Showdown)
+  // Extra-Powers (Backblech Battle)
   if (G.powers) for (const pw of G.powers) { const k = Math.min(1, pw.t / 0.4); drawPower(ctx, pw.x, pw.y - Math.sin(k * Math.PI) * 40 + (k >= 1 ? Math.sin(G.time * 4 + pw.x) * 3 : 0), G.time); }
   // Zutaten
   if (G.hunt) for (const it of G.hunt.items) { const k = Math.min(1, it.t / it.T), x = it.cx != null ? it.cx : it.x, y = (it.cy != null ? it.cy : it.y) - Math.sin(k * Math.PI) * (it.hole ? 160 : 60), bob = k >= 1 ? Math.sin(G.time * 4 + it.tx) * 3 : 0;
@@ -3550,7 +3550,7 @@ function renderRank() {
   const mk = mkLevel(rankChar), mp = Save.data.mastery[rankChar] || 0;
   $('rankText').textContent = (b ? `Abzeichen: ${b.name}` : 'Noch kein Abzeichen') + (next ? ` · Nächstes: ${next.name} bei ${next.at} Trophäen (noch ${next.at - n})` : ` · Meisterkoch ${mk} von ${MK_MAX}` + (mk < MK_MAX ? ` · noch ${MK_STEP - mp % MK_STEP} Trophäen bis Meisterkoch ${mk + 1}` : ' · Pinker Meisterkoch-Skin freigeschaltet!'));
   if (!renderRank.keep) { rankPage = rankCurPage(); rankOff = rankPage; } renderRank.keep = false; rankNav();
-  $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Knockout: Sieg +10, Niederlage 0';
+  $('rankNote').textContent = 'Sieg: +10 Trophäen · Mittelfeld: +5 · Letzter Platz: 0 · Schubladenkampf: Sieg +10, Niederlage 0';
 }
 function drawBadge(c, x, y, r, b, got, t) {
   c.save(); c.translate(x, y);
@@ -4509,7 +4509,7 @@ function renderMenu() { dailyDrops(); { const cl = Save.data.club; if (cl && !cl
   $('passDot').classList.toggle('on', passClaimable());
   $('roadVal').textContent = totalTrophies(); $('roadDot').classList.toggle('on', roadClaimable());
   { const ms = Mission.state(); $('missionDot').classList.toggle('on', ms.done && !ms.m.claimed); } rarityTag($('heroRar'), ch.rarity); const sk = Save.skinOf(ch.id); $('heroName').textContent = sk ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('heroDesc').textContent = ch.desc;
-  $('playSub').textContent = Save.data.mode === 'maze' ? 'Essenslabyrinth · 10 Spieler' : Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Knockout · 3 gegen 3' : ['', 'Solo-Showdown · 10 Spieler', 'Duo-Showdown · 5 Teams', 'Trio-Showdown · 4 Teams'][Save.data.sdSize || 1];
+  $('playSub').textContent = Save.data.mode === 'maze' ? 'Essenslabyrinth · 10 Spieler' : Save.data.mode === 'chaos' ? 'Chaos ohne Ende · 5 gegen 5' : Save.data.mode === 'hunt' ? 'Zutatenjagd · 3 gegen 3' : Save.data.mode === 'pizza' ? 'Pizza-Austräger · 3 gegen 3' : Save.data.mode === 'knockout' ? 'Schubladenkampf · 3 gegen 3' : ['', 'Solo-Backblech-Battle · 10 Spieler', 'Duo-Backblech-Battle · 5 Teams', 'Trio-Backblech-Battle · 4 Teams'][Save.data.sdSize || 1];
   $('stats').textContent = Save.data.matches ? `Matches: ${Save.data.matches} · Siege: ${Save.data.wins}` : 'Gewinne Matches und verdiene Münzen für neue Charaktere.';
 }
 function promoHtml() {
@@ -4529,7 +4529,7 @@ function renderShop() {
   if (shopTab === 'skins' || shopTab === 'pantry') {
     const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
-    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
+    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Backblech Battle, für Schubladenkampf-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
@@ -4748,9 +4748,9 @@ const Music = {
   RAGE_ROOT: [40, 40, 41, 38],
   RAGE_BASS: [0, 0, 12, 0, 1, 0, 3, 0, 0, 0, 12, 0, 5, 3, 1, 0],
   RAGE_LEAD: [[0, 76], [2, 77], [4, 76], [6, 74], [8, 71], [11, 72], [14, 71]],
-  // Showdown (Michi): stressige, wütende Ofen-Musik: rasender Bass in d-Moll (harmonisch), tickende Ofenuhr, Zisch-Geräusche, Alarm-Piepen
+  // Backblech Battle (Michi): stressige, wütende Ofen-Musik: rasender Bass in d-Moll (harmonisch), tickende Ofenuhr, Zisch-Geräusche, Alarm-Piepen
   OVEN_ROOT: [38, 38, 34, 37], OVEN_BASS: [0, 0, 12, 0, 1, 0, 12, 0, 0, 0, 12, 0, 3, 1, 0, 1], OVEN_LEAD: [[0, 74], [2, 77], [3, 76], [4, 74], [6, 73], [8, 74], [10, 77], [11, 81], [12, 80], [14, 77]],
-  // Knockout (Michi): dunkle Musik: tiefe Drones in c-Moll, langsame schwere Trommeln, unheimliche Glocke und Flüstern
+  // Schubladenkampf (Michi): dunkle Musik: tiefe Drones in c-Moll, langsame schwere Trommeln, unheimliche Glocke und Flüstern
   DARK_ROOT: [36, 32, 34, 31], DARK_MEL: [[0, 63], [3, 62], [6, 60], [8, 59], [11, 60], [14, 55]],
   playDark(s, t) {
     const e8 = 30 / this.bpm(), ph = Math.floor(s / 16), b = s % 16, root = this.DARK_ROOT[ph % 4];
@@ -5057,7 +5057,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 252'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 253'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
