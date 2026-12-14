@@ -862,6 +862,8 @@ const SKINS = [
   { id: 'cyber', euro: '8,99', char: 'rey', name: 'Cyber-Rey', price: 1000, desc: 'Master Rey mit Elektronikteilen, Metallhut und einem Metallauge mit roter Pupille. Sein schwarzer Metallstab hat eine hellblau leuchtende Hologramm-Klinge.' }
 ];
 // Meisterkoch-Skins (Michi): bei Meisterkoch 10 bekommt jeder Charakter einen pinken, funkelnden Skin
+/* Silber- und Gold-Skins für jeden Charakter (Michi): nur im Charakter-Menü bei den Skins, Silber 1000, Gold 3000 Münzen */
+for (const ch of CHARS) SKINS.push({ id: 'silver_' + ch.id, char: ch.id, name: 'Silber-' + ch.name, price: 1000, metal: 'silver', desc: `${ch.name} ganz aus glänzendem Silber.` }, { id: 'gold_' + ch.id, char: ch.id, name: 'Gold-' + ch.name, price: 3000, metal: 'gold', desc: `${ch.name} ganz aus funkelndem Gold.` });
 for (const ch of CHARS) SKINS.push({ id: 'mk10_' + ch.id, char: ch.id, name: 'Meisterkoch-' + ch.name, price: 0, master: true, desc: `${ch.name} ganz in Pink und funkelnd. Nur für Meisterkoch 10.` });
 SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
@@ -1165,6 +1167,7 @@ const Art = {
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
     const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0 }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
+    if (tt.skin && /^(silver|gold)_/.test(tt.skin)) { this.pinkDraw(c, id, fn, tt, s, tt.skin.startsWith('gold') ? 'gold' : 'silver'); ART_BACK = false; c.restore(); return; }
     if (tt.skin && tt.skin.startsWith('mk10_')) { this.pinkDraw(c, id, fn, tt, s); ART_BACK = false; c.restore(); return; }
     fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
@@ -1172,17 +1175,24 @@ const Art = {
     c.restore();
   },
   // Meisterkoch-10-Skin (Michi): der Charakter ganz pink und funkelnd; wird in eine Hilfsleinwand gezeichnet, pink eingefärbt und dann eingesetzt
-  pinkDraw(c, id, fn, tt, s) {
+  pinkDraw(c, id, fn, tt, s, mode) {
     const m = c.getTransform(), k = Math.max(0.5, Math.hypot(m.a, m.b)), L = R * 5, P = Math.min(1024, Math.ceil(L * k));
     const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P) { off.width = P; off.height = P; }
     const o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(P / L, 0, 0, P / L, P / 2, P / 2 + R * 0.3);
     const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2);
-    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,70,180,.5)'; o.fillRect(0, 0, P, P);
-    const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,200,240,.25)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over';
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    if (mode) { /* Silber/Gold (Michi): Farbe ersetzen, Helligkeit behalten, dann wieder auf die Figur zuschneiden */
+      const mk = this._pm || (this._pm = document.createElement('canvas')); if (mk.width < P) { mk.width = P; mk.height = P; } const mo = mk.getContext('2d'); mo.clearRect(0, 0, mk.width, mk.height); mo.drawImage(off, 0, 0);
+      o.globalCompositeOperation = mode === 'gold' ? 'color' : 'saturation'; o.fillStyle = mode === 'gold' ? '#e8a818' : '#808080'; o.fillRect(0, 0, P, P);
+      o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0);
+      o.globalCompositeOperation = 'source-atop'; o.fillStyle = mode === 'gold' ? 'rgba(255,200,40,.28)' : 'rgba(220,232,250,.3)'; o.fillRect(0, 0, P, P);
+      const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,.3)'); g.addColorStop(0.65, 'rgba(255,255,255,0)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over'; }
+    else { o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,70,180,.5)'; o.fillRect(0, 0, P, P);
+    const g = o.createLinearGradient(0, 0, P, P); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,200,240,.25)'); o.fillStyle = g; o.fillRect(0, 0, P, P); o.globalCompositeOperation = 'source-over'; }
     c.drawImage(off, 0, 0, P, P, -L / 2, -L / 2 - R * 0.3, L, L);
     const tm = performance.now() / 1000;
     for (let i = 0; i < 6; i++) { const q = (Math.sin(tm * 3 + i * 2.1) + 1) / 2, sx = Math.cos(i * 2.4 + tm * 0.5) * R * 0.95, sy = Math.sin(i * 1.9 + tm * 0.4) * R * 0.95 - 6, z = (1.5 + q * 3);
-      c.globalAlpha = 0.35 + 0.65 * q; c.fillStyle = i % 2 ? '#fff' : '#ffd0ef'; c.beginPath(); c.moveTo(sx, sy - z * 2); c.quadraticCurveTo(sx, sy, sx + z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + z * 2); c.quadraticCurveTo(sx, sy, sx - z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - z * 2); c.fill(); }
+      c.globalAlpha = 0.35 + 0.65 * q; c.fillStyle = i % 2 ? '#fff' : mode === 'gold' ? '#ffe680' : mode === 'silver' ? '#e0ecff' : '#ffd0ef'; c.beginPath(); c.moveTo(sx, sy - z * 2); c.quadraticCurveTo(sx, sy, sx + z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy + z * 2); c.quadraticCurveTo(sx, sy, sx - z * 2, sy); c.quadraticCurveTo(sx, sy, sx, sy - z * 2); c.fill(); }
     c.globalAlpha = 1;
   },
   // Rückenansicht (Michi): wenn die Figur nach oben läuft, sieht man ihren Rücken, nicht nur ein Gesicht ohne Augen
@@ -2108,7 +2118,7 @@ function startMatch(opts) {
     const pts = spawnPoints(obs);
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
     fighters = [makeFighter(Save.data.selected, pName(), true, pts[0], Save.skinOf(Save.data.selected))];
-    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
+    for (let i = 1; i < PLAYERS; i++) { const cid = CHARS[Math.floor(Math.random() * CHARS.length)].id, sk = SKINS.filter(k => k.char === cid && !k.pantry && !k.pass && !k.limited && !k.master && !k.metal); fighters.push(makeFighter(cid, names[i], false, pts[i], sk.length && Math.random() < 0.3 ? sk[0].id : null)); }
     start = fighters[0];
     }
   }
@@ -2136,7 +2146,7 @@ function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle'
 function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 0.5, 0.5][ri] /* Legendär (Terrine) und Mystery (Muffin): 50 % (Michi) */;
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
   /* Skins aus Drops (Michi): nur normale Shop-Skins für Charaktere, die man hat; teure Skins erst ab Mythisch */
-  { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
+  { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && !k.metal && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
     if (pool.length && Math.random() < sc) { const k = pool[Math.floor(Math.random() * pool.length)]; D.ownedSkins.push(k.id); Save.save(); return { char: k.char, skin: k.id, text: `NEU: Skin ${k.name}!` }; } }
   const coins = [25, 50, 100, 250, 500, 1000][ri], sp = [0, 0, 2, 5, 10, 20][ri]; D.coins += coins; D.spices += sp; Save.save(); return { coins, sp, text: `+${coins} Münzen` + (sp ? ` · +${sp} Gewürze` : '') }; }
 function dropTap(x, y) { const D = Save.data; let st = DROP.st;
@@ -4517,7 +4527,7 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
+    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Showdown, für Knockout-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
@@ -4558,6 +4568,10 @@ function renderShop() {
   $('skinsBtn').onclick = () => { skinPick = !skinPick; renderShop(); if (skinPick) $('skinsBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   document.querySelectorAll('.skinOpt').forEach(b => b.onclick = () => {
     const sid = b.dataset.skin;
+    if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].metal) { const k = SKIN[sid]; /* Silber/Gold direkt hier kaufen (Michi) */
+      if (!own) { toast(`Schalte zuerst ${c.name} frei!`); return; }
+      if (D.coins < k.price) { toast(`Dir fehlen ${k.price - D.coins} Münzen für ${k.name}.`); return; }
+      D.coins -= k.price; D.ownedSkins.push(sid); D.skins[c.id] = sid; Save.save(); toast(`${k.metal === 'gold' ? '🥇' : '🥈'} ${k.name} gekauft!`); renderShop(); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].master) { toast(`💗 Bring ${c.name} auf Meisterkoch 10, dann bekommst du diesen Skin!`); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].pass) { show('pass'); return; }
     if (sid && !D.ownedSkins.includes(sid) && SKIN[sid].limited) { show('limited'); return; }
@@ -4575,7 +4589,7 @@ function skinPicker(c) {
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
-    const st = !has ? (k.master ? `Meisterkoch 10 (jetzt ${mkLevel(k.char) || '–'})` : k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
+    const st = !has ? (k.master ? `Meisterkoch 10 (jetzt ${mkLevel(k.char) || '–'})` : k.pass ? 'Mystery Pass Stufe 60' : k.limited ? 'Nur für kurze Zeit' : k.metal ? `<i class="${curOf(k).icon}"></i>${k.price} · hier kaufen` : `<i class="${curOf(k).icon}"></i>${k.price} · ${k.pantry ? 'Speisekammer' : 'im Shop'}`) : on ? 'Ausgewählt' : own ? 'Auswählen' : 'Gekauft';
     return `<button class="skinOpt${on ? ' on' : ''}${has ? '' : ' locked'}" data-id="${c.id}" data-skin="${k.id}"><canvas></canvas><span><b>${k.name}</b><small>${st}</small></span></button>`;
   }).join('')}</div>${own ? '' : `<p class="skinNote">Schalte ${c.name} frei, um Skins auszuwählen.</p>`}`;
 }
@@ -5043,7 +5057,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 251'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 252'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
