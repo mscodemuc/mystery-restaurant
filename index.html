@@ -731,6 +731,12 @@ const CHARS = [
       dmg: 220, speed: 720, range: 440, r: 10, count: 4, spread: 0.3, ammo: 3, reload: 1.4, cd: 0.35, kind: 'butter' },
     super: { name: 'Steak-Rutsche', text: 'Medium legt sich hin und gleitet 15 Sekunden lang glitzernd und superschnell übers Feld. Wen er dabei rammt, bekommt 350 Schaden.',
       kind: 'glide', dur: 15, boost: 1.8, dmg: 350, range: 400, charge: 2000 } },
+  { id: 'brockie', name: 'Brockie', rarity: 'selten', speed: 250,
+    desc: 'Brockie ist ein Brokkoli aus dem Gemüsefach vom Mystery Restaurant. Mit seinem Netz-Blaster fängt er jeden ein, der ihm in die Quere kommt. Keiner entkommt ihm, nicht mal die schnellsten Gerichte.',
+    attack: { name: 'Netz-Blaster', text: 'Schießt ein kleines Netz auf Gegner. Wen es trifft, der hängt kurz im Netz fest und kann sich nicht bewegen. 3 Schüsse, dann muss er nachladen.',
+      dmg: 250, speed: 620, range: 460, r: 12, count: 1, spread: 0, ammo: 3, reload: 1.5, cd: 0.45, kind: 'net', net: 0.8 },
+    super: { name: 'Riesennetz', text: 'Schießt ein riesiges Netz, das durch alles hindurchfliegt. Alle Gegner, die es trifft, werden 3 Sekunden lang eingewickelt.',
+      kind: 'bignet', dur: 3, dmg: 300, pspeed: 520, range: 650, r: 60, charge: 2000 } },
   { id: 'schleimi', name: 'Schleimi', rarity: 'selten', speed: 250,
     desc: 'Schleimi ist eine wabbelige grüne Götterspeise aus dem Kühlschrank vom Mystery Restaurant. Sie hüpft überall herum, verteilt ihren Schleim und kann sich in viele kleine Schleimis aufteilen.',
     attack: { name: 'Glibber-Sprung', text: 'Springt auf Gegner drauf und macht beim Landen Schaden. Wo sie landet, bleibt eine Schleimpfütze, die Gegner langsamer macht. 3 Sprünge, dann muss sie nachladen.',
@@ -819,7 +825,7 @@ const CHARS = [
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Mythisch, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
-const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
+const CHAR_AGE = ['paolini','rey','mystery','powi','terrine','defti','salabam','pewe','pomo','medium','donny','chessy','broth','toasty','chili','onion','don','brack','koloss','schleimi','brockie']; /* Reihenfolge des Hinzufuegens: aelteste zuerst, neue Charaktere hinten anhaengen (Michi) */ const charAge = id => { const i = CHAR_AGE.indexOf(id); return i < 0 ? 999 : i; };
 CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) || charAge(a.id) - charAge(b.id));
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
@@ -1333,6 +1339,25 @@ const Art = {
     rr(c, -8, -5, 16, 3, 1.5, '#6a7a8a'); rr(c, -1.5, -4, 3, 10, 1, '#c8ccd4'); rr(c, -5, 5, 10, 3, 1.5, '#6a7a8a');
     c.restore();
     circ(c, 30, 8 - s, 4.5, an ? '#c8341e' : '#c98a3e', an ? '#7a120a' : '#7a4a1a', 1.5);
+  },
+  brockie(c, t) {
+    /* Brockie (Michi): ein Brokkoli mit Netz-Blaster */
+    legs(c, t, '#7ab84a', '#2a4a1a');
+    const s = Math.cos(t.walk) * 5;
+    c.strokeStyle = '#8ac85a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-26, 14 + s); c.moveTo(13, 6); c.lineTo(28, 9 - s); c.stroke();
+    circ(c, -26, 15 + s, 4.5, '#fff', '#333', 1.5);
+    /* Stiel */
+    c.beginPath(); c.moveTo(-14, -6); c.quadraticCurveTo(-12, 10, -12, 22); c.lineTo(12, 22); c.quadraticCurveTo(12, 10, 14, -6); c.closePath(); c.fillStyle = '#b8e07a'; c.fill(); c.strokeStyle = '#5a8a2a'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(90,138,42,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-4, 20); c.moveTo(5, 0); c.lineTo(4, 20); c.stroke();
+    /* Röschen oben */
+    for (const [x, y, r, col] of [[-18, -14, 11, '#2e7a2a'], [18, -14, 11, '#2e7a2a'], [-10, -26, 12, '#3a8a32'], [10, -26, 12, '#3a8a32'], [0, -34, 12, '#46a03a'], [0, -16, 13, '#3a8a32'], [-22, -26, 8, '#2e7a2a'], [22, -26, 8, '#2e7a2a']]) { circ(c, x, y, r, col, '#1e5a1e', 1.5); for (let k = 0; k < 4; k++) circ(c, x + Math.cos(k * 1.7 + x) * r * 0.5, y + Math.sin(k * 1.7 + y) * r * 0.5, r * 0.22, 'rgba(120,200,90,.55)'); }
+    if (!ART_BACK) { eyes(c, t, 6, 2, 4); c.strokeStyle = '#2a4a12'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, -4); c.lineTo(-3, -3); c.moveTo(10, -4); c.lineTo(3, -3); c.stroke(); mouth(c, 1, 12, 4.5, '#2a4a12'); }
+    /* Netz-Blaster (Michi) */
+    c.save(); c.translate(30, 8 - s); c.rotate(t.aim || 0);
+    rr(c, -4, -6, 22, 11, 4, '#2a8ad8', '#123a6a', 1.5); rr(c, 14, -8, 8, 15, 3, '#ffb020', '#8a5a08', 1.5); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1; c.beginPath(); for (const k of [-4, 0, 4]) { c.moveTo(16, k); c.lineTo(21, k); } c.moveTo(18, -6); c.lineTo(18, 6); c.stroke();
+    rr(c, 0, 3, 6, 9, 2, '#1a5a9a'); circ(c, 4, -2, 2, '#9ae8ff');
+    c.restore();
+    circ(c, 29, 9 - s, 4.5, '#fff', '#333', 1.5);
   },
   schleimi(c, t) {
     /* Schleimi (Michi): eine wabbelige grüne Götterspeise */
@@ -1951,6 +1976,7 @@ function drawProjectile(c, p) {
     case 'cream': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       c.beginPath(); c.moveTo(r * 1.5, 0); c.quadraticCurveTo(r * 0.4, r * 1.1, -r, r * 0.5); c.quadraticCurveTo(-r * 1.6, 0, -r, -r * 0.5); c.quadraticCurveTo(r * 0.4, -r * 1.1, r * 1.5, 0); c.fillStyle = '#fffaf4'; c.fill(); c.strokeStyle = '#f0c8d8'; c.lineWidth = 1.5; c.stroke();
       c.strokeStyle = '#ffb0d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.45, 0.5, 4.5); c.stroke(); circ(c, r * 0.6, -r * 0.3, 1.6, '#ff5f9f'); circ(c, -r * 0.4, r * 0.25, 1.4, '#5fc8ff'); break; }
+    case 'net': case 'bignet': { const r = p.r || 12; c.rotate((p.age || 0) * 2); circ(c, 0, 0, r, 'rgba(255,255,255,.12)', 'rgba(240,240,240,.95)', 2); c.strokeStyle = 'rgba(240,240,240,.85)'; c.lineWidth = r > 20 ? 2.5 : 1.3; c.beginPath(); for (let k = -2; k <= 2; k++) { const o = k * r * 0.4, h = Math.sqrt(Math.max(0, r * r - o * o)); c.moveTo(o, -h); c.lineTo(o, h); c.moveTo(-h, o); c.lineTo(h, o); } c.stroke(); for (let k = 0; k < 6; k++) circ(c, Math.cos(k * 1.05) * r, Math.sin(k * 1.05) * r, r > 20 ? 4 : 2, '#c8c8c8'); break; }
     case 'jellyjump': { const r = Math.max(p.r, 8); c.beginPath(); c.moveTo(-r, r * 0.8); c.lineTo(-r * 0.85, -r * 0.4); c.quadraticCurveTo(0, -r * 1.2, r * 0.85, -r * 0.4); c.lineTo(r, r * 0.8); c.closePath(); c.fillStyle = '#5ad84a'; c.fill(); c.strokeStyle = '#1a7a20'; c.lineWidth = 2; c.stroke(); ell(c, -r * 0.35, -r * 0.3, r * 0.18, r * 0.3, 'rgba(255,255,255,.6)'); break; }
     case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
@@ -2205,6 +2231,7 @@ const VOICE = {
   powi: { p: 300, w: 'square', l: ['Spezialeinheit, Angriff!', 'Ziel erfasst!', 'Mission erfüllt!', 'Keiner entkommt Powi!'] },
   toasty: { p: 390, w: 'square', l: ['Ich bin nicht verrückt! Hihihi!', 'Toast! Toast! TOAST!', 'Doktor Broth hat gesagt, ich darf das!', 'Knusprig!'] },
   don: { p: 150, w: 'sawtooth', l: ['Döner macht schöner!', 'Mit alles und scharf?', 'Fragt nicht nach meiner Vergangenheit.', 'Extra Soße!'] },
+  brockie: { p: 190, w: 'square', l: ['Hab dich!', 'Ab ins Netz!', 'Gemüse ist gesund!', 'Keiner entkommt Brockie!'] },
   schleimi: { p: 260, w: 'sine', l: ['Wabbel, wabbel!', 'Ich bin überall!', 'Glibber-Attacke!', 'Schleim für alle!'] },
   koloss: { p: 120, w: 'triangle', l: ['Knödel-Power!', 'Ich roll dich platt!', 'Ein Stück für dich!', 'Koloss kommt!'] },
   brack: { p: 210, w: 'square', l: ['Salz drauf!', 'Frische Breze aus dem Ofen!', 'Bleib stehen, du bist gesalzen!', 'Ein bisserl Salz schadet nie!'] },
@@ -2392,7 +2419,7 @@ function shoot(e, ang) {
   const cnt = a.count + (rapid ? 1 : 0), spr = a.spread * (rapid ? 1.6 : 1);
   for (let i = 0; i < cnt; i++) {
     const off = cnt > 1 ? (i / (cnt - 1) - .5) * spr * 2 : 0, an = ang + off;
-    G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, dmg: a.dmg, r: a.r, range: a.range, trav: 0, owner: e, kind: a.kind, age: 0, color: sp[i % 5], slime: a.slime || 0 });
+    G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, dmg: a.dmg, r: a.r, range: a.range, trav: 0, owner: e, kind: a.kind, age: 0, color: sp[i % 5], slime: a.slime || 0, wrap: a.net || 0, look: a.net ? 'net' : undefined });
   }
   return true;
 }
@@ -2482,6 +2509,9 @@ function useSuper(e, ang, d, def) {
     case 'glide':
       e.glideT = def.dur; e.glideDef = def; e.glideHit = new Map(); e.glideDir = [ca, sa]; e.dash = null;
       G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 90, t: 0.4, T: 0.4, col: '#ffe27a' }); break;
+    case 'bignet': /* Riesennetz (Michi): fliegt durch alles und wickelt alle getroffenen Gegner ein */
+      G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'bignet', age: 0, pierce: new Set(), wrap: def.dur, look: 'net' });
+      break;
     case 'megashot':
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'ketchupmega', age: 0, pierce: new Set() });
       G.shake = Math.max(G.shake, 0.3); for (let i = 0; i < 16; i++) G.fx.push({ type: 'crumb', x: e.x + ca * R * 1.5, y: e.y + sa * R * 1.5, vx: ca * 300 + rand(-200, 200), vy: sa * 300 + rand(-200, 200), t: 0.4, col: '#d4291f' }); break;
@@ -2706,9 +2736,9 @@ function update(dt) {
     if (pr.trav > pr.range) { pr.dead = true; continue; }
     if (!pr.pierce) for (const o of G.obs) if (pr.x > o.x - pr.r && pr.x < o.x + o.w + pr.r && pr.y > o.y - pr.r && pr.y < o.y + o.h + pr.r) { if (o.meat && !pr.bounced) { const px = pr.x - sx, py = pr.y - sy; if (px <= o.x - pr.r || px >= o.x + o.w + pr.r) pr.vx = -pr.vx; else pr.vy = -pr.vy; pr.x = px; pr.y = py; pr.bounced = true; pr.range = pr.trav + 160; G.fx.push({ type: 'ring', x: pr.x, y: pr.y, r: 4, R: 26, t: 0.25, T: 0.25, col: '#ffd0a0' }); break; } pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
     if (pr.dead) continue;
-    if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
+    if (pr.pierce) { for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && !pr.pierce.has(f) && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { pr.pierce.add(f); if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = 'net'; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: 'Im Netz!', t: 1.2, col: '#ffffff' }); } damage(f, pr.dmg, pr.owner); G.shake = Math.max(G.shake, 0.2); for (let i = 0; i < 12; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.45, col: '#d4291f' }); } continue; }
     if (pr.bounced) continue; /* abgeprallte Schüsse machen keinen Schaden mehr */
-    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : 'Eingewickelt!', t: 1.2, col: pr.look === 'leaf' ? '#8fe07a' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
+    for (const f of G.fighters) if (foe(pr.owner, f) && f.alive && Math.hypot(f.x - pr.x, f.y + 6 - pr.y) < f.rad + pr.r) { if (pr.slime) { f.slimeT = pr.slime; } if (pr.kind === 'salt') for (let i = 0; i < 4; i++) G.fx.push({ type: 'salty', x: f.x + rand(-24, 24), y: f.y - rand(45, 85), vy: rand(130, 220), t: 0.55 }); if (pr.blind) { f.blindT = pr.blind; f.blindBy = pr.owner; if (f.ai) f.ai.target = null; G.floats.push({ x: f.x, y: f.y - 90, text: f.isPlayer ? 'Tränen! Du siehst sie nicht mehr!' : 'Tränen in den Augen!', t: 1.4, col: '#d8b8ff' }); } if (pr.wrap) { f.wrapT = pr.wrap; f.wrapLook = pr.look; f.dash = null; G.floats.push({ x: f.x, y: f.y - 90, text: pr.look === 'leaf' ? 'Unterm Salatblatt!' : pr.look === 'net' ? 'Im Netz!' : 'Eingewickelt!', t: pr.look === 'net' ? 0.8 : 1.2, col: pr.look === 'leaf' ? '#8fe07a' : pr.look === 'net' ? '#ffffff' : '#ff9fc4' }); } damage(f, pr.dmg, pr.owner); pr.dead = true; G.fx.push({ type: 'puff', x: pr.x, y: pr.y, t: 0.25 }); break; }
   }
   G.proj = G.proj.filter(pr => !pr.dead);
   for (const f of G.fx) { f.t -= dt; if (f.type === 'salty') f.y += f.vy * dt; if (f.type === 'crumb') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } if (f.type === 'ring') f.r += (f.R - f.r) * Math.min(1, dt * 10); }
@@ -3159,6 +3189,8 @@ function render() {
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
     if (f.wrapT > 0 && f.wrapLook === 'leaf') { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = a; drawLeaf(ctx, f.x, f.y - 8, 56 * f.rad / R, Math.sin(G.time * 2) * 0.05 - 0.2);
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
+    else if (f.wrapT > 0 && f.wrapLook === 'net') { const a = Math.min(1, f.wrapT * 3); ctx.globalAlpha = a; ctx.save(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); ctx.clip(); ctx.strokeStyle = 'rgba(245,245,245,.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = -5; k <= 5; k++) { ctx.moveTo(f.x + k * 12 - 50, f.y - 60); ctx.lineTo(f.x + k * 12 + 50, f.y + 50); ctx.moveTo(f.x + k * 12 + 50, f.y - 60); ctx.lineTo(f.x + k * 12 - 50, f.y + 50); } ctx.stroke(); ctx.restore(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+      if (f.wrapT > 1) { ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); } }
     else if (f.wrapT > 0) { const a = Math.min(1, f.wrapT * 2); ctx.globalAlpha = 0.72 * a; ell(ctx, f.x, f.y - 2, 40, 46, '#ff8fb8'); ctx.globalAlpha = a; ctx.strokeStyle = '#d9578a'; ctx.lineWidth = 4;
       for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(f.x, f.y - 30 + i * 18, 38 - Math.abs(i - 1.5) * 4, 7, 0.2 * (i % 2 ? 1 : -1), 0, Math.PI); ctx.stroke(); }
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
@@ -5011,7 +5043,7 @@ requestAnimationFrame(frame);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 249'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 250'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
