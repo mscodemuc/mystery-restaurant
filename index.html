@@ -2087,7 +2087,7 @@ const alive = () => G.fighters.filter(f => f.alive);
 const DROP_R = ['selten', 'superselten', 'episch', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.22, 0.15], DROP_TAPS = 4;
 const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop (Michi): 500 Münzen, 100 % Seltenheit Mystery */
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
-function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 1, 1][ri];
+function dropReward(ri) { const D = Save.data, rid = DROP_R[ri], free = CHARS.filter(c => c.rarity === rid && !D.owned.includes(c.id)), chance = [0, 0, 0.25, 0.6, 0.5, 0.5][ri] /* Legendär (Terrine) und Mystery (Muffin): 50 % (Michi) */;
   if (free.length && Math.random() < chance) { const c = free[Math.floor(Math.random() * free.length)]; D.owned.push(c.id); Save.save(); return { char: c.id, text: `NEU: ${c.name}!` }; }
   /* Skins aus Drops (Michi): nur normale Shop-Skins für Charaktere, die man hat; teure Skins erst ab Mythisch */
   { const maxP = [0, 300, 500, 1e9, 1e9, 1e9][ri], sc = [0, 0.15, 0.3, 0.35, 0.4, 0.4][ri], pool = SKINS.filter(k => !k.pantry && !k.pass && !k.limited && !k.master && k.currency !== 'spice' && k.price <= maxP && D.owned.includes(k.char) && !D.ownedSkins.includes(k.id));
