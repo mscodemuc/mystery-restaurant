@@ -3461,7 +3461,8 @@ function drawStarAvatar(cv, t) {
   const rg = c.createLinearGradient(0, 0, w, h); rg.addColorStop(0, '#ffe27a'); rg.addColorStop(0.5, '#ff7ad8'); rg.addColorStop(1, '#7ad8ff');
   c.beginPath(); c.arc(cx, cy, r - Math.max(1.5, r * 0.05), 0, TAU); c.strokeStyle = rg; c.lineWidth = Math.max(2, r * 0.09); c.stroke();
 }
-const masterCount = () => Math.max(Object.values(Save.data.trophies).filter(n => n >= RANK_MAX).length, Save.data.masterBonus || 0); // masterBonus: Geheimtrick für Michi
+/* Profil-Meisterkoch = Summe aller Meisterkoch-Stufen, z. B. 5x MK10 + 2x MK1 = 52 (Michi) */
+const masterCount = () => Math.max(CHARS.reduce((a, c) => a + mkLevel(c.id), 0), Save.data.masterBonus || 0); // masterBonus: Geheimtrick für Michi
 // Meisterkoch-Abzeichen mit der Anzahl darauf (Michi)
 // Besondere Meisterkoch-Abzeichen (Michi): ab 5 türkis-pink, ab 20 gelb-rot, ab 50 lila-türkis-schwarz
 const MASTER_TIERS = [{ at: 100, cols: ['#0a0830', '#3a1a7a', '#120a40', '#000010'], dark: '#000', galaxy: true }, { at: 50, cols: ['#9a3cff', '#1a0a2a', '#2ee0d0', '#111'], dark: '#000' }, { at: 20, cols: ['#ffe03a', '#ff9a1e', '#e8281e'], dark: '#7a0a06' }, { at: 5, cols: ['#2ee0d0', '#5ad0ff', '#ff4fd8', '#ff4fd8'], dark: '#3a1a6a' }];
@@ -5160,7 +5161,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 262'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 264'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
