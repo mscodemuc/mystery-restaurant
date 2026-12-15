@@ -687,14 +687,15 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
    (alles hier ist reine Daten, damit es später leicht auf andere
     Plattformen übertragen werden kann)
    ===================================================================== */
+/* Preise (Michi 15.12.2026): Selten 310, Superselten 600, Episch 1000, Kostbar 3900, Mythisch 5000, Legendär 7500, Mystery 10000 */
 const RARITIES = {
-  selten:      { name: 'Selten',      color: '#3fbf4f', price: 160 },
-  superselten: { name: 'Superselten', color: '#2f8cff', price: 200 },
-  episch:      { name: 'Episch',      color: '#a24dff', price: 330 },
-  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 410 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
-  mythisch:    { name: 'Mythisch',    color: '#ff3b3b', price: 500 },
-  legendaer:   { name: 'Legendär',    color: '#ffd23a', price: 900 },
-  mystery:     { name: 'Mystery',     color: '#d4d4d8', price: 1200 }
+  selten:      { name: 'Selten',      color: '#3fbf4f', price: 310 },
+  superselten: { name: 'Superselten', color: '#2f8cff', price: 600 },
+  episch:      { name: 'Episch',      color: '#a24dff', price: 1000 },
+  kostbar:     { name: 'Kostbar',     color: '#8fdcff', price: 3900 }, /* Michi: neue Seltenheit, hellblau, zwischen Episch und Mythisch */
+  mythisch:    { name: 'Mythisch',    color: '#ff3b3b', price: 5000 },
+  legendaer:   { name: 'Legendär',    color: '#ffd23a', price: 7500 },
+  mystery:     { name: 'Mystery',     color: '#d4d4d8', price: 10000 }
 };
 
 const CHARS = [
@@ -2218,7 +2219,7 @@ function startMatch(opts) {
 const alive = () => G.fighters.filter(f => f.alive);
 /* Mystery Drops (Michi): Schachteln zum Mitnehmen. Antippen, die Farbe (Seltenheit) kann steigen: Selten bis Mystery */
 const DROP_R = ['selten', 'superselten', 'episch', 'kostbar', 'mythisch', 'legendaer', 'mystery'], DROP_UP = [0.5, 0.4, 0.3, 0.26, 0.22, 0.15], DROP_TAPS = 4;
-const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 500; /* Mystery-Drop (Michi): 500 Münzen, 100 % Seltenheit Mystery */
+const DROP = { st: null }, DROP_PRICE = 100, MDROP_PRICE = 5000; /* Mystery-Drop (Michi): 5000 Münzen (vorher 500), 100 % Seltenheit Mystery */
 function dropBeep(f, d) { try { if (Music.ac && Music.out) Music.tone('triangle', f, Music.ac.currentTime, 0.25, 0.01, d || 0.2); } catch (e) {} }
 /* Mystery-Mystery-Drop (Michi): jede Chance einzeln: 90 % Selten, je 80 % Superselten, Episch, Kostbar, 70 % Mythisch, 60 % Legendär; Muffin bleibt 50 %; davon kommt meistens nur 1 Charakter; ohne neuen Charakter 1000 Münzen + 20 Gewürze */
 function mysDropReward(D) { const own = id => D.owned.includes(id), got = [];
@@ -5176,7 +5177,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 267'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 268'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
