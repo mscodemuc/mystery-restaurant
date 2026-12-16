@@ -455,7 +455,8 @@
     + '<div class="spRow"><button class="btn" id="accMake">✨ Code erstellen</button><button class="btn sec" id="accCopy">📋 Kopieren</button></div>'
     + '<p class="spTxt" style="margin-top:6px"><b>Auf einem anderen Gerät gespielt?</b> Gib hier deinen Konto-Code ein. Der Spielstand auf diesem Gerät wird dann durch den von deinem Konto ersetzt.</p>'
     + '<div class="fpRow"><input id="accIn" maxlength="24" placeholder="KOCH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="accLogin">Anmelden</button></div>'
-    + '<p class="spTxt" id="accRes" style="font-weight:900"></p><button class="btn sec" id="accClose">Zurück</button></div>';
+    + '<p class="spTxt" id="accRes" style="font-weight:900"></p><button class="btn sec" id="accClose">Zurück</button>'
+    + '<button class="btn sec" id="accDel" style="font-size:13px;padding:4px 10px;align-self:center;opacity:.85">🗑️ Konto löschen</button></div>';
   document.body.appendChild(acc);
   const $a = id => document.getElementById(id), res = t => { $a('accRes').textContent = t; };
   const fillAcc = () => {
@@ -480,6 +481,30 @@
     try { const r = await Online.login(v); if (r === 'form') res('Der Code hat 12 Zeichen nach „KOCH“. Schau nochmal nach.'); else if (r === 'wrong') res('Diesen Konto-Code gibt es nicht. Schau nochmal genau nach.'); else if (r === 'net') res('Keine Verbindung. Versuch es gleich nochmal.'); }
     catch (e) { res('Keine Verbindung. Versuch es gleich nochmal.'); }
   };
+  /* Konto löschen (Pflicht für den Play Store): löscht Konto, Online-Spielstand, Profil, Club-Platz und Einladungen.
+     Club-Nachrichten bleiben ohne Konto-Nummer stehen. Danach wird auch der Spielstand auf diesem Gerät gelöscht,
+     sonst würde er beim nächsten Start gleich wieder in ein neues Konto hochgeladen. Zweimal tippen zum Bestätigen. */
+  let delStep = 0, delTimer = 0;
+  Online.deleteAccount = async () => {
+    if (!Online.ready) throw new Error('offline');
+    clearTimeout(timer); timer = 0; Online.ready = false;
+    await rpc('delete_my_account');
+    for (const k of [AUTH_KEY, CODE_KEY, LOCAL_T, SYNC_T, SAVE_KEY]) { try { localStorage.removeItem(k); } catch (e) {} }
+    location.reload();
+  };
+  $a('accDel').onclick = async () => {
+    if (!Online.ready) { res('Gerade keine Verbindung zum Internet. Versuch es gleich nochmal.'); return; }
+    if (delStep === 0) {
+      delStep = 1; $a('accDel').textContent = '⚠️ Wirklich alles löschen?';
+      res('Achtung: Dein Konto und dein ganzer Fortschritt werden gelöscht, online und auf diesem Gerät. Das kann man nicht rückgängig machen! Tipp nochmal zum Löschen.');
+      clearTimeout(delTimer); delTimer = setTimeout(() => { delStep = 0; $a('accDel').textContent = '🗑️ Konto löschen'; }, 8000);
+      return;
+    }
+    clearTimeout(delTimer); res('Einen Moment …');
+    try { await Online.deleteAccount(); }
+    catch (e) { Online.ready = true; delStep = 0; $a('accDel').textContent = '🗑️ Konto löschen'; res('Das hat nicht geklappt. Versuch es gleich nochmal.'); }
+  };
+  $a('accClose').addEventListener('click', () => { delStep = 0; $a('accDel').textContent = '🗑️ Konto löschen'; });
   const saveBtn = $a('saveCodeBtn');
   // Datenschutz und Impressum (Pflicht, sobald online gespielt wird)
   const legal = document.createElement('p'); legal.style.cssText = 'margin:8px 0 0;font-size:13px;font-weight:700;text-align:center;opacity:.8';
