@@ -1385,8 +1385,8 @@ const Art = {
       rr(c, 12, 13, 5, 7, 1, '#4a2a12', '#2a1808', 1);
       c.save(); c.translate(15, 18); c.rotate(Math.PI / 2 - 0.12 + Math.sin(t.walk || 0) * 0.06); c.scale(0.72, 0.72); gun(); c.restore();
     } else {
-      /* im Kampf: mit beiden Haenden am Griff, Blaster zeigt nach unten (Michi) */
-      const px = 18, py = 9 - s * 0.4, a = 0.75 + Math.sin(t.walk || 0) * 0.05, ca = Math.cos(a), sa = Math.sin(a), at = (x, y) => [px + ca * x - sa * y, py + sa * x + ca * y];
+      /* im Kampf: mit beiden Haenden am Griff, Blaster zeigt nach unten und schwenkt beim Schiessen in die Schussrichtung (Michi) */
+      const w = t.aimW || 0, px = 18, py = 9 - s * 0.4, a = (0.75 + Math.sin(t.walk || 0) * 0.05) * (1 - w) + (t.aim || 0) * w, ca = Math.cos(a), sa = Math.sin(a), at = (x, y) => [px + ca * x - sa * y, py + sa * x + ca * y];
       const [h1x, h1y] = at(2, 7), [h2x, h2y] = at(5, 11);
       c.save(); c.translate(px, py); c.rotate(a); gun(); c.restore();
       c.strokeStyle = '#8ac85a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, 6); c.quadraticCurveTo(-2, 22, h1x - 2, h1y); c.moveTo(13, 6); c.lineTo(h2x + 1, h2y - 2); c.stroke();
@@ -2738,7 +2738,8 @@ function update(dt) {
   if (G.obs.length && G.obs[G.obs.length - 1].until) G.obs = G.obs.filter(o => !o.until || o.until > G.time);
   for (const f of G.fighters) { if (f.blindT > 0) f.blindT -= dt; if (f.say) { f.say.t -= dt; if (f.say.t <= 0) f.say = null; } }
   if (G.mode !== 'training' && G.time > 1.2 && !G.saidHi) { G.saidHi = true; say(G.player, true); }
-  if (G.mode !== 'training' && Math.random() < dt * 0.12) { const live = G.fighters.filter(f => f.alive); if (live.length) say(live[Math.floor(Math.random() * live.length)]); }
+  /* Michi: alle 5 Sekunden sagt eine Figur in der Nähe etwas */
+  if (G.mode !== 'training') { G.sayTick = (G.sayTick || 0) + dt; if (G.sayTick >= 5) { G.sayTick = 0; const p = G.player, live = G.fighters.filter(f => f.alive && f.ch !== BOSS && VOICE[f.ch.id] && (f === p || Math.hypot(f.x - p.x, f.y - p.y) < 900)); if (live.length) say(live[Math.floor(Math.random() * live.length)], true); } }
   if (G.ko && G.ko.inter > 0) { G.ko.inter -= dt; if (G.ko.inter <= 0) nextRound(); }
   if (G.hunt) updateHunt(dt);
   if (G.sdTeams && !G.over) for (const f of G.fighters) { if (f.alive || !(f.respawnT > 0)) continue; f.respawnT -= dt; if (f.respawnT > 0) continue;
@@ -5196,7 +5197,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 277'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 279'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
