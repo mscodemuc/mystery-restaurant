@@ -2378,6 +2378,12 @@ function voiceBufs(id) { if (!Music.ac || !VOICE_REC[id]) return null; if (!VOIC
 function minisPieps(e) { if (!Save.data.music || !Music.ac || !G || !G.player) return; const p = G.player; if (e !== p) return; const recs = voiceBufs('schleimiMinis'); const buf = recs && recs[0]; if (!buf) return; const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = e === p ? 1 : 0.6; src.buffer = buf; src.connect(gn); gn.connect(Music.ac.destination); src.start(); }
 /* Mecha-Skins sprechen wie die Figur selbst, nur roboterhaft (Michi): Ringmodulator + metallisches Echo */
 const ROBO_SKINS = ['mecha', 'mechapowi'];
+/* Wut-Skins sprechen wütender (Michi): etwas tiefer, verzerrt, lauter, mit Biss in den Höhen */
+const RAGE_RATE = 0.9; function isRageSkin(s) { return !!s && s.startsWith('wuetend'); }
+let RAGE_CURVE = null; function rageOut(dest) { const a = Music.ac; if (!RAGE_CURVE) { RAGE_CURVE = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; RAGE_CURVE[i] = Math.tanh(x * 4.5) / Math.tanh(4.5); } }
+  const inp = a.createGain(), ws = a.createWaveShaper(), pk = a.createBiquadFilter(), lo = a.createBiquadFilter(), og = a.createGain(); inp.gain.value = 1.4; ws.curve = RAGE_CURVE; ws.oversample = '2x'; pk.type = 'peaking'; pk.frequency.value = 1900; pk.Q.value = 0.9; pk.gain.value = 7; lo.type = 'lowshelf'; lo.frequency.value = 220; lo.gain.value = 5; og.gain.value = 0.75;
+  inp.connect(ws); ws.connect(pk); pk.connect(lo); lo.connect(og); og.connect(dest); return inp; }
+function voiceDest(skin, dest, dur) { return ROBO_SKINS.includes(skin) ? roboOut(dest, dur) : isRageSkin(skin) ? rageOut(dest) : dest; }
 function roboOut(dest, dur) { const a = Music.ac, inp = a.createGain(), ring = a.createGain(), mod = a.createOscillator(), dry = a.createGain(), dl = a.createDelay(0.05), fb = a.createGain(), hp = a.createBiquadFilter(), t1 = a.currentTime + dur + 0.4;
   ring.gain.value = 0; mod.type = 'square'; mod.frequency.value = 62; mod.connect(ring.gain); inp.connect(ring); dry.gain.value = 0.18; inp.connect(dry);
   hp.type = 'highpass'; hp.frequency.value = 280; ring.connect(hp); dry.connect(hp); dl.delayTime.value = 0.011; fb.gain.value = 0.5; const og = a.createGain(); og.gain.value = 0.62; og.connect(dest); hp.connect(dl); dl.connect(fb); fb.connect(dl); hp.connect(og); dl.connect(og);
@@ -2386,9 +2392,9 @@ function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f
   const rn = VOICE_REC[f.ch.id] ? VOICE_REC[f.ch.id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === f.sayI && rn > 1) i = (i + 1) % rn; f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
   if (f !== p) return; /* Michi: im Match hört man nur die Stimme der eigenen Figur */
   if (!Save.data.music || !Music.ac || performance.now() - voiceT < 900 || (foe(f, p) && inPepper(f))) return;
-  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; src.connect(gn); gn.connect(ROBO_SKINS.includes(f.skin) ? roboOut(Music.ac.destination, buf.duration) : Music.ac.destination); src.start(); voiceT = performance.now() + buf.duration * 1000; return; }
+  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; return; }
   voiceT = performance.now();
-  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); out.gain.value = f === p ? 0.11 : 0.07; out.connect(ROBO_SKINS.includes(f.skin) ? roboOut(a.destination, n * 0.085 + 0.1) : a.destination);
+  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); out.gain.value = f === p ? 0.11 : 0.07; out.connect(voiceDest(f.skin, a.destination, n * 0.085 + 0.1));
   for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } }
 function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
@@ -4755,9 +4761,10 @@ function crStop() { if (crSrc) { try { crSrc.stop(); } catch (err) {} crSrc = nu
 function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Save.data.music) return; const ac = Music.ac; if (ac.state === 'suspended') ac.resume();
   const rn = VOICE_REC[id] ? VOICE_REC[id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === crLast && rn > 1) i = (i + 1) % rn; crLast = i; const want = crId, t0 = performance.now();
   const go = () => { if (screenOn !== 'charRoom' || crId !== want) return; const recs = voiceBufs(id), buf = recs && recs[i];
-    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration; return; }
+    const sk = Save.data.owned.includes(id) ? Save.skinOf(id) : null, rg = isRageSkin(sk);
+    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; if (rg) src.playbackRate.value = RAGE_RATE; src.connect(voiceDest(sk, ac.destination, buf.duration)); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration / (rg ? RAGE_RATE : 1); return; }
     if (recs && performance.now() - t0 < 2000) { setTimeout(go, 80); return; } /* Aufnahme wird noch entpackt */
-    crTalkT = performance.now() / 1000; crTalkD = 0.8; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(ac.destination);
+    crTalkT = performance.now() / 1000; crTalkD = 0.8; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
     for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
   setTimeout(go, 450); }
 let crTalkD = 0;
@@ -4765,11 +4772,13 @@ function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rar
 function drawCharRoom(cvs, id, t) {
   const { x: c, w: W, h: H } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color;
   const pr = $('detail').getBoundingClientRect(), side = pr.width > 0 && pr.top < H * 0.4; let w = W, h = H; if (pr.width > 0) { if (side) w = Math.max(W * 0.4, pr.left - 8); else h = Math.max(H * 0.4, pr.top - 4); } const fy = h * 0.66;
-  const bg = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, Math.max(w, h) * 0.8); bg.addColorStop(0, '#2a2140'); bg.addColorStop(1, '#0b0814'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const sk = Save.data.owned.includes(id) ? Save.skinOf(id) : null, theme = ROBO_SKINS.includes(sk) ? 'robo' : isRageSkin(sk) ? 'rage' : null; /* Mecha-Skin = Roboter-Hintergrund, Wut-Skin = rot und brennend (Michi) */
+  const bg = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, Math.max(w, h) * 0.8); bg.addColorStop(0, theme === 'robo' ? '#1d3346' : theme === 'rage' ? '#7a1208' : '#2a2140'); bg.addColorStop(1, theme === 'robo' ? '#070d14' : theme === 'rage' ? '#1e0202' : '#0b0814'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  if (theme === 'robo') crRoboBg(c, W, H, w, h * 0.66, t); if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, false);
   // Lichtstrahlen in der Seltenheitsfarbe
-  c.save(); c.translate(w / 2, h * 0.42); c.rotate(t * 0.12); c.fillStyle = rc; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.07; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, Math.max(w, h), i * TAU / 14, i * TAU / 14 + 0.16); c.closePath(); c.fill(); } c.restore(); c.globalAlpha = 1;
+  c.save(); c.translate(w / 2, h * 0.42); c.rotate(t * 0.12); c.fillStyle = theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff5a1a' : rc; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.07; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, Math.max(w, h), i * TAU / 14, i * TAU / 14 + 0.16); c.closePath(); c.fill(); } c.restore(); c.globalAlpha = 1;
   // Boden
-  const fg = c.createLinearGradient(0, fy, 0, h); fg.addColorStop(0, '#2b2233'); fg.addColorStop(1, '#120d18'); c.fillStyle = fg; c.fillRect(0, fy, W, H - fy);
+  const fg = c.createLinearGradient(0, fy, 0, h); fg.addColorStop(0, theme === 'robo' ? '#2c3a46' : theme === 'rage' ? '#3a0a04' : '#2b2233'); fg.addColorStop(1, theme === 'robo' ? '#0e151c' : theme === 'rage' ? '#120202' : '#120d18'); c.fillStyle = fg; c.fillRect(0, fy, W, H - fy);
   c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 6; i++) { const y = fy + (h - fy) * (i / 6) ** 1.4; c.moveTo(0, y); c.lineTo(w, y); } for (let i = -8; i <= 8; i++) { c.moveTo(w / 2 + i * w * 0.06, fy); c.lineTo(w / 2 + i * w * 0.2, h); } c.stroke();
   // Funkeln
   for (let i = 0; i < 26; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7); c.globalAlpha = 0.25 + 0.5 * a; circ(c, ((i * 0.618 + 0.1) % 1) * w, ((i * 0.381 + 0.05) % 1) * fy, 1 + a * 1.6, i % 3 ? '#fff' : rc); } c.globalAlpha = 1;
@@ -4777,11 +4786,41 @@ function drawCharRoom(cvs, id, t) {
   const r = Math.min(h * 0.2, w * 0.27), feet = fy + (h - fy) * 0.42;
   const sp = c.createLinearGradient(0, 0, 0, feet); sp.addColorStop(0, 'rgba(255,240,200,0)'); sp.addColorStop(1, 'rgba(255,240,200,.16)'); c.fillStyle = sp; c.beginPath(); c.moveTo(w / 2 - r * 0.5, 0); c.lineTo(w / 2 + r * 0.5, 0); c.lineTo(w / 2 + r * 2.6, feet); c.lineTo(w / 2 - r * 2.6, feet); c.closePath(); c.fill();
   c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(w / 2, feet + 6, r * 2.7, r * 0.75, 0, 0, TAU); c.fill();
-  const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+  const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff6a00' : rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
   Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3 });
+  if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
+  if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+function crRoboBg(c, W, H, w, fy, t) {
+  // Metallplatten mit Nieten
+  const ps = Math.max(70, Math.min(W, H) * 0.16); c.lineWidth = 2;
+  for (let y = 0, r = 0; y < fy; y += ps, r++) for (let x = -(r % 2) * ps / 2; x < W; x += ps) { c.fillStyle = (r + Math.floor(x / ps)) % 2 ? 'rgba(120,150,175,.10)' : 'rgba(120,150,175,.05)'; c.fillRect(x + 2, y + 2, ps - 4, ps - 4); c.strokeStyle = 'rgba(0,0,0,.45)'; c.strokeRect(x + 2, y + 2, ps - 4, ps - 4);
+    for (const [dx, dy] of [[8, 8], [ps - 8, 8], [8, ps - 8], [ps - 8, ps - 8]]) circ(c, x + dx, y + dy, 2.4, 'rgba(190,210,225,.35)'); }
+  // Leiterbahnen mit wandernden Lichtpunkten
+  c.strokeStyle = 'rgba(95,216,255,.35)'; c.lineWidth = 2;
+  for (let i = 0; i < 7; i++) { const y0 = fy * (0.12 + i * 0.12), x0 = ((i * 0.29) % 1) * W * 0.5, x1 = x0 + W * 0.35, y1 = y0 + (i % 2 ? 1 : -1) * ps * 0.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.lineTo(x1 + ps * 0.4, y1); c.lineTo(Math.min(W, x1 + W * 0.3), y1); c.stroke(); circ(c, x0, y0, 4, 'rgba(95,216,255,.6)');
+    const k = (t * 0.4 + i * 0.37) % 1; circ(c, x0 + (x1 - x0) * k, y0, 3.2, '#bff2ff'); }
+  // blinkende Lämpchen
+  for (let i = 0; i < 12; i++) { const on = Math.sin(t * (2 + i % 3) + i * 2.1) > 0.2; circ(c, ((i * 0.618 + 0.07) % 1) * W, ((i * 0.41 + 0.1) % 1) * fy * 0.9, 4, on ? (i % 3 ? '#5fd8ff' : '#ff4a4a') : 'rgba(60,80,95,.8)'); }
+  // Zahnräder
+  const gear = (x, y, rd, a) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(140,165,185,.18)'; c.beginPath(); for (let i = 0; i < 20; i++) { const rr2 = i % 2 ? rd : rd * 1.18, an = i * TAU / 20; c.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } c.closePath(); c.fill(); circ(c, 0, 0, rd * 0.35, 'rgba(7,13,20,.9)'); c.restore(); };
+  gear(W * 0.08, fy * 0.82, ps * 0.9, t * 0.5); gear(W * 0.08 + ps * 1.55, fy * 0.82 - ps * 0.6, ps * 0.6, -t * 0.75);
+  // Metallboden
+  c.strokeStyle = 'rgba(95,216,255,.18)'; c.lineWidth = 1; c.beginPath(); for (let x = 0; x < W; x += ps * 0.5) { c.moveTo(x, fy); c.lineTo(x, H); } c.stroke();
+  c.fillStyle = 'rgba(95,216,255,.5)'; c.fillRect(0, fy - 2, W, 3);
+}
+function crRageBg(c, W, H, w, fy, t, front) {
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const n = front ? 9 : 16, base = front ? H + 6 : fy + 10, fh = front ? Math.min(W, H) * 0.16 : fy * 0.75;
+  for (let i = 0; i < n; i++) { const x = (i + 0.5) / n * W + Math.sin(t * 1.3 + i) * 8, fw = W / n * (front ? 0.9 : 1.3), hh = fh * (0.6 + 0.4 * Math.abs(Math.sin(t * 3.1 + i * 1.7))) * (0.75 + (i * 37 % 10) / 25);
+    const g = c.createLinearGradient(0, base, 0, base - hh); g.addColorStop(0, front ? 'rgba(255,200,60,.55)' : 'rgba(255,170,40,.45)'); g.addColorStop(0.45, front ? 'rgba(255,90,10,.4)' : 'rgba(255,70,10,.32)'); g.addColorStop(1, 'rgba(160,0,0,0)'); c.fillStyle = g;
+    const sw = Math.sin(t * 4 + i * 2.3) * fw * 0.25; c.beginPath(); c.moveTo(x - fw / 2, base); c.quadraticCurveTo(x - fw * 0.55, base - hh * 0.5, x + sw, base - hh); c.quadraticCurveTo(x + fw * 0.55, base - hh * 0.5, x + fw / 2, base); c.closePath(); c.fill(); }
+  // Funken / Glut
+  for (let i = 0; i < (front ? 14 : 30); i++) { const sp = 0.25 + (i * 0.13) % 0.4, k = (t * sp + i * 0.173) % 1, x = ((i * 0.618 + 0.05) % 1) * W + Math.sin(t * 2 + i) * 14, y = (front ? H : fy) * (1 - k); c.globalAlpha = 1 - k; circ(c, x, y, 1.5 + (i % 3), i % 2 ? '#ffb040' : '#ff5020'); }
+  c.restore(); c.globalAlpha = 1;
 }
 $('charBack').onclick = () => { crStop(); show('shop'); };
 $('grid').addEventListener('click', e => { if (e.target.closest('.mDropP')) { if (Save.data.coins >= MDROP_PRICE) { Save.data.coins -= MDROP_PRICE; Save.data.mDrops = (Save.data.mDrops || 0) + 1; Save.save(); toast('🌈 Mystery-Drop gekauft! Öffne ihn in der Lobby bei „Drops“.'); } else toast(`Dir fehlen ${MDROP_PRICE - Save.data.coins} Münzen für einen Mystery-Drop.`); renderShop(); return; }
@@ -5249,7 +5288,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 300'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 301'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
