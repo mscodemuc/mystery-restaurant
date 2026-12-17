@@ -147,6 +147,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 #loader{cursor:pointer}
 #loadFill{height:100%;width:0;background:linear-gradient(90deg,#e0251a,#ff7a3a,#ffd75a)}
 #chocoRoom h2{color:#e8b48a;text-shadow:0 0 12px rgba(160,90,40,.6),0 3px 0 #000}
+#charRoom{padding:0}#charRoom.on{display:block}#charCv{position:absolute;inset:0;width:100%;height:100%}#charRoom h2{color:var(--rc,#fff);text-shadow:0 0 14px var(--rc,#fff),0 3px 0 #000}.crInfo{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(94vw,560px)}.crInfo .btn{min-width:0}
 #medRoom h2{color:#ffb08a;text-shadow:0 0 14px rgba(255,120,80,.45),0 3px 0 #000}
 .medNote{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);max-width:min(300px,38vw);background:#efe3c8;color:#3a2210;border-radius:6px;padding:14px 16px;font:700 15px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .medNote b{display:block;font:400 22px "Luckiest Guy",Nunito,sans-serif;color:#9a3a24;margin-bottom:6px}
@@ -504,6 +505,12 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <canvas id="medCv"></canvas>
   <div class="misTop"><button class="btn sec" id="medBack">‹ Zurück</button><h2>Mediums Schublade</h2></div>
   <div class="medNote"><b>Psst!</b>Hier versteckt sich Medium tagsüber, damit ihn niemand aufisst. Erst abends, wenn keiner mehr in der Küche ist, schleicht er sich raus.</div>
+</div>
+
+<div id="charRoom" class="screen">
+  <canvas id="charCv"></canvas>
+  <div class="misTop"><button class="btn sec" id="charBack">‹ Zurück</button><h2 id="crName"></h2></div>
+  <div class="crInfo"><button class="btn" id="crMore">Details ›</button></div>
 </div>
 
 <div id="potRoom" class="screen">
@@ -3443,7 +3450,7 @@ function drawHUD() {
    ===================================================================== */
 function $(id) { return document.getElementById(id); }
 let skinPick = false, screenOn = 'menu', shopSel = 'paolini', shopTab = 'chars', skinSel = 'kaesepizza', buyConfirm = false;
-function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'dropRoom' ? 'mystery' : id === 'dojoRoom' ? 'oni' : id === 'potRoom' ? 'mystery' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom', 'dojoRoom', 'dropRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
+function show(id) { Music.setStyle((id == null || id === 'pause') && G && G.mode === 'showdown' ? 'oven' : (id == null || id === 'pause') && G && G.mode === 'knockout' ? (G.chaos ? 'mystery' : 'dark') : (id == null || id === 'pause') && G && G.mode === 'hunt' ? 'candy' : (id == null || id === 'pause') && G && G.mode === 'pizza' ? 'pizza' : id === 'mission' ? 'spy' : id === 'rank' ? 'space' : id === 'road' ? roadSecDef().music : id === 'pass' ? 'mystery' : id === 'limited' ? 'oni' : id === 'res' ? 'lager' : id === 'medRoom' ? 'dark' : id === 'chocoRoom' ? 'dark' : id === 'docRoom' ? 'dark' : id === 'carRoom' ? 'spy' : id === 'mykRoom' ? 'mystery' : id === 'dropRoom' ? 'mystery' : id === 'dojoRoom' ? 'oni' : id === 'potRoom' ? 'mystery' : id === 'charRoom' ? 'chill' : id === 'profile' ? profMusic() : id === 'throneRoom' ? 'candy' : id === 'shop' && shopTab === 'pantry' ? 'rage' : 'chill'); for (const s of ['menu', 'shop', 'result', 'pause', 'modes', 'mission', 'rank', 'road', 'pass', 'deals', 'limited', 'res', 'medRoom', 'chocoRoom', 'throneRoom', 'docRoom', 'potRoom', 'profile', 'world', 'club', 'feedback', 'carRoom', 'mykRoom', 'dojoRoom', 'dropRoom', 'charRoom']) $(s).classList.toggle('on', s === id); screenOn = id; if (id === 'menu') renderMenu(); if (id === 'profile') renderProfile(); if (id === 'world') renderWorld(); if (id === 'club') { clubView = 'home'; renderClub(); } if (id === 'mission') renderMission(); if (id === 'rank') renderRank(); if (id === 'road') renderRoad(true); if (id === 'pass') renderPass(true); if (id === 'shop') renderShop(); if (id === 'res') $('spiceValR').textContent = Save.data.spices; }
 function pauseGame(on) { if (!G || G.over) return; G.paused = on; Input.reset(); show(on ? 'pause' : null); }
 function fitCanvas(c) { if (c.box) return { x: c.ctx, w: c.w, h: c.h }; // Zeichnen in einen Bereich einer anderen Leinwand (Kampfkarte)
   const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
@@ -4735,9 +4742,44 @@ function skinPicker(c) {
 }
 let shopTitle = 'Shop';
 function openShop(tab, title, sel, from) { shopFrom = from || null; shopTab = tab; shopTitle = title; skinPick = false; shopSel = sel || Save.data.selected; skinSel = (SKINS.find(k => k.char === Save.data.selected && !k.pantry && !k.pass && !k.limited) || SKINS.find(k => !k.pantry && !k.pass && !k.limited)).id; buyConfirm = false; show('shop'); }
+/* Charakter-Lobby (Michi): Charakter steht groß in der Mitte und sagt beim Öffnen genau einmal einen Spruch */
+let crId = 'paolini', crSrc = null, crTalkT = -9, crLast = -1;
+function crStop() { if (crSrc) { try { crSrc.stop(); } catch (err) {} crSrc = null; } }
+function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Save.data.music) return; const ac = Music.ac; if (ac.state === 'suspended') ac.resume();
+  const rn = VOICE_REC[id] ? VOICE_REC[id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === crLast && rn > 1) i = (i + 1) % rn; crLast = i; const want = crId, t0 = performance.now();
+  const go = () => { if (screenOn !== 'charRoom' || crId !== want) return; const recs = voiceBufs(id), buf = recs && recs[i];
+    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration; return; }
+    if (recs && performance.now() - t0 < 2000) { setTimeout(go, 80); return; } /* Aufnahme wird noch entpackt */
+    crTalkT = performance.now() / 1000; crTalkD = 0.8; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(ac.destination);
+    for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
+  setTimeout(go, 450); }
+let crTalkD = 0;
+function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = sk && Save.data.owned.includes(id) ? (SKIN[sk].name.includes(ch.name) ? SKIN[sk].name : `${ch.name} ${SKIN[sk].name}`) : ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crSpeak(id); }
+function drawCharRoom(cvs, id, t) {
+  const { x: c, w, h } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color, fy = h * 0.66;
+  const bg = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, Math.max(w, h) * 0.8); bg.addColorStop(0, '#2a2140'); bg.addColorStop(1, '#0b0814'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  // Lichtstrahlen in der Seltenheitsfarbe
+  c.save(); c.translate(w / 2, h * 0.42); c.rotate(t * 0.12); c.fillStyle = rc; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.07; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, Math.max(w, h), i * TAU / 14, i * TAU / 14 + 0.16); c.closePath(); c.fill(); } c.restore(); c.globalAlpha = 1;
+  // Boden
+  const fg = c.createLinearGradient(0, fy, 0, h); fg.addColorStop(0, '#2b2233'); fg.addColorStop(1, '#120d18'); c.fillStyle = fg; c.fillRect(0, fy, w, h - fy);
+  c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 6; i++) { const y = fy + (h - fy) * (i / 6) ** 1.4; c.moveTo(0, y); c.lineTo(w, y); } for (let i = -8; i <= 8; i++) { c.moveTo(w / 2 + i * w * 0.06, fy); c.lineTo(w / 2 + i * w * 0.2, h); } c.stroke();
+  // Funkeln
+  for (let i = 0; i < 26; i++) { const a = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7); c.globalAlpha = 0.25 + 0.5 * a; circ(c, ((i * 0.618 + 0.1) % 1) * w, ((i * 0.381 + 0.05) % 1) * fy, 1 + a * 1.6, i % 3 ? '#fff' : rc); } c.globalAlpha = 1;
+  // Bühne + Spot
+  const r = Math.min(h * 0.2, w * 0.27), feet = fy + (h - fy) * 0.42;
+  const sp = c.createLinearGradient(0, 0, 0, feet); sp.addColorStop(0, 'rgba(255,240,200,0)'); sp.addColorStop(1, 'rgba(255,240,200,.16)'); c.fillStyle = sp; c.beginPath(); c.moveTo(w / 2 - r * 0.5, 0); c.lineTo(w / 2 + r * 0.5, 0); c.lineTo(w / 2 + r * 2.6, feet); c.lineTo(w / 2 - r * 2.6, feet); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(w / 2, feet + 6, r * 2.7, r * 0.75, 0, 0, TAU); c.fill();
+  const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+  // beim Sprechen hüpft er ein bisschen
+  const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
+  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3 });
+  const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
+}
+$('charBack').onclick = () => { crStop(); show('shop'); };
+$('crMore').onclick = () => { crStop(); show('shop'); const d = $('detail'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 $('grid').addEventListener('click', e => { if (e.target.closest('.mDropP')) { if (Save.data.coins >= MDROP_PRICE) { Save.data.coins -= MDROP_PRICE; Save.data.mDrops = (Save.data.mDrops || 0) + 1; Save.save(); toast('🌈 Mystery-Drop gekauft! Öffne ihn in der Lobby bei „Drops“.'); } else toast(`Dir fehlen ${MDROP_PRICE - Save.data.coins} Münzen für einen Mystery-Drop.`); renderShop(); return; }
     const dp = e.target.closest('.dropP'); if (dp) { if (Save.data.dropShopDay !== todayKey()) { Save.data.dropShopDay = todayKey(); Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast('🥡 Gratis-Drop abgeholt! Öffne ihn in der Lobby bei „Drops“.'); }
-    else if (Save.data.coins >= DROP_PRICE) { Save.data.coins -= DROP_PRICE; Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast(`🥡 Drop gekauft für ${DROP_PRICE} Münzen!`); } else toast(`Dir fehlen ${DROP_PRICE - Save.data.coins} Münzen für einen Drop.`); renderShop(); return; } if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); });
+    else if (Save.data.coins >= DROP_PRICE) { Save.data.coins -= DROP_PRICE; Save.data.drops = (Save.data.drops || 0) + 1; Save.save(); toast(`🥡 Drop gekauft für ${DROP_PRICE} Münzen!`); } else toast(`Dir fehlen ${DROP_PRICE - Save.data.coins} Münzen für einen Drop.`); renderShop(); return; } if (e.target.closest('.promo')) { show('pass'); return; } const b = e.target.closest('.card'); if (!b) return; if (b.dataset.skin) skinSel = b.dataset.skin; else shopSel = b.dataset.id; buyConfirm = false; skinPick = false; renderShop(); if (!b.dataset.skin) openCharRoom(b.dataset.id); /* Charakter antippen = eigene Lobby, er sagt einmal einen Spruch (Michi) */ });
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; buyConfirm = false; skinPick = false; renderShop(); });
 $('shopSide').onclick = () => openShop('skins', 'Shop');
 $('playBtn').onclick = () => startMatch({ mode: Save.data.mode });
@@ -4861,6 +4903,7 @@ function frame(now) {
   if (screenOn === 'dojoRoom') drawDojoRoom($('dojoCv'), t);
   if (screenOn === 'docRoom') drawDocRoom($('docCv'), t);
   if (screenOn === 'potRoom') drawPotRoom($('potCv'), t);
+  if (screenOn === 'charRoom') drawCharRoom($('charCv'), crId, t);
   { const av = Save.data.avatar; if (SPECIAL_AV[av] && screenOn === 'menu') drawAvatar($('profAv'), av, t); if (screenOn === 'profile') drawCard($('profCard'), t); }
   if (screenOn === 'profile') for (const k of Object.keys(SPECIAL_AV)) { const sb = document.querySelector(`#profGrid button[data-av="${k}"]:not(.lock) canvas`); if (sb) drawAvatar(sb, k, t); } // funkelt (Michi)
   if (screenOn === 'throneRoom') drawThroneRoom($('throneCv'), t);
@@ -5199,7 +5242,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 296'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 297'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
