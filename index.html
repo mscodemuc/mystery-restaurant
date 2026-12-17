@@ -853,22 +853,22 @@ CHARS.sort((a, b) => RAR_ORDER.indexOf(a.rarity) - RAR_ORDER.indexOf(b.rarity) |
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 // Skins: gleiche Werte, anderes Aussehen
 const SKINS = [
-  { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, currency: 'spice', pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
-  { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 10, currency: 'spice', pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
-  { id: 'wuetendtoasty', char: 'toasty', name: 'Wütender Toasty', price: 10, currency: 'spice', pantry: true, desc: 'Toasty glühend rot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
-  { id: 'wuetendbroth', char: 'broth', name: 'Wütender Doktor Broth', price: 10, currency: 'spice', pantry: true, desc: 'Doktor Broth feuerrot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
-  { id: 'wuetendpomo', char: 'pomo', name: 'Wütender Pomo', price: 10, currency: 'spice', pantry: true, desc: 'Pomo noch grimmiger als sonst: ganz rot vor Wut. Nur in der Speisekammer.' },
-  { id: 'wuetendpewe', char: 'pewe', name: 'Wütender Pewe', price: 10, currency: 'spice', pantry: true, desc: 'Pewe feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
-  { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 10, currency: 'spice', pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetend', char: 'paolini', name: 'Wütender Paolini', price: 100, pantry: true, desc: 'Paolini als wütender, roter Paolini vom Trainingsplatz. Nur in der Speisekammer.' },
+  { id: 'wuetendrey', char: 'rey', name: 'Wütender Master Rey', price: 100, pantry: true, desc: 'Master Rey glühend rot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
+  { id: 'wuetendtoasty', char: 'toasty', name: 'Wütender Toasty', price: 100, pantry: true, desc: 'Toasty glühend rot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetendbroth', char: 'broth', name: 'Wütender Doktor Broth', price: 100, pantry: true, desc: 'Doktor Broth feuerrot vor Wut, mit finsteren Brauen. Nur in der Speisekammer.' },
+  { id: 'wuetendpomo', char: 'pomo', name: 'Wütender Pomo', price: 100, pantry: true, desc: 'Pomo noch grimmiger als sonst: ganz rot vor Wut. Nur in der Speisekammer.' },
+  { id: 'wuetendpewe', char: 'pewe', name: 'Wütender Pewe', price: 100, pantry: true, desc: 'Pewe feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetendpowi', char: 'powi', name: 'Wütender Powi', price: 100, pantry: true, desc: 'Powi feuerrot vor Wut, mit grimmigem Blick. Nur in der Speisekammer.' },
   { id: 'sternen', char: 'mystery', name: 'Sternen-Muffin', price: 0, pass: true, desc: 'Ein Mystery-Muffin aus dem Nachthimmel: dunkelblau, mit funkelnden Sternen und leuchtendem Fragezeichen. Nur im Mystery Pass (Stufe 60).' },
   { id: 'onipaolini', char: 'paolini', name: 'Oni Paolini', price: 0, limited: true, desc: 'Paolini in Dunkelblau, mit schwarzer Kochmütze und roten Augen. Nur für kurze Zeit.' },
   { id: 'mutant', char: 'defti', name: 'Mutierender Burger', price: 0, limited: true, desc: 'Defti in Schwarz-Blau, mit roten Augen und dunkelroten Ranken um den Körper. Schaut richtig fies. Nur für kurze Zeit.' },
   { id: 'onimonster', char: 'rey', name: 'Oni Monster Rey', price: 0, limited: true, desc: 'Master Rey in Blau, mit leuchtend roten, bösen Augen, roten Schulterplatten, rotem Hut, schwarzem Bart und einem schwarzen Stock mit roter Klinge. Nur für kurze Zeit.' },
   { id: 'onipowi', char: 'powi', name: 'Oni Powi', price: 0, limited: true, desc: 'Powi in Dunkelblau, mit schwarzer Mütze, rotem Stern und roten Augen. Nur für kurze Zeit.' },
-  { id: 'wuetendmedium', char: 'medium', name: 'Wütender Medium', price: 20, currency: 'spice', pantry: true, desc: 'Medium knallrot vor Wut, mit finsterem Blick und zusammengebissenen Zähnen. Nur in der Speisekammer.' },
-  { id: 'wuetendchessy', char: 'chessy', name: 'Wütender Chessy', price: 10, currency: 'spice', pantry: true, desc: 'Chessy feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
-  { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 10, currency: 'spice', pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen. Nur in der Speisekammer.' },
-  { id: 'wuetenddon', char: 'don', name: 'Wütender Don', price: 10, currency: 'spice', pantry: true, desc: 'Don richtig wütend: das Fladenbrot glüht rot, und er schaut so grimmig, dass sich keiner mehr an seine Dönersoße traut. Nur in der Speisekammer.' },
+  { id: 'wuetendmedium', char: 'medium', name: 'Wütender Medium', price: 100, pantry: true, desc: 'Medium knallrot vor Wut, mit finsterem Blick und zusammengebissenen Zähnen. Nur in der Speisekammer.' },
+  { id: 'wuetendchessy', char: 'chessy', name: 'Wütender Chessy', price: 100, pantry: true, desc: 'Chessy feuerrot vor Wut, mit bösem Blick. Nur in der Speisekammer.' },
+  { id: 'wuetenddefti', char: 'defti', name: 'Wütender Defti', price: 100, pantry: true, desc: 'Defti knallrot vor Wut, mit finsterem Blick, zusammengebissenen Zähnen. Nur in der Speisekammer.' },
+  { id: 'wuetenddon', char: 'don', name: 'Wütender Don', price: 100, pantry: true, desc: 'Don richtig wütend: das Fladenbrot glüht rot, und er schaut so grimmig, dass sich keiner mehr an seine Dönersoße traut. Nur in der Speisekammer.' },
   { id: 'pizzabrot', euro: '5,99', char: 'paolini', name: 'Pizzabrot', price: 50, desc: 'Paolini als knuspriges Pizzabrot mit Kräutern und Knoblauchbutter.' },
   { id: 'kaesepizza', euro: '5,99', char: 'paolini', name: 'Käsepizza', price: 200, desc: 'Paolini, nur dass er voller Käse ist.' },
   { id: 'mechapowi', euro: '6,99', char: 'powi', name: 'Mecha Powi', price: 800, desc: 'Powi als Kampfroboter: Metallpommes mit Nieten, leuchtendem Visier, Panzerweste mit blauem Energiekern und Robo-Helm mit Antenne.' },
@@ -4683,7 +4683,7 @@ function renderShop() {
   if (shopTab === 'skins' || shopTab === 'pantry') {
     const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
-    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">In der Speisekammer bezahlst du mit Gewürzen. Gewürze gibt es für gute Plätze im Backblech Battle, für Schubladenkampf-Matches und für die Tagesmission.</p>` : '') + list.map(k => {
+    $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">Alle Skins in der Speisekammer kosten 100 Münzen.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
       const st = on ? 'Angelegt' : own ? 'Gekauft' : `<i class="${curOf(k).icon}"></i>${k.price}`;
       return `<button class="card${own ? '' : ' locked'}${skinSel === k.id ? ' sel' : ''}" data-id="${k.char}" data-skin="${k.id}" style="--rc:${k.pantry ? '#ff9a9a' : '#2ee6d6'}"><canvas></canvas><span class="nm">${k.name}</span><span class="rr">Skin für ${ch.name}</span><span class="st">${st}</span></button>`;
@@ -5249,7 +5249,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 299'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 300'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
