@@ -1177,6 +1177,7 @@ function arms(c, t, col, x, y) { const s = Math.cos(t.walk) * 5; c.lineCap = 'ro
 let ART_EVIL = false; // böses Grinsen (Dr. Broth in der Praxis, Michi)
 let ART_BACK = false; // Rückansicht (Michi): Gesicht wird nicht gezeichnet
 let ART_TALK = 0; // Mund beim Sprechen (Michi): 0 = zu, 1 = weit offen
+let ART_SAY = false; // Figur spricht gerade: ihr eigener Mund wird weggelassen, sonst hätte sie zwei Münder (Michi)
 /* wo der Mund jeder Figur sitzt: [x, y, halbe Breite] (in Figur-Einheiten); Skins mit anderem Gesicht eigener Eintrag */
 const MOUTH = { paolini: [0, 7.5, 4], broth: [0, 5, 4.5], brockie: [1, 7, 4], schleimi: [0, 7, 5.5], funkel: [0, 10, 3.4], klopsy: [0, 11.5, 6], koloss: [0, 9.5, 7], brack: [0, 16, 5.5], don: [1, 11, 5], onion: [0, 4.5, 4], chili: [0, 5, 6.5], toasty: [0, -15, 4], chessy: [0, 5, 4.5], rey: [0, 15.5, 3], donny: [0, 15, 4], terrine: [0, 18, 4], defti: [0, -7.5, 5], pewe: [0, -1.5, 3], pomo: [0, -3, 4], medium: [0, 10, 5], salabam: [0, 18.5, 4.5], powi: [0, -3, 3.5], mystery: [0, 16, 4], icy: [0, 8, 4.5], suppi: [0, 8, 4.5],
   _mutant: [0, -6, 7.5], _psycho: [0, 13, 7], _onimonster: [0, 17, 3] };
@@ -1185,14 +1186,33 @@ function talkBurst(t, seed) { return ((t * 0.3 + (seed || 0)) % 1) < 0.45 ? talk
 /* Lautstärke der gerade gespielten Sprachaufnahme: der Mund geht so weit auf, wie es laut ist */
 const VoiceLvl = { an: null, buf: null, lvl: 0, node(ac) { if (!this.an) { this.an = ac.createAnalyser(); this.an.fftSize = 512; this.buf = new Float32Array(512); const z = ac.createGain(); z.gain.value = 0; this.an.connect(z); z.connect(ac.destination); } return this.an; },
   read() { if (!this.an || !this.an.getFloatTimeDomainData) return -1; this.an.getFloatTimeDomainData(this.buf); let q = 0; for (let i = 0; i < this.buf.length; i++) q += this.buf[i] * this.buf[i]; const o = Math.min(1, Math.sqrt(q / this.buf.length) * 6); this.lvl = o > this.lvl ? o : this.lvl * 0.7 + o * 0.3; return this.lvl; } };
-function talkOpen(rec, st) { if (rec) { const v = VoiceLvl.read(); if (v >= 0) return v; } return talkFlap(st); }
+/* Mundformen passend zu den Lauten (Michi): o = wie weit offen, w = breit, r = rund (o/u), s = Zähne zeigen (e/i, s/sch/f) */
+const VIS = { A: { o: 1, w: 0.7, r: 0, s: 0 }, E: { o: 0.5, w: 1, r: 0, s: 0.6 }, I: { o: 0.35, w: 1, r: 0, s: 0.8 }, O: { o: 0.75, w: 0, r: 1, s: 0 }, U: { o: 0.45, w: 0, r: 1, s: 0 }, S: { o: 0.22, w: 0.9, r: 0, s: 1 }, M: { o: 0, w: 0.5, r: 0, s: 0 }, C: { o: 0.38, w: 0.6, r: 0, s: 0.3 }, L: { o: 0.55, w: 0.6, r: 0, s: 0.2 } };
+function visOf(txt) { const out = [], q = txt.toLowerCase(); for (let i = 0; i < q.length; i++) { const ch = q[i];
+    if (q.startsWith('sch', i)) { out.push('S'); i += 2; continue; } if (q.startsWith('ch', i)) { out.push('S'); i += 1; continue; }
+    if ('aä'.includes(ch)) out.push(ch === 'ä' ? 'E' : 'A'); else if ('e'.includes(ch)) out.push('E'); else if ('iyj'.includes(ch)) out.push('I'); else if ('oö'.includes(ch)) out.push('O'); else if ('uü'.includes(ch)) out.push('U');
+    else if ('szfvcxß'.includes(ch)) out.push('S'); else if ('mbpw'.includes(ch)) out.push('M'); else if ('lr'.includes(ch)) out.push('L'); else if (/[a-z]/.test(ch)) out.push('C'); else if (' ,.!?…-'.includes(ch)) out.push('M'); }
+  return out; }
+const VIS_CACHE = {};
+/* Text bekannt (Sprechblase, Pieps-Stimme): Laut für Laut die passende Mundform */
+function talkText(txt, st, dur) { const v = VIS_CACHE[txt] || (VIS_CACHE[txt] = visOf(txt)); if (!v.length || st < 0 || st >= dur) return 0; const f = st / dur * v.length, i = Math.floor(f), a = VIS[v[i]], b = VIS[v[Math.min(v.length - 1, i + 1)]], k = Math.max(0, (f - i - 0.6) / 0.4);
+  return { o: a.o + (b.o - a.o) * k, w: a.w + (b.w - a.w) * k, r: a.r + (b.r - a.r) * k, s: a.s + (b.s - a.s) * k }; }
+/* Sprechblase im Bild: sagt ihren Satz immer wieder (Periode P Sekunden) */
+function talkSay(txt, t, P, seed) { const v = VIS_CACHE[txt] || (VIS_CACHE[txt] = visOf(txt)), d = Math.max(0.6, v.length * 0.075), ph = (t + (seed || 0) * P) % P; return ph < d ? talkText(txt, ph, d) : 0; }
+/* echte Aufnahme: Mundform aus dem Klang (tiefe Töne = o/u, helle = e/i, Zischen = s/sch/f) */
+VoiceLvl.shape = function () { const lv = this.read(); if (lv < 0) return null; const an = this.an, n = an.frequencyBinCount, fd = this.fd || (this.fd = new Float32Array(n)); an.getFloatFrequencyData(fd); const hz = an.context.sampleRate / an.fftSize;
+  let lo = 0, mid = 0, hi = 0, nl = 0, nm = 0, nh = 0; for (let i = 1; i < n; i++) { const f = i * hz, e = Math.pow(10, fd[i] / 10); if (f < 250) continue; if (f < 950) { lo += e; nl++; } else if (f < 2600) { mid += e; nm++; } else if (f < 9000) { hi += e; nh++; } } lo /= nl || 1; mid /= nm || 1; hi /= nh || 1; const tot = lo + mid + hi + 1e-12;
+  let tg; if (lv < 0.1) tg = VIS.M; else if (hi / tot > 0.4) tg = VIS.S; else { const m = mid / (lo + mid + 1e-12); tg = m > 0.68 ? { o: VIS.E.o + lv * 0.3, w: 1, r: 0, s: 0.5 } : m < 0.3 ? { o: 0.35 + lv * 0.45, w: 0, r: 1, s: 0 } : { o: 0.45 + lv * 0.55, w: 0.7, r: 0, s: 0 }; }
+  const c = this.cur || (this.cur = { o: 0, w: 0.5, r: 0, s: 0 }); for (const key of ['o', 'w', 'r', 's']) c[key] += (tg[key] - c[key]) * 0.55; return { o: c.o, w: c.w, r: c.r, s: c.s }; };
+function talkOpen(rec, st, txt, dur) { if (rec) { const v = VoiceLvl.shape(); if (v) return v; } if (txt) return talkText(txt, st, dur || 1); return talkFlap(st); }
+function talkOn(v) { return !!v && (typeof v === 'number' ? v > 0.12 : v.o > 0.08); }
 // Buchstaben auf Figuren nie spiegeln (Michi): K, M und ? bleiben immer lesbar
 function upText(c, txt, x, y) { c.save(); c.translate(x, y); const m = c.getTransform(); if (m.a * m.d - m.b * m.c < 0) c.scale(-1, 1); c.fillText(txt, 0, 0); c.restore(); }
 function eyes(c, t, x, y, r, white) { if (ART_BACK) return; for (const sx of [-x, x]) { const px = sx + t.fx * r * 0.4, py = y + t.fy * r * 0.4; circ(c, sx, y, r, white || '#fff', '#2a1a12', 1.5); circ(c, px, py, r * 0.5, '#1d120c'); circ(c, px - r * 0.18, py - r * 0.2, r * 0.17, '#fff'); } }
 function steam(c, x, y, k = 1) { return; /* kein Rauch mehr über den Köpfen (Michi) */ c.globalAlpha = 0.75; for (const sx of [-1, 1]) { ell(c, x + sx * 18 * k, y, 5 * k, 4 * k, '#f2f2f2'); ell(c, x + sx * 23 * k, y - 6 * k, 4 * k, 3.2 * k, '#f2f2f2'); ell(c, x + sx * 27 * k, y - 11 * k, 3 * k, 2.4 * k, '#f2f2f2'); } c.globalAlpha = 1; }
 function angryBrows(c, x0, x1, y0, y1, w = 3.5) { if (ART_BACK) return; c.strokeStyle = '#2a0804'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(-x0, y0); c.lineTo(-x1, y1); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
-function frown(c, x, y, r) { if (ART_BACK) return; c.beginPath(); c.arc(x, y + r, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.lineCap = 'round'; c.stroke(); }
-function mouth(c, x, y, r, col) { if (ART_BACK) return; c.beginPath(); c.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = col || '#5a1a10'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); }
+function frown(c, x, y, r) { if (ART_BACK || ART_SAY) return; c.beginPath(); c.arc(x, y + r, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.lineCap = 'round'; c.stroke(); }
+function mouth(c, x, y, r, col) { if (ART_BACK || ART_SAY) return; c.beginPath(); c.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = col || '#5a1a10'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); }
 
 const Art = {
   draw(c, id, x, y, r, o = {}) {
@@ -1202,23 +1222,28 @@ const Art = {
     ART_BACK = !!o.back;
     if (tt.skin && /^(silver|gold)_/.test(tt.skin)) { this.pinkDraw(c, id, fn, tt, s, tt.skin.startsWith('gold') ? 'gold' : 'silver'); ART_BACK = false; c.restore(); return; }
     if (tt.skin && tt.skin.startsWith('mk10_')) { this.pinkDraw(c, id, fn, tt, s); ART_BACK = false; c.restore(); return; }
-    fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt); else if (tt.talk > 0.12) this.talkMouth(c, id, tt);
+    ART_SAY = !ART_BACK && talkOn(tt.talk) && !!((tt.skin && MOUTH['_' + tt.skin]) || MOUTH[id]); fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt); else if (ART_SAY) this.talkMouth(c, id, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
-    ART_BACK = false;
+    ART_BACK = false; ART_SAY = false;
     c.restore();
   },
   // offener Mund beim Sprechen (Michi): wird über den normalen Mund gemalt, Größe = wie laut / welche Silbe
   talkMouth(c, id, t) {
-    const m = (t.skin && MOUTH['_' + t.skin]) || MOUTH[id]; if (!m) return; const k = Math.min(1, t.talk), [x, y, w] = m, rx = w * (0.8 + 0.25 * k), ry = w * (0.3 + 0.6 * k), cy = y + ry * 0.25;
-    c.save(); c.beginPath(); c.ellipse(x, cy, rx, ry, 0, 0, TAU); c.fillStyle = '#3a0a08'; c.fill(); c.strokeStyle = '#1e0402'; c.lineWidth = 1.4; c.stroke(); c.clip();
-    ell(c, x, cy + ry * 0.75, rx * 0.7, ry * 0.5, '#e8566a'); if (k > 0.45) { c.fillStyle = '#fff'; c.fillRect(x - rx * 0.6, cy - ry - 1, rx * 1.2, ry * 0.32 + 1); } c.restore();
+    const m = (t.skin && MOUTH['_' + t.skin]) || MOUTH[id]; if (!m) return; const v = typeof t.talk === 'number' ? { o: Math.min(1, t.talk), w: 0.6, r: 0, s: 0 } : t.talk, [x, y, w] = m, k = Math.min(1, v.o);
+    if (ROBO_SKINS.includes(t.skin)) { const bw = w * 1.1, bh = w * (0.35 + 0.65 * k); rr(c, x - bw, y - bh, bw * 2, bh * 2, 1.5, '#0e1a24', '#4a5866', 1); c.fillStyle = '#5ff0ff'; for (let q = -2; q <= 2; q++) { const hh = bh * (0.4 + 0.6 * Math.abs(Math.sin(k * 6 + q * 1.7))); c.fillRect(x + q * bw * 0.38 - bw * 0.1, y - hh * 0.8, bw * 0.2, hh * 1.6); } return; } /* Roboter: leuchtender Lautsprecher statt Mund */
+    const rx = w * (0.62 + 0.5 * v.w) * (1 - 0.12 * v.r), ry = Math.max(w * (0.16 + 0.78 * k), rx * (0.85 + 0.5 * k) * v.r), cy = y + ry * 0.25;
+    c.save(); c.beginPath(); c.ellipse(x, cy, rx, ry, 0, 0, TAU); c.fillStyle = '#3a0a08'; c.fill(); c.strokeStyle = '#1e0402'; c.lineWidth = v.r > 0.5 ? 2.2 : 1.4; c.stroke(); c.clip();
+    if (v.s < 0.7) ell(c, x, cy + ry * 0.75, rx * 0.7, ry * 0.5, '#e8566a'); /* Zunge */
+    if (v.s > 0.3 || k > 0.55) { c.fillStyle = '#fff'; c.fillRect(x - rx, cy - ry - 1, rx * 2, ry * (v.s > 0.3 ? 0.42 : 0.3) + 1); } /* obere Zähne */
+    if (v.s > 0.8) { c.fillStyle = '#f4f4f4'; c.fillRect(x - rx, cy + ry * 0.2, rx * 2, ry); } /* s/sch/f: Zähne fast zusammen */
+    c.restore();
   },
   // Meisterkoch-10-Skin (Michi): der Charakter ganz pink und funkelnd; wird in eine Hilfsleinwand gezeichnet, pink eingefärbt und dann eingesetzt
   pinkDraw(c, id, fn, tt, s, mode) {
     const m = c.getTransform(), k = Math.max(0.5, Math.hypot(m.a, m.b)), L = R * 5, P = Math.min(1024, Math.ceil(L * k));
     const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P || off.height < P) { off.width = P; off.height = P; } /* neue Leinwand ist 300x150: sonst fehlt unten die halbe Figur */
     const o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(P / L, 0, 0, P / L, P / 2, P / 2 + R * 0.3);
-    const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2); else if (tt.talk > 0.12) this.talkMouth(o, id, tt);
+    const t2 = Object.assign({}, tt, { skin: null }); ART_SAY = !ART_BACK && talkOn(tt.talk) && !!MOUTH[id]; fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2); else if (ART_SAY) this.talkMouth(o, id, tt); ART_SAY = false;
     o.setTransform(1, 0, 0, 1, 0, 0);
     if (mode) { /* Silber/Gold (Michi): Farbe ersetzen, Helligkeit behalten, dann wieder auf die Figur zuschneiden */
       const mk = this._pm || (this._pm = document.createElement('canvas')); if (mk.width < P || mk.height < P) { mk.width = P; mk.height = P; } const mo = mk.getContext('2d'); mo.clearRect(0, 0, mk.width, mk.height); mo.drawImage(off, 0, 0);
@@ -1344,7 +1369,7 @@ const Art = {
     if (angry) { c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -14); c.lineTo(-3, -10); c.moveTo(13, -14); c.lineTo(3, -10); c.stroke(); }
     ell(c, -5.5, 1.5, 6, 2.6, '#4a2511', 0.25); ell(c, 5.5, 1.5, 6, 2.6, '#4a2511', -0.25);
     circ(c, -11, -0.5, 2, '#4a2511'); circ(c, 11, -0.5, 2, '#4a2511');
-    if (angry) { c.beginPath(); c.arc(0, 10, 3.5, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.stroke(); } else mouth(c, 0, 5.5, 3.5);
+    if (angry) { if (!ART_SAY) { c.beginPath(); c.arc(0, 10, 3.5, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = '#2a0804'; c.lineWidth = 2.5; c.stroke(); } } else mouth(c, 0, 5.5, 3.5);
   },
   broth(c, t) {
     // Doktor Broth (Michi): ein Brot mit Spritze, Arzt für alles
@@ -1367,9 +1392,9 @@ const Art = {
     eyes(c, t, 7, -8, 4.4);
     if (!ART_BACK) {
       if (ART_EVIL) { angryBrows(c, 2.5, 12, -11, -16, 3);
-        c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 4, 11, 0); c.quadraticCurveTo(0, 15, -11, 0); c.closePath(); c.fillStyle = '#3a0a0a'; c.fill();
+        if (!ART_SAY) { c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 4, 11, 0); c.quadraticCurveTo(0, 15, -11, 0); c.closePath(); c.fillStyle = '#3a0a0a'; c.fill();
         c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-12, 0, 24, 4.2); c.strokeStyle = '#c8c0b0'; c.lineWidth = 0.8; c.beginPath(); for (let k = -8; k <= 8; k += 4) { c.moveTo(k, 0); c.lineTo(k, 4.2); } c.stroke(); c.restore();
-        c.strokeStyle = '#5a1a10'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 15, 11, 0); c.moveTo(-13, -2); c.lineTo(-10.5, 0.5); c.moveTo(13, -2); c.lineTo(10.5, 0.5); c.stroke(); }
+        c.strokeStyle = '#5a1a10'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, 15, 11, 0); c.moveTo(-13, -2); c.lineTo(-10.5, 0.5); c.moveTo(13, -2); c.lineTo(10.5, 0.5); c.stroke(); } }
       else if (an) { angryBrows(c, 2.5, 12, -11, -16, 3); frown(c, 0, 2, 4.5); }
       else mouth(c, 0, 3, 4.5);
       // Stirnspiegel
@@ -1457,7 +1482,7 @@ const Art = {
       c.strokeStyle = '#5a3410'; c.lineWidth = 1.4; c.lineCap = 'round'; c.beginPath(); for (const sx of [-1, 1]) { c.moveTo(sx * 15, -10); c.lineTo(sx * 18, -13); c.moveTo(sx * 12, -12); c.lineTo(sx * 14, -15.5); } c.stroke();
       ell(c, -19, 7, 4.2, 2.6, 'rgba(255,120,160,.5)'); ell(c, 19, 7, 4.2, 2.6, 'rgba(255,120,160,.5)');
       /* kleiner Babymund */
-      c.beginPath(); c.ellipse(0, 10, 3, 2.4, 0, 0, TAU); c.fillStyle = '#c8485a'; c.fill(); ell(c, 0, 10.8, 1.6, 1, '#ff9aa8');
+      if (!ART_SAY) { c.beginPath(); c.ellipse(0, 10, 3, 2.4, 0, 0, TAU); c.fillStyle = '#c8485a'; c.fill(); ell(c, 0, 10.8, 1.6, 1, '#ff9aa8'); }
     }
     /* funkelnde Sterne rundherum */
     for (let i = 0; i < 3; i++) { const a = z * 1.6 + i * 2.1, k = 0.5 + 0.5 * Math.sin(z * 3 + i * 2); c.save(); c.translate(Math.cos(a) * 38, -4 + Math.sin(a) * 30); c.scale(k, k); c.fillStyle = ['#fff6a0', '#8fdcff', '#ff9ad8'][i]; c.beginPath(); for (let j = 0; j < 8; j++) { const b = j / 8 * TAU, rr0 = j % 2 ? 1.4 : 5; c.lineTo(Math.cos(b) * rr0, Math.sin(b) * rr0); } c.closePath(); c.fill(); c.restore(); }
@@ -1483,7 +1508,7 @@ const Art = {
     if (!ART_BACK) {
       eyes(c, t, 10, 0, 6);
       c.strokeStyle = '#3a1a08'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-15, -9); c.quadraticCurveTo(-10, -12, -5, -9); c.moveTo(5, -9); c.quadraticCurveTo(10, -12, 15, -9); c.stroke();
-      c.beginPath(); c.moveTo(-8, 9); c.quadraticCurveTo(0, 18, 8, 9); c.closePath(); c.fillStyle = '#4a0c06'; c.fill(); ell(c, 0, 13.5, 3.4, 1.8, '#ff7a6a');
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-8, 9); c.quadraticCurveTo(0, 18, 8, 9); c.closePath(); c.fillStyle = '#4a0c06'; c.fill(); ell(c, 0, 13.5, 3.4, 1.8, '#ff7a6a'); }
       ell(c, -19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)'); ell(c, 19, 7, 3.6, 2.2, 'rgba(255,110,80,.45)');
     }
     circ(c, -33, 15 + s, 4.5, '#9a5530', '#4a2410', 1.5); circ(c, 33, 13 - s, 4.5, '#9a5530', '#4a2410', 1.5);
@@ -1498,7 +1523,7 @@ const Art = {
     for (const [x, y, a] of [[-18, -18, 0.3], [12, -22, -0.4], [20, 2, 0.7], [-22, 6, -0.2], [2, 20, 0.5], [-6, -26, 0.9], [24, -10, 0.1], [-14, 18, -0.6]]) { c.save(); c.translate(x, y); c.rotate(a); rr(c, -4, -3, 8, 6, 1.5, '#d8a85a', 'rgba(140,90,30,.6)', 1); c.restore(); }
     for (const [x, y] of [[-10, -12], [8, -6], [16, 12], [-18, -4], [4, 14], [-4, -20], [18, -18]]) { c.fillStyle = '#4a9a2a'; c.beginPath(); c.ellipse(x, y, 2.2, 1.3, x, 0, TAU); c.fill(); }
     if (!ART_BACK) { eyes(c, t, 9, -6, 5); c.strokeStyle = '#5a3414'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -15); c.lineTo(-4, -12); c.moveTo(16, -15); c.lineTo(4, -12); c.stroke();
-      c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(0, 15, 9, 7); c.closePath(); c.fillStyle = '#7a2a14'; c.fill(); c.fillStyle = '#fff'; c.fillRect(-6, 7, 12, 2.6); ell(c, -19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); ell(c, 19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); }
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-9, 7); c.quadraticCurveTo(0, 15, 9, 7); c.closePath(); c.fillStyle = '#7a2a14'; c.fill(); c.fillStyle = '#fff'; c.fillRect(-6, 7, 12, 2.6); } ell(c, -19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); ell(c, 19, 4, 3.4, 2.2, 'rgba(230,120,80,.35)'); }
     circ(c, -35, 13 + s, 5, '#f0d08a', '#8a5a24', 1.5); circ(c, 35, 13 - s, 5, '#f0d08a', '#8a5a24', 1.5);
   },
   brack(c, t) {
@@ -1538,9 +1563,9 @@ const Art = {
     const an = t.skin === 'wuetenddon'; /* Wütender Don (Michi) */
     const g = c.createLinearGradient(-20, -15, 20, 30); g.addColorStop(0, an ? '#f07a50' : '#f4d092'); g.addColorStop(1, an ? '#a8281a' : '#c8904a'); c.fillStyle = g; c.fill(); c.strokeStyle = an ? '#5a0a04' : '#8a5a24'; c.lineWidth = 2; c.stroke();
     for (const [x, y] of [[-14, 20], [12, 22], [-4, 25], [16, 8]]) ell(c, x, y, 2.4, 1.4, an ? 'rgba(90,10,4,.45)' : 'rgba(160,100,40,.5)');
-    if (!ART_BACK && an) { eyes(c, t, 7, -1, 4.3); angryBrows(c, 13, 3, -10, -4, 3.6); rr(c, -8, 8, 16, 7, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, 11.5); c.lineTo(8, 11.5); for (const x of [-4, 0, 4]) { c.moveTo(x, 8); c.lineTo(x, 15); } c.stroke(); c.strokeStyle = '#5a0a04'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-18, -6); c.lineTo(-14, -3); c.moveTo(-17, -3); c.lineTo(-13, -6); c.stroke(); }
+    if (!ART_BACK && an) { eyes(c, t, 7, -1, 4.3); angryBrows(c, 13, 3, -10, -4, 3.6); if (!ART_SAY) { rr(c, -8, 8, 16, 7, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, 11.5); c.lineTo(8, 11.5); for (const x of [-4, 0, 4]) { c.moveTo(x, 8); c.lineTo(x, 15); } c.stroke(); } c.strokeStyle = '#5a0a04'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-18, -6); c.lineTo(-14, -3); c.moveTo(-17, -3); c.lineTo(-13, -6); c.stroke(); }
     else if (!ART_BACK) { eyes(c, t, 7, -2, 4.3); c.strokeStyle = '#5a3414'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, -9); c.lineTo(-3, -8); c.moveTo(3, -8); c.lineTo(11, -9); c.stroke();
-      c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 10); c.quadraticCurveTo(1, 14, 7, 8); c.stroke(); ell(c, -13, 5, 3, 2, 'rgba(220,110,70,.35)'); ell(c, 13, 5, 3, 2, 'rgba(220,110,70,.35)'); }
+      if (!ART_SAY) { c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 10); c.quadraticCurveTo(1, 14, 7, 8); c.stroke(); } ell(c, -13, 5, 3, 2, 'rgba(220,110,70,.35)'); ell(c, 13, 5, 3, 2, 'rgba(220,110,70,.35)'); }
     /* orangene Dönersoße in der Hand (Michi) */
     c.save(); c.translate(31, 8 - s); c.rotate(t.aim || 0);
     rr(c, -1, -16, 11, 20, 4, '#ff8a1e', '#a84a08', 1.4); ell(c, 1.8, -9, 1.6, 5, 'rgba(255,230,190,.6)'); rr(c, 0, -8, 9, 8, 1.5, '#fff'); c.fillStyle = '#e8620a'; c.font = '900 3.6px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DÖNER', 4.5, -5.6, 8.5); c.fillText('SOSSE', 4.5, -2.2, 8.5); c.textBaseline = 'alphabetic';
@@ -1564,7 +1589,7 @@ const Art = {
     c.fillStyle = '#d02a20'; c.fillRect(-30, 11, 60, 30); c.strokeStyle = '#6a0a04'; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, 11); c.lineTo(30, 11); c.stroke();
     if (!ART_BACK) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-6, 11); c.lineTo(0, 17); c.lineTo(6, 11); c.closePath(); c.fill(); circ(c, 9, 20, 5, '#ffd54a', '#a87a10', 1.2); c.fillStyle = '#d02a20'; c.font = '900 7px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 9, 20.5); c.textBaseline = 'alphabetic'; }
     c.restore();
-    if (!ART_BACK) { eyes(c, t, 7, -4, 4.2); c.strokeStyle = '#4a2a10'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.arc(0, 2, 4, 0.2, Math.PI - 0.2); c.stroke(); ell(c, -13, 1, 3, 2, 'rgba(230,120,80,.35)'); ell(c, 13, 1, 3, 2, 'rgba(230,120,80,.35)'); }
+    if (!ART_BACK) { eyes(c, t, 7, -4, 4.2); c.strokeStyle = '#4a2a10'; c.lineWidth = 1.8; c.lineCap = 'round'; if (!ART_SAY) { c.beginPath(); c.arc(0, 2, 4, 0.2, Math.PI - 0.2); c.stroke(); } ell(c, -13, 1, 3, 2, 'rgba(230,120,80,.35)'); ell(c, 13, 1, 3, 2, 'rgba(230,120,80,.35)'); }
     /* rote Cappy mit Mystery Restaurant */
     c.beginPath(); c.moveTo(-15, -15); c.bezierCurveTo(-15, -34, 15, -34, 15, -15); c.closePath(); c.fillStyle = '#d02a20'; c.fill(); c.strokeStyle = '#6a0a04'; c.lineWidth = 1.8; c.stroke();
     if (!ART_BACK) { ell(c, 13, -15, 13, 3.4, '#b8221a'); c.strokeStyle = '#6a0a04'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(13, -15, 13, 3.4, 0, 0, TAU); c.stroke();
@@ -1592,7 +1617,7 @@ const Art = {
     c.strokeStyle = '#2f7a22'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -30); c.quadraticCurveTo(2, -40, 9, -44); c.stroke();
     if (!ART_BACK) {
       eyes(c, t, 7, -10, 4.4); angryBrows(c, 14, 3, -19, -14, 3.5);
-      rr(c, -7, 2, 14, 6, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-7, 5); c.lineTo(7, 5); c.moveTo(-2.4, 2); c.lineTo(-2.4, 8); c.moveTo(2.4, 2); c.lineTo(2.4, 8); c.stroke();
+      if (!ART_SAY) { rr(c, -7, 2, 14, 6, 2, '#fff', '#3a0402', 1.6); c.strokeStyle = '#3a0402'; c.lineWidth = 1; c.beginPath(); c.moveTo(-7, 5); c.lineTo(7, 5); c.moveTo(-2.4, 2); c.lineTo(-2.4, 8); c.moveTo(2.4, 2); c.lineTo(2.4, 8); c.stroke(); }
       ell(c, -13, 0, 3, 2, 'rgba(120,0,0,.4)'); ell(c, 13, 0, 3, 2, 'rgba(120,0,0,.4)');
       c.strokeStyle = '#6a0a04'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-17, -22); c.lineTo(-13, -19); c.moveTo(-16, -19); c.lineTo(-12, -22); c.stroke();
     }
@@ -1621,13 +1646,13 @@ const Art = {
     if (!ART_BACK && mc) { rr(c, -10, -31, 20, 9, 3, '#10161e', '#2e3640', 1.2); const gl = 0.7 + 0.3 * Math.sin(Date.now() / 160); c.globalAlpha = gl; rr(c, -8 + t.fx * 1.5, -28.5, 6, 4, 1.5, '#4af0ff'); rr(c, 2 + t.fx * 1.5, -28.5, 6, 4, 1.5, '#4af0ff'); c.globalAlpha = 0.3 * gl; rr(c, -10, -31, 20, 9, 3, '#4af0ff'); c.globalAlpha = 1;
       rr(c, -5, -16, 10, 5, 1.5, '#1e242c'); c.strokeStyle = '#4af0ff'; c.lineWidth = 0.9; c.beginPath(); for (let k = -3; k <= 3; k += 2) { c.moveTo(k, -15); c.lineTo(k, -12); } c.stroke(); }
     else if (!ART_BACK && an) { eyes(c, t, 5.5, -25, 3.6); angryBrows(c, 2, 10, -29, -33, 2.5);
-      c.beginPath(); c.moveTo(-5, -15); c.lineTo(5, -15); c.lineTo(4, -11.5); c.lineTo(-4, -11.5); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.moveTo(-5, -13.2); c.lineTo(5, -13.2); for (let k = -2.5; k <= 2.5; k += 2.5) { c.moveTo(k, -15); c.lineTo(k, -11.5); } c.lineWidth = 0.8; c.stroke(); }
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-5, -15); c.lineTo(5, -15); c.lineTo(4, -11.5); c.lineTo(-4, -11.5); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.moveTo(-5, -13.2); c.lineTo(5, -13.2); for (let k = -2.5; k <= 2.5; k += 2.5) { c.moveTo(k, -15); c.lineTo(k, -11.5); } c.lineWidth = 0.8; c.stroke(); } }
     else if (!ART_BACK) {
       eyes(c, t, 5.5, -25, 3.6);
       // verzweifelte Augenbrauen (innen hoch)
       c.strokeStyle = '#4a2a10'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10, -30); c.lineTo(-3, -33); c.moveTo(10, -30); c.lineTo(3, -33); c.stroke();
       // offener, zittriger Mund nach unten
-      c.beginPath(); c.moveTo(-4, -14); c.quadraticCurveTo(0, -19, 4, -14); c.quadraticCurveTo(0, -12.5, -4, -14); c.fillStyle = '#5a1a10'; c.fill();
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-4, -14); c.quadraticCurveTo(0, -19, 4, -14); c.quadraticCurveTo(0, -12.5, -4, -14); c.fillStyle = '#5a1a10'; c.fill(); }
       // Tränen
       const tk = (Date.now() / 900) % 1; c.globalAlpha = 1 - tk; ell(c, -8, -20 + tk * 8, 1.6, 2.4, '#7ad0ff'); ell(c, 8, -20 + ((tk + 0.5) % 1) * 8, 1.6, 2.4, '#7ad0ff'); c.globalAlpha = 1;
     }
@@ -1685,7 +1710,7 @@ const Art = {
     if (!ART_BACK) {
     c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = ws ? '#ffffff' : '#c9c9cf'; c.fill(); c.strokeStyle = ws ? '#c8ccd6' : '#8d8d96'; c.lineWidth = 1.5; c.stroke();
     ell(c, -5, 12, 6, 2.4, ws ? '#eef0f4' : '#b4b4bc', 0.2); ell(c, 5, 12, 6, 2.4, ws ? '#eef0f4' : '#b4b4bc', -0.2);
-    if (an) { c.beginPath(); c.arc(0, 17, 2.6, Math.PI, TAU); c.fillStyle = '#2a0804'; c.fill(); steam(c, 0, -30, 1.1); } else { c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill(); }
+    if (ART_SAY) {} else if (an) { c.beginPath(); c.arc(0, 17, 2.6, Math.PI, TAU); c.fillStyle = '#2a0804'; c.fill(); steam(c, 0, -30, 1.1); } else { c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill(); }
     } else if (an) steam(c, 0, -30, 1.1);
     const s = Math.cos(t.walk) * 5; c.strokeStyle = ws ? '#7fb03a' : '#8a5a2a'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(38, -40 - s); c.lineTo(34, 36 - s); c.stroke();
     if (ws) { c.strokeStyle = '#4a7a1a'; c.lineWidth = 6; c.lineCap = 'butt'; c.beginPath(); for (let k = 0; k < 5; k++) { const f = k / 4.6 + 0.08, x = 38 - 4 * f, y = -40 - s + 76 * f; c.moveTo(x - 0.1, y - 1); c.lineTo(x + 0.1, y + 1); } c.stroke(); c.lineCap = 'round'; c.strokeStyle = 'rgba(220,255,170,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(37, -36 - s); c.lineTo(33.6, 32 - s); c.stroke(); ell(c, 40, -38 - s, 5, 2, '#6aa02a', -0.6); } circ(c, 35, 15 - s, 4.5, '#fff', '#333', 1.5);
@@ -1722,7 +1747,7 @@ const Art = {
       c.strokeStyle = '#5a606a'; c.lineWidth = 1; c.beginPath(); c.moveTo(-13.4, 5); c.lineTo(-17, 5); c.moveTo(-8, -0.4); c.lineTo(-9, -3); c.stroke();
       c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = '#c9c9cf'; c.fill(); c.strokeStyle = '#8d8d96'; c.lineWidth = 1.5; c.stroke();
       ell(c, -5, 12, 6, 2.4, '#b4b4bc', 0.2); ell(c, 5, 12, 6, 2.4, '#b4b4bc', -0.2);
-      c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill();
+      if (!ART_SAY) { c.beginPath(); c.arc(0, 14.5, 2.4, 0, Math.PI); c.fillStyle = '#5a1a10'; c.fill(); }
     }
     /* schwarzer Metallstab mit Hologramm-Klinge */
     const s = Math.cos(t.walk) * 5; c.strokeStyle = '#121418'; c.lineWidth = 5; c.beginPath(); c.moveTo(38, -38 - s); c.lineTo(34, 36 - s); c.stroke();
@@ -1752,7 +1777,7 @@ const Art = {
       // schwarzer Bart
       c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-12, 28, 0, 40); c.quadraticCurveTo(12, 28, 10, 12); c.quadraticCurveTo(0, 16, -10, 12); c.closePath(); c.fillStyle = '#16161c'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.stroke();
       ell(c, -5, 12, 6, 2.4, '#26262e', 0.2); ell(c, 5, 12, 6, 2.4, '#26262e', -0.2);
-      c.beginPath(); c.arc(0, 17, 2.6, Math.PI, TAU); c.fillStyle = '#ff2a2a'; c.fill();
+      if (!ART_SAY) { c.beginPath(); c.arc(0, 17, 2.6, Math.PI, TAU); c.fillStyle = '#ff2a2a'; c.fill(); }
     }
     // schwarzer Stock mit roter Klinge
     const s = Math.cos(t.walk) * 5; c.strokeStyle = '#111116'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(38, -38 - s); c.lineTo(34, 36 - s); c.stroke();
@@ -1781,7 +1806,7 @@ const Art = {
       // Psycho Donut (Michi): gruselige leuchtende Augen wie in der Schoko-Höhle, irres Grinsen
       for (const sx of [-1, 1]) { ell(c, sx * 9, -10, 5.6, 5, '#1a0410'); c.globalAlpha = 0.45 + 0.2 * Math.sin(Date.now() / 180); circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 4.2, '#ff6fb8'); c.globalAlpha = 1; circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 2.4, 'rgba(255,170,220,.95)'); circ(c, sx * 9 + t.fx * 1.2, -10 + t.fy, 0.9, '#fff'); }
       c.strokeStyle = '#3a0818'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -18); c.lineTo(-5, -15); c.moveTo(14, -18); c.lineTo(5, -15); c.stroke();
-      c.beginPath(); c.moveTo(-14, 9); c.quadraticCurveTo(0, 24, 14, 9); c.quadraticCurveTo(0, 15, -14, 9); c.closePath(); c.fillStyle = '#3a0818'; c.fill();
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-14, 9); c.quadraticCurveTo(0, 24, 14, 9); c.quadraticCurveTo(0, 15, -14, 9); c.closePath(); c.fillStyle = '#3a0818'; c.fill(); }
       c.fillStyle = '#fff6fa'; for (let i = 0; i < 6; i++) { const x = -10 + i * 4; c.beginPath(); c.moveTo(x - 1.6, 10.5 + Math.abs(x) * 0.08); c.lineTo(x + 1.6, 10.5 + Math.abs(x) * 0.08); c.lineTo(x, 14 - Math.abs(x) * 0.12); c.closePath(); c.fill(); }
       ell(c, -16, 5, 3.5, 1.6, 'rgba(120,10,50,.45)'); ell(c, 16, 5, 3.5, 1.6, 'rgba(120,10,50,.45)'); } }
     else eyes(c, t, 9, -10, 4.4);
@@ -1826,10 +1851,10 @@ const Art = {
     eyes(c, t, 8, -16, 5);
     if (an) {
       c.strokeStyle = '#2a0804'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -26); c.lineTo(-3, -20); c.moveTo(14, -26); c.lineTo(3, -20); c.stroke();
-      rr(c, -7, -11, 14, 6, 2, '#fff', '#2a0804', 1.8); c.beginPath(); c.moveTo(-7, -8); c.lineTo(7, -8); c.moveTo(-2.5, -11); c.lineTo(-2.5, -5); c.moveTo(2.5, -11); c.lineTo(2.5, -5); c.lineWidth = 1; c.stroke();
+      if (!ART_SAY) { rr(c, -7, -11, 14, 6, 2, '#fff', '#2a0804', 1.8); c.beginPath(); c.moveTo(-7, -8); c.lineTo(7, -8); c.moveTo(-2.5, -11); c.lineTo(-2.5, -5); c.moveTo(2.5, -11); c.lineTo(2.5, -5); c.lineWidth = 1; c.stroke(); }
     } else {
     if (!ART_BACK) { c.strokeStyle = '#4a2511'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.moveTo(13, -23); c.lineTo(4, -21); c.stroke();
-    c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); } }
+    if (!ART_SAY) { c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#5a1a10'; c.lineWidth = 2; c.stroke(); } } }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#fff'); circ(c, x, y, 8, '#d8261c', '#7a0c06', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(255,255,255,.55)'); }
   },
   starSword(c) { /* riesiges türkis-gelb-weißes Schwert (Michi) */
@@ -1857,7 +1882,7 @@ const Art = {
     if (!ART_BACK) {
       eyes(c, t, 8, -16, 5); rr(c, 2, -22, 13, 11, 3, null, '#2ad8d0', 1.6); /* Roboter-Auge rechts */
       c.strokeStyle = '#1a222c'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -23); c.lineTo(-4, -21); c.stroke();
-      c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#1a222c'; c.lineWidth = 2; c.stroke();
+      if (!ART_SAY) { c.beginPath(); c.arc(0, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#1a222c'; c.lineWidth = 2; c.stroke(); }
     }
     /* hell leuchtende gelbe Boxhandschuhe */
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { c.save(); c.shadowColor = '#fff27a'; c.shadowBlur = 18; circ(c, x, y, 9, '#ffe23a', '#ffb800', 2); c.restore(); circ(c, x, y, 12, null, 'rgba(255,240,120,.45)', 3); rr(c, x - 6, y - 10, 12, 5, 2, '#eef4f8', '#5a6a7a', 1); circ(c, x - 2.5, y - 2.5, 3, 'rgba(255,255,255,.85)'); }
@@ -1888,8 +1913,8 @@ const Art = {
       eyes(c, t, 8, -16, 5, '#ff2a2a');
       c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath(); c.moveTo(-15, -27); c.lineTo(-3, -19); c.moveTo(15, -27); c.lineTo(3, -19); c.stroke();
       // fieses Grinsen mit spitzen Zähnen
-      c.beginPath(); c.moveTo(-11, -9); c.quadraticCurveTo(0, -1, 11, -9); c.quadraticCurveTo(0, -5, -11, -9); c.fillStyle = '#000'; c.fill();
-      c.fillStyle = '#fff'; for (let x = -8; x <= 6; x += 4) { c.beginPath(); c.moveTo(x, -7.6); c.lineTo(x + 2, -4.5); c.lineTo(x + 4, -7.6); c.closePath(); c.fill(); }
+      if (!ART_SAY) { c.beginPath(); c.moveTo(-11, -9); c.quadraticCurveTo(0, -1, 11, -9); c.quadraticCurveTo(0, -5, -11, -9); c.fillStyle = '#000'; c.fill(); }
+      if (!ART_SAY) { c.fillStyle = '#fff'; for (let x = -8; x <= 6; x += 4) { c.beginPath(); c.moveTo(x, -7.6); c.lineTo(x + 2, -4.5); c.lineTo(x + 4, -7.6); c.closePath(); c.fill(); } }
     }
     for (const [x, y] of [[-33, 11 + s], [33, 11 - s]]) { rr(c, x - 6, y - 10, 12, 5, 2, '#7a0a14'); circ(c, x, y, 8, '#14182c', '#000', 2); circ(c, x - 2.5, y - 2.5, 2.5, 'rgba(160,20,40,.6)'); }
   },
@@ -1970,8 +1995,8 @@ const Art = {
     ell(c, -8, -14, 9, 3.5, 'rgba(255,190,160,.45)', -0.3);
     if (by) { ell(c, 12, 6, 6, 2.5, 'rgba(255,170,140,.5)', 0.4); ell(c, -14, 8, 4, 2, 'rgba(255,170,140,.4)', -0.2); for (const [x, y, k] of [[-18, 14, 0], [16, 16, 1.3], [2, 21, 2.6]]) { const d = (t.walk * 0.5 + k) % 3; ell(c, x, y + d, 2.2, 3, 'rgba(190,40,30,.75)'); circ(c, x - 0.6, y + d - 1, 0.8, 'rgba(255,220,210,.8)'); } }
     c.strokeStyle = '#4a160c'; c.lineWidth = 3; c.beginPath(); for (const k of [-14, -2, 10]) { c.moveTo(k - 6, -20); c.lineTo(k + 10, 16); } c.stroke();
-    if (!ART_BACK && an) { eyes(c, t, 8, -4, 4.6); angryBrows(c, 14, 3, -13, -8); rr(c, -6, 6, 12, 5, 2, '#fff', '#2a0804', 1.6); c.strokeStyle = '#2a0804'; c.lineWidth = 1; c.beginPath(); c.moveTo(-6, 8.5); c.lineTo(6, 8.5); c.moveTo(-2, 6); c.lineTo(-2, 11); c.moveTo(2, 6); c.lineTo(2, 11); c.stroke(); }
-    else if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); }
+    if (!ART_BACK && an) { eyes(c, t, 8, -4, 4.6); angryBrows(c, 14, 3, -13, -8); if (!ART_SAY) { rr(c, -6, 6, 12, 5, 2, '#fff', '#2a0804', 1.6); c.strokeStyle = '#2a0804'; c.lineWidth = 1; c.beginPath(); c.moveTo(-6, 8.5); c.lineTo(6, 8.5); c.moveTo(-2, 6); c.lineTo(-2, 11); c.moveTo(2, 6); c.lineTo(2, 11); c.stroke(); } }
+    else if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); if (!ART_SAY) { c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); } }
     if (an) steam(c, 0, -30, 1);
     // Dose Kräuterbutter in der Hand
     c.save(); c.translate(32, 13 - s); c.rotate(t.aim || 0);
@@ -2408,9 +2433,9 @@ function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f
   const rn = VOICE_REC[f.ch.id] ? VOICE_REC[f.ch.id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === f.sayI && rn > 1) i = (i + 1) % rn; f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
   if (f !== p) return; /* Michi: im Match hört man nur die Stimme der eigenen Figur */
   if (!Save.data.music || !Music.ac || performance.now() - voiceT < 900 || (foe(f, p) && inPepper(f))) return;
-  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.connect(VoiceLvl.node(Music.ac)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; f.talkEnd = G.time + buf.duration / (rg ? RAGE_RATE : 1); f.talkRec = true; return; }
+  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.connect(VoiceLvl.node(Music.ac)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; f.talkEnd = G.time + buf.duration / (rg ? RAGE_RATE : 1); f.talkRec = true; f.talkAt = G.time; f.talkTxt = v.l[i]; return; }
   voiceT = performance.now();
-  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); f.talkEnd = G.time + n * 0.085 + 0.05; f.talkRec = false; out.gain.value = f === p ? 0.11 : 0.07; out.connect(voiceDest(f.skin, a.destination, n * 0.085 + 0.1));
+  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); f.talkEnd = G.time + n * 0.085 + 0.05; f.talkRec = false; f.talkAt = G.time; f.talkTxt = v.l[i]; out.gain.value = f === p ? 0.11 : 0.07; out.connect(voiceDest(f.skin, a.destination, n * 0.085 + 0.1));
   for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } }
 function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
@@ -3346,7 +3371,7 @@ function render() {
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
     ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir, sqy);
     if (hidP) ctx.globalAlpha = 0.4;
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time) : 0 });
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time - f.talkAt, f.talkTxt, f.talkEnd - f.talkAt) : 0 });
     ctx.restore(); ctx.globalAlpha = 1;
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.rapidT > 0) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 10); ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 40, 13, 0, 0, TAU); ctx.strokeStyle = '#ff8fc0'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
@@ -3842,7 +3867,7 @@ function drawHotRoom(cvs, t) {
   for (let i = 0; i < 6; i++) { const kx = w * (0.1 + i * 0.16), ky = fy + (h - fy) * 0.45; circ(c, kx, ky, Math.min(16, (h - fy) * 0.22), '#2b2f36', '#121418', 2); c.strokeStyle = '#ff5a1e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + Math.cos(i * 0.9 - 1) * 10, ky + Math.sin(i * 0.9 - 1) * 10); c.stroke(); }
   // Figuren hüpfen über die heiße Platte und pusten sich die Füße
   ['paolini', 'defti', 'salabam', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
-    Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2, talk: hop > 12 ? 1 : 0 }); /* Au! */
+    Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2, talk: hop > 12 ? VIS.A : 0 }); /* Au! */
     if (hop > 12) { c.fillStyle = '#ffd23a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Au!', px, h - 62 - hop); } });
 }
 function drawThroneRoom(cvs, t) {
@@ -3943,7 +3968,7 @@ function drawDocRoom(cvs, t) {
   // Patient (Defti, Michi; vorher Paolini) sitzt im Bett, krank und psycho
   { const pr = Math.min(h * 0.11, 52), pcx = bx0 + L * 0.3, tw = Math.sin(t * 1.3) > 0.55 ? Math.sin(t * 40) * 1.6 : 0, pcy = mt - pr * 0.8;
     ell(c, bx0 + L * 0.12, mt - pr * 0.5, pr * 0.5, pr * 0.75, '#fff', '#c8ccd4', 2); // Kissen
-    Art.draw(c, 'defti', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null, talk: Math.sin(t * 0.9) > 0.2 ? talkFlap(t) : 0 }); /* kichert mit Sprechblase */
+    Art.draw(c, 'defti', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null, talk: Math.sin(t * 0.9) > 0.2 ? talkSay('Hihihi', t, 1.1) : 0 }); /* kichert mit Sprechblase */
     c.save(); c.translate(pcx + tw, pcy); c.scale(pr / R, pr / R);
     c.globalAlpha = 0.3; ell(c, 0, -10, 24, 16, '#5ad04a'); c.globalAlpha = 1; // kränklich grün
     for (const sx of [-8, 8]) { circ(c, sx, -16, 5.6, '#fff', '#2a1a12', 1.4); c.strokeStyle = '#2a1a12'; c.lineWidth = 1.1; c.beginPath(); for (let a2 = 0; a2 < 12; a2 += 0.3) { const rr2 = a2 * 0.4, aa = a2 + t * 6 * (sx > 0 ? 1 : -1); c.lineTo(sx + Math.cos(aa) * rr2, -16 + Math.sin(aa) * rr2); } c.stroke(); }
@@ -3960,7 +3985,7 @@ function drawDocRoom(cvs, t) {
     if (Math.sin(t * 0.9) > 0.2) { const bxx = pcx + pr * 1.4, byy = pcy - pr * 1.2; rr(c, bxx - 30, byy - 14, 60, 22, 8, '#fff', '#5a7a6a', 1.5); c.fillStyle = '#8a1a40'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Hihihi…', bxx, byy + 2); } }
   // Doktor Broth steht daneben mit der Spritze
   { const dr = Math.min(h * 0.17, 76), dx = bx0 - Math.max(dr * 2.6, w * 0.12), dy = fy - dr * 1.1 + Math.abs(Math.sin(t * 2)) * -2;
-    ART_EVIL = true; ART_TALK = talkBurst(t, 0.2); Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null }); ART_EVIL = false; ART_TALK = 0; // böses Grinsen auch in der Praxis-Lobby (Michi); redet mit Sprechblase
+    ART_EVIL = true; ART_TALK = talkSay('Der Nächste, bitte!', t, 4, 0.2); Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null }); ART_EVIL = false; ART_TALK = 0; // böses Grinsen auch in der Praxis-Lobby (Michi); redet mit Sprechblase
     // Glanz auf der Nadel
     if ((t * 0.7) % 1 < 0.15) { const gx = dx + dr * 1.05, gy = dy - dr * 1.25; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(gx - 6, gy); c.lineTo(gx + 6, gy); c.moveTo(gx, gy - 6); c.lineTo(gx, gy + 6); c.stroke(); }
     const sbx = dx, sby = dy - dr * 1.75 + Math.sin(t * 2.5) * 2; rr(c, sbx - 74, sby - 16, 148, 26, 9, '#fff', '#2a6a9a', 2); c.fillStyle = '#2a6a9a'; c.font = '900 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Der Nächste, bitte!', sbx, sby + 2); }
@@ -4060,7 +4085,7 @@ function drawCarRoom(cvs, t) {
   /* Vordersitze: Figuren zuerst, die Lehnen verdecken ihren Bauch */
   const sy = h * 0.5, sr = m * 0.12, sx = [w * 0.34, w * 0.66], bob = Math.sin(t * 2.2) * 2;
   c.save(); c.lineWidth = m * 0.018; c.strokeStyle = '#05060a'; c.beginPath(); c.ellipse(sx[0] - w * 0.04, wy1 + h * 0.06, m * 0.11, m * 0.05, 0.15, 0, Math.PI * 2); c.stroke(); c.restore();
-  Art.draw(c, 'pomo', sx[0], sy + bob, sr * 1.1, { walk: 0, fx: 0.15, fy: 0.45, shadow: false, skin: null, talk: (t % 3.5) < 2 ? talkFlap(t) : 0 }); /* redet mit Sprechblase */
+  Art.draw(c, 'pomo', sx[0], sy + bob, sr * 1.1, { walk: 0, fx: 0.15, fy: 0.45, shadow: false, skin: null, talk: talkText(['Powi, hast du die Geheimakte?', 'Niemand darf uns folgen!', 'Pewe, schau mal nach hinten!'][Math.floor(t / 3.5) % 3], t % 3.5, 2.3) }); /* redet mit Sprechblase, Mund passend zum Satz */
   Art.draw(c, 'pewe', sx[1], sy - sr * 0.25 - bob, sr * 1.35, { walk: 0, fx: -0.25, fy: 0.45, shadow: false, skin: null });
   const seatH = Math.min(h * 0.3, sr * 2.3); for (const x of sx) { rr(c, x - sr * 1.25, sy + sr * 0.15, sr * 2.5, seatH, sr * 0.45, '#1b1d26', '#000', 3); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x - sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.lineTo(x + sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.stroke(); } }
   /* Sprechblase: Pomo redet mit Powi */
@@ -4341,7 +4366,7 @@ function drawCandyRoom(cvs, t) {
     // Arme winken verzweifelt aus dem Loch
     c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
     for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = '#5d6b33'; c.lineWidth = Math.max(3, pr * 0.16); /* Arme in Uniformfarbe (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
-    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: null, talk: Math.sin(t * 1.2) > -0.3 ? talkFlap(t) : 0 }); /* ruft Hilfe */
+    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: null, talk: Math.sin(t * 1.2) > -0.3 ? talkSay('Hilfe!', t, 0.9) : 0 }); /* ruft Hilfe */
     c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
     c.restore();
     // Schoko-Rand vorne
@@ -4778,12 +4803,12 @@ function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Sa
   const rn = VOICE_REC[id] ? VOICE_REC[id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === crLast && rn > 1) i = (i + 1) % rn; crLast = i; const want = crId, t0 = performance.now();
   const go = () => { if (screenOn !== 'charRoom' || crId !== want) return; const recs = voiceBufs(id), buf = recs && recs[i];
     const sk = Save.data.owned.includes(id) ? Save.skinOf(id) : null, rg = isRageSkin(sk);
-    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; if (rg) src.playbackRate.value = RAGE_RATE; src.connect(voiceDest(sk, ac.destination, buf.duration)); src.connect(VoiceLvl.node(ac)); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration / (rg ? RAGE_RATE : 1); crTalkRec = true; return; }
+    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; if (rg) src.playbackRate.value = RAGE_RATE; src.connect(voiceDest(sk, ac.destination, buf.duration)); src.connect(VoiceLvl.node(ac)); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration / (rg ? RAGE_RATE : 1); crTalkRec = true; crTalkTxt = v.l[i]; return; }
     if (recs && performance.now() - t0 < 2000) { setTimeout(go, 80); return; } /* Aufnahme wird noch entpackt */
-    crTalkT = performance.now() / 1000; crTalkD = 0.8; crTalkRec = false; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
+    crTalkT = performance.now() / 1000; crTalkD = 0.8; crTalkRec = false; crTalkTxt = v.l[i]; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
     for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
   setTimeout(go, 450); }
-let crTalkD = 0, crTalkRec = false;
+let crTalkD = 0, crTalkRec = false, crTalkTxt = '';
 function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crSpeak(id); }
 function drawCharRoom(cvs, id, t) {
   const { x: c, w: W, h: H } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color;
@@ -4805,7 +4830,7 @@ function drawCharRoom(cvs, id, t) {
   const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff6a00' : rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
-  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st) : 0 });
+  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
   if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
   if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
@@ -4972,7 +4997,7 @@ function frame(now) {
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { seasonCountdown(); drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
-  if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) { ART_TALK = talkBurst(t, 0.1); preview(pc, 'chili', t, null); ART_TALK = 0; } /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
+  if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) { ART_TALK = talkSay('Willkommen in der Speisekammer! Hast du Gewürze?', t, 7, 0.1); preview(pc, 'chili', t, null); ART_TALK = 0; } /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); /* in der Charakter-Ansicht sieht man den Skin, den man anhat (Michi) */ } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
 }
@@ -5304,7 +5329,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 302'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 303'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
