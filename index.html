@@ -1176,6 +1176,16 @@ function legs(c, t, col, shoe) { const s = Math.sin(t.walk) * 6; c.lineCap = 'ro
 function arms(c, t, col, x, y) { const s = Math.cos(t.walk) * 5; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(-x - 11, y + 9 + s); c.moveTo(x, y); c.lineTo(x + 11, y + 9 - s); c.stroke(); circ(c, -x - 11, y + 9 + s, 4.5, '#fff', '#333', 1.5); circ(c, x + 11, y + 9 - s, 4.5, '#fff', '#333', 1.5); }
 let ART_EVIL = false; // böses Grinsen (Dr. Broth in der Praxis, Michi)
 let ART_BACK = false; // Rückansicht (Michi): Gesicht wird nicht gezeichnet
+let ART_TALK = 0; // Mund beim Sprechen (Michi): 0 = zu, 1 = weit offen
+/* wo der Mund jeder Figur sitzt: [x, y, halbe Breite] (in Figur-Einheiten); Skins mit anderem Gesicht eigener Eintrag */
+const MOUTH = { paolini: [0, 7.5, 4], broth: [0, 5, 4.5], brockie: [1, 7, 4], schleimi: [0, 7, 5.5], funkel: [0, 10, 3.4], klopsy: [0, 11.5, 6], koloss: [0, 9.5, 7], brack: [0, 16, 5.5], don: [1, 11, 5], onion: [0, 4.5, 4], chili: [0, 5, 6.5], toasty: [0, -15, 4], chessy: [0, 5, 4.5], rey: [0, 15.5, 3], donny: [0, 15, 4], terrine: [0, 18, 4], defti: [0, -7.5, 5], pewe: [0, -1.5, 3], pomo: [0, -3, 4], medium: [0, 10, 5], salabam: [0, 18.5, 4.5], powi: [0, -3, 3.5], mystery: [0, 16, 4], icy: [0, 8, 4.5], suppi: [0, 8, 4.5],
+  _mutant: [0, -6, 7.5], _psycho: [0, 13, 7], _onimonster: [0, 17, 3] };
+function talkFlap(t) { return Math.max(0, Math.sin(t * 15)) * (0.6 + 0.4 * Math.sin(t * 4.3)); } /* Silben-Wackeln, wenn es keinen Ton zum Messen gibt */
+function talkBurst(t, seed) { return ((t * 0.3 + (seed || 0)) % 1) < 0.45 ? talkFlap(t) : 0; } /* Sprechblase im Bild: redet immer wieder kurz */
+/* Lautstärke der gerade gespielten Sprachaufnahme: der Mund geht so weit auf, wie es laut ist */
+const VoiceLvl = { an: null, buf: null, lvl: 0, node(ac) { if (!this.an) { this.an = ac.createAnalyser(); this.an.fftSize = 512; this.buf = new Float32Array(512); const z = ac.createGain(); z.gain.value = 0; this.an.connect(z); z.connect(ac.destination); } return this.an; },
+  read() { if (!this.an || !this.an.getFloatTimeDomainData) return -1; this.an.getFloatTimeDomainData(this.buf); let q = 0; for (let i = 0; i < this.buf.length; i++) q += this.buf[i] * this.buf[i]; const o = Math.min(1, Math.sqrt(q / this.buf.length) * 6); this.lvl = o > this.lvl ? o : this.lvl * 0.7 + o * 0.3; return this.lvl; } };
+function talkOpen(rec, st) { if (rec) { const v = VoiceLvl.read(); if (v >= 0) return v; } return talkFlap(st); }
 // Buchstaben auf Figuren nie spiegeln (Michi): K, M und ? bleiben immer lesbar
 function upText(c, txt, x, y) { c.save(); c.translate(x, y); const m = c.getTransform(); if (m.a * m.d - m.b * m.c < 0) c.scale(-1, 1); c.fillText(txt, 0, 0); c.restore(); }
 function eyes(c, t, x, y, r, white) { if (ART_BACK) return; for (const sx of [-x, x]) { const px = sx + t.fx * r * 0.4, py = y + t.fy * r * 0.4; circ(c, sx, y, r, white || '#fff', '#2a1a12', 1.5); circ(c, px, py, r * 0.5, '#1d120c'); circ(c, px - r * 0.18, py - r * 0.2, r * 0.17, '#fff'); } }
@@ -1188,21 +1198,27 @@ const Art = {
   draw(c, id, x, y, r, o = {}) {
     c.save(); c.translate(x, y); const s = r / R; c.scale(s, s);
     if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
-    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0, aimW: o.aimW == null ? 0 : o.aimW, fight: o.aimW != null }, fn = this[id] || this.paolini;
+    const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0, aimW: o.aimW == null ? 0 : o.aimW, fight: o.aimW != null, talk: o.talk != null ? o.talk : ART_TALK }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
     if (tt.skin && /^(silver|gold)_/.test(tt.skin)) { this.pinkDraw(c, id, fn, tt, s, tt.skin.startsWith('gold') ? 'gold' : 'silver'); ART_BACK = false; c.restore(); return; }
     if (tt.skin && tt.skin.startsWith('mk10_')) { this.pinkDraw(c, id, fn, tt, s); ART_BACK = false; c.restore(); return; }
-    fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt);
+    fn.call(this, c, tt); if (ART_BACK) this.backOver(c, id, tt); else if (tt.talk > 0.12) this.talkMouth(c, id, tt);
     if (o.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; fn.call(this, c, tt); }
     ART_BACK = false;
     c.restore();
+  },
+  // offener Mund beim Sprechen (Michi): wird über den normalen Mund gemalt, Größe = wie laut / welche Silbe
+  talkMouth(c, id, t) {
+    const m = (t.skin && MOUTH['_' + t.skin]) || MOUTH[id]; if (!m) return; const k = Math.min(1, t.talk), [x, y, w] = m, rx = w * (0.8 + 0.25 * k), ry = w * (0.3 + 0.6 * k), cy = y + ry * 0.25;
+    c.save(); c.beginPath(); c.ellipse(x, cy, rx, ry, 0, 0, TAU); c.fillStyle = '#3a0a08'; c.fill(); c.strokeStyle = '#1e0402'; c.lineWidth = 1.4; c.stroke(); c.clip();
+    ell(c, x, cy + ry * 0.75, rx * 0.7, ry * 0.5, '#e8566a'); if (k > 0.45) { c.fillStyle = '#fff'; c.fillRect(x - rx * 0.6, cy - ry - 1, rx * 1.2, ry * 0.32 + 1); } c.restore();
   },
   // Meisterkoch-10-Skin (Michi): der Charakter ganz pink und funkelnd; wird in eine Hilfsleinwand gezeichnet, pink eingefärbt und dann eingesetzt
   pinkDraw(c, id, fn, tt, s, mode) {
     const m = c.getTransform(), k = Math.max(0.5, Math.hypot(m.a, m.b)), L = R * 5, P = Math.min(1024, Math.ceil(L * k));
     const off = this._pk || (this._pk = document.createElement('canvas')); if (off.width < P || off.height < P) { off.width = P; off.height = P; } /* neue Leinwand ist 300x150: sonst fehlt unten die halbe Figur */
     const o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(P / L, 0, 0, P / L, P / 2, P / 2 + R * 0.3);
-    const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2);
+    const t2 = Object.assign({}, tt, { skin: null }); fn.call(this, o, t2); if (ART_BACK) this.backOver(o, id, t2); else if (tt.talk > 0.12) this.talkMouth(o, id, tt);
     o.setTransform(1, 0, 0, 1, 0, 0);
     if (mode) { /* Silber/Gold (Michi): Farbe ersetzen, Helligkeit behalten, dann wieder auf die Figur zuschneiden */
       const mk = this._pm || (this._pm = document.createElement('canvas')); if (mk.width < P || mk.height < P) { mk.width = P; mk.height = P; } const mo = mk.getContext('2d'); mo.clearRect(0, 0, mk.width, mk.height); mo.drawImage(off, 0, 0);
@@ -2392,9 +2408,9 @@ function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f
   const rn = VOICE_REC[f.ch.id] ? VOICE_REC[f.ch.id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === f.sayI && rn > 1) i = (i + 1) % rn; f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
   if (f !== p) return; /* Michi: im Match hört man nur die Stimme der eigenen Figur */
   if (!Save.data.music || !Music.ac || performance.now() - voiceT < 900 || (foe(f, p) && inPepper(f))) return;
-  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; return; }
+  const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.connect(VoiceLvl.node(Music.ac)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; f.talkEnd = G.time + buf.duration / (rg ? RAGE_RATE : 1); f.talkRec = true; return; }
   voiceT = performance.now();
-  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); out.gain.value = f === p ? 0.11 : 0.07; out.connect(voiceDest(f.skin, a.destination, n * 0.085 + 0.1));
+  const a = Music.ac, t0 = a.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = a.createGain(); f.talkEnd = G.time + n * 0.085 + 0.05; f.talkRec = false; out.gain.value = f === p ? 0.11 : 0.07; out.connect(voiceDest(f.skin, a.destination, n * 0.085 + 0.1));
   for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } }
 function inPepper(o) { return !!(G && G.puddles.length && G.puddles.some(pd => pd.look === 'pepper' && pd.owner === o && Math.hypot(o.x - pd.x, o.y - pd.y) < pd.r)); }
@@ -3330,7 +3346,7 @@ function render() {
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
     ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir, sqy);
     if (hidP) ctx.globalAlpha = 0.4;
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW });
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time) : 0 });
     ctx.restore(); ctx.globalAlpha = 1;
     if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.rapidT > 0) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 10); ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 40, 13, 0, 0, TAU); ctx.strokeStyle = '#ff8fc0'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
@@ -3826,7 +3842,7 @@ function drawHotRoom(cvs, t) {
   for (let i = 0; i < 6; i++) { const kx = w * (0.1 + i * 0.16), ky = fy + (h - fy) * 0.45; circ(c, kx, ky, Math.min(16, (h - fy) * 0.22), '#2b2f36', '#121418', 2); c.strokeStyle = '#ff5a1e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + Math.cos(i * 0.9 - 1) * 10, ky + Math.sin(i * 0.9 - 1) * 10); c.stroke(); }
   // Figuren hüpfen über die heiße Platte und pusten sich die Füße
   ['paolini', 'defti', 'salabam', 'pewe'].filter(id => CHAR[id]).forEach((id, i) => { const span = w + 120, dir = i % 2 ? -1 : 1, x = ((t * (60 + i * 10) + i * 260) % span) - 60, px = dir > 0 ? x : w - x, hop = Math.abs(Math.sin(t * 9 + i * 1.3)) * 16;
-    Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2 });
+    Art.draw(c, id, px, h - 30 - hop, 14, { walk: t * 12 + i, fx: dir * 0.8, fy: 0.2, talk: hop > 12 ? 1 : 0 }); /* Au! */
     if (hop > 12) { c.fillStyle = '#ffd23a'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Au!', px, h - 62 - hop); } });
 }
 function drawThroneRoom(cvs, t) {
@@ -3927,7 +3943,7 @@ function drawDocRoom(cvs, t) {
   // Patient (Defti, Michi; vorher Paolini) sitzt im Bett, krank und psycho
   { const pr = Math.min(h * 0.11, 52), pcx = bx0 + L * 0.3, tw = Math.sin(t * 1.3) > 0.55 ? Math.sin(t * 40) * 1.6 : 0, pcy = mt - pr * 0.8;
     ell(c, bx0 + L * 0.12, mt - pr * 0.5, pr * 0.5, pr * 0.75, '#fff', '#c8ccd4', 2); // Kissen
-    Art.draw(c, 'defti', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null });
+    Art.draw(c, 'defti', pcx + tw, pcy, pr, { walk: 0, fx: 0, fy: 0, shadow: false, skin: null, talk: Math.sin(t * 0.9) > 0.2 ? talkFlap(t) : 0 }); /* kichert mit Sprechblase */
     c.save(); c.translate(pcx + tw, pcy); c.scale(pr / R, pr / R);
     c.globalAlpha = 0.3; ell(c, 0, -10, 24, 16, '#5ad04a'); c.globalAlpha = 1; // kränklich grün
     for (const sx of [-8, 8]) { circ(c, sx, -16, 5.6, '#fff', '#2a1a12', 1.4); c.strokeStyle = '#2a1a12'; c.lineWidth = 1.1; c.beginPath(); for (let a2 = 0; a2 < 12; a2 += 0.3) { const rr2 = a2 * 0.4, aa = a2 + t * 6 * (sx > 0 ? 1 : -1); c.lineTo(sx + Math.cos(aa) * rr2, -16 + Math.sin(aa) * rr2); } c.stroke(); }
@@ -3944,7 +3960,7 @@ function drawDocRoom(cvs, t) {
     if (Math.sin(t * 0.9) > 0.2) { const bxx = pcx + pr * 1.4, byy = pcy - pr * 1.2; rr(c, bxx - 30, byy - 14, 60, 22, 8, '#fff', '#5a7a6a', 1.5); c.fillStyle = '#8a1a40'; c.font = '900 13px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Hihihi…', bxx, byy + 2); } }
   // Doktor Broth steht daneben mit der Spritze
   { const dr = Math.min(h * 0.17, 76), dx = bx0 - Math.max(dr * 2.6, w * 0.12), dy = fy - dr * 1.1 + Math.abs(Math.sin(t * 2)) * -2;
-    ART_EVIL = true; Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null }); ART_EVIL = false; // böses Grinsen auch in der Praxis-Lobby (Michi)
+    ART_EVIL = true; ART_TALK = talkBurst(t, 0.2); Art.draw(c, 'broth', dx, dy, dr, { walk: 0, fx: 0.6, fy: 0.15, shadow: true, skin: null }); ART_EVIL = false; ART_TALK = 0; // böses Grinsen auch in der Praxis-Lobby (Michi); redet mit Sprechblase
     // Glanz auf der Nadel
     if ((t * 0.7) % 1 < 0.15) { const gx = dx + dr * 1.05, gy = dy - dr * 1.25; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(gx - 6, gy); c.lineTo(gx + 6, gy); c.moveTo(gx, gy - 6); c.lineTo(gx, gy + 6); c.stroke(); }
     const sbx = dx, sby = dy - dr * 1.75 + Math.sin(t * 2.5) * 2; rr(c, sbx - 74, sby - 16, 148, 26, 9, '#fff', '#2a6a9a', 2); c.fillStyle = '#2a6a9a'; c.font = '900 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Der Nächste, bitte!', sbx, sby + 2); }
@@ -4044,7 +4060,7 @@ function drawCarRoom(cvs, t) {
   /* Vordersitze: Figuren zuerst, die Lehnen verdecken ihren Bauch */
   const sy = h * 0.5, sr = m * 0.12, sx = [w * 0.34, w * 0.66], bob = Math.sin(t * 2.2) * 2;
   c.save(); c.lineWidth = m * 0.018; c.strokeStyle = '#05060a'; c.beginPath(); c.ellipse(sx[0] - w * 0.04, wy1 + h * 0.06, m * 0.11, m * 0.05, 0.15, 0, Math.PI * 2); c.stroke(); c.restore();
-  Art.draw(c, 'pomo', sx[0], sy + bob, sr * 1.1, { walk: 0, fx: 0.15, fy: 0.45, shadow: false, skin: null });
+  Art.draw(c, 'pomo', sx[0], sy + bob, sr * 1.1, { walk: 0, fx: 0.15, fy: 0.45, shadow: false, skin: null, talk: (t % 3.5) < 2 ? talkFlap(t) : 0 }); /* redet mit Sprechblase */
   Art.draw(c, 'pewe', sx[1], sy - sr * 0.25 - bob, sr * 1.35, { walk: 0, fx: -0.25, fy: 0.45, shadow: false, skin: null });
   const seatH = Math.min(h * 0.3, sr * 2.3); for (const x of sx) { rr(c, x - sr * 1.25, sy + sr * 0.15, sr * 2.5, seatH, sr * 0.45, '#1b1d26', '#000', 3); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x - sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.lineTo(x + sr * 1.1, sy + sr * 0.15 + k * seatH / 4); c.stroke(); } }
   /* Sprechblase: Pomo redet mit Powi */
@@ -4100,7 +4116,7 @@ function drawChocoRoom(cvs, t) {
   // Donny versteckt sich an der Seite im Dunkeln und lacht (Michi)
   { const dr = Math.min(h * 0.11, 46), dx = w * 0.2, dy = fy - dr * 1.05 + Math.abs(Math.sin(t * 9)) * -3, sh = Math.sin(t * 18) * 1.5;
     Art.draw(c, 'donny', dx + sh, dy, dr, { walk: 0, fx: 0.7, fy: 0.1, shadow: false });
-    c.save(); c.translate(dx + sh, dy); c.scale(dr / R, dr / R); ell(c, 0, 13, 6, 4.5, '#8a1a40'); ell(c, 0, 15, 3.5, 2, '#ff6f9f'); c.restore();
+    c.save(); c.translate(dx + sh, dy); c.scale(dr / R, dr / R); { const q = 0.55 + 0.6 * talkFlap(t * 1.3); ell(c, 0, 13, 6, 4.5 * q, '#8a1a40'); ell(c, 0, 13 + 2 * q, 3.5, 2 * q, '#ff6f9f'); } /* Mund kichert mit (Michi) */ c.restore();
     { const g = c.createRadialGradient(dx, dy, dr * 0.3, dx, dy, dr * 2.2); g.addColorStop(0, 'rgba(10,4,2,.55)'); g.addColorStop(0.6, 'rgba(10,4,2,.5)'); g.addColorStop(1, 'rgba(10,4,2,0)'); c.fillStyle = g; c.fillRect(dx - dr * 2.3, dy - dr * 2.3, dr * 4.6, dr * 4.6); }
     for (const sd of [-1, 1]) circ(c, dx + sh + sd * dr * 0.3, dy - dr * 0.33, dr * 0.1, 'rgba(255,170,220,.85)');
     const k = (t * 0.8) % 1; c.globalAlpha = Math.min(1, (1 - k) * 2); c.fillStyle = '#ffb0d0'; c.font = `900 ${Math.max(13, dr * 0.42)}px Nunito,sans-serif`; c.textAlign = 'center';
@@ -4197,7 +4213,7 @@ function drawKitchenRoom(cvs, t) {
     c.save(); c.translate(mx + sh, my); c.scale(pr / R, pr / R);
     // ängstliches Gesicht: hochgezogene Augenbrauen, zitternder offener Mund, Schweißtropfen
     c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke();
-    ell(c, 0, 9, 7, 5, '#9a3a24'); ell(c, 0, 10, 3.5, 4.2, '#2a0a05');
+    { const q = 0.5 + 0.6 * talkBurst(t, 0.5); ell(c, 0, 9, 7, 5 * q, '#9a3a24'); ell(c, 0, 9 + q, 3.5, 4.2 * q, '#2a0a05'); } /* flüstert Psst (Michi) */
     const k = (t * 1.6) % 1; c.globalAlpha = 1 - k; ell(c, 17, -14 + k * 14, 2.4, 3.6, '#7dd3ff'); c.globalAlpha = 1;
     c.restore(); c.restore();
     // Vorderseite der Schublade vor ihm
@@ -4325,7 +4341,7 @@ function drawCandyRoom(cvs, t) {
     // Arme winken verzweifelt aus dem Loch
     c.strokeStyle = '#4b5a2a'; c.lineWidth = Math.max(3, pr * 0.16); c.lineCap = 'round';
     for (const sd of [-1, 1]) { const a = Math.sin(t * 9 + (sd > 0 ? 1.5 : 0)) * 0.4; c.strokeStyle = '#5d6b33'; c.lineWidth = Math.max(3, pr * 0.16); /* Arme in Uniformfarbe (Michi) */ c.beginPath(); c.moveTo(hx + sd * pr * 0.45, hy); c.lineTo(hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.25 + Math.cos(a) * 4); c.stroke(); circ(c, hx + sd * pr * (0.9 + 0.2 * Math.sin(a)), hy - pr * 1.3 + Math.cos(a) * 4, pr * 0.13, '#ffd24a', '#c8901c', 1); }
-    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: null });
+    Art.draw(c, 'powi', hx + wob, py, pr, { walk: 0, fx: Math.sin(t * 2) * 0.8, fy: -0.4, shadow: false, skin: null, talk: Math.sin(t * 1.2) > -0.3 ? talkFlap(t) : 0 }); /* ruft Hilfe */
     c.save(); c.translate(hx + wob, py); c.scale(pr / R, pr / R); angryBrows(c, 2, 10, -21, -17, 2.6); ell(c, 0, -3.5, 3, 3.2, '#3a1008'); c.restore();
     c.restore();
     // Schoko-Rand vorne
@@ -4762,12 +4778,12 @@ function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Sa
   const rn = VOICE_REC[id] ? VOICE_REC[id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === crLast && rn > 1) i = (i + 1) % rn; crLast = i; const want = crId, t0 = performance.now();
   const go = () => { if (screenOn !== 'charRoom' || crId !== want) return; const recs = voiceBufs(id), buf = recs && recs[i];
     const sk = Save.data.owned.includes(id) ? Save.skinOf(id) : null, rg = isRageSkin(sk);
-    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; if (rg) src.playbackRate.value = RAGE_RATE; src.connect(voiceDest(sk, ac.destination, buf.duration)); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration / (rg ? RAGE_RATE : 1); return; }
+    if (buf) { const src = ac.createBufferSource(); src.buffer = buf; if (rg) src.playbackRate.value = RAGE_RATE; src.connect(voiceDest(sk, ac.destination, buf.duration)); src.connect(VoiceLvl.node(ac)); src.start(); crSrc = src; crTalkT = performance.now() / 1000; crTalkD = buf.duration / (rg ? RAGE_RATE : 1); crTalkRec = true; return; }
     if (recs && performance.now() - t0 < 2000) { setTimeout(go, 80); return; } /* Aufnahme wird noch entpackt */
-    crTalkT = performance.now() / 1000; crTalkD = 0.8; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
+    crTalkT = performance.now() / 1000; crTalkD = 0.8; crTalkRec = false; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
     for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
   setTimeout(go, 450); }
-let crTalkD = 0;
+let crTalkD = 0, crTalkRec = false;
 function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crSpeak(id); }
 function drawCharRoom(cvs, id, t) {
   const { x: c, w: W, h: H } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color;
@@ -4789,7 +4805,7 @@ function drawCharRoom(cvs, id, t) {
   const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff6a00' : rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
-  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3 });
+  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st) : 0 });
   if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
   if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
@@ -4956,7 +4972,7 @@ function frame(now) {
   if (screenOn === 'res') { drawResRoom($('resCv'), t); const pc = $('resPackCv'), { x: pcx, w: pw, h: ph } = fitCanvas(pc); drawSpiceSack(pcx, pw / 2, ph * 0.48, Math.min(ph * 0.36, 44), t); }
   if (screenOn === 'deals') { drawDealsRoom($('dealsCv'), t); document.querySelectorAll('.dealCard canvas').forEach(cv => preview(cv, cv.dataset.c, t, null)); }
   if (screenOn === 'pass') { seasonCountdown(); drawPassRoom($('passCv'), t); document.querySelectorAll('.pTier canvas').forEach(cv => preview(cv, 'mystery', t, 'sternen')); }
-  if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) preview(pc, 'chili', t, null); /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
+  if (screenOn === 'shop' && shopTab === 'pantry') { const pc = $('pcCv'); if (pc) { ART_TALK = talkBurst(t, 0.1); preview(pc, 'chili', t, null); ART_TALK = 0; } /* Ciao Chili begrüßt in der Speisekammer (Michi) */ }
   if (screenOn === 'shop') { const d = $('detCv'); if (d) { if (shopTab === 'skins' || shopTab === 'pantry') preview(d, SKIN[skinSel].char, t, skinSel); else preview(d, shopSel, t, Save.skinOf(shopSel)); /* in der Charakter-Ansicht sieht man den Skin, den man anhat (Michi) */ } document.querySelectorAll('.promo canvas').forEach(cv => preview(cv, cv.dataset.c, t, cv.dataset.s)); document.querySelectorAll('.skinOpt').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t, b.dataset.skin || null)); document.querySelectorAll('#grid .card').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, t + b.dataset.id.length, b.dataset.skin || null)); }
   requestAnimationFrame(frame);
 }
@@ -5288,7 +5304,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 301'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 302'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
