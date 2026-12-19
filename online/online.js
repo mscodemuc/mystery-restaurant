@@ -342,7 +342,7 @@
     for (const k in s) if (k !== 'fighters' && k !== 't') s[k] = walk(s[k]);
     s.fighters = fighters; return s;
   }
-  const LISTS = ['proj', 'puddles', 'tornados', 'rings', 'lobs', 'powers', 'fx', 'floats', 'feed'], VALS = ['time', 'zoneR', 'over', 'intro', 'ko', 'hunt', 'shake', 'warned', 'obs', 'mode', 'sdTeams', 'maze', 'chaos'];
+  const LISTS = ['proj', 'puddles', 'tornados', 'rings', 'lobs', 'powers', 'fx', 'floats', 'feed'], VALS = ['time', 'zoneR', 'over', 'intro', 'ko', 'hunt', 'shake', 'warned', 'obs', 'mode', 'sdTeams', 'maze', 'chaos', 'bushes'];
   function applySnap(G, s, M) {
     const prev = G.fighters; s = revive(s);
     for (const k of LISTS) if (s[k]) G[k] = s[k];
