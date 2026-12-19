@@ -1175,8 +1175,9 @@ const TAU = Math.PI * 2;
 function circ(c, x, y, r, fill, stroke, lw) { c.beginPath(); c.arc(x, y, r, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
 function ell(c, x, y, rx, ry, fill, rot) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fillStyle = fill; c.fill(); }
 function rr(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
-function legs(c, t, col, shoe) { const s = Math.sin(t.walk) * 6; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-8, 16); c.lineTo(-9 + s, 32); c.moveTo(8, 16); c.lineTo(9 - s, 32); c.stroke(); ell(c, -10 + s, 33, 6.5, 3.5, shoe); ell(c, 10 - s, 33, 6.5, 3.5, shoe); }
-function arms(c, t, col, x, y) { const s = Math.cos(t.walk) * 5; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(-x - 11, y + 9 + s); c.moveTo(x, y); c.lineTo(x + 11, y + 9 - s); c.stroke(); circ(c, -x - 11, y + 9 + s, 4.5, '#fff', '#333', 1.5); circ(c, x + 11, y + 9 - s, 4.5, '#fff', '#333', 1.5); }
+function legs(c, t, col, shoe) { const s = Math.sin(t.walk) * 6 * ART_LIMB; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-8, 16); c.lineTo(-9 + s, 32); c.moveTo(8, 16); c.lineTo(9 - s, 32); c.stroke(); ell(c, -10 + s, 33, 6.5, 3.5, shoe); ell(c, 10 - s, 33, 6.5, 3.5, shoe); }
+function arms(c, t, col, x, y) { const s = Math.cos(t.walk) * 5 * ART_LIMB; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(-x - 11, y + 9 + s); c.moveTo(x, y); c.lineTo(x + 11, y + 9 - s); c.stroke(); circ(c, -x - 11, y + 9 + s, 4.5, '#fff', '#333', 1.5); circ(c, x + 11, y + 9 - s, 4.5, '#fff', '#333', 1.5); }
+let ART_LIMB = 1; // stärkeres Arm-/Beinschwingen (Charakter-Lobby beim Reden, Michi)
 let ART_EVIL = false; // böses Grinsen (Dr. Broth in der Praxis, Michi)
 let ART_BACK = false; // Rückansicht (Michi): Gesicht wird nicht gezeichnet
 let ART_TALK = 0; // Mund beim Sprechen (Michi): 0 = zu, 1 = weit offen
@@ -4916,8 +4917,9 @@ function drawCharRoom(cvs, id, t) {
     else if (mv === 1) { mRot = Math.sin(st * 11) * 0.2 * e; mDx = Math.sin(st * 5.5) * r * 0.35 * e; mDy = -Math.abs(Math.sin(st * 11)) * r * 0.08 * e; }
     else { const q = Math.sin(st * 9) * e; mSx = 1 + q * 0.1; mSy = 1 - q * 0.1; mRot = Math.sin(st * 3) * 0.12 * e; mDy = -Math.abs(Math.sin(st * 4.5)) * r * 0.3 * e; } }
   c.save(); c.translate(w / 2 + mDx, feet + mDy); c.rotate(mRot); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
-  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
-  c.restore();
+  if (talk) ART_LIMB = id === 'paolini' ? 3 : 1.8; /* Michi: beim Move bewegt er Arme und Beine */
+  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: talk ? st * (id === 'paolini' ? 18 : 12) : 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
+  ART_LIMB = 1; c.restore();
   if (talk && id === 'paolini') { const J = 1.1, by = feet - 34 * r / R, br = r * 0.15, g = r * 16;
     for (let i = 0; i < 7; i++) { const t0 = 0.12 + i * 0.12, a = st - t0; if (a < 0 || a > 1.4) continue; const oy = by - Math.sin(Math.min(1, t0 / J) * Math.PI) * r * 1.2, side = i % 2 ? 1 : -1, ang = -Math.PI / 2 + side * (0.45 + 0.22 * (i % 3)), v = r * (6.5 + (i % 3));
       const bx = w / 2 + side * r * 0.6 + Math.cos(ang) * v * a, byy = oy + Math.sin(ang) * v * a + 0.5 * g * a * a; if (byy > H + br) continue;
@@ -5421,7 +5423,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 312'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 313'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
