@@ -4882,18 +4882,22 @@ function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Sa
     for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
   setTimeout(go, 450); }
 let crTalkD = 0, crTalkRec = false, crTalkTxt = '';
-const PAO_THROWS = [0.34, 0.46, 0.58, 0.70, 0.82, 0.94, 1.06];
-function paoMove(st) { /* Paolinis Move in Phasen: Anlauf (ducken), Absprung, Würfe in der Luft, Landung, Aufrichten */
+const PAO_DUR = 2.6, PAO_THROWS = [1.05, 1.16, 1.27, 1.38, 1.49, 1.60, 1.71, 1.82];
+function paoMove(st) { /* Paolinis Action-Move (Michi): zurück, Anlauf, Absprung, Salto-Drehung mit Fleischbällchen-Würfen, harte Landung, aufrichten */
   const L = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u)), ez = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, P2 = (a, b, u) => [L(a[0], b[0], ez(u)), L(a[1], b[1], ez(u))];
-  const T1 = 0.22, T2 = 1.22, T3 = 1.42, T4 = 1.65; let dy = 0, sx = 1, sy = 1, rot = 0, lh = [-11, 9], rh = [11, 9], lf = [-1, 16], rf = [1, 16];
-  if (st < T1) { const u = ez(st / T1); dy = 0.08 * u; sx = 1 + 0.12 * u; sy = 1 - 0.16 * u; lh = P2([-11, 9], [-15, 1], st / T1); rh = P2([11, 9], [15, 1], st / T1); lf = P2([-1, 16], [-6, 11], st / T1); rf = P2([1, 16], [6, 11], st / T1); }
-  else if (st < T2) { const p = (st - T1) / (T2 - T1); dy = -Math.sin(p * Math.PI) * 1.35; const sq = Math.max(0, 1 - p / 0.18); sx = 1 - 0.1 * sq; sy = 1 + 0.14 * sq; rot = Math.sin(p * TAU) * 0.08;
-    const kick = Math.sin(st * 22) * 3; lf = P2([-6, 11], [-4 + kick, 9], p / 0.2); rf = P2([6, 11], [4 - kick, 9], p / 0.2); if (p > 0.8) { lf = P2([-4, 9], [-3, 15], (p - 0.8) / 0.2); rf = P2([4, 9], [3, 15], (p - 0.8) / 0.2); }
-    const arm = sd => { let h = [sd * 14, -2]; PAO_THROWS.forEach((tk, i) => { if ((i % 2 ? -1 : 1) !== sd) return; const d = st - tk; if (d > -0.1 && d <= 0) h = P2([sd * 14, -2], [sd * 2, -20], (d + 0.1) / 0.1); else if (d > 0 && d <= 0.05) h = P2([sd * 2, -20], [sd * 21, -9], d / 0.05); else if (d > 0.05 && d <= 0.14) h = P2([sd * 21, -9], [sd * 14, -2], (d - 0.05) / 0.09); }); return h; };
+  const A = 0.3, B = 0.75, C = 0.92, D = 2.0, E = 2.22; let dx = 0, dy = 0, sx = 1, sy = 1, rot = 0, lh = [-11, 9], rh = [11, 9], lf = [-1, 16], rf = [1, 16], land = -1;
+  if (st < A) { const u = st / A, hp = Math.abs(Math.sin(u * Math.PI * 2)); dx = -1.5 * ez(u); dy = -0.12 * hp; rot = -0.12 * Math.sin(u * Math.PI); lh = [-13, 5]; rh = [13, 5]; lf = [-3 + 4 * Math.sin(u * 12), 15]; rf = [3 - 4 * Math.sin(u * 12), 15]; }
+  else if (st < B) { const u = (st - A) / (B - A), ph = st * 26, a = Math.sin(ph); dx = L(-1.5, 0, u * u); dy = -Math.abs(Math.sin(ph)) * 0.08; rot = 0.22; sx = 1.05; sy = 0.97;
+    lf = [-1 + a * 10, 16 - Math.max(0, Math.cos(ph)) * 6]; rf = [1 - a * 10, 16 - Math.max(0, -Math.cos(ph)) * 6]; lh = [-11 - a * 9, 4 + a * 7]; rh = [11 - a * 9, 4 - a * 7]; }
+  else if (st < C) { const u = (st - B) / (C - B); dy = 0.12 * ez(u); sx = 1 + 0.18 * ez(u); sy = 1 - 0.25 * ez(u); rot = L(0.22, -0.1, u); lh = P2([-11, 4], [-6, 14], u); rh = P2([11, 4], [6, 14], u); lf = P2([-1, 16], [-8, 10], u); rf = P2([1, 16], [8, 10], u); }
+  else if (st < D) { const p = (st - C) / (D - C); dy = -Math.sin(p * Math.PI) * 1.7; const sq = Math.max(0, 1 - p / 0.15); sx = 1 - 0.15 * sq; sy = 1 + 0.22 * sq;
+    rot = -0.1 + TAU * ez((p - 0.08) / 0.8); /* eine ganze Drehung in der Luft */
+    lf = p < 0.12 ? P2([-8, 10], [-5, 8], p / 0.12) : p > 0.85 ? P2([-5, 8], [-3, 15], (p - 0.85) / 0.15) : [-5 + Math.sin(st * 25) * 2, 8]; rf = p < 0.12 ? P2([8, 10], [5, 8], p / 0.12) : p > 0.85 ? P2([5, 8], [3, 15], (p - 0.85) / 0.15) : [5 - Math.sin(st * 25) * 2, 8];
+    const arm = sd => { let h = p < 0.12 ? P2([sd * 6, 14], [sd * 16, -14], p / 0.12) : [sd * 19, -6]; PAO_THROWS.forEach((tk, i) => { if ((i % 2 ? -1 : 1) !== sd) return; const d = st - tk; if (d > -0.07 && d <= 0) h = P2([sd * 19, -6], [sd * 6, -21], (d + 0.07) / 0.07); else if (d > 0 && d <= 0.04) h = P2([sd * 6, -21], [sd * 23, -4], d / 0.04); else if (d > 0.04 && d <= 0.1) h = P2([sd * 23, -4], [sd * 19, -6], (d - 0.04) / 0.06); }); if (p > 0.85) h = P2(h, [sd * 18, -8], (p - 0.85) / 0.15); return h; };
     rh = arm(1); lh = arm(-1); }
-  else if (st < T3) { const u = (st - T2) / (T3 - T2), s2 = Math.sin(u * Math.PI); sx = 1 + 0.16 * s2; sy = 1 - 0.2 * s2; dy = 0.05 * s2; lh = P2([-14, -2], [-17, -6], u); rh = P2([14, -2], [17, -6], u); lf = P2([-3, 15], [-7, 12], u); rf = P2([3, 15], [7, 12], u); }
-  else { const u = Math.min(1, (st - T3) / (T4 - T3)); lh = P2([-17, -6], [-11, 9], u); rh = P2([17, -6], [11, 9], u); lf = P2([-7, 12], [-1, 16], u); rf = P2([7, 12], [1, 16], u); }
-  return { dy, sx, sy, rot, lh, rh, lf, rf }; }
+  else if (st < E) { const u = (st - D) / (E - D), s2 = Math.sin(Math.min(1, u * 1.4) * Math.PI); land = u; sx = 1 + 0.3 * s2; sy = 1 - 0.34 * s2; dy = 0.1 * s2; lh = P2([-18, -8], [-21, 2], u); rh = P2([18, -8], [21, 2], u); lf = P2([-3, 15], [-10, 11], u); rf = P2([3, 15], [10, 11], u); }
+  else { const u = Math.min(1, (st - E) / (PAO_DUR - E)); land = 1 + u; sy = 1 + 0.06 * Math.sin(u * Math.PI); lh = P2([-21, 2], [-11, 9], u); rh = P2([21, 2], [11, 9], u); lf = P2([-10, 11], [-1, 16], u); rf = P2([10, 11], [1, 16], u); }
+  return { dx, dy, sx, sy, rot, lh, rh, lf, rf, land }; }
 
 const PC_TXT = 'Willkommen in der Speisekammer! Hast du Gewürze?'; let pcSrc = null, pcT = -99, pcD = 0, pcRec = false, pcWas = false;
 function pcStop() { if (pcSrc) { try { pcSrc.stop(); } catch (err) {} pcSrc = null; } pcT = -99; }
@@ -4925,18 +4929,21 @@ function drawCharRoom(cvs, id, t) {
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
   /* Michi: beim Reden macht er einen coolen Move (Sprung mit Drehung, Wackel-Tanz oder Power-Pose) */
-  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; let pao = null; if (talk && id === 'paolini') { pao = paoMove(st); mDy = pao.dy * r; mSx = pao.sx; mSy = pao.sy; mRot = pao.rot; } /* Michi: Paolini springt hoch und wirft dabei mit Fleischbällchen um sich, richtig animiert */
+  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; let pao = null, mPy = 0; if (id === 'paolini' && st >= 0 && st < PAO_DUR) { pao = paoMove(st); mDx = pao.dx * r; mDy = pao.dy * r; mSx = pao.sx; mSy = pao.sy; mRot = pao.rot; mPy = 34 * r / R; } /* Michi: Paolini springt hoch und wirft dabei mit Fleischbällchen um sich, richtig animiert */
   else if (talk) { const mv = Math.floor(crTalkT * 7) % 3, e = Math.max(0, Math.min(1, st / 0.15, (crTalkD + 0.15 - st) / 0.3));
     if (mv === 0) { const k = Math.min(1, st / 0.7); mDy = -Math.sin(k * Math.PI) * r * 0.9; if (st < 0.7) mSx = Math.cos(k * TAU); else mRot = Math.sin(st * 8) * 0.1 * e; }
     else if (mv === 1) { mRot = Math.sin(st * 11) * 0.2 * e; mDx = Math.sin(st * 5.5) * r * 0.35 * e; mDy = -Math.abs(Math.sin(st * 11)) * r * 0.08 * e; }
     else { const q = Math.sin(st * 9) * e; mSx = 1 + q * 0.1; mSy = 1 - q * 0.1; mRot = Math.sin(st * 3) * 0.12 * e; mDy = -Math.abs(Math.sin(st * 4.5)) * r * 0.3 * e; } }
-  c.save(); c.translate(w / 2 + mDx, feet + mDy); c.rotate(mRot); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
+  c.save(); c.translate(w / 2 + mDx, feet - mPy + mDy); c.rotate(mRot); c.translate(0, mPy); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
   if (talk) ART_LIMB = 1.8; /* Michi: beim Move bewegt er Arme und Beine */ if (pao) ART_POSE = pao;
   Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - (pao ? 0 : hop), r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: talk && !pao ? st * 12 : 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
   ART_LIMB = 1; ART_POSE = null; c.restore();
-  if (pao) { const by = feet - 34 * r / R, k = r / R, br = r * 0.15, g = r * 15;
-    PAO_THROWS.forEach((tk, i) => { const a = st - tk; if (a < 0 || a > 1.6) return; const sd = i % 2 ? -1 : 1, q = paoMove(tk), hx = w / 2 + sd * 38 * k, hy = by + q.dy * r - 12 * k, vx = sd * r * (4 + (i % 3) * 1.3), vy = -r * (5.5 + (i % 2));
-      const bx = hx + vx * a, byy = hy + vy * a + 0.5 * g * a * a; if (byy > H + br) return; c.save(); c.translate(bx, byy); c.rotate(a * 9 * sd); circ(c, 0, 0, br, '#7b3f1e', '#4a2410', 2); circ(c, -br * .35, -br * .35, br * .3, 'rgba(255,220,180,.6)'); circ(c, br * .3, br * .2, Math.max(1.5, br * .12), '#4a2410'); c.restore(); }); }
+  if (pao) { const k = r / R, by = feet - 34 * r / R, br = r * 0.15, g = r * 13;
+    PAO_THROWS.forEach((tk, i) => { const a = st - tk; if (a < 0 || a > 1.8) return; const sd = i % 2 ? -1 : 1, q = paoMove(tk), ox = sd * 41 * k, oy = -10 * k, cr = Math.cos(q.rot), sr = Math.sin(q.rot);
+      const hx = w / 2 + q.dx * r + ox * cr - oy * sr, hy = by + q.dy * r + ox * sr + oy * cr, dl = Math.hypot(ox * cr - oy * sr, ox * sr + oy * cr) || 1, ux = (ox * cr - oy * sr) / dl, uy = (ox * sr + oy * cr) / dl, sp = r * (5.5 + (i % 3) * 1.2);
+      const bx = hx + (ux * sp - uy * r * 2.5) * a, byy = hy + (uy * sp + ux * r * 2.5 - r * 3) * a + 0.5 * g * a * a; if (byy > H + br || bx < -br || bx > W + br) return;
+      c.save(); c.translate(bx, byy); c.rotate(a * 10 * sd); circ(c, 0, 0, br, '#7b3f1e', '#4a2410', 2); circ(c, -br * .35, -br * .35, br * .3, 'rgba(255,220,180,.6)'); circ(c, br * .3, br * .2, Math.max(1.5, br * .12), '#4a2410'); c.restore(); });
+    if (pao.land >= 0 && pao.land < 1.6) { const u = pao.land / 1.6; c.globalAlpha = 0.55 * (1 - u); for (let d = 0; d < 7; d++) { const an = Math.PI + d / 6 * Math.PI, rr2 = r * (0.5 + 1.6 * u); circ(c, w / 2 + Math.cos(an) * rr2 * 1.6, feet + 4 + Math.sin(an) * rr2 * 0.25, r * (0.22 + 0.15 * u), '#e8dcc8'); } c.globalAlpha = 1; } }
   if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
   if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
@@ -5436,7 +5443,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 314'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 315'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
