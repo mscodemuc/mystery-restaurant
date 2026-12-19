@@ -4910,13 +4910,18 @@ function drawCharRoom(cvs, id, t) {
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
   /* Michi: beim Reden macht er einen coolen Move (Sprung mit Drehung, Wackel-Tanz oder Power-Pose) */
-  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; if (talk) { const mv = Math.floor(crTalkT * 7) % 3, e = Math.max(0, Math.min(1, st / 0.15, (crTalkD + 0.15 - st) / 0.3));
+  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; if (talk && id === 'paolini') { const J = 1.1, k = Math.min(1, st / J); mDy = -Math.sin(k * Math.PI) * r * 1.2; mRot = Math.sin(k * TAU) * 0.12; } /* Michi: Paolini springt hoch und wirft dabei mit Fleischbällchen um sich */
+  else if (talk) { const mv = Math.floor(crTalkT * 7) % 3, e = Math.max(0, Math.min(1, st / 0.15, (crTalkD + 0.15 - st) / 0.3));
     if (mv === 0) { const k = Math.min(1, st / 0.7); mDy = -Math.sin(k * Math.PI) * r * 0.9; if (st < 0.7) mSx = Math.cos(k * TAU); else mRot = Math.sin(st * 8) * 0.1 * e; }
     else if (mv === 1) { mRot = Math.sin(st * 11) * 0.2 * e; mDx = Math.sin(st * 5.5) * r * 0.35 * e; mDy = -Math.abs(Math.sin(st * 11)) * r * 0.08 * e; }
     else { const q = Math.sin(st * 9) * e; mSx = 1 + q * 0.1; mSy = 1 - q * 0.1; mRot = Math.sin(st * 3) * 0.12 * e; mDy = -Math.abs(Math.sin(st * 4.5)) * r * 0.3 * e; } }
   c.save(); c.translate(w / 2 + mDx, feet + mDy); c.rotate(mRot); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
   Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
   c.restore();
+  if (talk && id === 'paolini') { const J = 1.1, by = feet - 34 * r / R, br = r * 0.15, g = r * 16;
+    for (let i = 0; i < 7; i++) { const t0 = 0.12 + i * 0.12, a = st - t0; if (a < 0 || a > 1.4) continue; const oy = by - Math.sin(Math.min(1, t0 / J) * Math.PI) * r * 1.2, side = i % 2 ? 1 : -1, ang = -Math.PI / 2 + side * (0.45 + 0.22 * (i % 3)), v = r * (6.5 + (i % 3));
+      const bx = w / 2 + side * r * 0.6 + Math.cos(ang) * v * a, byy = oy + Math.sin(ang) * v * a + 0.5 * g * a * a; if (byy > H + br) continue;
+      circ(c, bx, byy, br, '#7b3f1e', '#4a2410', 2); circ(c, bx - br * .35, byy - br * .35, br * .3, 'rgba(255,220,180,.6)'); circ(c, bx + br * .3, byy + br * .2, Math.max(1.5, br * .12), '#4a2410'); } }
   if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
   if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
@@ -5416,7 +5421,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 311'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 312'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
