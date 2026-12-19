@@ -1937,7 +1937,7 @@ const Art = {
     c.strokeStyle = '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-23, 14 + s); c.moveTo(13, 6); c.lineTo(23, 14 - s); c.stroke();
     drawMayonade(c, -25, 18 + s, 0.7, -0.3, bb); drawMayonade(c, 25, 18 - s, 0.7, 0.3, bb);
     if (bb) for (const [x, y] of [[-21, 8], [20, 9]]) circ(c, x, y + (x < 0 ? s : -s) * 0.5, 1.6, '#4a2a9a');
-    circ(c, -23, 14 + s, 4, '#ffd24a', '#c8901c', 1.5); circ(c, 23, 14 - s, 4, '#ffd24a', '#c8901c', 1.5); /* Hände bleiben gelb (Michi) */
+    { const hc = an ? '#ff4a32' : '#ffd24a', hs = an ? '#7a120a' : '#c8901c'; circ(c, -23, 14 + s, 4, hc, hs, 1.5); circ(c, 23, 14 - s, 4, hc, hs, 1.5); } /* Hände gelb, bei Wütender Pewe rot (Michi) */
     eyes(c, t, 5, -10, 3.8); if (an) { angryBrows(c, 2, 9, -14, -18, 2.6); frown(c, 0, -4, 3); steam(c, 0, -30, 0.8); } else mouth(c, 0, -3, 3);
     if (bb) { // Blaubeeren auf dem Kopf
       for (const [x, y, r] of [[-7, -26, 5.5], [3, -27, 6], [-2, -34, 5.5], [8, -33, 4.5]]) { circ(c, x, y, r, '#3a4ab8', '#1e2470', 1.5); circ(c, x - r * 0.35, y - r * 0.35, r * 0.28, 'rgba(255,255,255,.5)'); c.fillStyle = '#1e2470'; c.fillRect(x + r * 0.2, y + r * 0.1, 2, 2); }
