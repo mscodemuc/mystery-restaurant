@@ -2533,13 +2533,10 @@ function updatePowers(dt) {
       for (let i = 0; i < 10; i++) G.fx.push({ type: 'crumb', x: f.x, y: f.y, vx: rand(-200, 200), vy: rand(-260, 60), t: 0.6, col: '#ffe24a' }); break; } }
   G.powers = G.powers.filter(pw => !pw.taken);
 }
-function drawPower(c, x, y, t) { /* Powercube: lila Würfel mit Blitz (Michi) */
+function drawPower(c, x, y, t) { /* Powercube: lila Quadrat mit Blitz, flach statt 3D (Michi) */
   c.globalAlpha = 0.3 + 0.15 * Math.sin(t * 5); circ(c, x, y, 30, '#ffe24a'); c.globalAlpha = 1;
-  const s = 15, d = 9; c.lineJoin = 'round'; c.lineWidth = 2.5; c.strokeStyle = '#fff';
-  c.beginPath(); c.moveTo(x - s, y - s + d); c.lineTo(x - s + d, y - s); c.lineTo(x + s + d, y - s); c.lineTo(x + s, y - s + d); c.closePath(); c.fillStyle = '#a46bff'; c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(x + s, y - s + d); c.lineTo(x + s + d, y - s); c.lineTo(x + s + d, y + s); c.lineTo(x + s, y + s + d); c.closePath(); c.fillStyle = '#5a22c8'; c.fill(); c.stroke();
-  rr(c, x - s, y - s + d, 2 * s, 2 * s, 3, '#7a3cff', '#fff', 2.5); rr(c, x - s + 3, y - s + d + 3, 2 * s - 6, 7, 3, 'rgba(255,255,255,.22)');
-  const cy = y + d; c.fillStyle = '#ffe24a'; c.strokeStyle = '#7a4a00'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 3, cy - 11); c.lineTo(x - 6, cy + 2); c.lineTo(x - 1, cy + 2); c.lineTo(x - 3, cy + 11); c.lineTo(x + 6, cy - 3); c.lineTo(x + 1, cy - 3); c.closePath(); c.fill(); c.stroke();
+  const s = 17; rr(c, x - s, y - s, 2 * s, 2 * s, 5, '#7a3cff', '#fff', 2.5); rr(c, x - s + 3, y - s + 3, 2 * s - 6, 7, 3, 'rgba(255,255,255,.22)');
+  c.lineJoin = 'round'; c.fillStyle = '#ffe24a'; c.strokeStyle = '#7a4a00'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 3, y - 11); c.lineTo(x - 6, y + 2); c.lineTo(x - 1, y + 2); c.lineTo(x - 3, y + 11); c.lineTo(x + 6, y - 3); c.lineTo(x + 1, y - 3); c.closePath(); c.fill(); c.stroke();
 }
 function roundOver(w) {
   const ko = G.ko; if (ko.inter > 0 || G.over) return;
@@ -4912,7 +4909,14 @@ function drawCharRoom(cvs, id, t) {
   const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff6a00' : rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
+  /* Michi: beim Reden macht er einen coolen Move (Sprung mit Drehung, Wackel-Tanz oder Power-Pose) */
+  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; if (talk) { const mv = Math.floor(crTalkT * 7) % 3, e = Math.max(0, Math.min(1, st / 0.15, (crTalkD + 0.15 - st) / 0.3));
+    if (mv === 0) { const k = Math.min(1, st / 0.7); mDy = -Math.sin(k * Math.PI) * r * 0.9; if (st < 0.7) mSx = Math.cos(k * TAU); else mRot = Math.sin(st * 8) * 0.1 * e; }
+    else if (mv === 1) { mRot = Math.sin(st * 11) * 0.2 * e; mDx = Math.sin(st * 5.5) * r * 0.35 * e; mDy = -Math.abs(Math.sin(st * 11)) * r * 0.08 * e; }
+    else { const q = Math.sin(st * 9) * e; mSx = 1 + q * 0.1; mSy = 1 - q * 0.1; mRot = Math.sin(st * 3) * 0.12 * e; mDy = -Math.abs(Math.sin(st * 4.5)) * r * 0.3 * e; } }
+  c.save(); c.translate(w / 2 + mDx, feet + mDy); c.rotate(mRot); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
   Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - hop, r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: 0, fx: 0, fy: 0.3, talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
+  c.restore();
   if (theme === 'rage') crRageBg(c, W, H, w, h * 0.66, t, true);
   if (theme === 'robo') { const sy = ((t * 0.35) % 1) * H; const sg = c.createLinearGradient(0, sy - 30, 0, sy + 4); sg.addColorStop(0, 'rgba(95,216,255,0)'); sg.addColorStop(1, 'rgba(95,216,255,.22)'); c.fillStyle = sg; c.fillRect(0, sy - 30, w, 34); }
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
@@ -5412,7 +5416,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 310'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 311'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
