@@ -50,7 +50,7 @@ class Match {
     for (const k of LISTS) s[k] = G[k];
     for (const k of VALS) s[k] = G[k];
     if (full || G.obs.length !== this.obsN) { s.obs = G.obs; this.obsN = G.obs.length; }
-    if (full) { s.mode = G.mode; s.sdTeams = G.sdTeams; s.maze = G.maze; s.chaos = G.chaos; }
+    if (full) { s.mode = G.mode; s.sdTeams = G.sdTeams; s.maze = G.maze; s.chaos = G.chaos; s.bushes = G.bushes; }
     return JSON.stringify(s, rep);
   }
   broadcast() { const msg = this.snapshot(false); for (const ws of this.sockets.values()) if (ws.readyState === 1) ws.send(msg); }
