@@ -4882,7 +4882,7 @@ function crSpeak(id) { crStop(); const v = VOICE[id]; if (!v || !Music.ac || !Sa
     crTalkT = performance.now() / 1000; crTalkD = 0.8; crTalkRec = false; crTalkTxt = v.l[i]; const t1 = ac.currentTime + 0.02, n = Math.max(2, Math.min(9, Math.round(v.l[i].length / 3.2))), out = ac.createGain(); out.gain.value = 0.11; out.connect(voiceDest(sk, ac.destination, n * 0.085 + 0.1));
     for (let k = 0; k < n; k++) { const o = ac.createOscillator(), g = ac.createGain(), t = t1 + k * 0.085, fr = v.p * (1 + (Math.random() - 0.5) * 0.35) * (v.w === 'sine' ? 1.4 : 1); o.type = v.w; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.85 : 1.15), t + 0.07); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09); } };
   setTimeout(go, 450); }
-let crTalkD = 0, crTalkRec = false, crTalkTxt = '';
+let crTalkD = 0, crTalkRec = false, crTalkTxt = ''; let crMoveT = -99; /* Michi: Mediums Move startet sofort beim Reingehen (er liegt schon in der Pfütze) */
 const MED_DUR = 4.5;
 function medMove(st) { /* Mediums Move (Michi): liegt mit dem Gesicht in der Fettpfütze, steht auf, torkelt verwirrt, schaut in die Kamera und winkt */
   const L = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u)), ez = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, P2 = (a, b, u) => [L(a[0], b[0], ez(u)), L(a[1], b[1], ez(u))];
@@ -4918,7 +4918,7 @@ function pcSpeak() { pcStop(); pcT = performance.now() / 1000; pcD = 0; if (!Mus
     if (performance.now() - t0 < 2000) setTimeout(go, 80); };
   setTimeout(go, 350); }
 
-function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crSpeak(id); }
+function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crMoveT = performance.now() / 1000; crSpeak(id); }
 function drawCharRoom(cvs, id, t) {
   const { x: c, w: W, h: H } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color;
   const pr = $('detail').getBoundingClientRect(), side = pr.width > 0 && pr.top < H * 0.4; let w = W, h = H; if (pr.width > 0) { if (side) w = Math.max(W * 0.4, pr.left - 8); else h = Math.max(H * 0.4, pr.top - 4); } const fy = h * 0.66;
@@ -4940,7 +4940,7 @@ function drawCharRoom(cvs, id, t) {
   // beim Sprechen hüpft er ein bisschen
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = talk ? Math.abs(Math.sin(st * 14)) * r * 0.06 : 0;
   /* Michi: beim Reden macht er einen coolen Move (Sprung mit Drehung, Wackel-Tanz oder Power-Pose) */
-  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; let pao = null, med = null, mPy = 0; if (id === 'medium' && st >= 0 && st < MED_DUR) { med = medMove(st); mDx = med.dx * r; mDy = med.dyU * r / R; mSx = med.sx; mSy = med.sy; mRot = med.rot; mPy = 34 * r / R; }
+  let mRot = 0, mSx = 1, mSy = 1, mDx = 0, mDy = 0; let pao = null, med = null, mPy = 0; const stM = performance.now() / 1000 - crMoveT; if (id === 'medium' && stM >= 0 && stM < MED_DUR) { med = medMove(stM); mDx = med.dx * r; mDy = med.dyU * r / R; mSx = med.sx; mSy = med.sy; mRot = med.rot; mPy = 34 * r / R; }
   else if (id === 'paolini' && st >= 0 && st < PAO_DUR) { pao = paoMove(st); mDx = pao.dx * r; mDy = pao.dy * r; mSx = pao.sx; mSy = pao.sy; mRot = pao.rot; mPy = 34 * r / R; } /* Michi: Paolini springt hoch und wirft dabei mit Fleischbällchen um sich, richtig animiert */
   else if (talk && !med) { const mv = Math.floor(crTalkT * 7) % 3, e = Math.max(0, Math.min(1, st / 0.15, (crTalkD + 0.15 - st) / 0.3));
     if (mv === 0) { const k = Math.min(1, st / 0.7); mDy = -Math.sin(k * Math.PI) * r * 0.9; if (st < 0.7) mSx = Math.cos(k * TAU); else mRot = Math.sin(st * 8) * 0.1 * e; }
@@ -5458,7 +5458,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 316'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 317'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
