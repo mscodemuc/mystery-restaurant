@@ -1937,7 +1937,7 @@ const Art = {
     c.strokeStyle = '#5d6b33'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, 6); c.lineTo(-23, 14 + s); c.moveTo(13, 6); c.lineTo(23, 14 - s); c.stroke();
     drawMayonade(c, -25, 18 + s, 0.7, -0.3, bb); drawMayonade(c, 25, 18 - s, 0.7, 0.3, bb);
     if (bb) for (const [x, y] of [[-21, 8], [20, 9]]) circ(c, x, y + (x < 0 ? s : -s) * 0.5, 1.6, '#4a2a9a');
-    circ(c, -23, 14 + s, 4, '#ffd24a', '#c8901c', 1.5); circ(c, 23, 14 - s, 4, '#ffd24a', '#c8901c', 1.5); /* Hände bleiben gelb (Michi) */
+    { const hc = an ? '#ff4a32' : '#ffd24a', hs = an ? '#7a120a' : '#c8901c'; circ(c, -23, 14 + s, 4, hc, hs, 1.5); circ(c, 23, 14 - s, 4, hc, hs, 1.5); } /* Hände gelb, bei Wütender Pewe rot (Michi) */
     eyes(c, t, 5, -10, 3.8); if (an) { angryBrows(c, 2, 9, -14, -18, 2.6); frown(c, 0, -4, 3); steam(c, 0, -30, 0.8); } else mouth(c, 0, -3, 3);
     if (bb) { // Blaubeeren auf dem Kopf
       for (const [x, y, r] of [[-7, -26, 5.5], [3, -27, 6], [-2, -34, 5.5], [8, -33, 4.5]]) { circ(c, x, y, r, '#3a4ab8', '#1e2470', 1.5); circ(c, x - r * 0.35, y - r * 0.35, r * 0.28, 'rgba(255,255,255,.5)'); c.fillStyle = '#1e2470'; c.fillRect(x + r * 0.2, y + r * 0.1, 2, 2); }
@@ -1969,7 +1969,7 @@ const Art = {
     const ph = -(t.aim || 0), pcx = -20, pcy = 10 - s * 0.5, pc = Math.cos(ph), ps = Math.sin(ph), at = (dx, dy) => [pcx + dx * pc - dy * ps, pcy + dx * ps + dy * pc];
     const [lhx, lhy] = at(-4, 5), [rhx, rhy] = at(14, 1);
     // linke Hand hinter der Kanone (Michi)
-    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(lhx + 1, lhy - 1); c.stroke(); circ(c, lhx, lhy, 4.5, '#ffd24a', '#c8901c', 1.5);
+    c.strokeStyle = '#5d6b33'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-19, 4); c.lineTo(lhx + 1, lhy - 1); c.stroke(); circ(c, lhx, lhy, 4.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5); /* Wütender Pomo: rote Hände (Michi) */
     // riesige Ketchup-Kanone im linken Arm, zeigt nach links (Michi)
     c.save(); c.translate(pcx, pcy); c.rotate(ph); c.scale(-1, 1);
     rr(c, -8, -9, 18, 18, 5, '#d4291f', '#8a1410', 2); rr(c, -5, -15, 8, 7, 2, '#fff', '#999', 1); c.fillStyle = '#fff'; c.font = '900 6px Nunito,sans-serif'; c.textAlign = 'center'; upText(c, 'K', 1, 3);
@@ -1978,7 +1978,7 @@ const Art = {
     c.restore();
     // beide Hände an der Kanone (Michi), linke Hand hinter der Kanone
     // rechter Arm: grün und dick (Michi), mit dunkler Kante damit er sich von der Uniform abhebt
-    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, '#ffd24a', '#c8901c', 1.5);
+    c.lineCap = 'round'; c.beginPath(); c.moveTo(19, 4); c.quadraticCurveTo(12, 17, rhx + 2, rhy); c.strokeStyle = '#26300f'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#6f8a3a'; c.lineWidth = 9; c.stroke(); circ(c, rhx, rhy, 5.5, an ? '#ff4a32' : '#ffd24a', an ? '#7a120a' : '#c8901c', 1.5);
     c.restore();
   },
   medium(c, t) {
@@ -5401,7 +5401,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 306'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 307'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
