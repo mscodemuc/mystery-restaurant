@@ -175,8 +175,41 @@
   const rpc = async (fn, args) => { const r = await api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }); if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.message || ('rpc ' + r.status)); throw e; } return r.status === 204 ? null : r.json().catch(() => null); };
   const H = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const myName = () => safeName((Save.data.name || '').trim()) || 'Spieler';
-  const clubErr = e => /club_voll/.test(e.message) ? 'Der Club ist leider voll (10 Spieler).' : /club_weg/.test(e.message) ? 'Diesen Club gibt es nicht mehr.' : /schon_drin/.test(e.message) ? 'Der Spieler ist schon in deinem Club.' : 'Das hat nicht geklappt. Versuch es gleich nochmal.';
-  const C = { club: null, members: [], list: [], view: 'home', emoji: '⭐', msgs: [], lastId: 0, found: [], loaded: false, poll: 0 };
+  const clubErr = e => /gesperrt/.test(e.message) ? 'Du bist wegen Regelverstößen gesperrt.' : /club_voll/.test(e.message) ? 'Der Club ist leider voll (10 Spieler).' : /club_weg/.test(e.message) ? 'Diesen Club gibt es nicht mehr.' : /schon_drin/.test(e.message) ? 'Der Spieler ist schon in deinem Club.' : 'Das hat nicht geklappt. Versuch es gleich nochmal.';
+  const C = { club: null, members: [], list: [], view: 'home', emoji: '⭐', msgs: [], lastId: 0, found: [], loaded: false, poll: 0, act: null };
+
+  /* ---------- Melden, Blockieren, Chat-Regeln (Google Play verlangt das für Chats) ----------
+     Blockierte Spieler: ihre Nachrichten und Einladungen sieht man nicht mehr. Melden geht an uns (Tabelle meldungen). */
+  const BLOCK_KEY = 'mysteryRestaurant.blocked', RULES_KEY = 'mysteryRestaurant.chatRules.v1';
+  const BL = new Map(); try { (JSON.parse(lsGet(BLOCK_KEY)) || []).forEach(([id, n]) => BL.set(id, n)); } catch (e) {}
+  const keepBL = () => lsSet(BLOCK_KEY, JSON.stringify([...BL]));
+  Online.isBlocked = id => !!id && BL.has(id);
+  async function loadBlocks() {
+    const r = await api('blockiert?select=blocked,profiles!blockiert_blocked_fkey(name)'); if (!r.ok) return;
+    const rows = await r.json(); BL.clear(); rows.forEach(x => BL.set(x.blocked, safeName(x.profiles && x.profiles.name) || 'Spieler')); keepBL();
+  }
+  async function block(id, name) {
+    if (!id || id === Online.user) return;
+    BL.set(id, safeName(name) || 'Spieler'); keepBL();
+    const r = await api('blockiert', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ blocked: id }) }).catch(() => null);
+    MR.toast((r && r.ok) || (r && r.status === 409) ? (safeName(name) || 'Der Spieler') + ' ist blockiert. Du siehst seine Nachrichten nicht mehr.' : 'Blockiert auf diesem Gerät. Online klappt es beim nächsten Mal.');
+  }
+  async function unblock(id) {
+    const n = BL.get(id); BL.delete(id); keepBL();
+    await api('blockiert?blocked=eq.' + id, { method: 'DELETE' }).catch(() => {});
+    MR.toast((n || 'Der Spieler') + ' ist nicht mehr blockiert.');
+  }
+  Online.block = block; Online.unblock = unblock;
+  const REASONS = ['Beleidigung oder Mobbing', 'Persönliche Daten', 'Spam', 'Unangenehm oder gruselig', 'Anderes'];
+  async function report(m, grund) {
+    try { await rpc('report_message', { p_msg: m.id, p_grund: grund }); MR.toast('Danke! Die Nachricht wurde gemeldet. Wir sehen sie uns an.'); }
+    catch (e) { MR.toast(/eigene/.test(e.message) ? 'Deine eigene Nachricht kannst du nicht melden.' : 'Melden hat nicht geklappt. Versuch es gleich nochmal.'); }
+  }
+  (() => { const st = document.createElement('style'); st.textContent =
+    '.clubChat .cm{position:relative}.clubChat .cm .cmMore{position:absolute;top:2px;right:-30px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:900 15px/26px Nunito,sans-serif;cursor:pointer;padding:0}'
+    + '.clubChat .cm:not(.me){margin-right:32px}.clubSheet{background:rgba(0,0,0,.35);border:2px solid #ffd23a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}'
+    + '.clubSheet b{color:#ffd23a}.clubSheet p{margin:0;font-weight:700;opacity:.9}.clubSheet .btn{width:100%}.clubRules a{color:#ffd23a}.clubRules ul{margin:4px 0 6px;padding-left:20px;font-weight:700;line-height:1.45}';
+    document.head.appendChild(st); })();
   const setLocalClub = club => {
     const d = Save.data, cur = d.club && d.club.online ? d.club.online : null;
     if (club) { if (cur !== club.id || d.club.name !== club.name || d.club.emoji !== club.emoji) { d.club = { online: club.id, name: club.name, emoji: club.emoji }; Save.save(); } }
@@ -219,7 +252,12 @@
       + `<div class="clubActs"><button class="btn" id="clubNew">➕ Club gründen</button><button class="btn sec" id="clubList">🔎 ${c ? 'Anderen Clubs beitreten' : 'Clubs ansehen'}</button>${c ? '<button class="btn sec" id="clubChatBtn">💬 Chat</button><button class="btn sec" id="clubInv">📨 Spieler einladen</button><button class="btn sec" id="clubLeave">🚪 Club verlassen</button>' : ''}</div>`;
     h += `<div class="clubForm${v === 'new' ? ' on' : ''}"><b>Wie soll dein Club heißen?</b><input id="clubName" maxlength="22" placeholder="z. B. Bester Club ever" autocomplete="off"><div class="clubEm">${(MR.CLUB_EMOJI || ['⭐']).map(e => `<button data-e="${e}" class="${e === C.emoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="clubActs"><button class="btn" id="clubMake">Gründen</button></div></div>`;
     if (v === 'list') h += C.list.length ? C.list.map((k, i) => `<div class="clubRow"><span class="ce2">${H(k.emoji)}</span><span class="cn">${H(k.name)}</span><span>👥 ${k.n}/${max}</span><span>🏆 ${k.tr.toLocaleString('de-DE')}</span>${c && c.id === k.id ? '<b>Dein Club</b>' : k.n >= max ? '<b style="opacity:.7">Voll</b>' : `<button class="btn" data-join="${i}">Beitreten</button>`}</div>`).join('') : '<p class="clubNote">Es gibt noch keine Clubs. Gründe den ersten!</p>';
-    else if (v === 'chat' && c) h += `<div class="clubChat" id="clubChatLog">${C.msgs.length ? C.msgs.map(m => `<div class="cm${m.user_id === Online.user ? ' me' : ''}${m.sticker ? ' stk' : ''}"><b>${H(m.name)}</b>${m.sticker && MR.STK && MR.STK[m.sticker] ? `<canvas class="stkCv" data-stk="${H(m.sticker)}"></canvas>` : `<span>${H(m.body)}</span>`}</div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn sec" id="clubStkBtn" title="Sticker">😀</button><button class="btn" id="clubSendBtn">Senden</button></div><div class="stkPanel" id="stkPanel">${(MR.STICKERS || []).map(k => `<button class="stkPick" data-pick="${k.id}" aria-label="Sticker ${H(k.txt)}"><canvas data-stk="${k.id}"></canvas></button>`).join('')}</div>`;
+    else if (v === 'chat' && c && !lsGet(RULES_KEY)) h += `<div class="clubSheet clubRules"><b>Chat-Regeln</b><ul><li>Sei freundlich. Keine Beleidigungen, kein Mobbing, keine Drohungen.</li><li>Verrate nie deinen echten Namen, deine Adresse, deine Schule oder deine Telefonnummer.</li><li>Kein Spam und keine Werbung.</li><li>Stört dich eine Nachricht? Tippe auf ⋯ daneben, um sie zu melden oder den Spieler zu blockieren.</li></ul><p>Wer gegen die Regeln verstößt, kann für den Chat gesperrt werden. Alle Regeln: <a href="nutzungsregeln.html" target="_blank" rel="noopener">Nutzungsregeln</a></p><button class="btn" id="clubRulesOk">Verstanden, ich halte mich daran</button></div>`;
+    else if (v === 'chat' && c && C.act) { const m = C.act.m; h += C.act.step === 'why'
+      ? `<div class="clubSheet"><b>Warum meldest du die Nachricht von ${H(m.name)}?</b>${REASONS.map((t, i) => `<button class="btn sec" data-why="${i}">${t}</button>`).join('')}<button class="btn sec" id="actBack">Abbrechen</button></div>`
+      : `<div class="clubSheet"><b>Nachricht von ${H(m.name)}</b><p>${m.sticker ? 'Sticker' : '„' + H(m.body) + '“'}</p><button class="btn" id="actReport">🚩 Nachricht melden</button>${m.user_id ? `<button class="btn sec" id="actBlock">🚫 ${H(m.name)} blockieren</button>` : ''}<button class="btn sec" id="actBack">Abbrechen</button></div>`; }
+    else if (v === 'chat' && c) { const shown = C.msgs.filter(m => !Online.isBlocked(m.user_id)); h += `<div class="clubChat" id="clubChatLog">${shown.length ? shown.map(m => `<div class="cm${m.user_id === Online.user ? ' me' : ''}${m.sticker ? ' stk' : ''}"><b>${H(m.name)}</b>${m.sticker && MR.STK && MR.STK[m.sticker] ? `<canvas class="stkCv" data-stk="${H(m.sticker)}"></canvas>` : `<span>${H(m.body)}</span>`}${m.user_id === Online.user ? '' : `<button class="cmMore" data-act="${m.id}" aria-label="Melden oder blockieren">⋯</button>`}</div>`).join('') : '<p class="clubNote">Noch keine Nachrichten. Schreib etwas!</p>'}</div><div class="clubSend"><input id="clubMsg" maxlength="140" placeholder="Nachricht an deinen Club …" autocomplete="off"><button class="btn sec" id="clubStkBtn" title="Sticker">😀</button><button class="btn" id="clubSendBtn">Senden</button></div><div class="stkPanel" id="stkPanel">${(MR.STICKERS || []).map(k => `<button class="stkPick" data-pick="${k.id}" aria-label="Sticker ${H(k.txt)}"><canvas data-stk="${k.id}"></canvas></button>`).join('')}</div>` + (BL.size ? `<p class="clubNote"><button class="btn sec" id="clubBlocked">🚫 Blockierte Spieler (${BL.size})</button></p>` : ''); }
+    else if (v === 'blocked' && c) h += `<p class="clubNote">Diese Spieler hast du blockiert. Du siehst ihre Nachrichten und Einladungen nicht.</p>` + ([...BL].map(([id, n]) => `<div class="clubRow"><span class="cn">${H(n)}</span><button class="btn sec" data-unb="${H(id)}">Entblocken</button></div>`).join('') || '<p class="clubNote">Niemand blockiert.</p>') + '<div class="clubActs"><button class="btn sec" id="blockedBack">‹ Zurück zum Chat</button></div>';
     else if (v === 'invite' && c) h += `<p class="clubNote">${mem.length >= max ? 'Dein Club ist voll (' + max + ' Spieler).' : 'Wen möchtest du einladen? Such nach dem Spielernamen.'}</p>` + (mem.length >= max ? '' : `<div class="clubSend"><input id="clubFind" maxlength="16" placeholder="Name von deinem Freund" autocomplete="off"><button class="btn" id="clubFindGo">Suchen</button></div>` + C.found.map((r, i) => `<div class="clubRow"><span class="cn">${H(r.name)}</span><span>🏆 ${r.tr.toLocaleString('de-DE')}</span>${C.members.some(m => m.id === r.id) ? '<b>Im Club</b>' : `<button class="btn" data-inv="${i}">Einladen</button>`}</div>`).join(''));
     else h += c ? `<p class="clubNote">Mitglieder:</p>` + mem.map(m => `<div class="clubRow${m.me ? ' me' : ''}"><canvas></canvas><span class="cn">${H(m.me ? myName() + ' (Du)' : m.name || 'Spieler')}${m.owner ? ' · 👑 Gründer' : ''}</span><span>🏆 ${m.tr.toLocaleString('de-DE')}</span></div>`).join('') : '';
     h += `<p class="clubNote">In einem Club können höchstens ${max} Spieler sein. Hier sind nur echte Spieler.</p>`;
@@ -236,16 +274,32 @@
     };
     for (const b of body.querySelectorAll('[data-join]')) b.onclick = async () => { const k = C.list[+b.dataset.join]; try { await rpc('join_club', { p_club: k.id }); MR.toast('Du bist jetzt im Club „' + k.name + '“!'); go('home'); } catch (e) { MR.toast(clubErr(e)); go('list'); } };
     if ($c('clubLeave')) $c('clubLeave').onclick = async () => { const n = c.name; try { await rpc('leave_club'); MR.toast('Du hast den Club „' + n + '“ verlassen.'); go('list'); } catch (e) { MR.toast(clubErr(e)); } };
-    if ($c('clubChatBtn')) $c('clubChatBtn').onclick = () => go(v === 'chat' ? 'home' : 'chat');
+    if ($c('clubChatBtn')) $c('clubChatBtn').onclick = () => { C.act = null; go(v === 'chat' || v === 'blocked' ? 'home' : 'chat'); };
     if ($c('clubInv')) $c('clubInv').onclick = () => { C.found = []; go(v === 'invite' ? 'home' : 'invite'); };
     if (v === 'invite' && $c('clubFindGo')) {
       const find = async () => { const n = $c('clubFind').value.replace(/\s+/g, ' ').trim(); if (!n) return; if (MR.isRude && MR.isRude(n)) { MR.toast(MR.RUDE_MSG); return; } try { C.found = await Online.search(n.slice(0, 16)); if (!C.found.length) MR.toast('Keinen Spieler „' + n + '“ gefunden.'); draw(); $c('clubFind').value = n; } catch (e) { MR.toast('Keine Verbindung.'); } };
       $c('clubFindGo').onclick = find; $c('clubFind').onkeydown = e => { if (e.key === 'Enter') find(); };
       for (const b of body.querySelectorAll('[data-inv]')) b.onclick = async () => { const r = C.found[+b.dataset.inv]; try { await rpc('invite_to_club', { p_user: r.id }); b.outerHTML = '<b>Eingeladen ✓</b>'; MR.toast(r.name + ' wurde eingeladen!'); } catch (e) { MR.toast(clubErr(e)); } };
     }
+    if (v === 'chat' && c && $c('clubRulesOk')) { $c('clubRulesOk').onclick = () => { lsSet(RULES_KEY, '1'); draw(); }; return; }
+    if (v === 'chat' && c && C.act) {
+      const m = C.act.m, back = () => { C.act = null; draw(); };
+      $c('actBack').onclick = back;
+      if ($c('actReport')) $c('actReport').onclick = () => { C.act.step = 'why'; draw(); };
+      if ($c('actBlock')) $c('actBlock').onclick = async () => { C.act = null; await block(m.user_id, m.name); draw(); };
+      for (const b of body.querySelectorAll('[data-why]')) b.onclick = async () => { C.act = null; draw(); await report(m, REASONS[+b.dataset.why]);
+        if (m.user_id && !Online.isBlocked(m.user_id)) { C.act = { m, step: 'menu' }; draw(); } };
+      return;
+    }
+    if (v === 'blocked' && c) {
+      for (const b of body.querySelectorAll('[data-unb]')) b.onclick = async () => { await unblock(b.dataset.unb); draw(); };
+      $c('blockedBack').onclick = () => go('chat');
+    }
     if (v === 'chat' && c) {
+      for (const b of body.querySelectorAll('[data-act]')) b.onclick = () => { const m = C.msgs.find(x => String(x.id) === b.dataset.act); if (m) { C.act = { m, step: 'menu' }; draw(); } };
+      if ($c('clubBlocked')) $c('clubBlocked').onclick = () => go('blocked');
       const log = $c('clubChatLog'); requestAnimationFrame(() => { if (MR.drawStickersIn) MR.drawStickersIn(document.getElementById('club')); log.scrollTop = log.scrollHeight; }); log.scrollTop = log.scrollHeight;
-      const post = async (body, sticker) => { try { const r = await api('club_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ club_id: c.id, user_id: Online.user, name: myName(), body: body || '', sticker: sticker || null }) }); if (!r.ok) throw new Error(); await loadChat(); draw(); const i = $c('clubMsg'); if (i && !sticker) i.focus(); } catch (e) { MR.toast('Nachricht nicht gesendet. Keine Verbindung?'); } };
+      const post = async (body, sticker) => { try { const r = await api('club_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ club_id: c.id, user_id: Online.user, name: myName(), body: body || '', sticker: sticker || null }) }); if (!r.ok) { const j = await r.json().catch(() => ({})); if (/gesperrt/.test(j.message || '')) { MR.toast('Du bist wegen Regelverstößen für den Chat gesperrt.'); return; } throw new Error(); } await loadChat(); draw(); const i = $c('clubMsg'); if (i && !sticker) i.focus(); } catch (e) { MR.toast('Nachricht nicht gesendet. Keine Verbindung?'); } };
       $c('clubStkBtn').onclick = () => { $c('stkPanel').classList.toggle('on'); if (MR.drawStickersIn) MR.drawStickersIn($c('stkPanel')); };
       $c('stkPanel').onclick = e => { const b = e.target.closest('[data-pick]'); if (b) post('', b.dataset.pick); };
       const send = () => { const t = $c('clubMsg').value.trim().slice(0, 140); if (!t) return; if (MR.isRude && MR.isRude(t)) { MR.toast(MR.RUDE_MSG); return; } $c('clubMsg').value = ''; post(t); };
@@ -264,7 +318,7 @@
     refresh();
     clearInterval(C.poll); C.poll = setInterval(async () => {
       if (!clubOn()) { clearInterval(C.poll); return; }
-      if (C.view === 'chat' && C.club && !document.hidden) { const typing = document.activeElement && document.activeElement.id === 'clubMsg' ? document.activeElement.value : null; if (await loadChat().catch(() => false)) { draw(); if (typing !== null) { const i = document.getElementById('clubMsg'); i.value = typing; i.focus(); } } }
+      if (C.view === 'chat' && C.club && !document.hidden && !C.act && lsGet(RULES_KEY)) { const typing = document.activeElement && document.activeElement.id === 'clubMsg' ? document.activeElement.value : null; if (await loadChat().catch(() => false)) { draw(); if (typing !== null) { const i = document.getElementById('clubMsg'); i.value = typing; i.focus(); } } }
     }, 4000);
     return true;
   };
@@ -291,7 +345,7 @@
       api('invites?id=eq.' + row.id, { method: 'DELETE' }).catch(() => {}); };
     setInterval(() => checkInvites().catch(() => {}), 20000);
   }
-  Online.afterStart = () => { loadMyClub().catch(() => {}); netConnect(); setTimeout(() => checkInvites().catch(() => {}), 5000); };
+  Online.afterStart = () => { loadMyClub().catch(() => {}); loadBlocks().catch(() => {}); netConnect(); setTimeout(() => checkInvites().catch(() => {}), 5000); };
 
   /* ---------- Stufe 4: gemeinsame Matches über den Spielserver ----------
      Verbindung zum Server, Gruppe (bis 3 Spieler) für Duo/Trio, Einladen echter Freunde, Match vom Server anzeigen. */
@@ -322,7 +376,7 @@
     if (m.t === 'welcome') { Online.net = true; lastChar = JSON.stringify([myName(), meChar()]); }
     else if (m.t === 'party') { const before = N.party ? N.party.members.length : 0; setParty(m); if (N.party && N.party.members.length > before && before > 0) MR.toast(N.party.members[N.party.members.length - 1].name + ' ist in deinem Team! 🎉'); }
     else if (m.t === 'invited') {
-      if (!invBox || invBox.classList.contains('on') || N.match) return;
+      if (!invBox || invBox.classList.contains('on') || N.match || Online.isBlocked(m.from && m.from.id)) return;
       N.inv = m; document.getElementById('invName').textContent = safeName(m.from.name) || 'Ein Spieler';
       document.getElementById('invSub').textContent = 'Zusammen im Duo/Trio-Backblech-Battle spielen'; invBox.classList.add('on');
       requestAnimationFrame(() => { if (MR.drawAvatar) MR.drawAvatar(document.getElementById('invAv'), m.from.char || 'paolini'); });
