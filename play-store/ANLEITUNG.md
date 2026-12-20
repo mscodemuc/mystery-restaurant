@@ -66,3 +66,12 @@ Google verlangt dann unter anderem:
 ## Updates
 Das Spiel selbst wird wie bisher über GitHub aktualisiert. Ein neues App-Paket braucht man nur, wenn sich
 Name, Icon, Paket-Einstellungen oder die Android-Zielversion ändern (Google verlangt etwa einmal im Jahr eine neuere).
+
+## Chat-Moderation (Pflicht wegen Club-Chat)
+Google verlangt Melden, Blockieren und dass sich jemand um Meldungen kümmert.
+- Einmal ausführen: `online/supabase/melden-blockieren.sql` im Supabase SQL-Editor.
+- **Meldungen ansehen:** Supabase → Table Editor → `meldungen`. Dort stehen Text, Name, Grund und die `gemeldet`-Konto-Nummer.
+  Erledigte Meldungen auf `erledigt = true` setzen. Am besten jeden Tag kurz reinschauen.
+- **Nachricht löschen:** Table Editor → `club_messages` → Zeile mit der `nachricht_id` löschen (3 Meldungen löschen sie automatisch).
+- **Spieler sperren:** Table Editor → `gesperrt` → neue Zeile, `user_id` = `gemeldet` aus der Meldung. Gesperrte können nicht mehr chatten, einladen oder Clubs gründen. Entsperren: Zeile löschen.
+- Regeln für Spieler: `nutzungsregeln.html` (müssen vor dem ersten Chat bestätigt werden).
