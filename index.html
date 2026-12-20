@@ -1177,6 +1177,12 @@ function ell(c, x, y, rx, ry, fill, rot) { c.beginPath(); c.ellipse(x, y, rx, ry
 function rr(c, x, y, w, h, r, fill, stroke, lw) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); } }
 function legs(c, t, col, shoe) { if (ART_POSE && ART_POSE.noLegs) return; /* Michi: liegender Medium ohne Füße */ if (ART_POSE) { const P = ART_POSE; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-8, 16); c.lineTo(-8 + P.lf[0], 16 + P.lf[1]); c.moveTo(8, 16); c.lineTo(8 + P.rf[0], 16 + P.rf[1]); c.stroke(); ell(c, -9 + P.lf[0], 17 + P.lf[1], 6.5, 3.5, shoe); ell(c, 9 + P.rf[0], 17 + P.rf[1], 6.5, 3.5, shoe); return; } const s = Math.sin(t.walk) * 6 * ART_LIMB; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-8, 16); c.lineTo(-9 + s, 32); c.moveTo(8, 16); c.lineTo(9 - s, 32); c.stroke(); ell(c, -10 + s, 33, 6.5, 3.5, shoe); ell(c, 10 - s, 33, 6.5, 3.5, shoe); }
 function arms(c, t, col, x, y) { if (ART_POSE) { const P = ART_POSE, lx = -x + P.lh[0], ly = y + P.lh[1], rx = x + P.rh[0], ry = y + P.rh[1]; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(lx, ly); c.moveTo(x, y); c.lineTo(rx, ry); c.stroke(); circ(c, lx, ly, 4.5, '#fff', '#333', 1.5); circ(c, rx, ry, 4.5, '#fff', '#333', 1.5); return; } const s = Math.cos(t.walk) * 5 * ART_LIMB; c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-x, y); c.lineTo(-x - 11, y + 9 + s); c.moveTo(x, y); c.lineTo(x + 11, y + 9 - s); c.stroke(); circ(c, -x - 11, y + 9 + s, 4.5, '#fff', '#333', 1.5); circ(c, x + 11, y + 9 - s, 4.5, '#fff', '#333', 1.5); }
+function medCan(c, x, y, rot, by) { /* Mediums Dose (Michi: seine Barbecuesoße) */ c.save(); c.translate(x, y); c.rotate(rot);
+    if (by) { rr(c, -2, -10, 16, 15, 3, '#fff', '#1a4a9a', 1.5); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) c.fillStyle = '#2f7ae0', c.fillRect(-1 + i * 3.6, -9 + j * 3.4, 3.6, 3.4);
+      rr(c, -3, -13, 18, 5, 2, '#fff', '#1a4a9a', 1.2); for (let i = 0; i < 5; i++) if (i % 2) c.fillStyle = '#2f7ae0', c.fillRect(-2 + i * 3.2, -12.5, 3.2, 4); ell(c, 6, -2, 4, 2.2, 'rgba(255,226,122,.9)'); circ(c, 5, -2.5, 0.9, '#3f9a2f'); rr(c, 13, -6, 5, 4, 1.5, '#fff', '#1a4a9a', 1); }
+    else { rr(c, -2, -10, 16, 15, 3, '#fff6d8', '#a8861a', 1.5); rr(c, -3, -13, 18, 5, 2, '#3f9a2f', '#1f6a1a', 1.2);
+    ell(c, 6, -2, 5, 3, '#ffe27a'); circ(c, 4, -3, 1, '#3f9a2f'); circ(c, 8, -1, 1, '#3f9a2f'); rr(c, 13, -6, 5, 4, 1.5, '#fff6d8', '#a8861a', 1); }
+    c.restore(); }
 let ART_POSE = null; // feste Arm-/Beinhaltung für animierte Moves {lh, rh, lf, rf} (Michi)
 let ART_LIMB = 1; // stärkeres Arm-/Beinschwingen (Charakter-Lobby beim Reden, Michi)
 let ART_EVIL = false; // böses Grinsen (Dr. Broth in der Praxis, Michi)
@@ -1989,7 +1995,7 @@ const Art = {
     legs(c, t, '#7a2a1a', '#3a1a10');
     const s = Math.cos(t.walk) * 5;
     const mlx = ART_POSE && ART_POSE.lh ? -24 + ART_POSE.lh[0] : -33, mly = ART_POSE && ART_POSE.lh ? 4 + ART_POSE.lh[1] : 13 + s; /* Michi: Medium winkt im Move */
-    c.strokeStyle = an ? '#c8301e' : '#8a3020'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(mlx, mly); c.moveTo(24, 4); c.lineTo(32, 12 - s); c.stroke();
+    c.strokeStyle = an ? '#c8301e' : '#8a3020'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 4); c.lineTo(mlx, mly); c.moveTo(24, 4); c.lineTo(ART_POSE && ART_POSE.rh ? 24 + ART_POSE.rh[0] : 32, ART_POSE && ART_POSE.rh ? 4 + ART_POSE.rh[1] : 12 - s); c.stroke();
     circ(c, mlx, mly + 1, 4.5, '#fff', '#333', 1.5);
     // Steak mit Fettrand
     c.beginPath(); c.moveTo(-26, -20); c.bezierCurveTo(-10, -34, 18, -32, 28, -16); c.bezierCurveTo(34, 0, 26, 24, 6, 26); c.bezierCurveTo(-14, 28, -32, 18, -30, 0); c.closePath();
@@ -2005,12 +2011,8 @@ const Art = {
     else if (!ART_BACK) { eyes(c, t, 8, -4, 4.6); if (!ART_SAY) { c.beginPath(); c.arc(0, 8, 5, 0.1 * Math.PI, 0.9 * Math.PI); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.stroke(); ell(c, 0, 11.5, 2.4, 1.6, '#ff7a8a'); } }
     if (an) steam(c, 0, -30, 1);
     // Dose Kräuterbutter in der Hand
-    c.save(); c.translate(32, 13 - s); c.rotate(t.aim || 0);
-    if (by) { rr(c, -2, -10, 16, 15, 3, '#fff', '#1a4a9a', 1.5); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) c.fillStyle = '#2f7ae0', c.fillRect(-1 + i * 3.6, -9 + j * 3.4, 3.6, 3.4);
-      rr(c, -3, -13, 18, 5, 2, '#fff', '#1a4a9a', 1.2); for (let i = 0; i < 5; i++) if (i % 2) c.fillStyle = '#2f7ae0', c.fillRect(-2 + i * 3.2, -12.5, 3.2, 4); ell(c, 6, -2, 4, 2.2, 'rgba(255,226,122,.9)'); circ(c, 5, -2.5, 0.9, '#3f9a2f'); rr(c, 13, -6, 5, 4, 1.5, '#fff', '#1a4a9a', 1); }
-    else { rr(c, -2, -10, 16, 15, 3, '#fff6d8', '#a8861a', 1.5); rr(c, -3, -13, 18, 5, 2, '#3f9a2f', '#1f6a1a', 1.2);
-    ell(c, 6, -2, 5, 3, '#ffe27a'); circ(c, 4, -3, 1, '#3f9a2f'); circ(c, 8, -1, 1, '#3f9a2f'); rr(c, 13, -6, 5, 4, 1.5, '#fff6d8', '#a8861a', 1); }
-    c.restore(); circ(c, 32, 13 - s, 4.5, '#fff', '#333', 1.5);
+    const hx = ART_POSE && ART_POSE.rh ? 24 + ART_POSE.rh[0] : 32, hy = ART_POSE && ART_POSE.rh ? 5 + ART_POSE.rh[1] : 13 - s; if (ART_POSE && ART_POSE.noCan) { circ(c, hx, hy, 4.5, '#fff', '#333', 1.5); return; } /* Michi: die Soße liegt neben ihm in der Pfütze */
+    medCan(c, hx, hy, t.aim || 0, by); circ(c, hx, hy, 4.5, '#fff', '#333', 1.5);
   },
   salabam(c, t) {
     legs(c, t, '#d9d2c4', '#3a2a1a');
@@ -4893,13 +4895,13 @@ let crTalkD = 0, crTalkRec = false, crTalkTxt = ''; let crMoveT = -99; /* Michi:
 const MED_DUR = 4.5;
 function medMove(st) { /* Mediums Move (Michi): liegt mit dem Gesicht in der Fettpfütze, steht auf, torkelt verwirrt, schaut in die Kamera und winkt */
   const L = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u)), ez = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, P2 = (a, b, u) => [L(a[0], b[0], ez(u)), L(a[1], b[1], ez(u))];
-  const A = 1.1, B = 1.85, C = 3.05; let dx = 0, dyU = 0, rot = 0, sx = 1, sy = 1, back = false, lh = [-9, 9], lf = [-1, 16], rf = [1, 16], dizzy = 0, puddle = 1;
-  if (st < A) { back = true; sy = 0.42 + Math.sin(st * 3) * 0.015; sx = 1.15; const tw = st > 0.5 ? Math.sin(st * 16) * 4 : 0; lf = [-6 + tw, 10]; rf = [6, 10 - Math.max(0, tw)]; lh = [-14, 2]; } /* flach mit dem Gesicht in der Pfütze (von oben gesehen) */
-  else if (st < B) { const u = (st - A) / (B - A); back = u < 0.45; sy = L(0.42, 1, ez(u)); sx = L(1.15, 1, u); rot = Math.sin(u * Math.PI) * -0.25; lh = u < 0.5 ? P2([-14, 2], [-16, 16], u / 0.5) : P2([-16, 16], [-12, 6], (u - 0.5) / 0.5); lf = P2([-6, 10], [-7, 13], u); rf = P2([6, 10], [6, 13], u); }
+  const A = 1.1, B = 1.85, C = 3.05; let rh = [8, 8], noCan = false, dx = 0, dyU = 0, rot = 0, sx = 1, sy = 1, back = false, lh = [-9, 9], lf = [-1, 16], rf = [1, 16], dizzy = 0, puddle = 1;
+  if (st < A) { back = true; sy = 0.42 + Math.sin(st * 3) * 0.015; sx = 1.15; const tw = st > 0.5 ? Math.sin(st * 16) * 4 : 0; lf = [-6 + tw, 10]; rf = [6, 10 - Math.max(0, tw)]; lh = [-14, 2]; dyU = 9; noCan = true; } /* flach mit dem Gesicht in der Pfütze (von oben gesehen) */
+  else if (st < B) { const u = (st - A) / (B - A); back = u < 0.45; sy = L(0.42, 1, ez(u)); sx = L(1.15, 1, u); rot = Math.sin(u * Math.PI) * -0.25; lh = u < 0.5 ? P2([-14, 2], [-16, 16], u / 0.5) : P2([-16, 16], [-12, 6], (u - 0.5) / 0.5); lf = P2([-6, 10], [-7, 13], u); rf = P2([6, 10], [6, 13], u); dyU = 9 * (1 - ez(u / 0.5)); noCan = u < 0.62; rh = u < 0.62 ? P2([8, 8], [22, 24], (u - 0.25) / 0.37) : P2([22, 24], [8, 8], (u - 0.62) / 0.38); }
   else if (st < C) { const u = st - B, e = Math.min(1, u / 0.2) * Math.min(1, (C - st) / 0.3); dx = Math.sin(u * 3.6) * 0.45 * e; rot = (Math.sin(u * 6.5) * 0.24 + 0.15 * (1 - Math.min(1, u / 0.3))) * (e || 1); dizzy = Math.min(1, u / 0.2);
     const ph = u * 9; lf = [-1 + Math.sin(ph) * 7 + 4, 16 - Math.max(0, Math.cos(ph)) * 4]; rf = [1 - Math.sin(ph) * 7 - 4, 16 - Math.max(0, -Math.cos(ph)) * 4]; lh = [-12 + Math.sin(u * 8) * 5, 4 + Math.cos(u * 8) * 6]; dyU = -Math.abs(Math.sin(ph)) * 2; }
   else { const u = (st - C) / (MED_DUR - C); dizzy = Math.max(0, 1 - u * 3); lh = P2([-12, 4], [-8, -30], u / 0.2); if (u > 0.2) lh = [-8 + Math.sin((st - C) * 16) * 6, -30 + Math.abs(Math.cos((st - C) * 16)) * 2]; sy = 1 + 0.03 * Math.sin(u * 12); puddle = 1 - Math.max(0, (u - 0.6) / 0.4); }
-  return { dx, dyU, rot, sx, sy, back, lh, lf, rf, dizzy, puddle, noLegs: sy < 0.8 }; }
+  return { dx, dyU, rot, sx, sy, back, lh, rh, lf, rf, dizzy, puddle, noCan, noLegs: sy < 0.8 }; }
 const PAO_OFF = 0.4; /* Move startet kurz nach dem Reingehen */ const PAO_DUR = 2.6, PAO_THROWS = [1.05, 1.16, 1.27, 1.38, 1.49, 1.60, 1.71, 1.82];
 function paoMove(st) { /* Paolinis Action-Move (Michi): zurück, Anlauf, Absprung, Salto-Drehung mit Fleischbällchen-Würfen, harte Landung, aufrichten */
   const L = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u)), ez = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, P2 = (a, b, u) => [L(a[0], b[0], ez(u)), L(a[1], b[1], ez(u))];
@@ -4952,10 +4954,10 @@ function drawCharRoom(cvs, id, t) {
     if (mv === 0) { const k = Math.min(1, st / 0.7); mDy = -Math.sin(k * Math.PI) * r * 0.9; if (st < 0.7) mSx = Math.cos(k * TAU); else mRot = Math.sin(st * 3) * 0.08 * e; }
     else if (mv === 1) { mRot = Math.sin(st * 4) * 0.15 * e; mDx = Math.sin(st * 2) * r * 0.35 * e; mDy = -Math.abs(Math.sin(st * 4)) * r * 0.08 * e; }
     else { const q = Math.sin(st * 3.5) * e; mSx = 1 + q * 0.06; mSy = 1 - q * 0.06; mRot = Math.sin(st * 3) * 0.12 * e; mDy = -Math.abs(Math.sin(st * 4.5)) * r * 0.3 * e; } }
-  if (med && med.puddle > 0) { const k = r / R, px = w / 2 - 4 * k; c.globalAlpha = 0.85 * med.puddle; ell(c, px, feet + 2, r * 1.5, r * 0.36, '#e8b84a'); ell(c, px - r * 0.1, feet, r * 1.0, r * 0.22, '#f6d77a'); ell(c, px - r * 0.45, feet - r * 0.05, r * 0.3, r * 0.06, 'rgba(255,255,240,.8)'); circ(c, px + r * 0.5 + Math.sin(t * 3) * 3, feet + 1, r * 0.05, 'rgba(255,250,220,.9)'); c.globalAlpha = 1; } /* Fettpfütze (Michi) */
+  if (med && med.puddle > 0) { const k = r / R, px = w / 2 - 4 * k; c.globalAlpha = 0.85 * med.puddle; ell(c, px, feet + 2, r * 1.5, r * 0.36, '#e8b84a'); ell(c, px - r * 0.1, feet, r * 1.0, r * 0.22, '#f6d77a'); ell(c, px - r * 0.45, feet - r * 0.05, r * 0.3, r * 0.06, 'rgba(255,255,240,.8)'); circ(c, px + r * 0.5 + Math.sin(t * 3) * 3, feet + 1, r * 0.05, 'rgba(255,250,220,.9)'); c.globalAlpha = 1; } /* Fettpfütze (Michi) */ if (med && med.noCan) { const k = r / R; c.save(); c.translate(w / 2 + 52 * k, feet - 4 * k); c.scale(k, k); medCan(c, -8, 0, 0.35, Save.skinOf('medium') === 'bayern'); c.restore(); } /* Michi: seine Soße liegt neben ihm */
   c.save(); c.translate(w / 2 + mDx, feet - mPy + mDy); c.rotate(mRot); c.translate(0, mPy); c.scale(mSx, mSy); c.translate(-w / 2, -feet);
   if (talk && !med && id !== 'paolini') ART_LIMB = 1.8; /* Michi: beim Move bewegt er Arme und Beine */ if (pao) ART_POSE = pao; if (med) ART_POSE = med;
-  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - (pao ? 0 : hop), r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: talk && !pao && !med && id !== 'paolini' ? st * 6 : 0, fx: 0, fy: 0.3, shadow: !(pao && pao.dy < -0.13), /* Michi: in der Luft kein Schatten */ back: !!(med && med.back), talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
+  Art.draw(c, id, w / 2, feet - 34 * r / R + Math.sin(t * 2.4) * 2 - (pao ? 0 : hop), r, { skin: Save.data.owned.includes(id) ? Save.skinOf(id) : null, walk: talk && !pao && !med && id !== 'paolini' ? st * 6 : 0, fx: 0, fy: 0.3, shadow: !(pao && pao.dy < -0.13) && !(med && med.sy < 0.8), /* Michi: in der Luft kein Schatten */ back: !!(med && med.back), talk: talk && st < crTalkD ? talkOpen(crTalkRec, st, crTalkTxt, crTalkD) : 0 });
   ART_LIMB = 1; ART_POSE = null; c.restore();
   if (med && med.dizzy > 0) { const k = r / R, hx = w / 2 + mDx, hy = feet - 34 * r / R + mDy - 40 * k; c.globalAlpha = med.dizzy; c.fillStyle = '#ffe24a'; c.strokeStyle = '#8a5a00'; c.lineWidth = 1.5; c.font = `bold ${Math.round(r * 0.32)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let d = 0; d < 3; d++) { const an = t * 5 + d * TAU / 3; c.strokeText('★', hx + Math.cos(an) * r * 0.65, hy + Math.sin(an) * r * 0.16); c.fillText('★', hx + Math.cos(an) * r * 0.65, hy + Math.sin(an) * r * 0.16); } c.globalAlpha = 1; } /* Medium ist verwirrt (Sternchen) */
@@ -5464,7 +5466,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 321'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 322'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
