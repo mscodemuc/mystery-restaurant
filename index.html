@@ -5001,7 +5001,7 @@ function brothMove(t) { /* Doktor Broth (Michi): drückt wütend auf die klemmen
   return { syr: { x: 30 + sh * 12, y: -8 + sh * 10, rot: -0.35 + sh, push: Math.max(0, pu) }, mad: true, lf: [-1, 16], rf: [1, 16], lh: [0, 0], rh: [0, 0] }; }
 const DON_TURN = 6.5, DON_DUR = 9.6;
 function kebabMove(st, t) { /* Don (Michi): von der Seite, redet mit jemandem, dreht sich dann ertappt zur Kamera; ohne Soße */ const side = st < DON_TURN ? 1 : Math.max(0, 1 - (st - DON_TURN) / 0.4), talk1 = st > 0.4 && st < 6.2, g = talk1 ? 1 : 0;
-  const lh = [-10 * g + Math.sin(t * 5.5) * 5 * g, -8 * g + Math.sin(t * 4.3) * 6 * g], rh = side < 1 ? [-8 * (1 - side), -24 * (1 - side) + Math.sin(t * 9) * 2 * (1 - side)] : [0, 0];
+  const lh = [-10 * g + Math.sin(t * 5.5) * 5 * g, -8 * g + Math.sin(t * 4.3) * 6 * g], rh = [-lh[0], lh[1] + 12]; /* Michi: rechte Hand genauso wie die linke */
   return { dk: { face: -9 * side, lh, rh }, mface: -9 * side, sx: 1 - 0.3 * side, fx: -1.2 * side, lf: [-1, 16], rf: [1, 16], lh: [0, 0], rh: [0, 0] }; }
 function donMove(t) { /* Donny (Michi): liegt entspannt im Schokoteich, Augen zu */ return { sleep: true, noLegs: true, dyU: 20, rot: -0.12 + Math.sin(t * 0.9) * 0.05, lf: [-1, 16], rf: [1, 16], lh: [-11, 9], rh: [11, 9] }; }
 function chocoPond(c, x, cy, k, t, front) { /* Schokoteich (Michi) */ const rx = 64 * k, ry = 15 * k, sy = cy - 6 * k;
@@ -5589,7 +5589,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 340'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 341'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
