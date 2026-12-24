@@ -870,6 +870,9 @@ const EXTRAS = {
   chessy: [
     { name: 'Käsehieb', text: 'Schlägt mit seiner Käseaxt zu. Wen er trifft, der erstarrt 5 Sekunden lang in Käse.', kind: 'freeze', cd: 16, dmg: 400, range: 170, arc: 1.1, wrap: 5, icon: 'freezeaxe', line: 1 },
     { name: 'Schleudertrauma', text: 'Schlägt mit seiner Käseaxt zu. Wen er trifft, der fliegt 3 Felder weit zurück.', kind: 'knock', cd: 12, dmg: 500, range: 170, arc: 1.1, fly: 300, flyT: 0.35, icon: 'knockaxe', line: 1 } /* 1 Feld = 100, etwa ein Brownie-Block */
+  ],
+  brack: [
+    { name: 'Salzberg', text: 'Schüttet einen großen Salzberg auf und versteckt sich darin. Der Berg bleibt 10 Sekunden stehen.', kind: 'hill', cd: 18, dur: 10, radius: 95, range: 95, icon: 'salthill', line: 0 }
   ]
 };
 const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
@@ -2187,6 +2190,7 @@ function drawLeaf(c, x, y, s, rot) {
 function drawProjectile(c, p) {
   c.save(); c.translate(p.x, p.y);
   switch (p.kind) {
+    case 'salthill': { const k = p.r / 20; saltHill(c, 0, 20 * k, 0.52 * k, 0); break; }
     case 'grease': { const r = p.r; ell(c, 0, r * 0.15, r * 1.3, r * 0.85, '#e8b840'); c.strokeStyle = '#b07c14'; c.lineWidth = Math.max(1.5, r * 0.14); c.beginPath(); c.ellipse(0, r * 0.15, r * 1.3, r * 0.85, 0, 0, TAU); c.stroke(); circ(c, -r * 0.45, r * 0.2, r * 0.28, '#ffdf80', '#c8921e', 1.5); circ(c, r * 0.4, r * 0.35, r * 0.2, '#ffdf80', '#c8921e', 1.5); ell(c, r * 0.25, -r * 0.25, r * 0.5, r * 0.14, '#fff'); break; }
     case 'extracheese': { c.rotate((p.trav || 0) * 0.02); const r = p.r; /* Extra Käse (Michi): ein Stück Käse mit Löchern */
       c.beginPath(); c.moveTo(-r * 1.1, r * 0.7); c.lineTo(r * 1.1, r * 0.7); c.lineTo(r * 1.1, -r * 0.2); c.lineTo(-r * 1.1, -r * 0.8); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = Math.max(1.5, r * 0.14); c.lineJoin = 'round'; c.stroke();
@@ -2345,7 +2349,7 @@ function startMatch(opts) {
     start = fighters[0];
     }
   }
-  G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
+  G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], hills: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
   giveExtras(G.player, opts.mode === 'training'); /* im Trainingsplatz zum Ausprobieren immer dabei (Claude) */
   { const pl = opts.mode === 'training' ? 1 : plevelOf(Save.data.selected); /* Powerlevel: du mit deiner Stufe, Computer-Köche ungefähr auf deiner Stufe (Claude) */
     for (const f of G.fighters) { if (f.ch === BOSS) continue; applyPlevel(f, f.isPlayer ? plevelOf(f.ch.id) : clamp(pl + Math.floor(rand(-2, 2)), 1, PLEVEL.max)); } }
@@ -2578,7 +2582,8 @@ function applyPlevel(f, lvl) { f.plvl = lvl; f.baseHp = Math.round(MAX_HP * (1 +
    oder wenn er gerade angreift oder getroffen wird (Zahlen Claude). */
 const BUSH = { near: 190, reveal: 1.0 };
 const inBush = o => !!(G && G.bushes && G.bushes.length && G.bushes.some(b => (o.x - b.x) ** 2 + (o.y - b.y) ** 2 < b.r * b.r));
-function hiddenFrom(o, viewer) { return !!(viewer && o !== viewer && foe(viewer, o) && inBush(o) && G.time - (o.lastShot ?? -9) > BUSH.reveal && G.time - (o.lastHit ?? -9) > 0.6 && dist(o, viewer) > BUSH.near); }
+const inHill = o => !!(G && G.hills && G.hills.some(h => h.owner === o && Math.hypot(o.x - h.x, o.y - h.y) < h.r)); /* Salzberg (Michi): nur Brack selbst kann sich darin verstecken */
+function hiddenFrom(o, viewer) { const hill = inHill(o); return !!(viewer && o !== viewer && foe(viewer, o) && (hill || inBush(o)) && G.time - (o.lastShot ?? -9) > BUSH.reveal && G.time - (o.lastHit ?? -9) > 0.6 && dist(o, viewer) > (hill ? 130 : BUSH.near)); }
 function makeBushes(mode) { /* Busch-Gruppen aus 2-4 runden Büschen; in Teammodi spiegelverkehrt, damit es fair ist */
   const A = mode === 'arena' ? arenaRect() : null, out = [], mirror = !!A, want = G.maze ? 6 : A ? 4 : 13;
   const ok = (x, y, r) => (A ? x - r > A.x + 30 && x + r < A.x + A.w - 30 && y - r > A.y + 30 && y + r < A.y + A.h - 30 : x - r > 60 && x + r < MAP_SIZE - 60 && y - r > 60 && y + r < MAP_SIZE - 60)
@@ -2636,7 +2641,7 @@ function roundOver(w) {
 function nextRound() {
   const ko = G.ko; ko.round++; ko.msg = '';
   for (const f of G.fighters) Object.assign(f, { x: f.spawn.x, y: f.spawn.y, hp: f.maxHp, alive: true, ammo: f.ch.attack.ammo, reloadT: 0, cdT: 0, dash: null, jump: null, stunT: 0, wrapT: 0, flyT: 0, glideT: 0, rapidT: 0, boostT: 0, slowF: 1, lastHit: -9, lastShot: -9, flashT: 0 });
-  G.proj = []; G.puddles = []; G.tornados = []; G.rings = []; G.lobs = [];
+  G.proj = []; G.puddles = []; G.tornados = []; G.rings = []; G.lobs = []; G.hills = [];
   G.cam.x = G.player.x; G.cam.y = G.player.y; Input.reset();
   G.feed.push({ text: `Runde ${ko.round}!`, t: 3, hot: true });
 }
@@ -2767,6 +2772,10 @@ function useExtra(e, i, ang) {
       else if (!o.jump) { o.wrapT = x.wrap; o.wrapLook = 'cheese'; o.dash = null; G.floats.push({ x: o.x, y: o.y - 90, text: 'Erstarrt!', t: 1.4, col: '#ffd23a' }); }
       for (let k = 0; k < 14; k++) G.fx.push({ type: 'crumb', x: o.x, y: o.y, vx: rand(-280, 280), vy: rand(-280, 280), t: 0.5, col: k % 2 ? '#ffd23a' : '#fff0a0' });
       damage(o, x.dmg, e); }
+  }
+  else if (x.kind === 'hill') { /* Salzberg (Michi): Brack versteckt sich darin; wer schießt oder getroffen wird, ist kurz zu sehen (wie im Busch) */
+    G.hills = G.hills.filter(h => h.owner !== e); G.hills.push({ x: e.x, y: e.y, r: x.radius, t: 0, dur: x.dur, owner: e }); e.lastShot = -9;
+    for (let i = 0; i < 40; i++) G.fx.push({ type: 'salty', x: e.x + rand(-60, 60), y: e.y + rand(-30, 30), vx: rand(-320, 320), vy: rand(-380, 120), t: 0.7, col: '#ffffff' });
   }
   else if (x.kind === 'grease') { /* Fettpfütze (Michi): wer drin ist, rutscht (slipT) */
     G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: x.radius, t: 0, dur: x.dur, dps: x.dps, slow: 1, slip: true, owner: e, look: 'grease' });
@@ -3045,6 +3054,7 @@ function update(dt) {
       continue; }
     if (l.t >= l.T) { G.puddles.push({ x: l.tx, y: l.ty, r: 20, R: l.def.radius, t: 0, dur: l.def.dur, dps: l.def.dps, slow: l.def.slow, owner: l.owner }); for (let i = 0; i < 14; i++) G.fx.push({ type: 'crumb', x: l.tx, y: l.ty, vx: rand(-300, 300), vy: rand(-300, 300), t: 0.5, col: '#d4291f' }); } }
   G.lobs = G.lobs.filter(l => l.t < l.T);
+  if (G.hills.length) { for (const h of G.hills) h.t += dt; G.hills = G.hills.filter(h => h.t < h.dur); }
 
   for (const e of G.fighters) {
     if (!e.alive) continue;
@@ -3556,7 +3566,7 @@ function render() {
   const list = G.fighters.filter(f => f.alive).sort((a, b) => a.y - b.y);
   for (const f of list) {
     if (f.x < vx0 - 80 || f.x > vx1 + 80 || f.y < vy0 - 100 || f.y > vy1 + 80) continue;
-    const hidP = inPepper(f) || inBush(f); if (inPepper(f) && G.player && foe(G.player, f)) continue; if (hiddenFrom(f, G.player)) continue; /* im Busch versteckt (Michi) */ if (G.player && G.player.blindT > 0 && G.player.blindBy === f && f !== G.player) continue; /* geblendet: Lieferzwiebel unsichtbar (Michi) */
+    const hidP = inPepper(f) || inBush(f) || inHill(f); if (inPepper(f) && G.player && foe(G.player, f)) continue; if (hiddenFrom(f, G.player)) continue; /* im Busch versteckt (Michi) */ if (G.player && G.player.blindT > 0 && G.player.blindBy === f && f !== G.player) continue; /* geblendet: Lieferzwiebel unsichtbar (Michi) */
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
     const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
@@ -3605,6 +3615,9 @@ function render() {
     const label = f.name + ' · ' + Math.ceil(f.hp); ctx.strokeText(label, f.x, by - 6); ctx.fillStyle = f.isPlayer ? '#b8ffbf' : f.team === 'blue' ? '#bfe3ff' : '#fff'; ctx.fillText(label, f.x, by - 6);
     if (f.isPlayer) for (let i = 0; i < f.ch.attack.ammo; i++) { const w = bw / 3 - 3, x = f.x - bw / 2 + i * (w + 4.5); rr(ctx, x, by + 13, w, 6, 2, 'rgba(0,0,0,.55)'); const fill = i < Math.floor(f.ammo) ? 1 : i === Math.floor(f.ammo) ? f.reloadT / f.ch.attack.reload : 0; if (fill > 0) rr(ctx, x, by + 13, w * fill, 6, 2, fill === 1 ? '#ffb02e' : '#a8742a'); }
   }
+  // Salzberge (Michi): vor den Figuren; durchsichtig, wenn du drin bist oder jemand Sichtbares dahinter steht
+  for (const h of G.hills) { const see = list.some(f => Math.abs(f.x - h.x) < 130 && Math.abs(f.y - h.y + 20) < 100 && !hiddenFrom(f, G.player)), q = Math.min(1, h.t / 0.3), end = h.dur - h.t, k = 2.1 * q * (2 - q) * Math.min(1, end / 0.5);
+    ctx.globalAlpha = see ? 0.6 : 1; saltHill(ctx, h.x, h.y + 48, Math.max(0.01, k), end < 1.5 ? Math.sin(G.time * 45) * 2.5 : 0); ctx.globalAlpha = 1; }
   for (const pr of G.proj) drawProjectile(ctx, pr);
   if (G.minis) for (const m of G.minis) { const hop = Math.abs(Math.sin(m.walk)) * 10, fade = Math.min(1, (m.dur - m.t) / 0.5); ctx.globalAlpha = fade; Art.draw(ctx, 'schleimi', m.x, m.y - hop, 11, { walk: m.walk, fx: m.fx || 0, fy: 0.5, shadow: false }); ctx.globalAlpha = 1; }
   for (const tn of G.tornados) {
@@ -3710,7 +3723,7 @@ function drawHUD() {
     else if (!Input.touch) { circ(ctx, b.x + b.r * 0.75, b.y - b.r * 0.75, 10, '#fff'); ctx.font = '900 13px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#b81414'; ctx.fillText(i + 1, b.x + b.r * 0.75, b.y - b.r * 0.75 + 5); } }
   // Zielhilfe beim Ziehen
   for (const pt of Input.ptrs.values()) {
-    if (pt.role === 'joy' || pt.role.startsWith('ex') && ['meatspin', 'grease'].includes(EXTRAS[p.ch.id][+pt.role[2]].kind)) continue; const dx = pt.x - pt.sx, dy = pt.y - pt.sy; if (Math.hypot(dx, dy) < 28) continue;
+    if (pt.role === 'joy' || pt.role.startsWith('ex') && ['meatspin', 'grease', 'hill'].includes(EXTRAS[p.ch.id][+pt.role[2]].kind)) continue; const dx = pt.x - pt.sx, dy = pt.y - pt.sy; if (Math.hypot(dx, dy) < 28) continue;
     const z = zoom(), sx = W / 2 + (p.x - G.cam.x) * z, sy = H / 2 + (p.y - G.cam.y) * z, a = Math.atan2(dy, dx), L = (pt.role === 'super' ? superRange(p) : pt.role.startsWith('ex') ? EXTRAS[p.ch.id][+pt.role[2]].range : p.ch.attack.range) * z;
     ctx.strokeStyle = pt.role === 'super' ? 'rgba(255,200,58,.8)' : 'rgba(255,255,255,.7)'; ctx.lineWidth = 6; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); ctx.stroke(); ctx.setLineDash([]);
   }
@@ -5799,7 +5812,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 367'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 368'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
