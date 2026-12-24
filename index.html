@@ -856,6 +856,16 @@ const CHARS = [
     super: { name: 'Überraschung!', text: 'Benutzt zufällig die Superkraft eines anderen Charakters.',
       kind: 'chaos', range: 450, charge: 2000 } }
 ];
+/* Extrazutaten (Michi): zwei rote Knöpfe pro Charakter im Menü (zwischen Hauptattacke und Superkraft), gekaufte haben im Match einen eigenen Knopf.
+   Solange eine Power fehlt, steht im Menü "Kommt bald" und man kann sie nicht kaufen. Zahlen und Abklingzeit (cd, Sekunden) von Claude. */
+const EXTRAS = {
+  paolini: [
+    { name: 'Fleischattacke', text: 'Dreht sich und wirft Fleischbällchen in alle Richtungen.', kind: 'meatspin', cd: 12, dur: 1.2, n: 24, turns: 2, dmg: 300, speed: 700, range: 460, r: 12, icon: 'meatball' },
+    { name: 'Extra Käse', text: 'Wirft 3 Stücke Käse auf Gegner.', kind: 'cheese', cd: 8, n: 3, spread: 0.2, dmg: 350, speed: 780, range: 620, r: 15, icon: 'extracheese', line: 0 }
+  ]
+};
+const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
+const hasExtra = (cid, i) => (Save.data.extras[cid] || []).includes(i);
 CHARS.forEach(c => { c.price = c.starter ? 0 : RARITIES[c.rarity].price; });
 // Immer nach Seltenheit sortiert: Selten, Superselten, Episch, Gering, Mythisch, Kostbar, Legendär, Mystery
 const RAR_ORDER = Object.keys(RARITIES);
@@ -2169,6 +2179,9 @@ function drawLeaf(c, x, y, s, rot) {
 function drawProjectile(c, p) {
   c.save(); c.translate(p.x, p.y);
   switch (p.kind) {
+    case 'extracheese': { c.rotate((p.trav || 0) * 0.02); const r = p.r; /* Extra Käse (Michi): ein Stück Käse mit Löchern */
+      c.beginPath(); c.moveTo(-r * 1.1, r * 0.7); c.lineTo(r * 1.1, r * 0.7); c.lineTo(r * 1.1, -r * 0.2); c.lineTo(-r * 1.1, -r * 0.8); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = Math.max(1.5, r * 0.14); c.lineJoin = 'round'; c.stroke();
+      circ(c, -r * 0.45, r * 0.05, r * 0.24, '#e0aa10'); circ(c, r * 0.4, r * 0.3, r * 0.18, '#e0aa10'); circ(c, r * 0.65, -r * 0.05, r * 0.12, '#e0aa10'); break; }
     case 'ketchup': case 'ketchupmega': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); const r = p.r;
       if (p.kind === 'ketchupmega') { c.globalAlpha = 0.35; for (let i = 1; i <= 3; i++) circ(c, -r * 0.9 * i, Math.sin(p.age * 20 + i) * r * 0.15, r * (1 - i * 0.2), '#d4291f'); c.globalAlpha = 1; }
       ell(c, 0, 0, r * 1.15, r, '#d4291f'); c.strokeStyle = '#8a1410'; c.lineWidth = Math.max(1.5, r * 0.12); c.stroke(); ell(c, r * 0.25, -r * 0.35, r * 0.35, r * 0.2, 'rgba(255,200,190,.7)'); circ(c, -r * 0.5, r * 0.4, r * 0.18, '#a81a12'); break; }
@@ -2320,6 +2333,7 @@ function startMatch(opts) {
     }
   }
   G = { mode: opts.mode, sdTeams: opts.mode === 'showdown' && !opts.maze && (Save.data.sdSize || 1) > 1 ? ((Save.data.sdSize === 2) ? 5 : 4) : 0, fighters, player: fighters[0], obs, proj: [], puddles: [], tornados: [], rings: [], lobs: [], powers: [], fx: [], floats: [], feed: [], time: 0, zoneR: opts.mode !== 'showdown' ? 1e6 : MAP_SIZE * 0.75, over: null, overT: 0, paused: false, cam: { x: start.x, y: start.y }, warned: false, ko: opts.mode === 'knockout' ? { round: 1, score: { blue: 0, red: 0 }, inter: 0, msg: '' } : null, hunt: isHunt(opts.mode) ? { items: [], spawnT: 2, msg: '', pizza: opts.mode === 'pizza', delivered: { blue: 0, red: 0 } } : null };
+  giveExtras(G.player, opts.mode === 'training'); /* im Trainingsplatz zum Ausprobieren immer dabei (Claude) */
   { const pl = opts.mode === 'training' ? 1 : plevelOf(Save.data.selected); /* Powerlevel: du mit deiner Stufe, Computer-Köche ungefähr auf deiner Stufe (Claude) */
     for (const f of G.fighters) { if (f.ch === BOSS) continue; applyPlevel(f, f.isPlayer ? plevelOf(f.ch.id) : clamp(pl + Math.floor(rand(-2, 2)), 1, PLEVEL.max)); } }
   G.maze = opts.maze ? MAZE_DATA : null; if (G.mode === 'knockout' || isHunt(G.mode)) G.chaos = !!opts.chaos;
@@ -2499,8 +2513,8 @@ function roboOut(dest, dur) { const a = Music.ac, inp = a.createGain(), ring = a
   ring.gain.value = 0; mod.type = 'square'; mod.frequency.value = 62; mod.connect(ring.gain); inp.connect(ring); dry.gain.value = 0.18; inp.connect(dry);
   hp.type = 'highpass'; hp.frequency.value = 280; ring.connect(hp); dry.connect(hp); dl.delayTime.value = 0.011; fb.gain.value = 0.5; const og = a.createGain(); og.gain.value = 0.62; og.connect(dest); hp.connect(dl); dl.connect(fb); fb.connect(dl); hp.connect(og); dl.connect(og);
   mod.start(); mod.stop(t1); return inp; }
-function say(f, force) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f.ch === BOSS) return; if (!force && G.time - (f.sayAt || -99) < 7) return; const p = G.player, near = f === p || Math.hypot(f.x - p.x, f.y - p.y) < 900; if (!near) return;
-  const rn = VOICE_REC[f.ch.id] ? VOICE_REC[f.ch.id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === f.sayI && rn > 1) i = (i + 1) % rn; f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
+function say(f, force, li) { const v = VOICE[f.ch.id]; if (!v || !G || !f.alive || f.ch === BOSS) return; if (!force && G.time - (f.sayAt || -99) < 7) return; const p = G.player, near = f === p || Math.hypot(f.x - p.x, f.y - p.y) < 900; if (!near) return;
+  const rn = VOICE_REC[f.ch.id] ? VOICE_REC[f.ch.id].length : v.l.length; let i = Math.floor(Math.random() * rn); if (i === f.sayI && rn > 1) i = (i + 1) % rn; if (li != null) i = li; /* Extrazutat mit eigenem Spruch */ f.sayI = i; f.say = { text: v.l[i], t: 2.6 }; f.sayAt = G.time;
   if (f !== p) return; /* Michi: im Match hört man nur die Stimme der eigenen Figur */
   if (!Save.data.music || !Music.ac || performance.now() - voiceT < 900 || (foe(f, p) && (inPepper(f) || hiddenFrom(f, p)))) return;
   const recs = voiceBufs(f.ch.id), buf = recs && recs[i]; if (buf) { const src = Music.ac.createBufferSource(), gn = Music.ac.createGain(); gn.gain.value = f === p ? 1 : 0.6; src.buffer = buf; const rg = isRageSkin(f.skin); if (rg) src.playbackRate.value = RAGE_RATE; src.connect(gn); gn.connect(voiceDest(f.skin, Music.ac.destination, buf.duration)); src.connect(VoiceLvl.node(Music.ac)); src.start(); voiceT = performance.now() + buf.duration / (rg ? RAGE_RATE : 1) * 1000; f.talkEnd = G.time + buf.duration / (rg ? RAGE_RATE : 1); f.talkRec = true; f.talkAt = G.time; f.talkTxt = v.l[i]; return; }
@@ -2523,7 +2537,7 @@ function damage(t, amount, src, label) {
   if (t.hp <= 0) kill(t, src);
 }
 function kill(t, src) {
-  t.alive = false; t.hp = 0;
+  t.alive = false; t.hp = 0; t.meatT = 0;
   if (t === G.player) deathScream(t); /* Michi: wer stirbt, schreit "Ahhh!" mit seiner Stimme */
   if (G.mode === 'showdown') dropCubes(t); // besiegte Gegner lassen ihre Powercubes fallen (+1) (Michi)
   for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: t.x, y: t.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.7, col: RARITIES[t.ch.rarity].color });
@@ -2722,6 +2736,28 @@ function shoot(e, ang) {
     G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, dmg: a.dmg, r: a.r, range: a.range, trav: 0, owner: e, kind: a.kind, age: 0, color: sp[i % 5], slime: a.slime || 0, wrap: a.net || 0, look: a.net ? 'net' : undefined });
   }
   return true;
+}
+
+/* Extrazutaten im Match (Michi). Online gibt es sie nicht, genau wie das Powerlevel. */
+function giveExtras(f, all) { f.extras = (EXTRAS[f.ch.id] || []).map((x, i) => i).filter(i => all || hasExtra(f.ch.id, i)); f.exCd = [0, 0]; }
+function useExtra(e, i, ang) {
+  const x = (EXTRAS[e.ch.id] || [])[i];
+  if (!x || !e.alive || !e.extras || !e.extras.includes(i) || e.exCd[i] > 0 || e.dash || e.jump || G.over) return false;
+  e.exCd[i] = x.cd; e.lastShot = G.time; say(e, true, x.line);
+  if (x.kind === 'meatspin') { e.meatT = x.dur; e.meatN = 0; e.meatDef = x; }
+  else {
+    e.fx = Math.cos(ang); e.fy = Math.sin(ang); e.atkT = G.time; e.atkMelee = false; e.atkAng = ang;
+    for (let k = 0; k < x.n; k++) extraProj(e, x, ang + (k - (x.n - 1) / 2) * x.spread);
+  }
+  return true;
+}
+function extraProj(e, x, an) { G.proj.push({ x: e.x + Math.cos(an) * R, y: e.y - 6 + Math.sin(an) * R, vx: Math.cos(an) * x.speed, vy: Math.sin(an) * x.speed, dmg: x.dmg, r: x.r, range: x.range, trav: 0, owner: e, kind: x.icon, age: 0 }); }
+function updateExtras(e, dt) {
+  if (e.exCd) for (let i = 0; i < 2; i++) e.exCd[i] = Math.max(0, e.exCd[i] - dt);
+  if (!(e.meatT > 0)) return;
+  const x = e.meatDef; e.meatT -= dt; e.lastShot = G.time;
+  const due = Math.min(x.n, Math.ceil((x.dur - e.meatT) / x.dur * x.n));
+  while (e.meatN < due) extraProj(e, x, e.meatN++ / x.n * TAU * x.turns);
 }
 
 function useSuper(e, ang, d, def) {
@@ -3024,6 +3060,7 @@ function update(dt) {
     if (e.ai && (e.mx || e.my) && !e.dash && !e.jump && !(e.wrapT > 0) && !(e.stunT > 0) && Math.hypot(e.x - ox, e.y - oy) < e.ch.speed * e.slowF * dt * 0.3) {
       e.ai.stuckT += dt; if (e.ai.stuckT > 0.25) { e.ai.stuckT = 0; e.ai.detour = e.mx ? [0, Math.random() < .5 ? 1 : -1] : [Math.random() < .5 ? 1 : -1, 0]; e.ai.detourT = 0.6; }
     } else if (e.ai) e.ai.stuckT = 0;
+    updateExtras(e, dt);
     e.cdT -= dt; e.boostT -= dt; e.flashT -= dt;
     if (e.ammo < e.ch.attack.ammo) { e.reloadT += dt; if (e.reloadT >= e.ch.attack.reload) { e.reloadT = 0; e.ammo++; } } else e.reloadT = 0;
     if (G.time - e.lastHit > 3 && G.time - e.lastShot > 3 && !e.noRegen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 400 * dt);
@@ -3121,6 +3158,8 @@ addEventListener('resize', resize); resize();
 const UI = {
   get shoot() { return { x: W - 100, y: H - 95, r: Math.min(60, H * 0.13) }; },
   get sup() { const s = this.shoot; return { x: s.x - s.r - 70, y: H - 60, r: Math.min(42, H * 0.095) }; },
+  ex(i) { const s = this.shoot, d = s.r + 58; return { x: s.x + d * [-0.82, 0.04][i], y: s.y + d * [-0.57, -1][i], r: Math.min(34, H * 0.08) }; }, // Extrazutaten (Michi)
+  exAt(x, y, k) { return ((G.player.extras) || []).find(i => near(x, y, this.ex(i), k)); },
   get pause() { return { x: 34, y: 34, r: 22 }; },
   get mute() { return { x: 86, y: 34, r: 22 }; },
   joyHome() { return { x: 120, y: H - 115 }; }
@@ -3139,7 +3178,8 @@ const Input = {
   mouseWorld() { const z = zoom(); return { x: G.cam.x + (this.mouse.x - W / 2) / z, y: G.cam.y + (this.mouse.y - H / 2) / z }; },
   fireAt(w) { const p = G.player; shoot(p, Math.atan2(w.y - p.y, w.x - p.x)); },
   autoShoot(ang) { const p = G.player; if (ang == null) { const t = nearestEnemy(p, p.ch.attack.range * 1.05); ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.fy, p.fx); } shoot(p, ang); },
-  autoSuper(ang, d) { const p = G.player; if (ang == null) { const t = nearestEnemy(p, superRange(p) * 1.1); ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.fy, p.fx); d = t ? dist(p, t) : superRange(p); } useSuper(p, ang, d ?? superRange(p)); }
+  autoSuper(ang, d) { const p = G.player; if (ang == null) { const t = nearestEnemy(p, superRange(p) * 1.1); ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.fy, p.fx); d = t ? dist(p, t) : superRange(p); } useSuper(p, ang, d ?? superRange(p)); },
+  autoExtra(i, ang) { const p = G.player, x = (EXTRAS[p.ch.id] || [])[i]; if (!x) return; if (ang == null) { const t = nearestEnemy(p, x.range * 1.05); ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.fy, p.fx); } useExtra(p, i, ang); }
 };
 const near = (x, y, b, k = 1) => Math.hypot(x - b.x, y - b.y) < b.r * k;
 
@@ -3152,15 +3192,18 @@ cv.addEventListener('pointerdown', e => {
   if (near(x, y, UI.mute, 1.2)) { Music.toggle(); return; }
   if (e.pointerType === 'mouse') {
     Input.mouse.x = x; Input.mouse.y = y;
-    if (near(x, y, UI.sup, 1.1)) Input.autoSuper();
+    const exM = e.button === 0 ? UI.exAt(x, y, 1.1) : undefined;
+    if (exM != null) Input.autoExtra(exM);
+    else if (near(x, y, UI.sup, 1.1)) Input.autoSuper();
     else if (near(x, y, UI.shoot, 1.1)) Input.autoShoot();
     else if (e.button === 2) { const w = Input.mouseWorld(), p = G.player; Input.autoSuper(Math.atan2(w.y - p.y, w.x - p.x), Math.hypot(w.x - p.x, w.y - p.y)); }
     else if (e.button === 0) { Input.mouse.down = true; Input.fireAt(Input.mouseWorld()); }
     return;
   }
   Input.touch = true;
-  let role;
-  if (near(x, y, UI.sup, 1.3)) role = 'super';
+  let role; const exT = UI.exAt(x, y, 1.2);
+  if (exT != null) role = 'ex' + exT;
+  else if (near(x, y, UI.sup, 1.3)) role = 'super';
   else if (near(x, y, UI.shoot, 1.4)) role = 'shoot';
   else if (x < W * 0.5) role = 'joy';
   else role = 'shoot';
@@ -3181,6 +3224,7 @@ function endPtr(e) {
   const dx = p.x - p.sx, dy = p.y - p.sy, aimed = Math.hypot(dx, dy) > 28, ang = aimed ? Math.atan2(dy, dx) : null;
   if (p.role === 'joy') Input.joy = null;
   else if (p.role === 'shoot' && e.type === 'pointerup') Input.autoShoot(ang);
+  else if (p.role.startsWith('ex') && e.type === 'pointerup') Input.autoExtra(+p.role[2], ang);
   else if (p.role === 'super' && e.type === 'pointerup') Input.autoSuper(ang, aimed ? superRange(G.player) * clamp(Math.hypot(dx, dy) / 90, 0.3, 1) : undefined);
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
@@ -3193,6 +3237,7 @@ addEventListener('keydown', e => {
   if (Input.KEYS[e.code]) { e.preventDefault(); if (!Input.keys.includes(e.code)) Input.keys.push(e.code); }
   else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) Input.autoShoot(); }
   else if (e.code === 'KeyE' || e.code === 'KeyQ') { if (!e.repeat) Input.autoSuper(); }
+  else if (e.code === 'Digit1' || e.code === 'Digit2') { if (!e.repeat) Input.autoExtra(+e.code[5] - 1); }
 });
 addEventListener('keyup', e => { Input.keys = Input.keys.filter(k => k !== e.code); });
 addEventListener('blur', () => { Input.reset(); if (G && !G.over) pauseGame(true); });
@@ -3491,7 +3536,7 @@ function render() {
     // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
-    const rollIt = f.glideT > 0 && f.glideDef.roll, runIt = f.glideT > 0 && f.glideDef.run, spinIt = f.glideT > 0 && f.glideDef.spin, spC = spinIt ? Math.cos(G.time * 32) : 1, lie = f.glideT > 0 && !rollIt && !runIt && !spinIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
+    const rollIt = f.glideT > 0 && f.glideDef.roll, runIt = f.glideT > 0 && f.glideDef.run, spinIt = (f.glideT > 0 && f.glideDef.spin) || f.meatT > 0, spC = spinIt ? Math.cos(G.time * 32) : 1, lie = f.glideT > 0 && !rollIt && !runIt && !spinIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
     if (spinIt) { ctx.save(); ctx.translate(f.x, f.y + 4); ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -G.time * 14 + i * TAU / 3; ctx.globalAlpha = 0.75; ctx.strokeStyle = i % 2 ? '#ffe86a' : '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 44, 30, 0, a, a + 1.4); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; } /* Senf-Wirbel: Wirbel-Linien */
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
     ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir * (spinIt ? Math.sign(spC || 1) * Math.max(0.18, Math.abs(spC)) : 1), sqy);
@@ -3615,13 +3660,19 @@ function drawHUD() {
   circ(ctx, u.x, u.y, u.r, ch >= 1 ? 'rgba(255,200,58,.95)' : 'rgba(0,0,0,.5)', 'rgba(255,255,255,.6)', 2);
   ctx.beginPath(); ctx.arc(u.x, u.y, u.r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, ch)); ctx.strokeStyle = '#ffc83a'; ctx.lineWidth = 6; ctx.stroke();
   ctx.font = '900 13px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ch >= 1 ? '#3a1504' : '#fff'; ctx.fillText(ch >= 1 ? 'SUPER!' : Math.floor(ch * 100) + '%', u.x, u.y + 5);
+  // Extrazutaten-Knöpfe (Michi): nur gekaufte, mit Abklingzeit
+  for (const i of p.extras || []) { const x = EXTRAS[p.ch.id][i], b = UI.ex(i), left = p.exCd[i];
+    circ(ctx, b.x, b.y, b.r, left > 0 ? 'rgba(70,18,14,.8)' : 'rgba(214,32,28,.95)', '#fff', 2.5);
+    ctx.save(); ctx.globalAlpha = left > 0 ? 0.35 : 1; ctx.translate(b.x, b.y); drawProjectile(ctx, { x: 0, y: 0, r: b.r * 0.45, kind: x.icon, vx: 1, vy: -1, age: 0, trav: 0, skin: p.skin }); ctx.restore();
+    if (left > 0) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - left / x.cd)); ctx.strokeStyle = '#ff6b5a'; ctx.lineWidth = 5; ctx.stroke(); ctx.font = '900 17px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(left), b.x, b.y + 6); }
+    else if (!Input.touch) { circ(ctx, b.x + b.r * 0.75, b.y - b.r * 0.75, 10, '#fff'); ctx.font = '900 13px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#b81414'; ctx.fillText(i + 1, b.x + b.r * 0.75, b.y - b.r * 0.75 + 5); } }
   // Zielhilfe beim Ziehen
   for (const pt of Input.ptrs.values()) {
-    if (pt.role === 'joy') continue; const dx = pt.x - pt.sx, dy = pt.y - pt.sy; if (Math.hypot(dx, dy) < 28) continue;
-    const z = zoom(), sx = W / 2 + (p.x - G.cam.x) * z, sy = H / 2 + (p.y - G.cam.y) * z, a = Math.atan2(dy, dx), L = (pt.role === 'super' ? superRange(p) : p.ch.attack.range) * z;
+    if (pt.role === 'joy' || pt.role === 'ex0' && EXTRAS[p.ch.id][0].kind === 'meatspin') continue; const dx = pt.x - pt.sx, dy = pt.y - pt.sy; if (Math.hypot(dx, dy) < 28) continue;
+    const z = zoom(), sx = W / 2 + (p.x - G.cam.x) * z, sy = H / 2 + (p.y - G.cam.y) * z, a = Math.atan2(dy, dx), L = (pt.role === 'super' ? superRange(p) : pt.role.startsWith('ex') ? EXTRAS[p.ch.id][+pt.role[2]].range : p.ch.attack.range) * z;
     ctx.strokeStyle = pt.role === 'super' ? 'rgba(255,200,58,.8)' : 'rgba(255,255,255,.7)'; ctx.lineWidth = 6; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); ctx.stroke(); ctx.setLineDash([]);
   }
-  if (!Input.touch && G.time < 8) { ctx.globalAlpha = Math.min(1, 8 - G.time); ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.textAlign = 'center'; const h = 'WASD/Pfeile: laufen · Klick/Leertaste: angreifen · Rechtsklick/E: Superkraft · P: Pause · M: Musik'; ctx.strokeText(h, W / 2, H - 20); ctx.fillStyle = '#fff'; ctx.fillText(h, W / 2, H - 20); ctx.globalAlpha = 1; }
+  if (!Input.touch && G.time < 8) { ctx.globalAlpha = Math.min(1, 8 - G.time); ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.textAlign = 'center'; const h = 'WASD/Pfeile: laufen · Klick/Leertaste: angreifen · Rechtsklick/E: Superkraft' + ((p.extras || []).length ? ' · 1/2: Extrazutaten' : '') + ' · P: Pause · M: Musik'; ctx.strokeText(h, W / 2, H - 20); ctx.fillStyle = '#fff'; ctx.fillText(h, W / 2, H - 20); ctx.globalAlpha = 1; }
 }
 
 /* =====================================================================
@@ -4856,11 +4907,6 @@ function plevelHtml(c, own) {
   else b = `<button class="btn plBtn" id="plBtn">${plConfirm === c.id ? 'Wirklich verbessern?' : `⬆ Auf Stufe ${lv + 1} für <i class="coin"></i>${cost}`}</button>`;
   return `<div class="atk plv"><b>⚡ Powerlevel ${lv} / ${PLEVEL.max}</b><div class="plBar">${bar}</div>+${(lv - 1) * Math.round(PLEVEL.hp * 100)} % Leben und Schaden${b}</div>`;
 }
-/* Extrazutaten (Michi): zwei rote Knöpfe pro Charakter zwischen Hauptattacke und Superkraft.
-   EXTRAS[charId] = [{ name, text }, { name, text }]. Solange eine Power fehlt, steht "Kommt bald" da und man kann sie nicht kaufen. */
-const EXTRAS = {};
-const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
-const hasExtra = (cid, i) => (Save.data.extras[cid] || []).includes(i);
 let exConfirm = null;
 function extrasHtml(c) {
   if (exConfirm && !exConfirm.startsWith(c.id + ':')) exConfirm = null;
@@ -5687,7 +5733,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 357'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 358'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
