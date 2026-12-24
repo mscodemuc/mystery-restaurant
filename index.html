@@ -1156,7 +1156,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, plevel: {}, extras: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], sdMateNames: [], sdInv: 1, comments: [] },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, plevel: {}, extras: {}, gifts: [], club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], sdMateNames: [], sdInv: 1, comments: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1168,6 +1168,7 @@ const Save = {
         if (Number.isFinite(d.xp)) this.data.xp = Math.max(0, Math.floor(d.xp));
         /* Mystery Drops (Michi): nur einmal am Tag 6 + 1 im Shop, darum Tag und Anzahl mitspeichern */
         for (const k of ['drops', 'mDrops']) if (Number.isFinite(d[k])) this.data[k] = Math.max(0, Math.floor(d[k]));
+        if (Array.isArray(d.gifts)) this.data.gifts = d.gifts.filter(h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h)); /* eingelöste Geschenk-Codes */
         for (const k of ['dropDay', 'dropShopDay']) if (typeof d[k] === 'string') this.data[k] = d[k];
         if (Array.isArray(d.pass)) this.data.pass = d.pass.filter(i => Number.isInteger(i) && i >= 1 && i <= PASS_TIERS);
         if (Number.isFinite(d.extraTrophies)) this.data.extraTrophies = Math.max(0, Math.floor(d.extraTrophies));
@@ -5386,8 +5387,16 @@ $('saveCodeBtn').onclick = () => { $('spCode').value = ''; $('spRes').textConten
 $('spClose').onclick = () => $('saveP').classList.remove('on');
 $('spCopy').onclick = () => { const c = Save.code(); $('spCode').value = c; $('spCode').readOnly = true; $('spLoad').style.display = 'none'; const ok = () => $('spRes').textContent = '✓ Code kopiert! Heb ihn gut auf.';
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, () => { $('spCode').select(); $('spRes').textContent = 'Markier den Code und kopier ihn.'; }); else { $('spCode').select(); $('spRes').textContent = 'Markier den Code und kopier ihn.'; } };
-$('spEnter').onclick = () => { $('spCode').value = ''; $('spCode').readOnly = false; $('spCode').placeholder = 'Code hier einfügen (fängt mit MR1- an)'; $('spLoad').style.display = ''; $('spLoad').textContent = 'Fortschritt laden'; $('spLoad').dataset.sure = ''; $('spRes').textContent = ''; $('spCode').focus(); };
-$('spLoad').onclick = () => { const d = Save.fromCode($('spCode').value); if (!d) { $('spRes').textContent = 'Der Code stimmt nicht. Prüf, ob du ihn ganz kopiert hast.'; return; }
+$('spEnter').onclick = () => { $('spCode').value = ''; $('spCode').readOnly = false; $('spCode').placeholder = 'Code hier einfügen (fängt mit MR1- an)'; $('spLoad').style.display = ''; $('spLoad').textContent = 'Code einlösen'; $('spLoad').dataset.sure = ''; $('spRes').textContent = ''; $('spCode').focus(); };
+/* Geschenk-Codes (Michi): hier steht nur der SHA-256 vom Code, nie der Code selbst; jeder geht pro Spielstand einmal */
+const GIFTS = { fbeb850da9b9ff301aa90d1281d5d8d4fd5ea5653dc1b8bef53776c80d2923c4: { coins: 20000 } };
+async function giftCode(txt) {
+  const t = String(txt).replace(/\s+/g, '').toUpperCase(); if (!/^[A-Z0-9-]{6,24}$/.test(t) || !(window.crypto && crypto.subtle)) return false;
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join(''), g = Object.hasOwn(GIFTS, h) && GIFTS[h]; if (!g) return false;
+  if (Save.data.gifts.includes(h)) { $('spRes').textContent = 'Diesen Geschenk-Code hast du schon eingelöst.'; return true; }
+  Save.data.gifts.push(h); Save.data.coins += g.coins; Save.save(); renderMenu(); $('spCode').value = ''; $('spRes').textContent = `🎁 Du hast ${g.coins} Münzen bekommen!`; toast(`🎁 +${g.coins} Münzen!`); return true;
+}
+$('spLoad').onclick = async () => { if (await giftCode($('spCode').value)) return; const d = Save.fromCode($('spCode').value); if (!d) { $('spRes').textContent = 'Der Code stimmt nicht. Prüf, ob du ihn ganz kopiert hast.'; return; }
   if (!$('spLoad').dataset.sure) { $('spLoad').dataset.sure = '1'; $('spLoad').textContent = 'Ja, wirklich laden'; $('spRes').textContent = 'Achtung: Dein jetziger Fortschritt auf diesem Gerät wird ersetzt. Nochmal drücken zum Laden.'; return; }
   const keep = Save.data; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...d, clubChat: keep.clubChat, comments: keep.comments })); } catch (e) {} location.reload(); };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -5818,7 +5827,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 369'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 370'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
