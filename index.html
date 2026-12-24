@@ -866,6 +866,9 @@ const EXTRAS = {
   medium: [
     { name: 'Achtung, glitschig!', text: 'Macht eine riesige, glitschige Fettpfütze um sich herum. Gegner rutschen darin aus.', kind: 'grease', cd: 14, dur: 8, dps: 150, radius: 300, range: 300, icon: 'grease' },
     { name: 'Vom Fleisch gefallen', text: 'Sprüht Kräuterbutter auf einen Gegner. Der bleibt 2,5 Sekunden darin stecken.', kind: 'stick', cd: 12, n: 1, spread: 0, dmg: 300, speed: 760, range: 560, r: 20, wrap: 2.5, icon: 'butter' }
+  ],
+  chessy: [
+    { name: 'Käsehieb', text: 'Schlägt mit seiner Käseaxt zu. Wen er trifft, der erstarrt 5 Sekunden lang in Käse.', kind: 'freeze', cd: 16, dmg: 400, range: 170, arc: 1.1, wrap: 5, icon: 'freezeaxe', line: 1 }
   ]
 };
 const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
@@ -2218,6 +2221,8 @@ function drawProjectile(c, p) {
     case 'staff': c.rotate(-0.8); c.strokeStyle = '#8a5a2a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.stroke(); break;
     case 'syringe': c.rotate(0.7); c.strokeStyle = '#9aa2ad'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -40); c.stroke(); rr(c, -7, -24, 14, 30, 4, '#eef6ff', '#6a7a8a', 2); rr(c, -5, -21, 10, 18, 3, '#6ae04a'); rr(c, -11, 6, 22, 4, 2, '#6a7a8a'); rr(c, -2, 8, 4, 12, 1, '#c8ccd4'); rr(c, -7, 19, 14, 4, 2, '#6a7a8a'); break;
     case 'toastjump': { c.rotate(-0.3); c.beginPath(); c.moveTo(-14, 18); c.lineTo(-14, -8); c.bezierCurveTo(-22, -16, -12, -26, -4, -21); c.quadraticCurveTo(0, -25, 4, -21); c.bezierCurveTo(12, -26, 22, -16, 14, -8); c.lineTo(14, 18); c.closePath(); c.fillStyle = '#c07a32'; c.fill(); c.strokeStyle = '#7a4518'; c.lineWidth = 2; c.stroke(); rr(c, -10, -12, 20, 26, 5, '#f2cf8a'); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-24, 24); c.lineTo(-18, 14); c.moveTo(-28, 12); c.lineTo(-21, 4); c.stroke(); break; }
+    case 'freezeaxe': { const k = p.r / 20; c.scale(k, k); rr(c, -30, 6, 32, 22, 6, 'rgba(255,240,150,.95)', '#b88a10', 2.5); circ(c, -20, 14, 3.5, '#e0aa10'); circ(c, -9, 20, 4.5, '#e0aa10'); c.scale(0.95, 0.95); c.translate(4, 2); }
+    // falls through
     case 'axe': c.rotate(-0.6); rr(c, -3, -26, 6, 52, 3, '#e8b020', '#8a5a10', 1.5); c.beginPath(); c.moveTo(2, -24); c.lineTo(20, -32); c.quadraticCurveTo(27, -18, 20, -4); c.lineTo(2, -10); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); c.strokeStyle = '#b88a10'; c.lineWidth = 2; c.stroke(); circ(c, 11, -18, 3, '#e0aa10'); break;
     case 'glove': c.rotate(-0.5); rr(c, -26, -9, 14, 18, 4, '#fff'); circ(c, 0, 0, 22, '#d8261c', '#7a0c06', 4); circ(c, -7, -7, 7, 'rgba(255,255,255,.5)'); break;
     case 'flame': c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = .35; ell(c, 0, 0, p.r * 2.2, p.r * 1.3, '#ff9a2e'); c.globalAlpha = 1; ell(c, 0, 0, p.r * 1.6, p.r * .9, '#ff6a1e'); ell(c, p.r * .3, 0, p.r * .8, p.r * .5, '#ffd23a'); break;
@@ -2712,7 +2717,7 @@ function shoot(e, ang) {
   if (G.netSend && e === G.player) { G.netSend({ t: 'shoot', ang }); return false; } // Online-Match: der Server schießt
   const a = e.ch.attack;
   const rapid = e.rapidT > 0;
-  if (!e.alive || (e.ammo < 1 && !rapid) || e.cdT > 0 || e.dash || e.jump) return false;
+  if (!e.alive || (e.ammo < 1 && !rapid) || e.cdT > 0 || e.dash || e.jump || frozen(e)) return false;
   if (!rapid) e.ammo -= 1; e.cdT = rapid ? e.ch.super.rate : a.cd; e.lastShot = G.time; e.fx = Math.cos(ang); e.fy = Math.sin(ang);
   e.atkT = G.time; e.atkMelee = !!a.melee; e.atkAng = ang; // Angriffs-Bewegung (Michi)
   if (a.hop) {
@@ -2744,12 +2749,21 @@ function shoot(e, ang) {
 }
 
 /* Extrazutaten im Match (Michi). Online gibt es sie nicht, genau wie das Powerlevel. */
+const frozen = f => f.wrapT > 0 && f.wrapLook === 'cheese';
 function giveExtras(f, all) { f.extras = (EXTRAS[f.ch.id] || []).map((x, i) => i).filter(i => all || hasExtra(f.ch.id, i)); f.exCd = [0, 0]; }
 function useExtra(e, i, ang) {
   const x = (EXTRAS[e.ch.id] || [])[i];
-  if (!x || !e.alive || !e.extras || !e.extras.includes(i) || e.exCd[i] > 0 || e.dash || e.jump || G.over) return false;
+  if (!x || !e.alive || !e.extras || !e.extras.includes(i) || e.exCd[i] > 0 || e.dash || e.jump || frozen(e) || G.over) return false;
   e.exCd[i] = x.cd; e.lastShot = G.time; say(e, true, x.line);
   if (x.kind === 'meatspin') { e.meatT = x.dur; e.meatN = 0; e.meatDef = x; }
+  else if (x.kind === 'freeze') { /* Käsehieb (Michi): getroffene Gegner erstarren in Käse und können nichts machen */
+    e.fx = Math.cos(ang); e.fy = Math.sin(ang); e.atkT = G.time; e.atkMelee = true; e.atkAng = ang;
+    G.fx.push({ type: 'swing', x: e.x, y: e.y - 6, ang, R: x.range, arc: x.arc, t: 0.3, T: 0.3, col: '#ffd23a' });
+    for (const o of G.fighters) { if (!foe(e, o) || !o.alive) continue; const d = dist(e, o); if (d > x.range + o.rad) continue; let da = Math.atan2(o.y - e.y, o.x - e.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > x.arc && d > o.rad * 1.5) continue;
+      if (!o.jump) { o.wrapT = x.wrap; o.wrapLook = 'cheese'; o.dash = null; G.floats.push({ x: o.x, y: o.y - 90, text: 'Erstarrt!', t: 1.4, col: '#ffd23a' }); }
+      for (let k = 0; k < 14; k++) G.fx.push({ type: 'crumb', x: o.x, y: o.y, vx: rand(-280, 280), vy: rand(-280, 280), t: 0.5, col: k % 2 ? '#ffd23a' : '#fff0a0' });
+      damage(o, x.dmg, e); }
+  }
   else if (x.kind === 'grease') { /* Fettpfütze (Michi): wer drin ist, rutscht (slipT) */
     G.puddles.push({ x: e.x, y: e.y + 10, r: 30, R: x.radius, t: 0, dur: x.dur, dps: x.dps, slow: 1, slip: true, owner: e, look: 'grease' });
     for (let i = 0; i < 26; i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: i % 2 ? '#ffe9a0' : '#e0b040' });
@@ -2772,7 +2786,7 @@ function updateExtras(e, dt) {
 function useSuper(e, ang, d, def) {
   if (G.netSend && e === G.player && !def) { G.netSend({ t: 'super', ang, d }); return false; } // Online-Match: der Server rechnet
   def = def || e.ch.super;
-  if (!e.alive) return false;
+  if (!e.alive || frozen(e)) return false;
   if (!arguments[3]) { if (e.superCh < e.ch.super.charge) return false; e.superCh = 0; e.lastShot = G.time; e.supers = (e.supers || 0) + 1; e.supT = G.time; e.atkAng = ang; say(e, true); }
   const ca = Math.cos(ang), sa = Math.sin(ang);
   switch (def.kind) {
@@ -3565,6 +3579,10 @@ function render() {
       ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); }
     else if (f.wrapT > 0 && f.wrapLook === 'net') { const a = Math.min(1, f.wrapT * 3); ctx.globalAlpha = a; ctx.save(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); ctx.clip(); ctx.strokeStyle = 'rgba(245,245,245,.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let k = -5; k <= 5; k++) { ctx.moveTo(f.x + k * 12 - 50, f.y - 60); ctx.lineTo(f.x + k * 12 + 50, f.y + 50); ctx.moveTo(f.x + k * 12 + 50, f.y - 60); ctx.lineTo(f.x + k * 12 - 50, f.y + 50); } ctx.stroke(); ctx.restore(); ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 40, 46, 0, 0, TAU); ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
       if (f.wrapT > 1) { ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 4); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 4); } }
+    else if (f.wrapT > 0 && f.wrapLook === 'cheese') { const a = Math.min(1, f.wrapT * 3), q = f.rad / R, sh = f.wrapT < 1 ? Math.sin(G.time * 50) * 2 : 0; /* in Käse erstarrt (Michi) */
+      ctx.save(); ctx.translate(f.x + sh, f.y); ctx.scale(q, q); ctx.globalAlpha = 0.62 * a; rr(ctx, -42, -54, 84, 94, 14, '#ffd23a'); ctx.globalAlpha = a; rr(ctx, -42, -54, 84, 94, 14, null, '#b88a10', 4);
+      ctx.globalAlpha = 0.9 * a; for (const [x, y, b] of [[-28, -38, 8], [30, -26, 6], [-31, 6, 5], [29, 14, 9], [-22, 29, 7], [8, -46, 4]]) circ(ctx, x, y, b, '#e0a510', '#b88a10', 1.5); ctx.globalAlpha = 0.7 * a; rr(ctx, -34, -48, 26, 5, 2.5, '#fff'); ctx.restore();
+      ctx.globalAlpha = 1; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = Math.ceil(f.wrapT) + 's'; ctx.strokeText(tx, f.x, f.y + 36 * q); ctx.fillStyle = '#fff'; ctx.fillText(tx, f.x, f.y + 36 * q); }
     else if (f.wrapT > 0 && f.wrapLook === 'butter') { const a = Math.min(1, f.wrapT * 3); /* steckt in Kräuterbutter (Michi) */
       ctx.globalAlpha = 0.92 * a; ctx.beginPath(); ctx.moveTo(f.x - 46, f.y + 38); ctx.quadraticCurveTo(f.x - 50, f.y + 4, f.x - 28, f.y + 8); ctx.quadraticCurveTo(f.x - 16, f.y - 10, f.x - 2, f.y + 6); ctx.quadraticCurveTo(f.x + 16, f.y - 12, f.x + 28, f.y + 8); ctx.quadraticCurveTo(f.x + 52, f.y + 4, f.x + 46, f.y + 38); ctx.quadraticCurveTo(f.x, f.y + 52, f.x - 46, f.y + 38); ctx.fillStyle = '#ffe680'; ctx.fill(); ctx.strokeStyle = '#d9b22a'; ctx.lineWidth = 3; ctx.stroke();
       for (let i = 0; i < 9; i++) circ(ctx, f.x - 34 + i * 8.5, f.y + 18 + (i * 7 % 17), 2.6, i % 2 ? '#3f9a2f' : '#2f7a22'); ell(ctx, f.x - 24, f.y + 17, 9, 4, 'rgba(255,255,255,.75)');
@@ -5775,7 +5793,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 365'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 366'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
