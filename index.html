@@ -381,6 +381,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .plBar{display:flex;gap:3px;margin:6px 0 5px}.plBar i{flex:1;height:10px;border-radius:4px;background:rgba(255,255,255,.15)}.plBar i.on{background:linear-gradient(#ffe24a,#ffa21a);box-shadow:0 0 6px rgba(255,200,40,.6)}
 .plBtn{display:block;width:100%;margin-top:8px;min-height:42px;font-size:15px;background:#a46bff;box-shadow:0 5px 0 #5a22c8,0 8px 16px rgba(0,0,0,.35);color:#fff}.plBtn:disabled{opacity:.6}.plBtn .coin{width:16px;height:16px;vertical-align:-3px}
 #detail .atk b{color:var(--gold)}
+.exRow{display:flex;gap:8px;margin-bottom:4px}#detail .exBtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;font-size:16px;color:#fff;background:linear-gradient(#f0433a,#b81414);box-shadow:0 4px 0 #6d0808}#detail .exBtn b{font-weight:inherit}.exNm,.exTx,.exSt{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;overflow-wrap:anywhere}.exTx{font-weight:600}.exSt .coin{width:15px;height:15px;vertical-align:-2px;margin-right:4px}#detail .exBtn.got{box-shadow:0 4px 0 #6d0808,inset 0 0 0 3px #7dff8a}
 .promos{grid-column:1/-1;display:flex;gap:10px}
 .promo.plus{border-color:#8fe0ff;background:radial-gradient(circle at 12% 50%,rgba(143,224,255,.35),transparent 30%),linear-gradient(110deg,#0f2a6a,#2a5ad8 55%,#3fb8e8);box-shadow:0 0 18px rgba(90,215,255,.55)}
 .promo.plus .pName{color:#bff0ff}
@@ -1133,7 +1134,7 @@ function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
 const SAVE_KEY = 'mysteryRestaurant.save.v1';
 const Save = {
-  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, plevel: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], sdMateNames: [], sdInv: 1, comments: [] },
+  data: { coins: 0, owned: ['paolini'], selected: 'paolini', wins: 0, matches: 0, ownedSkins: [], skins: {}, music: true, mode: 'showdown', spices: 0, trophies: {}, extraTrophies: 0, road: [], xp: 0, pass: [], avatar: 'paolini', fav: null, cardBadge: 0, masterBonus: 0, mastery: {}, plevel: {}, extras: {}, club: { id: 0 }, clubChat: {}, name: '', sdSize: 1, sdMates: [], sdMateNames: [], sdInv: 1, comments: [] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1155,6 +1156,7 @@ const Save = {
         if (Number.isFinite(d.masterBonus)) this.data.masterBonus = Math.max(0, Math.min(50, d.masterBonus | 0));
         if (d.mastery && typeof d.mastery === 'object') for (const [cid, n] of Object.entries(d.mastery)) if (CHAR[cid] && Number.isFinite(n)) this.data.mastery[cid] = Math.max(0, Math.floor(n));
         if (d.plevel && typeof d.plevel === 'object') for (const [cid, n] of Object.entries(d.plevel)) if (CHAR[cid] && Number.isFinite(n)) this.data.plevel[cid] = Math.max(1, Math.min(11, Math.floor(n))); /* Powerlevel (Michi) */
+        if (d.extras && typeof d.extras === 'object') for (const [cid, a] of Object.entries(d.extras)) if (CHAR[cid] && Array.isArray(a)) this.data.extras[cid] = [...new Set(a.filter(i => i === 0 || i === 1))]; /* gekaufte Extrazutaten (Michi) */
         if (d.club === null) this.data.club = null; else if (d.club && typeof d.club === 'object') { if (d.club.own && typeof d.club.name === 'string') this.data.club = { own: true, name: d.club.name.slice(0, 22), emoji: typeof d.club.emoji === 'string' ? d.club.emoji.slice(0, 4) : '⭐', members: Array.isArray(d.club.members) ? [...new Set(d.club.members.filter(i => Number.isInteger(i) && i >= 0 && i < 49))].slice(0, 9) : [] }; else if (Number.isInteger(d.club.id) && d.club.id >= 0 && d.club.id < 6) this.data.club = { id: d.club.id }; }
         if (d.clubChat && typeof d.clubChat === 'object') for (const [k, a] of Object.entries(d.clubChat)) if (/^(own|c[0-5])$/.test(k) && Array.isArray(a)) this.data.clubChat[k] = a.filter(m => m && typeof m.n === 'string' && typeof m.t === 'string').slice(-40).map(m => ({ n: m.n.slice(0, 30), t: m.t.slice(0, 140), me: m.me === true || m.n === 'Du', ...(typeof m.s === 'string' && /^[a-z]{1,12}$/.test(m.s) ? { s: m.s } : {}) }));
         if (typeof d.name === 'string') this.data.name = d.name.replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -4854,6 +4856,29 @@ function plevelHtml(c, own) {
   else b = `<button class="btn plBtn" id="plBtn">${plConfirm === c.id ? 'Wirklich verbessern?' : `⬆ Auf Stufe ${lv + 1} für <i class="coin"></i>${cost}`}</button>`;
   return `<div class="atk plv"><b>⚡ Powerlevel ${lv} / ${PLEVEL.max}</b><div class="plBar">${bar}</div>+${(lv - 1) * Math.round(PLEVEL.hp * 100)} % Leben und Schaden${b}</div>`;
 }
+/* Extrazutaten (Michi): zwei rote Knöpfe pro Charakter zwischen Hauptattacke und Superkraft.
+   EXTRAS[charId] = [{ name, text }, { name, text }]. Solange eine Power fehlt, steht "Kommt bald" da und man kann sie nicht kaufen. */
+const EXTRAS = {};
+const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
+const hasExtra = (cid, i) => (Save.data.extras[cid] || []).includes(i);
+let exConfirm = null;
+function extrasHtml(c) {
+  if (exConfirm && !exConfirm.startsWith(c.id + ':')) exConfirm = null;
+  return `<div class="exRow">${[0, 1].map(i => {
+    const x = (EXTRAS[c.id] || [])[i], got = !!x && hasExtra(c.id, i);
+    const st = got ? '✓ Gekauft' : !x ? 'Kommt bald' : exConfirm === c.id + ':' + i ? 'Wirklich kaufen?' : `<i class="coin"></i>${extraPrice(c)}`;
+    return `<button class="btn exBtn${got ? ' got' : ''}" data-i="${i}"><b>Extrazutat ${i + 1}</b>${x ? `<span class="exNm">${x.name}</span><span class="exTx">${x.text}</span>` : ''}<span class="exSt">${st}</span></button>`;
+  }).join('')}</div>`;
+}
+function tapExtra(c, i) {
+  const D = Save.data, x = (EXTRAS[c.id] || [])[i], price = extraPrice(c);
+  if (!x) { toast('🌶️ Diese Extrazutat kommt bald!'); return; }
+  if (hasExtra(c.id, i)) { toast(`✓ ${x.name} hast du schon!`); return; }
+  if (!D.owned.includes(c.id)) { toast(`Schalte zuerst ${c.name} frei!`); return; }
+  if (D.coins < price) { toast(`Dir fehlen ${price - D.coins} Münzen für ${x.name}.`); return; }
+  if (exConfirm !== c.id + ':' + i) { exConfirm = c.id + ':' + i; renderShop(); return; }
+  exConfirm = null; D.coins -= price; (D.extras[c.id] = D.extras[c.id] || []).push(i); Save.save(); renderShop(); toast(`🌶️ ${x.name} gekauft!`);
+}
 function renderShop() {
   { const dEl = $('detail'), home = shopTab === 'chars' ? $('charRoom') : document.querySelector('#shop .shopBody'); if (dEl.parentNode !== home) home.appendChild(dEl); } /* alte Charakter-Ansicht weg, alles in die Charakter-Lobby (Michi) */
   if (screenOn === 'shop') Music.setStyle(shopTab === 'pantry' ? 'rage' : 'chill');
@@ -4898,9 +4923,11 @@ function renderShop() {
   $('detail').innerHTML = `<span class="rar" style="--rc:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span><h3>${c.name}</h3><p>${c.desc}</p>
     <div class="dRow"><button class="btn skinBtn" id="skinsBtn" aria-expanded="${skinPick}">Skins ${skinPick ? '▲' : '▼'}</button><button class="btn trainBtn" id="trainBtn">Trainingsplatz</button><button class="btn favBtn${Save.data.fav === c.id && own ? ' on' : ''}" id="favBtn" aria-label="Als Lieblingscharakter markieren" title="${own ? (Save.data.fav === c.id ? 'Dein Lieblingscharakter (nochmal drücken zum Entlieben)' : 'Als Lieblingscharakter markieren') : 'Erst freischalten'}"${own ? '' : ' disabled'}><svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2 0 3.9 1 5.2 2.7 1.3-1.7 3.2-2.7 5.2-2.7C20.4 1.2 23 3.8 23 7.2 23 12 19 15.5 12 21z" fill="${Save.data.fav === c.id && own ? '#ff4fa3' : '#fff'}" stroke="#ff4fa3" stroke-width="2"/></svg></button><button class="btn rankBtn" id="rankBtn">Rang · 🏆 ${Save.data.trophies[c.id] || 0}${mkLevel(c.id) ? ' · MK ' + mkLevel(c.id) : ''}</button></div>${skinPick ? skinPicker(c) : ''}
     <div class="atk"><b>Hauptattacke: ${a.name}</b><br>${a.text}<br>Schaden: ${a.dmg}${a.count > 1 ? ' × ' + a.count : ''} · Munition: ${a.ammo}</div>
+    ${extrasHtml(c)}
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div>${plevelHtml(c, own)}<p style="opacity:.7">Leben: ${Math.round(MAX_HP * (1 + PLEVEL.hp * (plevelOf(c.id) - 1)))}${own ? '' : ' · Im Trainingsplatz kannst du ' + c.name + ' schon ausprobieren.'}</p>${btn}`;
   if ($('plBtn')) $('plBtn').onclick = () => { const lv = plevelOf(c.id), cost = PLEVEL.cost[lv + 1]; if (lv >= PLEVEL.max || D.coins < cost) return;
     if (!plConfirm) { plConfirm = c.id; renderShop(); return; } plConfirm = null; D.coins -= cost; D.plevel[c.id] = lv + 1; Save.save(); renderShop(); toast(`⚡ ${c.name} ist jetzt auf Powerlevel ${lv + 1}!`); };
+  document.querySelectorAll('#detail .exBtn').forEach(b => b.onclick = () => tapExtra(c, +b.dataset.i));
   $('trainBtn').onclick = () => startMatch({ mode: 'training', char: c.id });
   $('favBtn').onclick = () => { const un = Save.data.fav === c.id; Save.data.fav = un ? null : c.id; Save.save(); renderShop(); toast(un ? `🤍 ${c.name} ist nicht mehr dein Lieblingscharakter.` : `💗 ${c.name} ist jetzt dein Lieblingscharakter und auf deiner Kampfkarte!`); }; // nochmal drücken = entlieben (Michi) // Herz (Michi)
   $('rankBtn').onclick = () => { rankChar = c.id; show('rank'); };
@@ -5104,7 +5131,7 @@ function pcSpeak() { pcStop(); pcT = performance.now() / 1000; pcD = 0; if (!Mus
     if (performance.now() - t0 < 2000) setTimeout(go, 80); };
   setTimeout(go, 350); }
 
-function openCharRoom(id) { crId = id; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crMoveT = performance.now() / 1000; crSpeak(id); }
+function openCharRoom(id) { crId = id; exConfirm = null; const ch = CHAR[id], rc = RARITIES[ch.rarity].color, sk = Save.skinOf(id); $('crName').textContent = ch.name; $('charRoom').style.setProperty('--rc', rc); show('charRoom'); crMoveT = performance.now() / 1000; crSpeak(id); }
 function drawCharRoom(cvs, id, t) {
   const { x: c, w: W, h: H } = fitCanvas(cvs), ch = CHAR[id], rc = RARITIES[ch.rarity].color;
   const pr = $('detail').getBoundingClientRect(), side = pr.width > 0 && pr.top < H * 0.4; let w = W, h = H; if (pr.width > 0) { if (side) w = Math.max(W * 0.4, pr.left - 8); else h = Math.max(H * 0.4, pr.top - 4); } const fy = h * 0.66;
@@ -5660,7 +5687,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 356'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 357'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
