@@ -1253,7 +1253,7 @@ function mouth(c, x, y, r, col) { if (ART_BACK || ART_SAY) return; c.beginPath()
 const Art = {
   draw(c, id, x, y, r, o = {}) {
     c.save(); c.translate(x, y); const s = r / R; c.scale(s, s);
-    if (o.shadow !== false) ell(c, 0, 34, 24, 7, 'rgba(0,0,0,.25)');
+    /* kein Schatten unter den Charakteren (Michi) */
     const tt = { walk: o.walk || 0, fx: o.fx || 0, fy: o.fy || 0, skin: o.skin || null, back: !!o.back, aim: o.aim || 0, aimW: o.aimW == null ? 0 : o.aimW, fight: o.aimW != null, talk: o.talk != null ? o.talk : ART_TALK }, fn = this[id] || this.paolini;
     ART_BACK = !!o.back;
     if (tt.skin && /^(silver|gold)_/.test(tt.skin)) { this.pinkDraw(c, id, fn, tt, s, tt.skin.startsWith('gold') ? 'gold' : 'silver'); ART_BACK = false; c.restore(); return; }
@@ -3540,7 +3540,6 @@ function render() {
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
     const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
-    if (lift) ell(ctx, f.x, f.y + 34, 30 * (1 - lift / 220), 9, 'rgba(0,0,0,.3)');
     // Figuren bewegen sich beim Schießen (Michi): Rückstoß / Ausfallschritt, Neigen, Stauchen; bei der Superkraft ein Sprung
     const ak = f.atkT != null ? (G.time - f.atkT) / (f.atkMelee ? 0.3 : 0.26) : 9, ap = ak >= 0 && ak < 1 ? Math.sin(ak * Math.PI) : 0;
     const sk = f.supT != null ? (G.time - f.supT) / 0.5 : 9, sp2 = sk >= 0 && sk < 1 ? Math.sin(sk * Math.PI) : 0;
@@ -3559,7 +3558,6 @@ function render() {
     if (hidP) ctx.globalAlpha = inPepper(f) ? 0.4 : 0.6;
     Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time - f.talkAt, f.talkTxt, f.talkEnd - f.talkAt) : 0 });
     ctx.restore(); ctx.globalAlpha = 1;
-    if (sp2) ell(ctx, f.x, f.y + 34, 30 * (1 - sp2 * 0.3), 9, 'rgba(0,0,0,.25)');
     if (f.rapidT > 0) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 10); ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 40, 13, 0, 0, TAU); ctx.strokeStyle = '#ff8fc0'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
       ctx.font = '900 15px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = 'Sahne-Welle ' + Math.ceil(f.rapidT) + 's'; ctx.strokeText(tx, f.x, f.y + 62); ctx.fillStyle = '#ffd0e4'; ctx.fillText(tx, f.x, f.y + 62); }
     if (f.stunT > 0) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * TAU / 3; ctx.fillStyle = '#ffd23a'; ctx.font = '900 18px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', f.x + Math.cos(a) * 26, f.y - 52 + Math.sin(a) * 8); }
@@ -3584,7 +3582,7 @@ function render() {
     if (f.isPlayer) for (let i = 0; i < f.ch.attack.ammo; i++) { const w = bw / 3 - 3, x = f.x - bw / 2 + i * (w + 4.5); rr(ctx, x, by + 13, w, 6, 2, 'rgba(0,0,0,.55)'); const fill = i < Math.floor(f.ammo) ? 1 : i === Math.floor(f.ammo) ? f.reloadT / f.ch.attack.reload : 0; if (fill > 0) rr(ctx, x, by + 13, w * fill, 6, 2, fill === 1 ? '#ffb02e' : '#a8742a'); }
   }
   for (const pr of G.proj) drawProjectile(ctx, pr);
-  if (G.minis) for (const m of G.minis) { const hop = Math.abs(Math.sin(m.walk)) * 10, fade = Math.min(1, (m.dur - m.t) / 0.5); ctx.globalAlpha = fade; ell(ctx, m.x, m.y + 12, 11, 3.5, 'rgba(0,0,0,.2)'); Art.draw(ctx, 'schleimi', m.x, m.y - hop, 11, { walk: m.walk, fx: m.fx || 0, fy: 0.5, shadow: false }); ctx.globalAlpha = 1; }
+  if (G.minis) for (const m of G.minis) { const hop = Math.abs(Math.sin(m.walk)) * 10, fade = Math.min(1, (m.dur - m.t) / 0.5); ctx.globalAlpha = fade; Art.draw(ctx, 'schleimi', m.x, m.y - hop, 11, { walk: m.walk, fx: m.fx || 0, fy: 0.5, shadow: false }); ctx.globalAlpha = 1; }
   for (const tn of G.tornados) {
     const fade = Math.min(1, (tn.dur - tn.t) / 0.6, tn.t * 3);
     ell(ctx, tn.x, tn.y + 20, tn.r, tn.r * 0.35, `rgba(0,0,0,${0.18 * fade})`);
@@ -4369,7 +4367,6 @@ function drawMedRoom(cvs, t) {
   const v = c.createRadialGradient(w * 0.45, h * 0.5, Math.min(w, h) * 0.2, w * 0.45, h * 0.5, Math.max(w, h) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.75)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
   // Medium in groß an der Seite, schaut sich vorsichtig um
   const r = Math.min(h * 0.3, w * 0.17), mx = w * 0.22, my = h * 0.58 + Math.sin(t * 1.5) * 3, look = Math.sin(t * 0.7);
-  ell(c, mx, my + r * 1.35, r * 0.9, r * 0.2, 'rgba(0,0,0,.5)');
   Art.draw(c, 'medium', mx, my, r, { walk: 0, fx: look * 0.9, fy: 0.1, shadow: false, skin: null });
   c.save(); c.translate(mx, my); c.scale(r / R, r / R); c.strokeStyle = '#2a0a05'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-13, -13); c.lineTo(-4, -16); c.moveTo(13, -13); c.lineTo(4, -16); c.stroke(); c.restore();
   c.fillStyle = 'rgba(5,2,0,.22)'; c.fillRect(0, 0, w, h); // alles etwas dunkler, wie in einer geschlossenen Schublade
@@ -5237,7 +5234,7 @@ function drawCharRoom(cvs, id, t) {
   // Bühne + Spot
   const r = Math.min(h * 0.2, w * 0.27), feet = fy + (h - fy) * 0.42;
   const sp = c.createLinearGradient(0, 0, 0, feet); sp.addColorStop(0, 'rgba(255,240,200,0)'); sp.addColorStop(1, 'rgba(255,240,200,.16)'); c.fillStyle = sp; c.beginPath(); c.moveTo(w / 2 - r * 0.5, 0); c.lineTo(w / 2 + r * 0.5, 0); c.lineTo(w / 2 + r * 2.6, feet); c.lineTo(w / 2 - r * 2.6, feet); c.closePath(); c.fill();
-  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(w / 2, feet + 6, r * 2.7, r * 0.75, 0, 0, TAU); c.fill();
+
   const pg = c.createRadialGradient(w / 2, feet, 4, w / 2, feet, r * 2.6); pg.addColorStop(0, theme === 'robo' ? '#5fd8ff' : theme === 'rage' ? '#ff6a00' : rc); pg.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.55; c.fillStyle = pg; c.beginPath(); c.ellipse(w / 2, feet, r * 2.6, r * 0.7, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
   const st = performance.now() / 1000 - crTalkT, talk = st >= 0 && st < crTalkD + 0.15, hop = 0; /* Michi: beim Reden nicht vibrieren */
   /* Michi: beim Reden macht er einen coolen Move (Sprung mit Drehung, Wackel-Tanz oder Power-Pose) */
@@ -5778,7 +5775,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; for (const ch of CHARS) D.trophies[ch.id] = RANK_MAX; D.masterBonus = 50; /* dazu 5 Charaktere auf Meisterkoch 10, eigene zuerst (Michi) */ grantMk10Five(); D.cardBadge = 50; Save.save(); renderProfile(); Music.setStyle(profMusic());
     toast('👨‍🍳 Geheim! Alle Charaktere sind Meisterkoch, 5 davon Meisterkoch 10, und du hast das Meisterkoch-50-Abzeichen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.textContent = 'Version 364'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.textContent = 'Version 365'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
