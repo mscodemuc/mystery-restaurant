@@ -315,6 +315,7 @@ h1,h2,.logo{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;margin:
 .rNode .th{font-size:max(8px,calc(var(--n,136px)*.16))}
 .rNode .rw{font-size:max(9px,calc(var(--n,136px)*.2));flex-direction:column;gap:1px}.rNode .rw i{width:max(14px,calc(var(--n,136px)*.3))!important;height:max(14px,calc(var(--n,136px)*.3))!important}
 .rNode .st{font-size:max(8px,calc(var(--n,136px)*.15));min-height:0}
+.rNode .rChar{width:calc(var(--n,136px)*.42 - 3px);height:calc(var(--n,136px)*.42 - 3px)}.rNode:has(.rChar){gap:0}.rNode:has(.rChar) .rw{gap:0}.rNode:has(.rChar) .st{flex:none}.rNode .rPlus{display:flex;align-items:center;gap:2px;font-size:max(8px,calc(var(--n,136px)*.15))}.rNode .rPlus i{width:max(9px,calc(var(--n,136px)*.16))!important;height:max(9px,calc(var(--n,136px)*.16))!important}
 button.rNode{cursor:pointer;animation:rPulse 1.1s ease-in-out infinite}button.rNode .st{opacity:1;color:#fff;background:#e0601a;border-radius:6px;padding:1px 4px}
 button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes rPulse{50%{transform:translateY(-3px) scale(1.06)}}
@@ -993,7 +994,7 @@ const RANK_MAX = 100; // nach Meisterkoch kommt nichts mehr, mehr als 100 Troph�
 // Trophäenpfad (Belohnungen von Claude gewählt): Gesamt-Trophäen aller Charaktere
 const ROAD = [
   { at: 10, coins: 50 }, { at: 25, spices: 5 }, { at: 50, coins: 100 }, { at: 75, spices: 10 }, { at: 100, coins: 150 }, { at: 150, spices: 15 },
-  { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000 },
+  { at: 200, coins: 250 }, { at: 250, spices: 25 }, { at: 300, coins: 400 }, { at: 400, spices: 40 }, { at: 500, coins: 1000, char: 'koloss' }, // Koloss gratis am Ende von Abschnitt 1 (Michi)
   // Abschnitt 2 · Geheime Gasse (Michi), Belohnungen von Claude gewählt
   { at: 600, spices: 50, sec: 2 }, { at: 700, coins: 500, sec: 2 }, { at: 800, spices: 60, sec: 2 }, { at: 900, coins: 600, sec: 2 }, { at: 1000, spices: 80, sec: 2 },
   { at: 1200, coins: 800, sec: 2 }, { at: 1400, spices: 100, sec: 2 }, { at: 1600, coins: 1000, sec: 2 }, { at: 1800, spices: 150, sec: 2 }, { at: 2000, coins: 2000, sec: 2 },
@@ -1150,7 +1151,9 @@ function openWorldProf(r) {
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
-function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !Save.data.road.includes(r.at)); }
+// Abgeholt ist eine Belohnung erst, wenn auch ihr Charakter da ist: Wer die 500er-Münzen schon vor Version 372 geholt hat, kann Koloss noch nachholen.
+function roadDone(r) { return Save.data.road.includes(r.at) && (!r.char || Save.data.owned.includes(r.char)); }
+function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !roadDone(r)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || isHunt(mode)) return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= (o.of || PLAYERS) ? 0 : 5; }
 function badgeOf(n) { let b = null; for (const x of BADGES) if (n >= x.at) b = x; return b; }
 const SPECIAL_AV = { sternen: { skin: 'sternen', name: '✨ Sternen-Muffin', cls: 'star' }, rage: { skin: 'wuetend', name: '💢 Wütender Paolini', cls: 'rage' } }; // Extra-Profilbilder
@@ -4294,11 +4297,11 @@ function drawMyKRoom(cvs, t) {
   /* schwebende Fragezeichen */
   c.textAlign = 'center'; for (let i = 0; i < 9; i++) { const a = t * 0.4 + i * 0.7, x = w * ((i * 0.137 + 0.08) % 1), y = h * 0.15 + ((t * 18 + i * 61) % (h * 0.5)); c.globalAlpha = 0.25 + 0.25 * Math.sin(a * 2); c.fillStyle = i % 2 ? '#9a5ae8' : '#ffd23a'; c.font = `900 ${Math.round(m * (0.04 + (i % 3) * 0.015))}px "Luckiest Guy",Nunito,sans-serif`; c.fillText('?', x, h - y); } c.globalAlpha = 1;
   /* Glückwunsch-Schild */
-  const msg1 = 'Glückwunsch!', msg2 = 'Du hast die geheime Mystery-Küche gefunden!', msg3 = 'Belohnung: Mystery-Muffin gratis! 🎁';
-  const f2 = Math.max(14, Math.min(m * 0.045, w * 0.042)); c.font = `900 ${f2}px Nunito,sans-serif`; const bw = Math.min(w * 0.94, c.measureText(msg2).width + 40), bh = f2 * 4.9, bx = w / 2 - bw / 2, by = h * 0.17;
+  const msg1 = 'Glückwunsch!', msg2 = 'Du hast die geheime Mystery-Küche gefunden!';
+  const f2 = Math.max(14, Math.min(m * 0.045, w * 0.042)); c.font = `900 ${f2}px Nunito,sans-serif`; const bw = Math.min(w * 0.94, c.measureText(msg2).width + 40), bh = f2 * 3.7, bx = w / 2 - bw / 2, by = h * 0.17;
   c.globalAlpha = 0.9; rr(c, bx, by, bw, bh, 18, '#1a0f3a', '#ffd23a', 3); c.globalAlpha = 1;
   c.fillStyle = '#ffd23a'; c.font = `400 ${f2 * 1.35}px "Luckiest Guy",Nunito,sans-serif`; c.fillText(msg1, w / 2, by + f2 * 1.55);
-  c.fillStyle = '#fff'; c.font = `900 ${f2}px Nunito,sans-serif`; c.fillText(msg2, w / 2, by + f2 * 2.95, bw - 20); c.fillStyle = '#ffd23a'; c.fillText(msg3, w / 2, by + f2 * 4.25, bw - 20);
+  c.fillStyle = '#fff'; c.font = `900 ${f2}px Nunito,sans-serif`; c.fillText(msg2, w / 2, by + f2 * 2.95, bw - 20);
   for (let i = 0; i < 6; i++) { const a = t * 2 + i, px = bx + (i % 3 + 0.5) / 3 * bw + Math.sin(a) * 20, py = by + (i < 3 ? -6 : bh + 6); c.globalAlpha = 0.5 + 0.5 * Math.sin(a * 3); circ(c, px, py, 3, '#ffe27a'); } c.globalAlpha = 1;
 }
 function drawCarRoom(cvs, t) {
@@ -4877,19 +4880,22 @@ function renderRoad(scroll) {
   $('roadPrev').disabled = roadSec <= 1; $('roadNext').disabled = roadSec >= ROAD_SECS.length; if (screenOn === 'road') Music.setStyle(sec.music);
   const list = ROAD.filter(r => (r.sec || 1) === roadSec), first = ROAD.indexOf(list[0]); prev = first > 0 ? ROAD[first - 1].at : 0;
   list.forEach((r, i) => {
-    const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = D.road.includes(r.at);
+    const fill = Math.max(0, Math.min(1, (n - prev) / (r.at - prev))), got = n >= r.at, done = roadDone(r);
     if (focus < 0 && (!got || !done)) focus = i;
-    const rw = r.coins ? `<i class="coin"></i>${r.coins}` : `<i class="spice"></i>${r.spices}`;
+    const paid = D.road.includes(r.at), coins = r.coins && !(r.char && paid && !done), amount = r.coins ? r.coins + ' Münzen' : r.spices + ' Gewürze';
+    const rw = r.char ? `<canvas class="rChar" data-char="${r.char}"></canvas>${coins ? `<span class="rPlus"><i class="coin"></i>${r.coins}</span>` : ''}` : r.coins ? `<i class="coin"></i>${r.coins}` : `<i class="spice"></i>${r.spices}`;
     const act = done ? '<span class="st">✓</span>' : got ? '<span class="st">Holen!</span>' : '<span class="st">🔒</span>';
-    const tip = `${r.at} Trophäen: ${r.coins ? r.coins + ' Münzen' : r.spices + ' Gewürze'}` + (done ? ' (abgeholt)' : got ? ' (abholen)' : ` (noch ${r.at - n})`);
+    const tip = `${r.at} Trophäen: ${r.char ? CHAR[r.char].name + ' gratis' + (coins ? ' + ' + amount : '') : amount}` + (done ? ' (abgeholt)' : got ? ' (abholen)' : ` (noch ${r.at - n})`);
     const tag = got && !done ? 'button' : 'div';
     html += `<div class="rSeg"><i style="width:${fill * 100}%"></i></div><${tag} class="rNode${got ? ' got' : ''}${done ? ' done' : ''}" title="${tip}" aria-label="${tip}"${tag === 'button' ? ` data-at="${r.at}"` : ''}><span class="th">🏆${r.at}</span><span class="rw">${rw}</span>${act}</${tag}>`;
     prev = r.at;
   });
-  $('roadRow').innerHTML = html; fitRoad(list.length);
+  $('roadRow').innerHTML = html; fitRoad(list.length); $('roadRow').querySelectorAll('.rChar').forEach(cv => drawAvatar(cv, cv.dataset.char));
   $('roadRow').querySelectorAll('button[data-at]').forEach(b => b.onclick = () => {
-    const r = ROAD.find(x => x.at === +b.dataset.at); if (!r || D.road.includes(r.at) || totalTrophies() < r.at) return;
-    D.road.push(r.at); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; Save.save(); renderRoad(false);
+    const r = ROAD.find(x => x.at === +b.dataset.at); if (!r || roadDone(r) || totalTrophies() < r.at) return;
+    if (!D.road.includes(r.at)) { D.road.push(r.at); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; }
+    if (r.char && !D.owned.includes(r.char)) { D.owned.push(r.char); toast(`🎁 ${CHAR[r.char].name} gratis freigeschaltet!`); }
+    Save.save(); renderRoad(false);
   });
   if (scroll && focus < 0) $('roadTrack').scrollLeft = 0;
   if (scroll && focus >= 0) { const el = $('roadRow').querySelectorAll('.rNode')[focus], tr = $('roadTrack'); requestAnimationFrame(() => { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = Math.max(0, el.offsetLeft - tr.clientWidth / 2 + el.offsetWidth / 2); tr.style.scrollBehavior = ''; }); }
@@ -5417,7 +5423,7 @@ $('rankPrev').onclick = () => rankGo(rankPage - 1); $('rankNext').onclick = () =
   const up = e => { if (!rankDrag || rankDrag.id !== e.pointerId) return; const d = rankDrag.dx, w = cv.clientWidth || 1; rankOff -= d / w; rankDrag = null; if (Math.abs(d) > Math.min(80, w * 0.12)) rankGo(rankPage + (d < 0 ? 1 : -1)); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   addEventListener('keydown', e => { if (screenOn !== 'rank') return; if (e.key === 'ArrowRight') rankGo(rankPage + 1); if (e.key === 'ArrowLeft') rankGo(rankPage - 1); }); }
-$('roadBtn').onclick = () => { const n = totalTrophies(), nx = ROAD.find(r => n < r.at || !Save.data.road.includes(r.at)); roadSec = nx ? (nx.sec || 1) : ROAD_SECS.length; show('road'); };
+$('roadBtn').onclick = () => { const n = totalTrophies(), nx = ROAD.find(r => n < r.at || !roadDone(r)); roadSec = nx ? (nx.sec || 1) : ROAD_SECS.length; show('road'); };
 $('roadPrev').onclick = () => { if (roadSec > 1) { roadSec--; renderRoad(true); } };
 $('roadNext').onclick = () => { if (roadSec < ROAD_SECS.length) { roadSec++; renderRoad(true); } };
 $('roadBack').onclick = () => show('menu');
@@ -5439,7 +5445,7 @@ $('road').addEventListener('click', e => { if (e.target.closest('button,.rNode,.
   else if (roadSec === 5 && inHot(HOT_HOT, x, y)) openShop('pantry', 'Shop', null, 'road');
   else if (roadSec === 2 && CAR_HOT.some(r => inHot(r, x, y))) show('carRoom');
   else if (roadSec === 6 && inHot(DOJO_HOT, x, y)) show('dojoRoom');
-  else if (roadSec === 4 && inHot(MYK_HOT, x, y)) { show('mykRoom'); if (!Save.data.owned.includes('mystery')) { Save.data.owned.push('mystery'); Save.save(); setTimeout(() => toast('🎁 Mystery-Muffin gratis freigeschaltet!'), 700); } }
+  else if (roadSec === 4 && inHot(MYK_HOT, x, y)) show('mykRoom'); // nur zum Entdecken, keinen Mystery-Muffin mehr gratis (Michi)
   else if (roadSec === 2 && inHot(MUF_HOT, x, y)) openShop('chars', 'Charaktere', 'mystery', 'road'); });
 $('road').addEventListener('mousemove', e => { const b = $('road').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   $('road').style.cursor = (roadSec === 4 && (inHot(MED_HOT, x, y) || inHot(MYK_HOT, x, y) || inHot(DOC_HOT, x, y) || inHot(POT_HOT, x, y))) || (roadSec === 2 && (inHot(MUF_HOT, x, y) || CAR_HOT.some(r => inHot(r, x, y)))) || (roadSec === 3 && (inHot(POWI_HOT, x, y) || inHot(TERR_HOT, x, y))) || (roadSec === 5 && inHot(HOT_HOT, x, y)) || (roadSec === 6 && inHot(DOJO_HOT, x, y)) ? 'pointer' : ''; });
@@ -5834,7 +5840,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 371'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 372'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
