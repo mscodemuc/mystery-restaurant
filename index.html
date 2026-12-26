@@ -875,6 +875,9 @@ const EXTRAS = {
   brack: [
     { name: 'Salzberg', text: 'Schüttet einen großen Salzberg auf und versteckt sich darin. Der Berg bleibt 10 Sekunden stehen.', kind: 'hill', cd: 18, dur: 10, radius: 95, range: 95, icon: 'salthill', line: 0 },
     { name: 'Salzwelle', text: 'Schießt eine große Ladung Salz auf einen Gegner.', kind: 'saltwave', cd: 12, n: 1, spread: 0, dmg: 1200, speed: 640, range: 580, r: 36, icon: 'saltwave', line: 2 }
+  ],
+  koloss: [
+    { name: 'Rasantes Rollen', text: 'Bei seiner Superkraft rollt Koloss viel schneller. Wirkt von allein, ohne Knopf.', kind: 'fastroll', passive: true, boost: 1.5 } /* passive: verstärkt die Super, eigener Knopf im Match nicht nötig */
   ]
 };
 const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
@@ -2770,7 +2773,11 @@ function shoot(e, ang) {
 
 /* Extrazutaten im Match (Michi). Online gibt es sie nicht, genau wie das Powerlevel. */
 const frozen = f => f.wrapT > 0 && f.wrapLook === 'cheese';
-function giveExtras(f, all) { f.extras = (EXTRAS[f.ch.id] || []).map((x, i) => i).filter(i => all || hasExtra(f.ch.id, i)); f.exCd = [0, 0]; }
+function giveExtras(f, all) {
+  const defs = EXTRAS[f.ch.id] || [], own = defs.map((x, i) => i).filter(i => all || hasExtra(f.ch.id, i));
+  f.extras = own.filter(i => !defs[i].passive); f.exCd = [0, 0]; // nur Extrazutaten mit eigenem Knopf
+  f.passives = own.map(i => defs[i]).filter(x => x.passive);
+}
 function useExtra(e, i, ang) {
   const x = (EXTRAS[e.ch.id] || [])[i];
   if (!x || !e.alive || !e.extras || !e.extras.includes(i) || e.exCd[i] > 0 || e.dash || e.jump || frozen(e) || G.over) return false;
@@ -2896,7 +2903,8 @@ function useSuper(e, ang, d, def) {
       // Sahne-Welle (Michi): 20 Sekunden Dauerfeuer
       e.rapidT = def.dur; e.cdT = 0; G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 110, t: 0.45, T: 0.45, col: '#ffb0d0' }); break;
     case 'glide':
-      e.glideT = def.dur; e.glideDef = def; e.glideHit = new Map(); e.glideDir = [ca, sa]; e.dash = null; e.trX = e.x; e.trY = e.y;
+      { const fast = def.roll && (e.passives || []).find(x => x.kind === 'fastroll'); /* Rasantes Rollen (Michi) */ e.glideDef = fast ? { ...def, boost: def.boost * fast.boost } : def; }
+      e.glideT = def.dur; e.glideHit = new Map(); e.glideDir = [ca, sa]; e.dash = null; e.trX = e.x; e.trY = e.y;
       G.fx.push({ type: 'ring', x: e.x, y: e.y, r: 10, R: 90, t: 0.4, T: 0.4, col: '#ffe27a' }); break;
     case 'bignet': /* Riesennetz (Michi): fliegt durch alles und wickelt alle getroffenen Gegner ein */
       G.proj.push({ x: e.x + ca * R, y: e.y - 6 + sa * R, vx: ca * def.pspeed, vy: sa * def.pspeed, dmg: def.dmg, r: def.r, range: def.range, trav: 0, owner: e, kind: 'bignet', age: 0, pierce: new Set(), wrap: def.dur, look: 'net' });
@@ -5844,7 +5852,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 375'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 376'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
