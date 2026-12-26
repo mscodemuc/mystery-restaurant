@@ -877,7 +877,8 @@ const EXTRAS = {
     { name: 'Salzwelle', text: 'Schießt eine große Ladung Salz auf einen Gegner.', kind: 'saltwave', cd: 12, n: 1, spread: 0, dmg: 1200, speed: 640, range: 580, r: 36, icon: 'saltwave', line: 2 }
   ],
   koloss: [
-    { name: 'Rasantes Rollen', text: 'Bei seiner Superkraft rollt Koloss viel schneller. Wirkt von allein, ohne Knopf.', kind: 'fastroll', passive: true, boost: 1.5 } /* passive: verstärkt die Super, eigener Knopf im Match nicht nötig */
+    { name: 'Rasantes Rollen', text: 'Bei seiner Superkraft rollt Koloss viel schneller. Wirkt von allein, ohne Knopf.', kind: 'fastroll', passive: true, boost: 1.5 }, /* passive: verstärkt die Super, eigener Knopf im Match nicht nötig */
+    { name: 'Bauchklatscher', text: 'Springt hoch und macht einen riesigen Bauchklatscher. Gegner darunter bekommen Schaden und wackeln kurz.', kind: 'belly', cd: 14, dmg: 900, range: 300, radius: 160, stun: 0.8, flight: 0.75, lift: 150, icon: 'belly' }
   ]
 };
 const EXTRA_PRICE = 500, extraPrice = c => EXTRA_PRICE;
@@ -2225,6 +2226,8 @@ function drawProjectile(c, p) {
     case 'cookie': { c.rotate((p.age || 0) * 6); c.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, rr0 = p.r * (k % 2 ? 0.8 : 1.05); c.lineTo(Math.cos(a) * rr0, Math.sin(a) * rr0); } c.closePath(); c.fillStyle = '#e8b45a'; c.fill(); c.strokeStyle = '#9a6420'; c.lineWidth = 1.4; c.stroke(); circ(c, -p.r * 0.25, -p.r * 0.2, p.r * 0.16, '#fff'); circ(c, p.r * 0.3, p.r * 0.2, p.r * 0.13, '#ff9ad8'); circ(c, p.r * 0.1, -p.r * 0.45, p.r * 0.12, '#8fdcff'); break; }
     case 'klops': { const hop = Math.abs(Math.sin((p.trav || 0) * 0.018)) * 12; ell(c, 0, p.r * 0.7, p.r * 0.8, p.r * 0.3, 'rgba(0,0,0,.25)'); c.translate(0, -hop); circ(c, 0, 0, p.r, '#9a5530', '#4a2410', 1.5); circ(c, -p.r * 0.3, -p.r * 0.3, p.r * 0.25, '#c87a48'); ell(c, 0, -p.r * 0.55, p.r * 0.7, p.r * 0.35, '#d8321e'); break; }
     case 'sauce': { c.rotate(Math.atan2(p.vy, p.vx)); ell(c, 0, 0, p.r * 0.6, p.r * 1.1, '#d8321e'); ell(c, p.r * 0.15, -p.r * 0.2, p.r * 0.25, p.r * 0.5, 'rgba(255,170,150,.75)'); for (const k of [-0.7, 0, 0.7]) circ(c, -p.r * 0.55, k * p.r, p.r * 0.22, '#b8240f'); circ(c, p.r * 0.2, p.r * 0.5, p.r * 0.12, '#3a9a2a'); break; }
+    case 'belly': { const k = p.r / 20; c.scale(k, k); c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineCap = 'round'; for (const [x, y, q, w] of [[-24, 12, -33, 4], [24, 12, 33, 4], [-15, 21, -21, 30], [15, 21, 21, 30], [0, 23, 0, 34]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(q, w); c.stroke(); }
+      ell(c, 0, 2, 25, 14, '#f0d08a'); c.beginPath(); c.ellipse(0, 2, 25, 14, 0, 0, TAU); c.strokeStyle = '#8a5a24'; c.lineWidth = 2.5; c.stroke(); c.fillStyle = '#d8a85a'; c.fillRect(-15, -4, 8, 6); c.fillRect(5, 3, 8, 6); circ(c, 6, -5, 3, '#4a9a2a'); c.strokeStyle = '#fff'; c.lineWidth = 3; for (const x of [-9, 0, 9]) { c.beginPath(); c.moveTo(x, -18); c.lineTo(x, -29); c.stroke(); } break; }
     case 'knoedel': { circ(c, 0, 0, p.r, '#f0d08a', '#8a5a24', 1.5); c.fillStyle = '#d8a85a'; c.fillRect(-p.r * 0.5, -p.r * 0.4, p.r * 0.45, p.r * 0.4); c.fillRect(p.r * 0.1, p.r * 0.1, p.r * 0.4, p.r * 0.35); circ(c, p.r * 0.3, -p.r * 0.4, p.r * 0.18, '#4a9a2a'); break; }
     case 'butter': { const a = Math.atan2(p.vy, p.vx); c.rotate(a); ell(c, 0, 0, p.r * 1.3, p.r * 0.9, '#ffe680'); c.strokeStyle = '#d9b22a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, p.r * 1.3, p.r * 0.9, 0, 0, TAU); c.stroke();
       circ(c, -p.r * 0.3, -p.r * 0.2, 1.8, '#3f9a2f'); circ(c, p.r * 0.4, p.r * 0.25, 1.6, '#3f9a2f'); circ(c, p.r * 0.1, -p.r * 0.45, 1.3, '#2f7a22'); ell(c, p.r * 0.3, -p.r * 0.35, p.r * 0.35, p.r * 0.18, 'rgba(255,255,255,.7)'); break; }
@@ -2792,6 +2795,11 @@ function useExtra(e, i, ang) {
       for (let k = 0; k < 14; k++) G.fx.push({ type: 'crumb', x: o.x, y: o.y, vx: rand(-280, 280), vy: rand(-280, 280), t: 0.5, col: k % 2 ? '#ffd23a' : '#fff0a0' });
       damage(o, x.dmg, e); }
   }
+  else if (x.kind === 'belly') { /* Bauchklatscher (Michi): springt auf den Gegner in Zielrichtung, sonst so weit wie möglich */
+    const o = nearestEnemy(e, x.range * 1.05), da = o ? Math.atan2(o.y - e.y, o.x - e.x) - ang : 9, d = o && Math.cos(da) > 0.9 ? Math.min(dist(e, o), x.range) : x.range;
+    e.fx = Math.cos(ang); e.fy = Math.sin(ang);
+    e.jump = { sx: e.x, sy: e.y, tx: clamp(e.x + Math.cos(ang) * d, e.rad, MAP_SIZE - e.rad), ty: clamp(e.y + Math.sin(ang) * d, e.rad, MAP_SIZE - e.rad), t: 0, T: x.flight, def: { radius: x.radius, dmg: x.dmg, stun: x.stun, lift: x.lift, belly: true } };
+  }
   else if (x.kind === 'hill') { /* Salzberg (Michi): Brack versteckt sich darin; wer schießt oder getroffen wird, ist kurz zu sehen (wie im Busch) */
     G.hills = G.hills.filter(h => h.owner !== e); G.hills.push({ x: e.x, y: e.y, r: x.radius, t: 0, dur: x.dur, owner: e }); e.lastShot = -9;
     for (let i = 0; i < 40; i++) G.fx.push({ type: 'salty', x: e.x + rand(-60, 60), y: e.y + rand(-30, 30), vx: rand(-320, 320), vy: rand(-380, 120), t: 0.7, col: '#ffffff' });
@@ -3082,7 +3090,7 @@ function update(dt) {
     const ox = e.x, oy = e.y;
     if (e.jump) {
       const j = e.jump; j.t += dt; const k = Math.min(1, j.t / j.T); e.x = j.sx + (j.tx - j.sx) * k; e.y = j.sy + (j.ty - j.sy) * k;
-      if (k >= 1) { e.jump = null; collide(e); const def = j.def;
+      if (k >= 1) { e.jump = null; collide(e); const def = j.def; if (def.belly) { e.flopAt = G.time; G.floats.push({ x: e.x, y: e.y - 80, text: 'PLATSCH!', t: 1.1, col: '#ffe27a' }); }
         G.fx.push({ type: 'ring', x: e.x, y: e.y + 20, r: 20, R: def.radius, t: 0.5, T: 0.5, col: def.slimeP ? '#7ae05a' : def.hop ? '#e0a050' : '#8a5a2a' });
         for (let i = 0; i < (def.hop ? 12 : 22); i++) G.fx.push({ type: 'crumb', x: e.x, y: e.y + 20, vx: rand(-420, 420), vy: rand(-420, 420), t: 0.6, col: def.slimeP ? (i % 2 ? '#9aff7a' : '#3ab83a') : def.hop ? (i % 2 ? '#f2cf8a' : '#c07a32') : '#a87a4a' });
         if (def.slimeP) G.puddles.push({ x: e.x, y: e.y + 16, r: 20, R: 80, t: 0, dur: 4, dps: 0, slow: 0.55, owner: e, look: 'jelly' }); /* Schleimpfütze (Michi) */
@@ -3589,24 +3597,26 @@ function render() {
     const hidP = inPepper(f) || inBush(f) || inHill(f); if (inPepper(f) && G.player && foe(G.player, f)) continue; if (hiddenFrom(f, G.player)) continue; /* im Busch versteckt (Michi) */ if (G.player && G.player.blindT > 0 && G.player.blindBy === f && f !== G.player) continue; /* geblendet: Lieferzwiebel unsichtbar (Michi) */
     if (f.isPlayer || f.team) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 34, 11, 0, 0, TAU); ctx.strokeStyle = f.isPlayer ? '#3fbf4f' : f.team === 'blue' ? '#3fa7ff' : '#ff4b3e'; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.slowF < 1) { ctx.globalAlpha = .6; ell(ctx, f.x, f.y + 30, 30, 9, '#a01810'); ctx.globalAlpha = 1; }
-    const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.hop ? 60 : 110) : 0;
+    const lift = f.jump ? Math.sin(Math.min(1, f.jump.t / f.jump.T) * Math.PI) * (f.jump.def.lift || (f.jump.def.hop ? 60 : 110)) : 0;
+    // Bauchklatscher (Michi): oben kippt er nach vorne, landet flach auf dem Bauch (von oben gesehen platt, Rücken zu uns) und steht gleich wieder auf
+    const flopEnd = f.flopAt != null ? 1 - (G.time - f.flopAt - 0.35) / 0.2 : 0, flop = f.jump ? (f.jump.def.belly ? clamp((f.jump.t / f.jump.T - 0.4) / 0.35, 0, 1) : 0) : clamp(flopEnd, 0, 1);
     // Figuren bewegen sich beim Schießen (Michi): Rückstoß / Ausfallschritt, Neigen, Stauchen; bei der Superkraft ein Sprung
     const ak = f.atkT != null ? (G.time - f.atkT) / (f.atkMelee ? 0.3 : 0.26) : 9, ap = ak >= 0 && ak < 1 ? Math.sin(ak * Math.PI) : 0;
     const sk = f.supT != null ? (G.time - f.supT) / 0.5 : 9, sp2 = sk >= 0 && sk < 1 ? Math.sin(sk * Math.PI) : 0;
     const aca = Math.cos(f.atkAng || 0), asa = Math.sin(f.atkAng || 0), push = f.atkMelee ? 16 * ap : -7 * ap;
     const ox = aca * push, oy = asa * push * 0.6 - sp2 * 26, tilt = (aca >= 0 ? 1 : -1) * (f.atkMelee ? 0.22 : 0.12) * ap + Math.sin(sk * Math.PI * 2) * 0.15 * sp2 + (f.slipT > 0 ? Math.sin(G.time * 13) * 0.35 : 0);
-    const sqx = 1 + 0.12 * ap + 0.1 * sp2, sqy = 1 - 0.08 * ap + 0.12 * sp2;
+    const sqx = (1 + 0.12 * ap + 0.1 * sp2) * (1 + 0.22 * flop), sqy = (1 - 0.08 * ap + 0.12 * sp2) * (1 - 0.5 * flop);
     // in die Schuss-/Blickrichtung drehen (Michi): Figur wird gespiegelt, Pomos Kanone zeigt von sich aus nach links
     if (Math.abs(f.fx) > 0.2) f.face = Math.sign(f.fx); if (f.fy < -0.6) f.back = true; else if (f.fy > -0.3) f.back = false; const mir = (f.face || 1) === (f.ch.id === 'pomo' ? -1 : 1) ? 1 : -1;
     // nach oben/unten zielen (Michi): nur die Waffe dreht sich zum Ziel, kurz nach dem Schuss wieder gerade
     const since = f.atkT != null ? G.time - f.atkT : 9, aimW = since < 0.35 ? 1 : since < 0.6 ? 1 - (since - 0.35) / 0.25 : 0;
     const aimA = aimW ? Math.max(-1.3, Math.min(1.3, Math.atan2(asa, Math.abs(aca)))) * aimW : 0;
-    const rollIt = f.glideT > 0 && f.glideDef.roll, runIt = f.glideT > 0 && f.glideDef.run, spinIt = (f.glideT > 0 && f.glideDef.spin) || f.meatT > 0, spC = spinIt ? Math.cos(G.time * 32) : 1, lie = f.glideT > 0 && !rollIt && !runIt && !spinIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
+    const rollIt = f.glideT > 0 && f.glideDef.roll && !(flop > 0) && !(f.jump && f.jump.def.belly), runIt = f.glideT > 0 && f.glideDef.run, spinIt = (f.glideT > 0 && f.glideDef.spin) || f.meatT > 0, spC = spinIt ? Math.cos(G.time * 32) : 1, lie = f.glideT > 0 && !f.glideDef.roll && !runIt && !spinIt ? Math.min(1, (f.glideDef.dur - f.glideT) * 5, f.glideT * 5) : 0;
     if (spinIt) { ctx.save(); ctx.translate(f.x, f.y + 4); ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -G.time * 14 + i * TAU / 3; ctx.globalAlpha = 0.75; ctx.strokeStyle = i % 2 ? '#ffe86a' : '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 44, 30, 0, a, a + 1.4); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; } /* Senf-Wirbel: Wirbel-Linien */
     if (lie) for (let i = 0; i < 3; i++) { const a = G.time * 7 + i * 2.1; ctx.fillStyle = ['#fff6a0', '#fff', '#8fe07a'][i]; ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', f.x + Math.cos(a) * 34, f.y - 4 + Math.sin(a * 1.3) * 14); }
-    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14); ctx.rotate(tilt + (f.flyT > 0 ? TAU * (1 - f.flyT / f.flyT0) * (f.flyV[0] < 0 ? -1 : 1) : 0) + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir * (spinIt ? Math.sign(spC || 1) * Math.max(0.18, Math.abs(spC)) : 1), sqy);
+    ctx.save(); ctx.translate(f.x + ox + (f.stunT > 0 ? Math.sin(G.time * 60) * 4 : 0), f.y - lift + oy + lie * 14 + flop * 16); ctx.rotate(tilt + (f.flyT > 0 ? TAU * (1 - f.flyT / f.flyT0) * (f.flyV[0] < 0 ? -1 : 1) : 0) + lie * (f.face || 1) * 1.45 + (rollIt ? f.rollA || 0 : 0)); ctx.scale(sqx * mir * (spinIt ? Math.sign(spC || 1) * Math.max(0.18, Math.abs(spC)) : 1), sqy);
     if (hidP) ctx.globalAlpha = inPepper(f) ? 0.4 : 0.6;
-    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: f.back && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time - f.talkAt, f.talkTxt, f.talkEnd - f.talkAt) : 0 });
+    Art.draw(ctx, f.ch.id, 0, 0, f.rad, { shadow: !lift && !sp2, skin: f.skin, walk: f.wrapT > 0 || f.stunT > 0 ? 0 : f.walk + ap * 1.6 + sp2 * 3, fx: f.fx * mir, fy: f.fy, flash: f.flashT > 0, back: (f.back || flop > 0.5) && !(f.wrapT > 0), aim: aimA, aimW: aimW, talk: f.talkEnd > G.time ? talkOpen(f.talkRec, G.time - f.talkAt, f.talkTxt, f.talkEnd - f.talkAt) : 0 });
     ctx.restore(); ctx.globalAlpha = 1;
     if (f.rapidT > 0) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 10); ctx.beginPath(); ctx.ellipse(f.x, f.y + 34, 40, 13, 0, 0, TAU); ctx.strokeStyle = '#ff8fc0'; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
       ctx.font = '900 15px Nunito,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = 'Sahne-Welle ' + Math.ceil(f.rapidT) + 's'; ctx.strokeText(tx, f.x, f.y + 62); ctx.fillStyle = '#ffd0e4'; ctx.fillText(tx, f.x, f.y + 62); }
@@ -5852,7 +5862,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 376'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 377'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
