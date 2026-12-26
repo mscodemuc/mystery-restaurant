@@ -914,7 +914,7 @@ const SKINS = [
   { id: 'mecha', euro: '6,99', char: 'toasty', name: 'Mecha Toasty', price: 800, desc: 'Toasty als Roboter: Metalltoast mit Nieten, leuchtendem Visier und Antenne, und sein Toaster ist eine gepanzerte Maschine mit blauem Energiekern.' },
   { id: 'physik', euro: '4,99', char: 'broth', name: 'Physiklehrer Dr. Broth', price: 250, desc: 'Doktor Broth als Physiklehrer, mit weißem Kittel und wuscheligen, elektrisch aufgeladenen Haaren.' },
   { id: 'weise', euro: '6,99', char: 'rey', name: 'Weiser Rey', price: 300, desc: 'Ein ganz grauer Master Rey mit Strohhut, weißem Bart und einem Stab aus Bambus.' },
-  { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' },
+  { id: 'oni', euro: '9,99', char: 'rey', name: 'Oni Sushi', price: 1000, until: Date.UTC(2026, 11, 31, 23), desc: 'Master Rey in Dunkelblau, mit schwarzem Strohhut und roten Augen.' },
   { id: 'stardefti', euro: '8,99', char: 'defti', name: 'Stargefilden-Defti', price: 1000, desc: 'Defti ganz in Weiß und Türkis, überall mit Roboterteilen. Auf dem Rücken trägt er ein riesiges türkis-gelb-weißes Schwert, und seine gelben Boxhandschuhe leuchten richtig hell.' },
   { id: 'cyber', euro: '8,99', char: 'rey', name: 'Cyber-Rey', price: 1000, desc: 'Master Rey mit Elektronikteilen, Metallhut und einem Metallauge mit roter Pupille. Sein schwarzer Metallstab hat eine hellblau leuchtende Hologramm-Klinge.' }
 ];
@@ -924,6 +924,8 @@ for (const ch of CHARS) SKINS.push({ id: 'silver_' + ch.id, char: ch.id, name: '
 for (const ch of CHARS) SKINS.push({ id: 'mk10_' + ch.id, char: ch.id, name: 'Meisterkoch-' + ch.name, price: 0, master: true, desc: `${ch.name} ganz in Pink und funkelnd. Nur für Meisterkoch 10.` });
 SKINS.sort((a, b) => RAR_ORDER.indexOf(CHAR[a.char].rarity) - RAR_ORDER.indexOf(CHAR[b.char].rarity) || a.price - b.price);
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
+// Ab 1.1.2027 (Berlin) gibt es Oni Sushi nicht mehr im Shop (Michi); wer ihn hat, behält ihn
+const skinGone = k => !!(k && k.until && Date.now() >= k.until);
 // Meisterkoch-Stufen 1 bis 10 (Michi): nach 100 Trophäen zählen weitere Trophäen für die Stufe; alle 50 Trophäen eine Stufe höher (Zahl von Claude)
 const MK_STEP = 50, MK_MAX = 10;
 const mkLevel = cid => (Save.data.trophies[cid] || 0) < RANK_MAX ? 0 : Math.min(MK_MAX, 1 + Math.floor((Save.data.mastery[cid] || 0) / MK_STEP));
@@ -1151,7 +1153,7 @@ function openWorldProf(r) {
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
-// Abgeholt ist eine Belohnung erst, wenn auch ihr Charakter da ist: Wer die 500er-Münzen schon vor Version 372 geholt hat, kann Koloss noch nachholen.
+// Abgeholt ist eine Belohnung erst, wenn auch ihr Charakter da ist: Wer die 500er-Münzen schon vor Version 373 geholt hat, kann Koloss noch nachholen.
 function roadDone(r) { return Save.data.road.includes(r.at) && (!r.char || Save.data.owned.includes(r.char)); }
 function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !roadDone(r)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || isHunt(mode)) return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= (o.of || PLAYERS) ? 0 : 5; }
@@ -5002,7 +5004,7 @@ function renderShop() {
   const D = Save.data;
   const confirmBuy = (price, done, key = 'coins') => () => { if (!buyConfirm) { buyConfirm = true; renderShop(); return; } D[key] -= price; done(); buyConfirm = false; Save.save(); renderShop(); };
   if (shopTab === 'skins' || shopTab === 'pantry') {
-    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
+    const list = SKINS.filter(k => !k.pass && !k.limited && !k.master && !k.metal && !skinGone(k) && !!k.pantry === (shopTab === 'pantry')); if (shopTab === 'pantry') list.sort((a, b) => b.price - a.price); /* Speisekammer: teuerste zuerst (Michi) */
     if (!list.some(k => k.id === skinSel)) skinSel = list[0].id;
     $('grid').innerHTML = (shopTab === 'pantry' ? '' : promoHtml()) + (shopTab === 'pantry' ? `<p class="pantryNote">Alle Skins in der Speisekammer kosten 100 Münzen.</p>` : '') + list.map(k => {
       const ch = CHAR[k.char], own = D.ownedSkins.includes(k.id), on = D.skins[k.char] === k.id;
@@ -5064,7 +5066,7 @@ function renderShop() {
   if (act) act.onclick = own ? () => { D.selected = c.id; Save.save(); renderShop(); } : confirmBuy(c.price, () => { D.owned.push(c.id); D.selected = c.id; });
 }
 function skinPicker(c) {
-  const D = Save.data, own = D.owned.includes(c.id), list = [{ id: '', name: 'Standard' }].concat(SKINS.filter(k => k.char === c.id)), cur = D.skins[c.id] || '';
+  const D = Save.data, own = D.owned.includes(c.id), list = [{ id: '', name: 'Standard' }].concat(SKINS.filter(k => k.char === c.id && (!skinGone(k) || D.ownedSkins.includes(k.id)))), cur = D.skins[c.id] || '';
   if (list.length === 1) return `<p class="skinNote">Für ${c.name} gibt es noch keine Skins.</p>`;
   return `<div class="skinList">${list.map(k => {
     const has = !k.id || D.ownedSkins.includes(k.id), on = cur === k.id;
@@ -5430,7 +5432,8 @@ $('roadBack').onclick = () => show('menu');
 $('passBtn').onclick = () => show('pass');
 $('dealBtn').onclick = () => { renderDeals(); show('deals'); };
 $('dealsBack').onclick = () => show('shop');
-$('limitedBtn').onclick = () => show('limited');
+const limGone = () => document.querySelectorAll('.limCard').forEach(cd => { if (skinGone(SKIN[cd.querySelector('canvas').dataset.s])) cd.style.display = 'none'; }); limGone();
+$('limitedBtn').onclick = () => { limGone(); show('limited'); };
 $('resBtn').onclick = () => show('res');
 $('resBack').onclick = () => show('shop');
 // Auf Medium in der Küchenschublade tippen öffnet Mediums Schublade (Michi)
@@ -5840,7 +5843,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 372'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 373'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
