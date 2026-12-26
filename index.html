@@ -1153,7 +1153,7 @@ function openWorldProf(r) {
   requestAnimationFrame(() => { drawAvatar($('wpAv'), r.ch); drawMasterBadge($('wpBadge'), r.mk); const { x: c, w, h } = fitCanvas($('wpFav')); c.clearRect(0, 0, w, h); Art.draw(c, fav.id, w / 2, h * 0.55, Math.min(w, h) * 0.34, { skin: null, walk: 0, fx: 0.3, fy: 0.3 }); });
 }
 function totalTrophies() { return Object.values(Save.data.trophies).reduce((a, b) => a + b, 0) + (Save.data.extraTrophies || 0); }
-// Abgeholt ist eine Belohnung erst, wenn auch ihr Charakter da ist: Wer die 500er-Münzen schon vor Version 373 geholt hat, kann Koloss noch nachholen.
+// Abgeholt ist eine Belohnung erst, wenn auch ihr Charakter da ist: Wer die 500er-Münzen schon vor Version 374 geholt hat, kann Koloss noch nachholen.
 function roadDone(r) { return Save.data.road.includes(r.at) && (!r.char || Save.data.owned.includes(r.char)); }
 function roadClaimable() { const n = totalTrophies(); return ROAD.some(r => n >= r.at && !roadDone(r)); }
 function trophiesFor(mode, o) { if (mode === 'training') return 0; if (mode === 'knockout' || isHunt(mode)) return o.win ? 10 : 0; return o.place === 1 ? 10 : o.place >= (o.of || PLAYERS) ? 0 : 5; }
@@ -2567,7 +2567,7 @@ function damage(t, amount, src, label) {
 }
 function kill(t, src) {
   t.alive = false; t.hp = 0; t.meatT = 0;
-  if (t === G.player) deathScream(t); /* Michi: wer stirbt, schreit "Ahhh!" mit seiner Stimme */
+  if (t === G.player) { deathScream(t); G.deathAt = performance.now(); } /* Michi: wer im Match stirbt, sieht den Bildschirm rot */ /* Michi: wer stirbt, schreit "Ahhh!" mit seiner Stimme */
   if (G.mode === 'showdown') dropCubes(t); // besiegte Gegner lassen ihre Powercubes fallen (+1) (Michi)
   for (let i = 0; i < 18; i++) G.fx.push({ type: 'crumb', x: t.x, y: t.y, vx: rand(-260, 260), vy: rand(-260, 260), t: 0.7, col: RARITIES[t.ch.rarity].color });
   if (src && src !== t && src.alive) say(src, true);
@@ -3701,6 +3701,7 @@ function drawHUD() {
       for (let i = 1; i < HUNT.goal; i++) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(lx + lw * i / HUNT.goal - 1, by + 8, 2, 14); }
       ctx.font = '900 16px Nunito,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = n + '/' + HUNT.goal; ctx.strokeText(tx, bx + bw, by + 21); ctx.fillStyle = '#fff'; ctx.fillText(tx, bx + bw, by + 21);
       by += 32; } ctx.textAlign = 'left'; }
+  if (!p.alive) { const k = Math.max(0, 1 - (performance.now() - (G.deathAt || 0)) / 700), g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.15, W / 2, H / 2, Math.hypot(W, H) / 2); g.addColorStop(0, `rgba(220,0,0,${0.28 + 0.3 * k})`); g.addColorStop(1, `rgba(150,0,0,${0.62 + 0.3 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } /* roter Bildschirm beim Sterben (Michi) */
   // Meldungen
   ctx.textAlign = 'center'; ctx.font = '800 15px Nunito,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
   G.feed.forEach((f, i) => { const y = (G.hunt && G.hunt.pizza ? 92 : 30) + i * 22; ctx.globalAlpha = Math.min(1, f.t); ctx.strokeText(f.text, W / 2, y); ctx.fillStyle = f.hot ? '#ffb27a' : '#fff'; ctx.fillText(f.text, W / 2, y); ctx.globalAlpha = 1; });
@@ -5843,7 +5844,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 373'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 374'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
