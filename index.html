@@ -382,7 +382,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .plBar{display:flex;gap:3px;margin:6px 0 5px}.plBar i{flex:1;height:10px;border-radius:4px;background:rgba(255,255,255,.15)}.plBar i.on{background:linear-gradient(#ffe24a,#ffa21a);box-shadow:0 0 6px rgba(255,200,40,.6)}
 .plBtn{display:block;width:100%;margin-top:8px;min-height:42px;font-size:15px;background:#a46bff;box-shadow:0 5px 0 #5a22c8,0 8px 16px rgba(0,0,0,.35);color:#fff}.plBtn:disabled{opacity:.6}.plBtn .coin{width:16px;height:16px;vertical-align:-3px}
 #detail .atk b{color:var(--gold)}
-.exRow{display:flex;gap:8px;margin-bottom:4px}#detail .exBtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;font-size:16px;color:#fff;background:linear-gradient(#f0433a,#b81414);box-shadow:0 4px 0 #6d0808}#detail .exBtn b{font-weight:inherit}.exNm,.exTx,.exSt{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;overflow-wrap:anywhere}.exTx{font-weight:600}#detail .exHd{align-self:stretch;display:flex;flex-direction:column;color:#7a1fd1;background:#fff;border-radius:10px;padding:3px 6px;line-height:1.2}#detail .exHd b{color:#d4161a}#detail .exHd .exNm{font-weight:900;font-size:14px}/* "Extrazutat" rot, Name der Power lila (Michi), auf Weiß, damit man sie auf Rot lesen kann */.exSt .coin{width:15px;height:15px;vertical-align:-2px;margin-right:4px}#detail .exBtn.got{box-shadow:0 4px 0 #6d0808,inset 0 0 0 3px #7dff8a}
+.exRow{display:flex;gap:8px;margin-bottom:4px}#detail .exBtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;font-size:16px;color:#fff;background:linear-gradient(#f0433a,#b81414);box-shadow:0 4px 0 #6d0808}#detail .exBtn b{font-weight:inherit}#detail .exNm{display:block;width:100%;white-space:nowrap;overflow-wrap:normal}.exNm,.exTx,.exSt{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;overflow-wrap:anywhere}.exTx{font-weight:600}#detail .exHd{align-self:stretch;display:flex;flex-direction:column;color:#7a1fd1;background:#fff;border-radius:10px;padding:3px;line-height:1.2}#detail .exHd b{color:#d4161a}#detail .exHd .exNm{font-weight:900;font-size:14px}/* "Extrazutat" rot, Name der Power lila (Michi), auf Weiß, damit man sie auf Rot lesen kann */.exSt .coin{width:15px;height:15px;vertical-align:-2px;margin-right:4px}#detail .exBtn.got{box-shadow:0 4px 0 #6d0808,inset 0 0 0 3px #7dff8a}
 .promos{grid-column:1/-1;display:flex;gap:10px}
 .promo.plus{border-color:#8fe0ff;background:radial-gradient(circle at 12% 50%,rgba(143,224,255,.35),transparent 30%),linear-gradient(110deg,#0f2a6a,#2a5ad8 55%,#3fb8e8);box-shadow:0 0 18px rgba(90,215,255,.55)}
 .promo.plus .pName{color:#bff0ff}
@@ -5344,6 +5344,10 @@ function plevelHtml(c, own) {
   return `<div class="atk plv"><b>⚡ Powerlevel ${lv} / ${PLEVEL.max}</b><div class="plBar">${bar}</div>+${(lv - 1) * Math.round(PLEVEL.hp * 100)} % Leben und Schaden${b}</div>`;
 }
 let exConfirm = null;
+function fitExNames() { /* Michi: der Name einer Extrazutat steht immer ganz in einer Zeile, lange Namen werden etwas kleiner */
+  for (const n of document.querySelectorAll('#detail .exNm')) { const w = n.clientWidth; if (!w) continue; n.style.fontSize = ''; let f = parseFloat(getComputedStyle(n).fontSize); while (n.scrollWidth > w && f > 7) { f -= 0.5; n.style.fontSize = f + 'px'; } } }
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitExNames).observe($('detail')); /* auch nach dem Drehen vom Handy */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitExNames);
 function extrasHtml(c) {
   if (exConfirm && !exConfirm.startsWith(c.id + ':')) exConfirm = null;
   return `<div class="exRow">${[0, 1].map(i => {
@@ -5409,7 +5413,7 @@ function renderShop() {
     <div class="atk"><b>Superkraft: ${s.name}</b><br>${s.text}</div>${plevelHtml(c, own)}<p style="opacity:.7">Leben: ${Math.round(MAX_HP * (1 + PLEVEL.hp * (plevelOf(c.id) - 1)))}${own ? '' : ' · Im Trainingsplatz kannst du ' + c.name + ' schon ausprobieren.'}</p>${btn}`;
   if ($('plBtn')) $('plBtn').onclick = () => { const lv = plevelOf(c.id), cost = PLEVEL.cost[lv + 1]; if (lv >= PLEVEL.max || D.coins < cost) return;
     if (!plConfirm) { plConfirm = c.id; renderShop(); return; } plConfirm = null; D.coins -= cost; D.plevel[c.id] = lv + 1; Save.save(); renderShop(); toast(`⚡ ${c.name} ist jetzt auf Powerlevel ${lv + 1}!`); };
-  document.querySelectorAll('#detail .exBtn').forEach(b => b.onclick = () => tapExtra(c, +b.dataset.i));
+  document.querySelectorAll('#detail .exBtn').forEach(b => b.onclick = () => tapExtra(c, +b.dataset.i)); fitExNames(); requestAnimationFrame(fitExNames); /* noch einmal, wenn die Ansicht wirklich zu sehen ist */
   $('trainBtn').onclick = () => startMatch({ mode: 'training', char: c.id });
   $('favBtn').onclick = () => { const un = Save.data.fav === c.id; Save.data.fav = un ? null : c.id; Save.save(); renderShop(); toast(un ? `🤍 ${c.name} ist nicht mehr dein Lieblingscharakter.` : `💗 ${c.name} ist jetzt dein Lieblingscharakter und auf deiner Kampfkarte!`); }; // nochmal drücken = entlieben (Michi) // Herz (Michi)
   $('rankBtn').onclick = () => { rankChar = c.id; show('rank'); };
@@ -6228,7 +6232,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 381'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 382'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
