@@ -4,7 +4,7 @@
 const core = require('./core');
 
 const TICK = 1 / 30, SNAP_EVERY = 2; // 30 Rechenschritte pro Sekunde, 15 Bilder pro Sekunde an die Handys
-const LISTS = ['proj', 'puddles', 'tornados', 'rings', 'lobs', 'powers', 'fx', 'floats', 'feed'];
+const LISTS = ['proj', 'puddles', 'tornados', 'rings', 'lobs', 'minis', 'powers', 'fx', 'floats', 'feed'];
 const VALS = ['time', 'zoneR', 'over', 'intro', 'ko', 'hunt', 'shake', 'warned'];
 const num = v => Math.round(v * 100) / 100;
 
