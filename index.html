@@ -416,6 +416,12 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-height:430px){.logo{font-size:34px}.stats{display:none}#detCv{height:78px}#detail{padding:8px 14px;gap:4px}#detail h3{font-size:24px}.card canvas{height:80px}}
 @media (max-width:600px) and (orientation:portrait){.board{width:auto;right:18px;top:120px;max-height:30vh}.shopBody{flex-direction:column}#detail{width:100%;max-height:45%}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.roadBtn.postBtn{background:linear-gradient(#ff5a8a,#a01a5a);box-shadow:0 5px 0 #4a0828,0 8px 16px rgba(0,0,0,.4)}
+#postP{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;background:rgba(8,2,24,.78);padding:12px}#postP.on{display:flex}.postBox{position:relative;display:flex;gap:20px;align-items:center;width:min(94vw,860px);background:linear-gradient(#2a1458,#14082e);border:3px solid #ff4fb0;border-radius:22px;padding:20px;box-shadow:0 0 40px rgba(255,79,176,.5);color:#fff}.postVid{position:relative;flex:1.25;aspect-ratio:16/9;min-width:0;border:3px solid #fff;border-radius:14px;overflow:hidden;padding:0;background:#000;cursor:pointer}.postVid canvas{position:absolute;inset:0;width:100%;height:100%}.postTri{position:absolute;left:50%;top:50%;width:74px;height:52px;transform:translate(-50%,-50%);background:#f00;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}.postTri:after{content:'';position:absolute;left:29px;top:13px;border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.postR{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.postR h2{font-size:28px;line-height:1.1;margin:0}.postR p{margin:0;font-weight:700;font-size:16px;line-height:1.35}.postNew{background:#ffd23a;color:#1a0838;font-weight:900;font-size:13px;border-radius:8px;padding:3px 10px}.postYt{background:#e8101a;color:#fff;box-shadow:0 5px 0 #7a0008}.postX{position:absolute;right:-12px;top:-14px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#ff3b5e;color:#fff;font:900 18px Nunito,sans-serif;cursor:pointer;z-index:2}
+@media (max-width:900px){.postBox{gap:14px;padding:14px}.postR h2{font-size:21px}.postR p{font-size:13.5px}.postR{gap:7px}.postYt{padding:8px 12px;font-size:15px;min-height:42px}.postX{right:-4px;top:-8px}}
+@media (min-width:521px) and (max-width:739px){.lobBtns{gap:6px}.roadBtn.clubBtn{width:84px}.roadBtn.postBtn{min-width:50px}}
+#postP .postVid img,#postP .postVid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}#postP .postVid video{object-fit:contain;z-index:3}#postP .postVid.playing .postTri{display:none}
 </style>
 </head>
 <body>
@@ -425,7 +431,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="menu" class="screen on">
   <canvas id="lobbyCv"></canvas>
   <div class="lobTop">
-    <div class="lobTL"><div class="lobBtns"><button class="roadBtn" id="roadBtn" aria-label="Trophäenpfad öffnen"><span class="rt">🏆</span><b id="roadVal">0</b><small>Pfad</small><i class="dot" id="roadDot"></i></button><button class="roadBtn worldBtn" id="worldBtn" aria-label="Weltrangliste öffnen"><span class="rt">🌍</span><small>Welt</small></button><button class="roadBtn clubBtn" id="clubBtn" aria-label="Club öffnen"><span class="rt" id="clubBtnEm">🛡️</span><b>Club</b><small id="clubBtnName">Bester Club ever</small></button></div><h1 class="logo">Mystery<br>Restaurant</h1></div>
+    <div class="lobTL"><div class="lobBtns"><button class="roadBtn" id="roadBtn" aria-label="Trophäenpfad öffnen"><span class="rt">🏆</span><b id="roadVal">0</b><small>Pfad</small><i class="dot" id="roadDot"></i></button><button class="roadBtn worldBtn" id="worldBtn" aria-label="Weltrangliste öffnen"><span class="rt">🌍</span><small>Welt</small></button><button class="roadBtn clubBtn" id="clubBtn" aria-label="Club öffnen"><span class="rt" id="clubBtnEm">🛡️</span><b>Club</b><small id="clubBtnName">Bester Club ever</small></button><button class="roadBtn postBtn" id="postBtn" aria-label="Post öffnen" style="display:none"><span class="rt">📬</span><small>Post</small><i class="dot" id="postDot"></i></button></div><h1 class="logo">Mystery<br>Restaurant</h1></div>
     <div class="topR"><button class="profBtn" id="profBtn" aria-label="Profil öffnen"><canvas id="profAv"></canvas><canvas id="profBadge"></canvas><span class="profTxt"><small>Meisterkoch</small><b id="profNum">0</b></span></button><button class="musicBtn" id="musicBtn" aria-label="Musik an oder aus">♪</button><div class="coins"><i class="coin"></i><b id="coinVal">0</b></div><div class="coins" title="Gewürze"><i class="spice"></i><b id="spiceVal">0</b></div></div>
   </div>
   <div class="board"><span class="rar" id="heroRar"></span><h2 id="heroName"></h2><p id="heroDesc"></p></div>
@@ -529,6 +535,7 @@ button.rNode:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <p class="profHint">3. Dein Lieblingscharakter:</p><div class="profGrid" id="favGrid"></div></div>
 </div>
 <div class="wProf" id="wProf"><div class="wpBox"><button class="btn sec" id="wpClose">✕</button><canvas class="wpAv" id="wpAv"></canvas><h3 id="wpName"></h3><p class="wpTr" id="wpTr"></p><div class="wpMk"><canvas id="wpBadge"></canvas><b id="wpMk"></b></div><p class="wpFavT">Lieblingscharakter:</p><canvas class="wpFav" id="wpFav"></canvas><b id="wpFavN"></b><button class="btn" id="wpInvite">📨 Einladen</button></div></div>
+<div id="postP"><div class="postBox"><button class="postX" id="postX" aria-label="Schließen">✕</button><button class="postVid" id="postVid" aria-label="Video ansehen"><img id="postImg" alt=""><span class="postTri"></span></button><div class="postR"><span class="postNew">Neue Edition</span><h2 id="postTitle"></h2><p id="postText"></p><button class="btn postYt" id="postPlay">▶ Video auf YouTube</button></div></div></div>
 <div id="invMsg"><canvas id="invAv"></canvas><div class="invTx"><b id="invName"></b> hat dich eingeladen!<small id="invSub"></small></div><div class="invBtns"><button class="btn invOk" id="invOk">✓ Annehmen</button><button class="btn invNo" id="invNo">✕ Ignorieren</button></div></div>
 <div id="club" class="screen">
   <div class="misTop"><button class="btn sec" id="clubBack">‹ Zurück</button><h2>🛡️ Club</h2></div>
@@ -6232,7 +6239,7 @@ const GLITCH_ON = () => Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0);
     const D = Save.data; if (D.gifts.includes(MARK)) { toast('Den Münzen-Glitch hast du schon benutzt!'); return; }
     D.gifts.push(MARK); D.coins += 20000; Save.save(); renderMenu(); toast('🪙 Glitch! +20000 Münzen!'); }, { capture: true }); }
 // kleine Versionsnummer in der Lobby, damit man sieht, ob das Handy die neue Version hat
-{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 384'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
+{ const v = document.createElement('span'); v.id = 'verLbl'; v.textContent = 'Version 385'; v.style.cssText = 'font:900 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:8px;pointer-events:none;z-index:50'; const m = document.querySelector('#menu .lobBL'); if (m) m.prepend(v); }
 /* "Update verfügbar" an der Seite der Lobby (Michi): erscheint, wenn eine neue Version geladen wurde; Tippen startet das Spiel neu */
 function showUpdate() { const b = document.getElementById('updBtn'); if (b) b.classList.add('on'); }
 { const ub = document.createElement('button'); ub.id = 'updBtn'; ub.innerHTML = '<span class="updI">🔄</span><b>Update verfügbar</b><small>Tippen zum Aktualisieren</small>'; ub.onclick = () => { ub.querySelector('b').textContent = 'Wird geladen …'; location.reload(); }; const m = document.getElementById('menu'); if (m) m.appendChild(ub); }
@@ -6311,6 +6318,43 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   // neue Version sofort übernehmen: wenn ein neuer Service Worker übernimmt, einmal neu laden (nur wenn man noch im Startbildschirm ist)
   { let reloaded = false; const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; if (document.getElementById('loader')) { reloaded = true; location.reload(); return; } if (had) showUpdate(); }); }
 }
+</script>
+<script>
+/* ===== Post im Spiel (Michi 31.12.2026): zu jeder neuen Edition kommt eine Nachricht mit dem Video =====
+   Neue Edition: oben einen Eintrag dazuschreiben (id nie ändern, sonst kommt die Nachricht noch einmal). from = erster Tag (JJJJMMTT, Berlin).
+   yt = Link zum YouTube-Video; solange er leer ist, läuft das Video direkt im Spiel (videos/). */
+(() => {
+  const $ = id => document.getElementById(id), MR = window.MR;
+  const POSTS = [
+    { id: 'icy', from: 20270201, title: 'Die Icy Edition ist da!', text: 'Brrr! Paolini und seine Freunde müssen in den eiskalten Kühlschrank. Schau dir das Video dazu an!', yt: '', vid: 'videos/icy.mp4', img: 'videos/icy.jpg' },
+    { id: 'suppi', from: 20270101, title: 'Die Suppi Edition ist da!', text: 'Paolini und Chessy kochen eine Suppe, und plötzlich springt Suppi aus dem Topf! Schau dir das Video dazu an!', yt: '', vid: 'videos/suppi.mp4', img: 'videos/suppi.jpg' },
+  ];
+  const today = () => { const d = new Date(Date.now() + 36e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+  const K = 'mysteryRestaurant.save.v1.post';
+  let read = []; try { const r = JSON.parse(localStorage.getItem(K) || '[]'); if (Array.isArray(r)) read = r; } catch (e) {}
+  const cur = () => POSTS.find(p => p.from <= today());
+  const ui = () => { const p = cur(); $('postBtn').style.display = p ? '' : 'none'; $('postDot').classList.toggle('on', !!p && !read.includes(p.id)); };
+  const stopVid = () => { const v = $('postVid').querySelector('video'); if (v) { v.pause(); v.remove(); } $('postVid').classList.remove('playing'); };
+  let wasMusic = false;
+  const open = () => { const p = cur(); if (!p) return; stopVid(); $('postTitle').textContent = p.title; $('postText').textContent = p.text; $('postImg').src = p.img;
+    $('postPlay').textContent = p.yt ? '▶ Video auf YouTube' : '▶ Video ansehen'; $('postP').classList.add('on');
+    if (!read.includes(p.id)) { read.push(p.id); try { localStorage.setItem(K, JSON.stringify(read)); } catch (e) {} } ui(); };
+  const close = () => { stopVid(); $('postP').classList.remove('on'); if (wasMusic && typeof Music !== 'undefined') { try { Music.start(); } catch (e) {} } wasMusic = false; };
+  const play = () => { const p = cur(); if (!p) return;
+    if (/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(p.yt)) { window.open(p.yt, '_blank', 'noopener'); return; }
+    if ($('postVid').querySelector('video')) return;
+    const v = document.createElement('video'); v.src = p.vid; v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    $('postVid').appendChild(v); $('postVid').classList.add('playing');
+    try { if (typeof Music !== 'undefined' && Music.playing) { wasMusic = true; Music.stop(); } } catch (e) {}
+    v.play().catch(() => {}); };
+  $('postBtn').onclick = open; $('postVid').onclick = e => { if (e.target.tagName !== 'VIDEO') play(); }; $('postPlay').onclick = play; $('postX').onclick = close;
+  ui(); setInterval(ui, 60000);
+  /* kommt einmal von selbst, sobald man in der Lobby ist (nicht im Match, nicht über anderen Fenstern) */
+  const iv = setInterval(() => { const p = cur(); if (!p) return; if (read.includes(p.id)) return;
+    if ($('loader') || !MR || MR.screen !== 'menu' || document.hidden) return;
+    for (const id of ['invMsg', 'iosHint']) { const el = $(id); if (el && el.classList.contains('on')) return; }
+    open(); }, 1500);
+})();
 </script>
 <script>
 /* iPhone/iPad: Hinweis „Zum Home-Bildschirm“ (iOS hat keinen automatischen Installationsdialog). Nur im Browser auf der eigenen Webseite,
