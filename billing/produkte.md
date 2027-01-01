@@ -32,7 +32,7 @@ Der Preis kommt immer aus der Play Console; die Preise unten sind die, die im Sp
 | `angebot_skin_mutant` | Nur kurz: Mutierender Burger | 4,99 € |
 | `gewuerze_500` | Großer Gewürzsack (500 Gewürze) | 10,00 € |
 | `pass_s2` | Mystery Pass Season 2 (Suppi Edition, gibt Suppi) | 10,00 € |
-| `passplus_s2` | Mystery Pass Plus Season 2 (Suppi + Skin Wütender Medium) | 14,99 € |
+| `passplus_s2` | Mystery Pass Plus Season 2 (Suppi + Skin Wütender Medium + 10.000 Münzen + 500 Gewürze) | 14,99 € |
 
 ## Einschalten (nach der Freischaltung im Play Store)
 
