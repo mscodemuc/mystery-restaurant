@@ -21,7 +21,7 @@
   const BEZAHLEN_AN = false;
   const PLAY = 'https://play.google.com/billing';
   const DONE_KEY = 'mysteryRestaurant.iapDone.v1';   // Kauf-Tokens, die schon freigeschaltet wurden
-  const PASS_SEASON = 's1';                          // neue Season = neue SKUs pass_s2 / passplus_s2
+  const PASS_SEASON = 's2';   /* Season 2 = Suppi Edition ab 1.1.2027 */                          // neue Season = neue SKUs pass_s2 / passplus_s2
   const MR = window.MR;
   if (!BEZAHLEN_AN || !MR || !MR.Save || !('getDigitalGoodsService' in window) || !window.PaymentRequest) return;
   const { Save, toast } = MR;
@@ -66,7 +66,7 @@
     if (p.kind === 'skin') { const k = skinOf(p.id); if (!k) return 'Diesen Skin gibt es nicht.'; if (D.ownedSkins.includes(k.id)) return `Du hast ${k.name} schon!`; if (!D.owned.includes(k.char)) return `Schalte zuerst ${charOf(k.char).name} frei!`; }
     if (p.kind === 'char') { const c = charOf(p.id); if (!c) return 'Diesen Charakter gibt es nicht.'; if (D.owned.includes(c.id)) return `Du hast ${c.name} schon!`; }
     if (p.kind === 'pass' && allPassClaimed()) return 'Du hast schon alle Pass-Belohnungen!';
-    if (p.kind === 'passplus' && allPassClaimed() && D.ownedSkins.includes('wuetend')) return 'Du hast schon alles aus dem Pass Plus!';
+    if (p.kind === 'passplus' && allPassClaimed() && D.ownedSkins.includes('wuetendmedium') && D.owned.includes('suppi')) return 'Du hast schon alles aus dem Pass Plus!';
     return null;
   }
   function grant(p) {
@@ -75,8 +75,9 @@
     else if (p.kind === 'char') { if (!D.owned.includes(p.id)) D.owned.push(p.id); D.selected = p.id; }
     else if (p.kind === 'spices') D.spices += p.n;
     else if (p.kind === 'pass' || p.kind === 'passplus') {
-      for (let i = 1; i <= MR.PASS_TIERS; i++) if (!D.pass.includes(i)) { const r = MR.passReward(i); D.pass.push(i); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; if (r.skin && !D.ownedSkins.includes(r.skin)) D.ownedSkins.push(r.skin); }
-      if (p.kind === 'passplus' && !D.ownedSkins.includes('wuetend')) D.ownedSkins.push('wuetend');
+      for (let i = 1; i <= MR.PASS_TIERS; i++) if (!D.pass.includes(i)) { const r = MR.passReward(i); D.pass.push(i); if (r.coins) D.coins += r.coins; if (r.spices) D.spices += r.spices; if (r.skin && !D.ownedSkins.includes(r.skin)) D.ownedSkins.push(r.skin); if (r.ldrop) D.lDrops = (D.lDrops || 0) + r.ldrop; }
+      if (!D.owned.includes('suppi')) D.owned.push('suppi'); /* Season 2: Pass und Pass Plus geben Suppi */
+      if (p.kind === 'passplus' && !D.ownedSkins.includes('wuetendmedium')) D.ownedSkins.push('wuetendmedium'); /* Season 2: Skin Wütender Medium */
     }
     Save.save();
   }
